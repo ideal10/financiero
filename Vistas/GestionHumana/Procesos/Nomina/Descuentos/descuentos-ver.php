@@ -33,7 +33,7 @@
     <div class="w-50 d-flex">
         <div class="form-control">
             <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" :value="valorCuota" @keyup="setValue(event);getCuotas()">
+            <input type="text" :value="valorCuota" @keyup="setValue($event);getCuotas()">
         </div>
         <div class="form-control">
             <label class="form-label">Cuotas <span class="text-danger fw-bolder">*</span>:</label>
@@ -68,14 +68,21 @@
     </div>
 </div>
 <h2 class="titulos m-0">Detalle</h2>
+<div class="d-flex flex-wrap gap-2 p-1">
+    <norma-consulta v-for="(norma, clave) in objNormas" :key="clave" :norma="norma"></norma-consulta>
+</div>
+<p v-if="strClase === 'L'" class="nota-ayuda">Es una libranza: el empleado debe recibir al menos la mitad de su neto. El cupo es esa mitad menos sus otros descuentos del mes.</p>
+<p v-else-if="strClase === 'E' && arrCupos.length > 0" class="nota-ayuda">El valor del embargo lo ordena el juez. Como guía, la norma permite hasta {{ $formatNumber(arrCupos[0].embargo.alimentos) }} por alimentos o deudas con cooperativas, y hasta {{ $formatNumber(arrCupos[0].embargo.demas) }} por otras deudas.</p>
+<p v-else-if="selectModoPago === 'CSF' && arrCupos.length > 0 && strClase === ''" class="nota-ayuda nota-ayuda--alerta" role="status">No se revisa el límite: la variable no dice si es una libranza. Complete su clase en Parametrización > Nómina > Variables de descuentos.</p>
 <div class="overflow-auto" style="height:40vh">
     <table class="table fw-normal">
         <thead>
             <tr class="text-center">
                 <th>No. Cuota</th>
                 <th>Mes</th>
-                <th>Valor</th>
-                <th>Tipo de pago</th>
+                <th style="min-width: 9rem">Valor</th>
+                <th style="min-width: 9rem">Tipo de pago</th>
+                <th style="min-width: 13rem">Cupo del mes</th>
                 <th>Nomina aprobada</th>
                 <th>Egreso</th>
                 <th>Cuenta presupuestal</th>
@@ -116,6 +123,13 @@
                             </select>
                         </div>
                     </div>
+                </td>
+                <td class="text-right text-nowrap">
+                    <template v-if="cupoDe(data)">
+                        <span :class="{ 'text-danger fw-bold': noCabe(data) }">{{ $formatNumber(cupoDe(data).disponible) }}</span>
+                        <div class="celda-secundaria">Neto {{ $formatNumber(cupoDe(data).neto) }}</div>
+                        <div class="celda-secundaria">Otros descuentos {{ $formatNumber(cupoDe(data).otros) }}</div>
+                    </template>
                 </td>
                 <td class="text-center">{{data.id_nomina}}</td>
                 <td class="text-center">{{data.id_egreso}}</td>

@@ -1,5 +1,8 @@
-var app = new Vue({
-    el:"#myapp",
+import { NormaConsulta } from "../../../Components/norma_consulta.js";
+import { formatNumber } from "../../../utils/numeros.js";
+
+const App = Vue.createApp({
+    components: { "norma-consulta": NormaConsulta },
     data() {
         return {
             isLoading:false,
@@ -44,6 +47,13 @@ var app = new Vue({
             selectRetencion:"",
             selectSsf:"",
             inputFile:"",
+            arrBotones:[],
+            strBuscar:"",
+            objNormas:{},
+            //Lo que cabe en cada mes de las cuotas (LimiteLibranza)
+            arrCupos:[],
+            strClase:"",
+            intConsultaCupo:0,
         }
     },
     mounted() {
@@ -59,6 +69,19 @@ var app = new Vue({
     computed:{
         valorCuota:function() {
             return this.formatMoney(this.txtValor)
+        },
+        strVariable:function() {
+            return this.selectModoPago == "CSF" ? this.selectRetencion : this.selectSsf;
+        },
+        /** Lo que cambia el cupo: el contrato, la variable y las cuotas. */
+        strDatosCupo:function() {
+            return JSON.stringify([this.objContrato?.codigo,this.selectModoPago,this.strVariable,this.arrCuotas.map(e=>[e.mes,e.valor,e.tipo_pago,e.estado])]);
+        },
+    },
+    watch:{
+        strDatosCupo:function() {
+            clearTimeout(this.idEspera);
+            this.idEspera = setTimeout(()=>this.getCupo(),300);
         },
     },
     methods: {
@@ -81,9 +104,40 @@ var app = new Vue({
             this.arrVariablesPago = objData.variables_pago;
             this.arrVariablesRet = objData.variables_ret;
             this.arrVariablesSsf = objData.variables_ssf;
+            this.objNormas = objData.normas;
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
             this.txtResultadosContrato = this.arrContratosCopy.length;
+        },
+        /** Cuánto se le puede descontar al empleado en cada mes. */
+        getCupo:async function(){
+            const intConsulta = ++this.intConsultaCupo;
+            if(!this.objContrato?.codigo || this.strVariable == "" || this.arrCuotas.length == 0){
+                this.arrCupos = [];
+                this.strClase = "";
+                return;
+            }
+            const formData = new FormData();
+            formData.append("codigo",this.objContrato.codigo);
+            formData.append("consecutivo",this.txtConsecutivo);
+            formData.append("modo_pago",this.selectModoPago);
+            formData.append("variable_retencion",this.strVariable);
+            formData.append("data",JSON.stringify(this.arrCuotas));
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/cupo",{method:"POST",body:formData});
+            const objData = await response.json();
+            //Solo cuenta la última consulta
+            if(intConsulta === this.intConsultaCupo){
+                this.arrCupos = objData.meses;
+                this.strClase = objData.clase;
+            }
+        },
+        cupoDe:function(cuota){
+            return cuota.estado != "P" && cuota.tipo_pago == "01" ? this.arrCupos.find(e=>e.mes == cuota.mes) : undefined;
+        },
+        /** Solo las libranzas tienen límite. */
+        noCabe:function(cuota){
+            const cupo = this.cupoDe(cuota);
+            return this.strClase == "L" && cupo !== undefined && cupo.valor > cupo.disponible;
         },
         getCuotas:function(){
             let arrTempCuotas = [];
@@ -108,7 +162,7 @@ var app = new Vue({
                 arrTempCuotas.push({
                     cuota:arrTempCuotas.length+1,
                     valor:lastCuota,
-                    valor_formateado:app.formatMoney(intCuota),
+                    valor_formateado:app.formatMoney(lastCuota),
                     mes:new Date(mesActual.getFullYear(), mesActual.getMonth() + arrTempCuotas.length).toISOString().split("T")[0].slice(0,7),
                     tipo_pago:app.arrVariablesPago[0].codigo,
                     estado:"S",
@@ -166,6 +220,7 @@ var app = new Vue({
                 this.arrVariablesPago = objData.variables_pago;
                 this.arrVariablesRet = objData.variables_ret;
                 this.arrVariablesSsf = objData.variables_ssf;
+                this.objNormas = objData.normas;
                 this.arrContratos = objData.contratos;
                 this.arrContratosCopy = objData.contratos;
                 this.txtResultadosContrato = this.arrContratosCopy.length;
@@ -203,6 +258,12 @@ var app = new Vue({
             }else{
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/descuentos/ver/'+objData.consecutivo;
             }
+        },
+        verDescuento:function(id){
+            window.location.href=base_url+'/gestion-humana/procesos/nomina/descuentos/ver/'+id;
+        },
+        abrirPlantilla:function(){
+            window.open(base_url+'/gestion-humana/procesos/nomina/descuentos/plantilla','','')?.focus();
         },
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
@@ -373,8 +434,8 @@ var app = new Vue({
             this.objContrato = data;
             this.isModalContrato = false;
         },
-        getFile:function(element){
-            this.inputFile = element.event.target.files;
+        getFile:function(event){
+            this.inputFile = event.target.files;
         },
         upload:async function(){
             let inputFile = this.inputFile;
@@ -418,4 +479,7 @@ var app = new Vue({
             });
         },
     },
-})
+});
+App.config.globalProperties.$formatNumber = formatNumber;
+
+const app = App.mount("#myapp");

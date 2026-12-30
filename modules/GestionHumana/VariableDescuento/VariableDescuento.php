@@ -26,18 +26,22 @@ final readonly class VariableDescuento
     /**
      * @param  list<array{fecha: string, cuenta: string, naturaleza: string}>  $cuentas  la fecha va vacía si no se guardó
      */
-    public function __construct(public string $nombre, public string $beneficiario, public array $cuentas, public bool $activa = true)
+    public function __construct(public string $nombre, public string $beneficiario, public array $cuentas, public bool $activa = true, public ClaseDescuento $clase = ClaseDescuento::SinDefinir)
     {
     }
 
     /**
-     * @param  array<string, mixed>  $entrada  nombre, beneficiario y cuentas (JSON)
+     * @param  array<string, mixed>  $entrada  nombre, clase, beneficiario y cuentas (JSON)
      *
      * @throws InvalidParametroNomina con el primer campo que falla
      */
     public static function fromInput(array $entrada): self
     {
         $nombre = EntradaNomina::nombre($entrada);
+        $clase = ClaseDescuento::tryFrom(EntradaNomina::texto($entrada, 'clase')) ?? ClaseDescuento::SinDefinir;
+        if ($clase === ClaseDescuento::SinDefinir) {
+            throw new InvalidParametroNomina('Escoja si es una libranza, un embargo u otro descuento.', 'clase');
+        }
         $beneficiario = EntradaNomina::texto($entrada, 'beneficiario');
         if ($beneficiario === '') {
             throw new InvalidParametroNomina('Escoja el tercero al que se le paga.', 'beneficiario');
@@ -65,7 +69,7 @@ final readonly class VariableDescuento
             throw new InvalidParametroNomina('Agregue al menos una cuenta crédito: con ella se contabiliza el descuento.', 'cuentas');
         }
 
-        return new self($nombre, $beneficiario, array_values($cuentas));
+        return new self($nombre, $beneficiario, array_values($cuentas), clase: $clase);
     }
 
     /**
@@ -79,7 +83,7 @@ final readonly class VariableDescuento
             $cuentas[] = self::cuentaFromRow($linea);
         }
 
-        return new self(trim((string) $fila->nombre), trim((string) $fila->beneficiario), $cuentas, $fila->estado === 'S');
+        return new self(trim((string) $fila->nombre), trim((string) $fila->beneficiario), $cuentas, $fila->estado === 'S', ClaseDescuento::tryFrom((string) $fila->clase) ?? ClaseDescuento::SinDefinir);
     }
 
     /**
@@ -127,7 +131,7 @@ final readonly class VariableDescuento
      */
     public function toRow(): array
     {
-        return ['nombre' => $this->nombre, 'beneficiario' => $this->beneficiario];
+        return ['nombre' => $this->nombre, 'clase' => $this->clase->value, 'beneficiario' => $this->beneficiario];
     }
 
     /**
@@ -135,7 +139,7 @@ final readonly class VariableDescuento
      */
     public function campos(): array
     {
-        return ['Nombre' => $this->nombre, 'Tercero' => $this->beneficiario];
+        return ['Nombre' => $this->nombre, 'Clase' => $this->clase->nombre(), 'Tercero' => $this->beneficiario];
     }
 
     /**

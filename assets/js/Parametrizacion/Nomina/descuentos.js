@@ -13,15 +13,17 @@ montarParametro({
     ruta: "descuentos",
     nombre: "la variable",
     filtros: { estado: "" },
-    vacio: () => ({ nombre: "", tercero: vacio(), cuentas: [{ fecha: "", cuenta: vacio(), naturaleza: "C" }] }),
+    vacio: () => ({ nombre: "", clase: "", tercero: vacio(), cuentas: [{ fecha: "", cuenta: vacio(), naturaleza: "C" }] }),
     requisitos: (form) => [
         { nombre: "Nombre", listo: form.nombre.trim() !== "" },
+        { nombre: "Clase", listo: form.clase !== "" },
         { nombre: "Tercero al que se le paga", listo: form.tercero.code !== "" },
         { nombre: "Cuenta contable de cada fila", listo: form.cuentas.every((linea) => linea.cuenta.code !== "") },
         { nombre: "Al menos una cuenta crédito", listo: form.cuentas.some((linea) => linea.naturaleza === "C") },
     ],
     enviar: (form) => ({
         nombre: form.nombre,
+        clase: form.clase,
         beneficiario: form.tercero.code,
         cuentas: JSON.stringify(form.cuentas.map((linea) => ({ ...linea, cuenta: linea.cuenta.code }))),
     }),
@@ -32,6 +34,8 @@ montarParametro({
             urlTerceros: base_url + "/parametrizacion/nomina/descuentos/terceros",
             /** La fila a la que va la cuenta que se escoja en la ventana. */
             intLinea: 0,
+            /** ClaseDescuento: de ella depende el límite. */
+            CLASES: { L: "Libranza", E: "Embargo", O: "Otro" },
         }),
         computed: {
             intCreditos() {

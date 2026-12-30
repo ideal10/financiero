@@ -12,10 +12,12 @@ use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Modules\GestionHumana\Catalogo\CatalogoNominaTables;
+use Tests\Unit\RunsMigration;
 
 final class VariableDescuentoTest extends TestCase
 {
     use CatalogoNominaTables;
+    use RunsMigration;
 
     private const array CUENTA = ['fecha' => '2026-01-01', 'cuenta' => '242407001', 'naturaleza' => 'C'];
 
@@ -26,9 +28,9 @@ final class VariableDescuentoTest extends TestCase
 
         $this->assertSame('11', $this->recorder()->crear($this->variable(), $this->auditoria()));
 
-        $this->assertSame(['11', 'BANCO POPULAR', '860', 'S'], $con->query("SELECT * FROM humvariablesretenciones WHERE codigo = '11'")->fetch_row());
+        $this->assertSame(['11', 'BANCO POPULAR', '860', 'S', 'L'], $con->query("SELECT * FROM humvariablesretenciones WHERE codigo = '11'")->fetch_row());
         $this->assertSame([['11', 'R', 'N', '242407001', 'N', 'S', 'S', '2', '2026-01-01']], $con->query("SELECT codigo, tipo, tipocuenta, cuenta, debito, credito, estado, modulo, fechainicial FROM humvariablesretenciones_det WHERE codigo = '11'")->fetch_all());
-        $this->assertSame(['crear 11', 'Código|11', 'Nombre|BANCO POPULAR', 'Tercero|860', '2026-01-01|242407001|Crédito'], $this->auditado($con));
+        $this->assertSame(['crear 11', 'Código|11', 'Nombre|BANCO POPULAR', 'Clase|Libranza', 'Tercero|860', '2026-01-01|242407001|Crédito'], $this->auditado($con));
     }
 
     /** La 09 tiene un tercero inactivo y una cuenta sin fecha: no impiden corregir el nombre. */
@@ -58,6 +60,19 @@ final class VariableDescuentoTest extends TestCase
             'editar 01', 'Variable de descuento|01 - SINDICATO', 'Agregada|2026-01-01|242407001|Crédito',
             'editar 01', 'Variable de descuento|01 - SINDICATO', 'Eliminada|2025-01-01|242407001|Crédito',
         ], $this->auditado($con));
+    }
+
+    /** Las que venían de antes no tienen clase hasta que la entidad la escoge. */
+    public function test_la_migracion_clasifica_solo_las_que_lo_dicen_en_el_nombre(): void
+    {
+        $con = $this->descuentosDatabase();
+        $con->query("ALTER TABLE humvariablesretenciones DROP COLUMN clase");
+        $con->query("INSERT INTO humvariablesretenciones VALUES ('02', 'DESCUENTOS BANCOLOMBIA', '860', 'S'), ('08', 'EMBARGOS JUDICIALES', '860', 'S'), ('11', 'Libranza Banco', '860', 'S')");
+        $this->migrate($con, '2026_12_30_000158_add_clase_humvariablesretenciones');
+        $con->query("UPDATE humvariablesretenciones SET clase = 'O' WHERE codigo = '11'");
+        $this->migrate($con, '2026_12_30_000158_add_clase_humvariablesretenciones');
+
+        $this->assertSame([['01', ''], ['02', ''], ['08', 'E'], ['09', ''], ['11', 'O']], $con->query('SELECT codigo, clase FROM humvariablesretenciones ORDER BY codigo')->fetch_all());
     }
 
     /** El egreso de una nómina ya liquidada se busca por el tercero de la variable. */
@@ -107,6 +122,7 @@ final class VariableDescuentoTest extends TestCase
     {
         yield 'sin nombre' => [['nombre' => ' '], 'nombre', 'Escriba el nombre.'];
         yield 'nombre repetido' => [['nombre' => 'sindicato'], 'nombre', 'Ya existe una variable de descuento con ese nombre.'];
+        yield 'sin clase' => [['clase' => ''], 'clase', 'Escoja si es una libranza, un embargo u otro descuento.'];
         yield 'sin tercero' => [['beneficiario' => ''], 'beneficiario', 'Escoja el tercero al que se le paga.'];
         yield 'tercero inactivo' => [['beneficiario' => '903'], 'beneficiario', 'El tercero no existe o está inactivo.'];
         yield 'sin cuentas' => [['cuentas' => []], 'cuentas', 'Agregue al menos una cuenta crédito: con ella se contabiliza el descuento.'];
@@ -127,7 +143,7 @@ final class VariableDescuentoTest extends TestCase
         $repository = new VariableDescuentoRepository($this->throwawayConnection());
 
         $this->assertSame([[
-            'id' => 1, 'codigo' => '01', 'nombre' => 'SINDICATO', 'tercero' => ['code' => '860', 'name' => 'ALCALDIA'], 'cuenta' => ['code' => '242407001', 'name' => 'LIBRANZAS'], 'estado' => 'S',
+            'id' => 1, 'codigo' => '01', 'nombre' => 'SINDICATO', 'clase' => 'Libranza', 'tercero' => ['code' => '860', 'name' => 'ALCALDIA'], 'cuenta' => ['code' => '242407001', 'name' => 'LIBRANZAS'], 'estado' => 'S',
         ]], $repository->buscar('sindi', 'S'));
         $this->assertSame(['01', '09'], array_column($repository->buscar(), 'codigo'));
         $this->assertSame([], $repository->buscar('%'));
@@ -139,7 +155,7 @@ final class VariableDescuentoTest extends TestCase
      */
     private function variable(array $cambios = []): VariableDescuento
     {
-        $entrada = $cambios + ['nombre' => 'BANCO POPULAR', 'beneficiario' => '860', 'cuentas' => [self::CUENTA]];
+        $entrada = $cambios + ['nombre' => 'BANCO POPULAR', 'clase' => 'L', 'beneficiario' => '860', 'cuentas' => [self::CUENTA]];
 
         return VariableDescuento::fromInput(['cuentas' => json_encode($entrada['cuentas'])] + $entrada);
     }
@@ -155,8 +171,8 @@ final class VariableDescuentoTest extends TestCase
         $con = $this->catalogoDatabase();
         $con->query("SET SESSION sql_mode = ''");
         foreach ([
-            'CREATE TABLE humvariablesretenciones (codigo VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(200) NOT NULL, beneficiario VARCHAR(30) NOT NULL, estado VARCHAR(1) NOT NULL) ENGINE=InnoDB',
-            "INSERT INTO humvariablesretenciones VALUES ('01', 'SINDICATO', '860', 'S'), ('09', 'CONGENTE', '903', 'S')",
+            'CREATE TABLE humvariablesretenciones (codigo VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(200) NOT NULL, beneficiario VARCHAR(30) NOT NULL, estado VARCHAR(1) NOT NULL, clase VARCHAR(1) NOT NULL) ENGINE=InnoDB',
+            "INSERT INTO humvariablesretenciones VALUES ('01', 'SINDICATO', '860', 'S', 'L'), ('09', 'CONGENTE', '903', 'S', 'L')",
             'CREATE TABLE humvariablesretenciones_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(5) NOT NULL, tipo VARCHAR(2) NOT NULL, tipocuenta VARCHAR(3) NOT NULL, cuenta VARCHAR(10) NOT NULL, debito VARCHAR(1) NOT NULL, credito VARCHAR(1) NOT NULL, estado VARCHAR(1) NOT NULL, modulo VARCHAR(2) NOT NULL, fechainicial DATE NOT NULL) ENGINE=InnoDB',
             "INSERT INTO humvariablesretenciones_det VALUES (19, '01', 'R', 'N', '242407001', 'N', 'S', 'S', '2', '2025-01-01'), (25, '09', 'R', 'N', '242499', 'N', 'S', 'S', '2', '0000-00-00')",
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL PRIMARY KEY, nombre VARCHAR(400) NOT NULL, tipo VARCHAR(10) NOT NULL, estado VARCHAR(1) NOT NULL)',

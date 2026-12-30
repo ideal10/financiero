@@ -12,13 +12,18 @@ tercero y sus cuentas contables. Tablas `humvariablesretenciones` y
 | Ver y editar | `/parametrizacion/nomina/descuentos/ver/{código}` | `r`; `u` para guardar, `d` para inactivar |
 
 El botón **Norma** dice cuándo se puede descontar y hasta cuánto: Decreto 3135 de 1968,
-Decreto 1848 de 1969 y Ley 1527 de 2012. La pantalla no revisa esos límites.
+Decreto 1848 de 1969 y Ley 1527 de 2012.
 
 ## Reglas
 
 - El código lo pone el sistema: dos cifras, el siguiente al mayor, hasta 99. Se salta los
   de los [medios de pago](../tesoreria/medios-de-pago.md) de nómina, porque la
   declaración de retenciones no los distingue.
+- La **clase** (libranza, embargo u otro) es obligatoria: de ella depende el límite que se
+  revisa en los [descuentos de los empleados](descuentos.md). La migración
+  `2026_12_30_000158_add_clase_humvariablesretenciones` solo clasificó las que decían
+  "embargo" o "libranza" en el nombre; las demás salen "Sin definir" hasta que la entidad
+  las edite.
 - El nombre no se repite. El tercero debe existir y estar activo.
 - El tercero no se cambia después de descontar la variable en una nómina: el egreso
   busca por él lo que ya se pagó. Para pagarle a otro se crea otra variable.

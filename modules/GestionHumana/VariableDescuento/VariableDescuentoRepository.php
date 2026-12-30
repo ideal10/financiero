@@ -26,7 +26,7 @@ final readonly class VariableDescuentoRepository
      *
      * @param  string  $texto  parte del código, del nombre o del documento del tercero
      * @param  string  $estado  S, N o vacío para todas
-     * @return list<array{id: int, codigo: string, nombre: string, tercero: array{code: string, name: string}, cuenta: array{code: string, name: string}, estado: string}>
+     * @return list<array{id: int, codigo: string, nombre: string, clase: string, tercero: array{code: string, name: string}, cuenta: array{code: string, name: string}, estado: string}>
      */
     public function buscar(string $texto = '', string $estado = ''): array
     {
@@ -48,6 +48,7 @@ final readonly class VariableDescuentoRepository
 
             return [
                 'id' => (int) $fila->codigo, 'codigo' => (string) $fila->codigo, 'nombre' => trim((string) $fila->nombre),
+                'clase' => (ClaseDescuento::tryFrom((string) $fila->clase) ?? ClaseDescuento::SinDefinir)->nombre(),
                 'tercero' => ['code' => $documento, 'name' => $terceros['t'.$documento] ?? ''],
                 'cuenta' => ['code' => $cuenta, 'name' => $cuentas['c'.$cuenta] ?? ''],
                 'estado' => (string) $fila->estado,
@@ -73,6 +74,7 @@ final readonly class VariableDescuentoRepository
 
         return [
             'nombre' => $variable->nombre,
+            'clase' => $variable->clase->value,
             'tercero' => ['code' => $variable->beneficiario, 'name' => $this->terceros([$variable->beneficiario])['t'.$variable->beneficiario] ?? ''],
             'cuentas' => array_map(static fn (array $linea): array => ['fecha' => $linea['fecha'], 'cuenta' => ['code' => $linea['cuenta'], 'name' => $cuentas['c'.$linea['cuenta']] ?? ''], 'naturaleza' => $linea['naturaleza']], $variable->cuentas),
             'estado' => $variable->activa ? 'S' : 'N',

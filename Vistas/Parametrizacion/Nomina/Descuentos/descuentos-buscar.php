@@ -30,6 +30,7 @@ headerAdmin(['seccion' => true] + $data);
                 <tr class="text-center">
                     <th style="width: 1%">Código</th>
                     <th>Nombre</th>
+                    <th style="width: 1%">Clase</th>
                     <th>Tercero</th>
                     <th>Cuenta crédito</th>
                     <th style="width: 1%">Estado</th>
@@ -40,6 +41,7 @@ headerAdmin(['seccion' => true] + $data);
                 <tr v-for="fila in arrFilas" :key="fila.id" class="cursor-pointer" title="Doble clic para abrir" @dblclick="abrir(fila.id)">
                     <td class="text-center">{{ fila.codigo }}</td>
                     <td>{{ fila.nombre }}</td>
+                    <td class="text-center text-nowrap"><span v-if="fila.clase === 'Sin definir'" class="badge badge-warning">Sin definir</span><template v-else>{{ fila.clase }}</template></td>
                     <td>{{ fila.tercero.code }}<div class="celda-secundaria">{{ fila.tercero.name || 'No está en Terceros' }}</div></td>
                     <td>{{ fila.cuenta.code || 'Sin cuenta' }}<div v-if="fila.cuenta.code" class="celda-secundaria">{{ fila.cuenta.name || 'No está en el plan de cuentas' }}</div></td>
                     <td class="text-center"><span class="badge" :class="fila.estado === 'S' ? 'badge-success' : 'badge-danger'">{{ fila.estado === 'S' ? 'Activa' : 'Inactiva' }}</span></td>
@@ -50,7 +52,7 @@ headerAdmin(['seccion' => true] + $data);
                     </td>
                 </tr>
                 <tr v-if="arrFilas.length === 0">
-                    <td colspan="6" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay variables de descuentos con esos filtros.' }}</td>
+                    <td colspan="7" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay variables de descuentos con esos filtros.' }}</td>
                 </tr>
             </tbody>
         </table>

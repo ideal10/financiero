@@ -11,21 +11,22 @@
                 <div class="d-flex">
                     <div class="form-control">
                         <label class="form-label">Descargue la plantilla y llene los datos correspondientes</label>
-                        <button type="button" class="btn btn-primary" @click="mypop=window.open('<?=URL?>/gestion-humana/procesos/nomina/descuentos/plantilla','','');mypop.focus();">Descargar plantilla</button>
+                        <button type="button" class="btn btn-primary" @click="abrirPlantilla()">Descargar plantilla</button>
                     </div>
                 </div>
                 <div class="d-flex">
                     <div class="form-control">
                         <label class="form-label">Seleccione el archivo y cargue</label>
                         <div class="d-flex align-items-center">
-                            <input type="file" @change="getFile(this)" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+                            <input type="file" @change="getFile($event)" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
                             <button type="button" class="btn btn-primary w-25" @click="upload()">Cargar</button>
                         </div>
                     </div>
                 </div>
                 <ul class="p-0 m-0">
                     <li class="text-danger d-flex" v-for="(data,index) in arrErrores" :key="index">
-                        <p class="me-2">Fila {{data.fila}}, falta:</p>
+                        <p class="me-2" v-if="data.motivo">Fila {{data.fila}}: {{data.motivo}}</p>
+                        <p class="me-2" v-else>Fila {{data.fila}}, falta:</p>
                         <p class="me-2" v-if="data.contrato ==''">contrato laboral</p>
                         <p class="me-2" v-if="data.valor ==''">valor</p>
                         <p class="me-2" v-if="data.cuotas ==''">cuotas</p>
@@ -94,7 +95,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/descuentos/ver/'+data.id">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="verDescuento(data.id)">
                 <td class="text-center">{{data.id}}</td>
                 <td>{{data.descripcion}}</td>
                 <td>{{data.empleado}}</td>

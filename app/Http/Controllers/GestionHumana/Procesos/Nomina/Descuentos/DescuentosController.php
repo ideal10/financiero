@@ -2,8 +2,14 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Descuentos;
 
+use App\Database;
 use App\Http\Controllers\Controller;
 use DateTime;
+use Modules\GestionHumana\Descuento\InvalidDescuento;
+use Modules\GestionHumana\Descuento\LimiteLibranza;
+use Modules\GestionHumana\Norma\ConceptoNorma;
+use Modules\GestionHumana\Norma\NormaRepository;
+use Modules\GestionHumana\Novedad\NovedadNomina;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class DescuentosController extends Controller
@@ -35,6 +41,7 @@ class DescuentosController extends Controller
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "hum";
+            $data['vue'] = 1;
             $data['js'] = "/GestionHumana/Procesos/Nomina/descuentos.js";
             $this->view->getView($this, "descuentos-buscar", $data);
         } else {
@@ -57,6 +64,7 @@ class DescuentosController extends Controller
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
             $data['modulo'] = "hum";
+            $data['vue'] = 1;
             $data['js'] = "/GestionHumana/Procesos/Nomina/descuentos.js";
             $this->view->getView($this, "descuentos-crear", $data);
         } else {
@@ -82,6 +90,7 @@ class DescuentosController extends Controller
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "hum";
+            $data['vue'] = 1;
             $data['js'] = "/GestionHumana/Procesos/Nomina/descuentos.js";
             $this->view->getView($this, "descuentos-ver", $data);
         } else {
@@ -111,9 +120,29 @@ class DescuentosController extends Controller
                 "variables_ret" => $this->model->selectVariablesRetenciones(),
                 "variables_ssf" => $this->model->selectVariablesSsf(),
                 "contratos" => $this->model->selectContratos(),
+                "normas" => $this->normas(),
             ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
+    }
+
+    /**
+     * Cuánto cabe cada mes de las cuotas (docs/es/gestion-humana/descuentos.md).
+     *
+     * POST codigo (contrato), consecutivo, modo_pago, variable_retencion y data (cuotas en JSON).
+     */
+    public function cupo()
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+            $limite = new LimiteLibranza(Database::connection());
+            $arrCuotas = json_decode($_POST['data'] ?? '', true);
+            echo json_encode([
+                "status" => true,
+                "clase" => $limite->clase((string) ($_POST['modo_pago'] ?? ''), (string) ($_POST['variable_retencion'] ?? ''))->value,
+                "meses" => $limite->meses(intval($_POST['codigo'] ?? 0), is_array($arrCuotas) ? $arrCuotas : [], intval($_POST['consecutivo'] ?? 0)),
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        die();
     }
 
     public function save()
@@ -134,7 +163,17 @@ class DescuentosController extends Controller
                 $strModoPago = strClean($_POST['modo_pago']);
                 $strVariableRetencion = strClean($_POST['variable_retencion']);
 
+                try {
+                    $limite = new LimiteLibranza(Database::connection());
+                    $limite->exigir($intContrato, $limite->clase($strModoPago, $strVariableRetencion), $arrData, $intConsecutivo);
+                } catch (InvalidDescuento $error) {
+                    echo json_encode(["status" => false,"msg" => $error->getMessage()], JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
                 $opcion = "";
+                $request = 0;
+                $arrAntes = $intConsecutivo == 0 ? null : NovedadNomina::Descuento->foto(Database::connection(), $intConsecutivo);
                 if ($intConsecutivo == 0) {
                     if (checkPermiso("w")) {
                         $opcion = 1;
@@ -171,10 +210,10 @@ class DescuentosController extends Controller
                 if ($request !== "existe" && $request > 0) {
                     $this->model->insertDet($id, $arrData);
                     if ($opcion == 1) {
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "crear", $request, "Descuentos de nomina", "hum_funciones");
+                        insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "crear", $request, "Descuentos de nomina", "hum_funciones", $this->detalle($id));
                         $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                     } else {
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "editar", $intConsecutivo, "Descuentos de nomina", "hum_funciones");
+                        insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "editar", $intConsecutivo, "Descuentos de nomina", "hum_funciones", $this->detalle($id, $arrAntes));
                         $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                     }
                 } elseif ($request == "existe") {
@@ -203,6 +242,7 @@ class DescuentosController extends Controller
                 "variables_ret" => $this->model->selectVariablesRetenciones(),
                 "variables_ssf" => $this->model->selectVariablesSsf(),
                 "contratos" => $this->model->selectContratos(),
+                "normas" => $this->normas(),
                 "consecutivos" => getConsecutivos("humretenempleados", "id")];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -233,11 +273,20 @@ class DescuentosController extends Controller
             $idContrato = intval($_POST['contrato']);
             $idRetencion = strClean($_POST['retencion']);
             $estado = $_POST['estado'];
+            if ($estado === "S") {
+                try {
+                    (new LimiteLibranza(Database::connection()))->exigirReactivacion($id);
+                } catch (InvalidDescuento $error) {
+                    echo json_encode(["status" => false,"msg" => $error->getMessage()], JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+            }
+            $arrAntes = NovedadNomina::Descuento->foto(Database::connection(), $id);
             $request = $this->model->updateStatus($id, $idContrato, $idRetencion, $estado);
             if ($request != 1) {
                 $arrResponse = ["status" => false,"msg" => "Error"];
             } else {
-                insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "editar", $id, "Descuentos de nomina", "hum_funciones");
+                insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "editar", $id, "Descuentos de nomina", "hum_funciones", $this->detalle($id, $arrAntes));
                 $arrResponse = ["status" => true];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -255,6 +304,7 @@ class DescuentosController extends Controller
             $sheet = $excelObj->getSheet(0);
             $lastRow = $sheet->getHighestRow();
             $errores = [];
+            $limite = new LimiteLibranza(Database::connection());
             $objFecha = new DateTime();
 
             for ($i = 4; $i <= $lastRow ; $i++) {
@@ -268,8 +318,9 @@ class DescuentosController extends Controller
                 if ($intContrato == 0 || $intValorDeuda == 0.0 || $intCuotas == 0 || $strModoPago == "" || $strVariableRetencion == "" || $variablePago == "" || $strDescripcion == "") {
                     array_push($errores, [
                         "fila" => $i,
-                        "contrato" => $intContrato,
-                        "cuotas" => $intCuotas,
+                        "contrato" => $intContrato ?: "",
+                        "valor" => $intValorDeuda ?: "",
+                        "cuotas" => $intCuotas ?: "",
                         "modo_pago" => $strModoPago,
                         "retencion" => $strVariableRetencion,
                         "tipo_pago" => $variablePago,
@@ -278,7 +329,11 @@ class DescuentosController extends Controller
                 } else {
                     $arrCuotas = [];
                     $strFecha = $objFecha->format("Y-m-d");
-                    $strTercero = array_first(is_array($arrContratos) ? array_filter($arrContratos, fn ($e) => $intContrato == $e['codigo']) : [])['tercero'];
+                    $strTercero = array_first(is_array($arrContratos) ? array_filter($arrContratos, fn ($e) => $intContrato == $e['codigo']) : [])['tercero'] ?? '';
+                    if ($strTercero === '') {
+                        array_push($errores, ["fila" => $i,"motivo" => "el contrato {$intContrato} no existe o está terminado."]);
+                        continue;
+                    }
                     $intValorCuota = round($intValorDeuda / $intCuotas);
                     for ($j = 0; $j < $intCuotas ; $j++) {
                         $mes = clone $objFecha;
@@ -291,6 +346,12 @@ class DescuentosController extends Controller
                             "estado" => "S"
                         ]);
                     }
+                    try {
+                        $limite->exigir($intContrato, $limite->clase($strModoPago, $strVariableRetencion), $arrCuotas);
+                    } catch (InvalidDescuento $error) {
+                        array_push($errores, ["fila" => $i,"motivo" => $error->getMessage()]);
+                        continue;
+                    }
                     $request = $this->model->insertData(
                         $strDescripcion,
                         $strFecha,
@@ -302,6 +363,7 @@ class DescuentosController extends Controller
                         $strTercero
                     );
                     $this->model->insertDet($request, $arrCuotas);
+                    insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "crear", $request, "Descuentos de nomina", "hum_funciones", $this->detalle($request));
                 }
             }
             if (!empty($errores)) {
@@ -314,11 +376,14 @@ class DescuentosController extends Controller
         die();
     }
 
-    public function getPlantilla()
+    private function normas(): array
     {
-        if (!empty($_SESSION)) {
+        return (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::Descuentos);
+    }
 
-        }
-        die();
+    /** Lo que va en el detalle de la auditoría. */
+    private function detalle(int $intId, ?array $arrAntes = null): array
+    {
+        return json_decode(NovedadNomina::Descuento->auditar(Database::connection(), $intId, $arrAntes)->toJson(), true);
     }
 }

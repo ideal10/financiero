@@ -23,6 +23,16 @@ $errorDe = static fn (string $campo): string => '<span v-if="objErrores.'.$campo
                         <?= $errorDe('nombre') ?>
 
                     </div>
+                    <div class="form-control">
+                        <label class="form-label" for="clase">Clase<span class="text-danger">*</span></label>
+                        <select id="clase" v-model="objForm.clase" @change="limpiarError('clase')">
+                            <option value="" disabled>Escoja</option>
+                            <option v-for="(nombre, clase) in CLASES" :key="clase" :value="clase">{{ nombre }}</option>
+                        </select>
+                        <span class="celda-secundaria">Una libranza no puede dejar al empleado con menos de la mitad de su neto.</span>
+                        <?= $errorDe('clase') ?>
+
+                    </div>
                     <div class="form-control campo-ancho">
                         <selector-tercero etiqueta="Tercero al que se le paga" requerido :bloqueado="strFijo !== ''" :documento="objForm.tercero.code" :nombre="objForm.tercero.name" :url="urlTerceros" @elegir="elegirTercero"></selector-tercero>
                         <span v-if="strFijo" class="celda-secundaria">{{ strFijo }}</span>
@@ -32,6 +42,7 @@ $errorDe = static fn (string $campo): string => '<span v-if="objErrores.'.$campo
                 </div>
 <?php } else { ?>
                 <dl class="datos-rubro">
+                    <div><dt>Clase</dt><dd>{{ CLASES[objForm.clase] || 'Sin definir' }}</dd></div>
                     <div class="datos-rubro__completo"><dt>Tercero al que se le paga</dt><dd>{{ objForm.tercero.code }} - {{ objForm.tercero.name || 'No está en Terceros' }}</dd></div>
                 </dl>
 <?php } ?>
