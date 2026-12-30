@@ -27,9 +27,12 @@ final readonly class ContratoRecorder
 
     private ContratoRepository $contratos;
 
+    private CargoRepository $cargos;
+
     public function __construct(private Connection $db)
     {
         $this->contratos = new ContratoRepository($db);
+        $this->cargos = new CargoRepository($db);
     }
 
     /**
@@ -41,11 +44,11 @@ final readonly class ContratoRecorder
     public function crear(ContratoForm $form, string $anexo, AuditContext $auditoria): int
     {
         return $this->db->transaction(function () use ($form, $anexo, $auditoria): int {
-            $duracion = $this->duracion($form);
+            $duracion = DuracionContrato::delFormulario($form->vinculacion, $form->tipo, $form->ingreso, $form->terminacion);
             if (! $this->db->table('terceros')->where('cedulanit', $form->tercero)->where('estado', 'S')->lockForUpdate()->exists()) {
                 throw new InvalidContrato('La persona no existe en Terceros o está inactiva.', 'tercero');
             }
-            $abierto = $this->db->table('hum_contratos')->where('tercero', $form->tercero)->where('cargo_id', $form->cargo)->where('estado', '<>', 'TERMINADO')->value('id');
+            $abierto = $this->contratos->abierto($form->tercero, $form->cargo);
             if ($abierto !== null) {
                 throw new InvalidContrato("Esta persona ya tiene el contrato $abierto en ese cargo. Ábralo para corregirlo o renovarlo.", 'cargo');
             }
@@ -56,6 +59,7 @@ final readonly class ContratoRecorder
                 ...$this->condiciones($form, $duracion),
                 ...($form->documento ?? DocumentoTrabajo::vacio())->toRow(),
             ]);
+            $this->cargos->iniciar($id, $form->cargo, $form->ingreso);
             $this->guardarPresupuesto($id, $form->presupuesto);
             $this->guardarSeguridad($id, $form->seguridad);
             $this->guardarAnexo($id, $anexo);
@@ -66,7 +70,7 @@ final readonly class ContratoRecorder
     }
 
     /**
-     * La persona y el cargo no se cambian: con otro cargo, es otra novedad.
+     * La persona y el cargo no se cambian: el cargo, con NovedadContratoRecorder::cambiarCargo().
      *
      * @return bool false si no había cambios: no escribe nada
      *
@@ -83,13 +87,16 @@ final readonly class ContratoRecorder
             if ((string) $contrato->tercero !== $form->tercero || (int) $vigente['fila']->cargo_id !== $form->cargo) {
                 throw new InvalidContrato('La persona y el cargo de un contrato no se cambian aquí.');
             }
-            $duracion = $form->vinculacion === TipoVinculacion::PorDefinir ? null : $this->duracion($form, (int) $vigente['fila']->tipo);
+            $duracion = $form->vinculacion === TipoVinculacion::PorDefinir ? null : DuracionContrato::delFormulario($form->vinculacion, $form->tipo, $form->ingreso, $form->terminacion, (int) $vigente['fila']->tipo);
             $this->revisar($form, $id, $vigente['fila']);
 
             $antes = $this->contratos->foto($id);
             $condiciones = $this->condiciones($form, $duracion);
             $this->db->table($vigente['tabla'])->where('id', $vigente['id'])->update([...$condiciones, ...($form->documento?->toRow() ?? [])]);
             $this->db->table('hum_contratos')->where('id', $id)->update(['tipo_vinculacion' => $form->vinculacion->value, 'banco' => $form->banco, 'cuenta' => $form->cuenta]);
+            if ($vigente['tabla'] === 'hum_contratos') {
+                $this->cargos->moverIngreso($id, $form->ingreso);
+            }
             $this->guardarPresupuesto($id, $form->presupuesto);
             $this->guardarSeguridad($id, $form->seguridad);
             $this->guardarAnexo($id, $anexo);
@@ -118,22 +125,6 @@ final readonly class ContratoRecorder
         });
     }
 
-    /** Con el campo en el que está el error, para señalarlo. */
-    private function duracion(ContratoForm $form, ?int $guardado = null): DuracionContrato
-    {
-        if ($form->vinculacion === TipoVinculacion::PorDefinir) {
-            throw new InvalidContrato('Escoja el tipo de vinculación.', 'tipo_vinculacion');
-        }
-        if (count($form->vinculacion->contratos()) > 1 && ! in_array(TipoContrato::tryFrom($form->tipo), $form->vinculacion->contratos(), true)) {
-            throw new InvalidContrato('Escoja si el contrato es indefinido o fijo.', 'tipo');
-        }
-        try {
-            return DuracionContrato::leer($form->vinculacion, $form->tipo, $form->ingreso, $form->terminacion, $guardado);
-        } catch (InvalidContrato $error) {
-            throw new InvalidContrato($form->terminacion === '' ? 'Escriba la fecha de terminación.' : $error->getMessage(), 'fecha_terminacion');
-        }
-    }
-
     /**
      * @param  DuracionContrato|null  $duracion  null, por definir: el tipo y la terminación quedan como están
      * @return array<string, string|int>
@@ -141,7 +132,7 @@ final readonly class ContratoRecorder
     private function condiciones(ContratoForm $form, ?DuracionContrato $duracion): array
     {
         return ['periodo' => $form->periodo, 'fecha_inicial' => $form->ingreso.' 00:00:00', 'banco' => $form->banco, 'cuenta' => $form->cuenta]
-            + ($duracion === null ? [] : ['tipo' => $duracion->tipo->value, 'fecha_final' => $duracion->terminacion === null ? ContratoRepository::SIN_FECHA : $duracion->terminacion.' 00:00:00']);
+            + ($duracion === null ? [] : ['tipo' => $duracion->tipo->value, 'fecha_final' => $duracion->paraGuardar()]);
     }
 
     /**
@@ -157,9 +148,8 @@ final readonly class ContratoRecorder
             }
         };
         $exigir('cargo', 'El cargo no existe.', $guardado === null, fn (): bool => $this->db->table('planaccargos')->where('codcargo', $form->cargo)->exists());
-        $exigir('periodo', 'El periodo de pago no existe.', (int) ($guardado->periodo ?? 0) !== $form->periodo, fn (): bool => $this->db->table('humperiodos')->where('id_periodo', $form->periodo)->exists());
-        $exigir('cuenta', 'La cuenta bancaria no es de esta persona. Regístrela en Terceros.', [(string) ($guardado->banco ?? ''), (string) ($guardado->cuenta ?? '')] !== [$form->banco, $form->cuenta], fn (): bool => $this->db->table('teso_cuentas_terceros AS c')
-            ->join('terceros AS t', 't.id_tercero', '=', 'c.id_tercero')->where('t.cedulanit', $form->tercero)->where('c.codigo_banco', $form->banco)->where('c.numero_cuenta', $form->cuenta)->exists());
+        $exigir('periodo', 'El periodo de pago no existe.', (int) ($guardado->periodo ?? 0) !== $form->periodo, fn (): bool => $this->contratos->existePeriodo($form->periodo));
+        $exigir('cuenta', 'La cuenta bancaria no es de esta persona. Regístrela en Terceros.', [(string) ($guardado->banco ?? ''), (string) ($guardado->cuenta ?? '')] !== [$form->banco, $form->cuenta], fn (): bool => $this->contratos->esSuCuenta($form->tercero, $form->banco, $form->cuenta));
 
         $anterior = (array) $this->ultimo('hum_contratos_ptto', $contrato);
         $ubicaciones = [['unidad', $presupuesto['unidad_id'], $presupuesto['seccion_id'], $presupuesto['cc_id']]];

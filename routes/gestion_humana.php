@@ -2,9 +2,6 @@
 
 use App\Http\Controllers\GestionHumana\Procesos\Contratos\CertificadoLaboralController;
 use App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosLaborales\ContratosLaboralesController;
-use App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosMenuController;
-use App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosNovedades\ContratosNovedadesController;
-use App\Http\Controllers\GestionHumana\Procesos\Contratos\MotivosRetiro\MotivosRetiroController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Aprobar\AprobarController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Descuentos\DescuentosController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Incapacidades\IncapacidadesController;
@@ -25,9 +22,10 @@ use Illuminate\Support\Facades\Route;
 
 /* Procesos */
 
-//Contratos
-Route::any('gestion-humana/procesos/contratos/menu', [ContratosMenuController::class, 'menu']);
-
+//Contratos: una sola opción. Los enlaces de su menú y de las pantallas que se eliminaron llegan a Buscar.
+Route::redirect('gestion-humana/procesos/contratos/menu', 'gestion-humana/procesos/contratos/contratos-laborales/buscar');
+Route::redirect('gestion-humana/procesos/contratos/motivos-retiro/{pagina}/{id?}', 'gestion-humana/procesos/contratos/contratos-laborales/buscar');
+Route::redirect('gestion-humana/procesos/contratos/contratos-novedades/{pagina}/{id?}', 'gestion-humana/procesos/contratos/contratos-laborales/buscar');
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/crear', [ContratosLaboralesController::class, 'crear']);
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/ver/{id?}', [ContratosLaboralesController::class, 'ver']);
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/buscar', [ContratosLaboralesController::class, 'buscar']);
@@ -42,19 +40,21 @@ Route::post('gestion-humana/procesos/contratos/contratos-laborales/cargos', [Con
 Route::post('gestion-humana/procesos/contratos/contratos-laborales/cuentas', [ContratosLaboralesController::class, 'cuentas']);
 Route::post('gestion-humana/procesos/contratos/contratos-laborales/proyectos', [ContratosLaboralesController::class, 'proyectos']);
 Route::post('gestion-humana/procesos/contratos/contratos-laborales/fuentes', [ContratosLaboralesController::class, 'fuentes']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/cambiar-cargo', [ContratosLaboralesController::class, 'cambiarCargo']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/renovar', [ContratosLaboralesController::class, 'renovar']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/retirar', [ContratosLaboralesController::class, 'retirar']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/fecha-retiro', [ContratosLaboralesController::class, 'fechaRetiro']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/deshacer', [ContratosLaboralesController::class, 'deshacer']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/motivos', [ContratosLaboralesController::class, 'motivos']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/guardar-motivo', [ContratosLaboralesController::class, 'guardarMotivo']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/eliminar-motivo', [ContratosLaboralesController::class, 'eliminarMotivo']);
 Route::get('gestion-humana/procesos/contratos/contratos-laborales/pdf/{id}', [ContratosLaboralesController::class, 'pdf'])->whereNumber('id');
 
 Route::get('gestion-humana/procesos/contratos/certificado-laboral/datos/{contrato}', [CertificadoLaboralController::class, 'datos'])->whereNumber('contrato');
 Route::post('gestion-humana/procesos/contratos/certificado-laboral/expedir', [CertificadoLaboralController::class, 'expedir']);
 Route::get('gestion-humana/procesos/contratos/certificado-laboral/pdf/{numero}', [CertificadoLaboralController::class, 'pdf'])->whereNumber('numero');
 
-Route::any('gestion-humana/procesos/contratos/motivos-retiro/buscar', [MotivosRetiroController::class, 'buscar']);
-Route::any('gestion-humana/procesos/contratos/motivos-retiro/crear', [MotivosRetiroController::class, 'crear']);
-Route::any('gestion-humana/procesos/contratos/motivos-retiro/ver/{id?}', [MotivosRetiroController::class, 'ver']);
 
-Route::any('gestion-humana/procesos/contratos/contratos-novedades/buscar', [ContratosNovedadesController::class, 'buscar']);
-Route::any('gestion-humana/procesos/contratos/contratos-novedades/crear', [ContratosNovedadesController::class, 'crear']);
-Route::any('gestion-humana/procesos/contratos/contratos-novedades/ver/{id?}', [ContratosNovedadesController::class, 'ver']);
 
 /**Nómina */
 

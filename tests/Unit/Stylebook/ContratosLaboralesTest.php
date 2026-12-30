@@ -18,9 +18,9 @@ final class ContratosLaboralesTest extends TestCase
             $this->assertFileExists(self::RAIZ."assets/js/GestionHumana/Procesos/Contratos/ContratosLaborales/{$pantalla}.js");
         }
         $rutas = (string) file_get_contents(self::RAIZ.'routes/gestion_humana.php');
-        foreach (['busqueda', 'excel', 'vinculacion', 'opciones', 'datos', 'guardar', 'terceros', 'cargos', 'cuentas', 'proyectos', 'fuentes'] as $accion) {
+        foreach (['busqueda', 'excel', 'vinculacion', 'opciones', 'datos', 'guardar', 'terceros', 'cargos', 'cuentas', 'proyectos', 'fuentes', 'cambiar-cargo', 'renovar', 'retirar', 'fecha-retiro', 'deshacer', 'motivos', 'guardar-motivo', 'eliminar-motivo'] as $accion) {
             $this->assertStringContainsString("Route::post('gestion-humana/procesos/contratos/contratos-laborales/{$accion}'", $rutas);
-            $this->assertTrue(method_exists(ContratosLaboralesController::class, $accion));
+            $this->assertTrue(method_exists(ContratosLaboralesController::class, lcfirst(str_replace('-', '', ucwords($accion, '-')))));
         }
     }
 }

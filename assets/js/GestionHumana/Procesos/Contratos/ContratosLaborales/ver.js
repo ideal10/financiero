@@ -1,7 +1,7 @@
 /**
  * Gestión Humana > Procesos > Contratos laborales: Ver, y Editar para quien tiene permiso
  * (docs/es/gestion-humana/contratos.md). Con #certificado abre en esa pestaña: así llega el
- * botón Certificado de Buscar.
+ * botón Certificado de Buscar. Con #historial vuelve después de guardar una novedad.
  */
 import { alert, can, confirm, mountScreen, page, toast, useToolbar, useUnsavedChanges } from "../../../../stylebook/index.js";
 import { api, parteDe, requisitos, useContrato } from "./contrato.js";
@@ -11,6 +11,10 @@ import { PanelDocumento } from "./formulario/documento.js";
 import { PanelPago } from "./formulario/pago.js";
 import { PanelPresupuesto } from "./formulario/presupuesto.js";
 import { PanelSeguridad } from "./formulario/seguridad.js";
+import { VentanaCargo } from "./novedades/cargo.js";
+import { PanelHistorial } from "./novedades/historial.js";
+import { VentanaRenovar } from "./novedades/renovar.js";
+import { VentanaRetirar } from "./novedades/retirar.js";
 
 const { computed, onMounted, reactive, ref } = Vue;
 
@@ -21,7 +25,7 @@ const isEditable = can("save");
 const pestanaDe = (parte) => (["cargo", "pago"].includes(parte) ? "general" : parte);
 
 mountScreen({
-    components: { PanelCargo, PanelCertificado, PanelDocumento, PanelPago, PanelPresupuesto, PanelSeguridad },
+    components: { PanelCargo, PanelCertificado, PanelDocumento, PanelHistorial, PanelPago, PanelPresupuesto, PanelSeguridad, VentanaCargo, VentanaRenovar, VentanaRetirar },
     setup() {
         const contrato = useContrato();
         const cambios = reactive(useUnsavedChanges(() => ({ ...contrato.form, pdf: contrato.form.pdf?.name })));
@@ -31,7 +35,9 @@ mountScreen({
         const isRevisado = ref(false);
         const isGuardando = ref(false);
         const rechazado = ref({});
-        const pestana = ref(window.location.hash === "#certificado" ? "certificado" : "general");
+        const pestana = ref(["#certificado", "#historial"].includes(window.location.hash) ? window.location.hash.slice(1) : "general");
+        /** La ventana abierta: el nombre de su botón. */
+        const ventana = ref("");
         useToolbar(() => ({ pdf: Boolean(guardado.value?.imprimible) }));
 
         const faltan = computed(() => requisitos(contrato, false).filter(({ isReady }) => !isReady));
@@ -88,6 +94,28 @@ mountScreen({
             }
         }
 
+        async function abrirVentana(accion) {
+            if (!guardado.value) {
+                return;
+            }
+            if (cambios.isDirty) {
+                await alert({ title: "Hay cambios sin guardar", message: "Guárdelos primero, o recargue la página para descartarlos.", tone: "warning" });
+            } else if (accion === "renovar" && !guardado.value.form.tipo_vinculacion) {
+                pestana.value = "general";
+                await alert({ title: "Falta el tipo de vinculación", message: "Escójalo en General y guarde: de él depende cómo se renueva.", tone: "warning" });
+            } else {
+                ventana.value = accion;
+            }
+        }
+
+        /** Cambian los botones y lo que se puede editar: se abre de nuevo, en Historial. */
+        async function recargar(mensaje) {
+            ventana.value = "";
+            await alert({ title: mensaje, tone: "success" });
+            window.location.hash = "historial";
+            window.location.reload();
+        }
+
         async function irA(numero) {
             if (await cambios.canDiscard()) {
                 cambios.leaveTo(api.urlOf(`ver/${numero}`));
@@ -105,12 +133,14 @@ mountScreen({
 
         return {
             contrato, cambios, guardado, vecinos, error, errores, pestana, irA, id, titulo, isEditable,
-            hacer: (accion) => (accion === "save" ? guardar() : imprimir()),
+            ventana, recargar,
+            hacer: (accion) => ({ save: guardar, pdf: imprimir }[accion] ?? (() => abrirVentana(accion)))(),
             pestanas: computed(() => [
                 { key: "general", label: "General", icon: "user" },
                 { key: "presupuesto", label: "Presupuesto", icon: "money" },
                 { key: "seguridad", label: "Seguridad social", icon: "shield" },
                 ...(contrato.tieneContrato ? [{ key: "documento", label: "Documento", icon: "document" }] : []),
+                { key: "historial", label: "Historial", icon: "history" },
                 { key: "certificado", label: "Certificado laboral", icon: "badge" },
             ].map((tab) => ({ ...tab, error: conError.value.has(tab.key) }))),
             estado: computed(() => {
@@ -125,7 +155,7 @@ mountScreen({
                 ...(guardado.value.retiro ? [{ label: "Retiro", value: guardado.value.retiro, format: "date" }] : []),
             ] : [])),
             nota: computed(() => error.value || (isEditable
-                ? "Puede corregir todo, menos la persona y el cargo. Lo que cambie vale para las próximas nóminas."
+                ? "Puede corregir todo, menos la persona. El cargo se cambia con su botón. Lo que cambie vale para las próximas nóminas."
                 : terminado ? `Está terminado: solo se consulta.${contrato.form.tipo_vinculacion || !guardado.value ? "" : " El tipo de vinculación se completa desde Buscar."} Para volver a contratar a la persona, cree otro contrato.` : "Solo consulta: no tiene permiso para editar.")),
         };
     },
@@ -140,8 +170,14 @@ mountScreen({
                     <template #panel-presupuesto><panel-presupuesto :contrato="contrato" :errores="errores" :editable="isEditable" /></template>
                     <template #panel-seguridad><panel-seguridad :contrato="contrato" :errores="errores" :editable="isEditable" /></template>
                     <template #panel-documento><panel-documento :contrato="contrato" :errores="errores" :editable="isEditable" :anexo="guardado.anexo" /></template>
+                    <template #panel-historial><panel-historial :guardado="guardado" @guardada="recargar" /></template>
                     <template #panel-certificado><panel-certificado :numero="id" /></template>
                 </ui-tabs>
             </ui-form-page>
+            <template v-if="guardado && isEditable">
+                <ventana-cargo :model-value="ventana === 'cambiar-cargo'" :guardado="guardado" @update:model-value="ventana = ''" @guardada="recargar" />
+                <ventana-renovar :model-value="ventana === 'renovar'" :guardado="guardado" :opciones="contrato.opciones" @update:model-value="ventana = ''" @guardada="recargar" />
+                <ventana-retirar :model-value="ventana === 'retirar'" :guardado="guardado" @update:model-value="ventana = ''" @guardada="recargar" />
+            </template>
         </app-frame>`,
 });

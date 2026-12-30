@@ -770,7 +770,7 @@
 						"comando"=>"NPB",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"gestion-humana/procesos/contratos/menu",
+						"ruta"=>"gestion-humana/procesos/contratos/contratos-laborales/buscar",
 					],
 				],
 			],

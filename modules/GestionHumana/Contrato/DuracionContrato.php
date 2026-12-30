@@ -53,6 +53,32 @@ final readonly class DuracionContrato
         return new self($contrato, $fecha);
     }
 
+    /**
+     * Como leer(), con el campo en el que está el error para señalarlo en el formulario.
+     *
+     * @throws InvalidContrato
+     */
+    public static function delFormulario(TipoVinculacion $vinculacion, int $tipo, string $ingreso, string $terminacion, ?int $guardado = null): self
+    {
+        if ($vinculacion === TipoVinculacion::PorDefinir) {
+            throw new InvalidContrato('Escoja el tipo de vinculación.', 'tipo_vinculacion');
+        }
+        if (count($vinculacion->contratos()) > 1 && ! in_array(TipoContrato::tryFrom($tipo), $vinculacion->contratos(), true)) {
+            throw new InvalidContrato('Escoja si el contrato es indefinido o fijo.', 'tipo');
+        }
+        try {
+            return self::leer($vinculacion, $tipo, $ingreso, $terminacion, $guardado);
+        } catch (InvalidContrato $error) {
+            throw new InvalidContrato($terminacion === '' ? 'Escriba la fecha de terminación.' : $error->getMessage(), 'fecha_terminacion');
+        }
+    }
+
+    /** Como se guarda la terminación en hum_contratos y hum_contratos_renovacion. */
+    public function paraGuardar(): string
+    {
+        return $this->terminacion === null ? ContratoRepository::SIN_FECHA : $this->terminacion.' 00:00:00';
+    }
+
     private static function fecha(string $ingreso, string $terminacion): ?string
     {
         if ($terminacion === '' || str_starts_with($terminacion, '0000')) {

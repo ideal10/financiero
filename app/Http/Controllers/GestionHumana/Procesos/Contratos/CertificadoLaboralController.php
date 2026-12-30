@@ -4,6 +4,7 @@ namespace App\Http\Controllers\GestionHumana\Procesos\Contratos;
 
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosLaborales\ContratosLaboralesController;
 use App\Pdf\DocumentSigners;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +24,7 @@ use Modules\GestionHumana\Norma\NormaRepository;
  */
 class CertificadoLaboralController extends Controller
 {
-    private const string OPCION = 'gestion-humana/procesos/contratos/menu';
+    private const string OPCION = ContratosLaboralesController::OPCION;
 
     public function __construct()
     {
@@ -31,7 +32,7 @@ class CertificadoLaboralController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:gestion-humana/procesos/contratos/menu');
+        $this->middleware('menu:'.self::OPCION);
         if (!isset($_SESSION['login'])) {
             header('location: '.URL);
             die();

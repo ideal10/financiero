@@ -102,7 +102,7 @@ anterior, en enero y febrero.
 
 ## Retiro
 
-Con la **fecha de retiro** de [Novedades de contratos](contratos.md#retirar), la persona sigue saliendo
+Con la **fecha de retiro** de [Contratos laborales](contratos.md#retirar), la persona sigue saliendo
 en Preliquidación hasta doce meses después, con esa fecha debajo de su nombre. "Seleccionar
 todos" no la incluye: se escoge a mano. Desde el mes del retiro cada variable propone la parte
 de sus días, con meses de 30:

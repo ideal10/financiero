@@ -57,7 +57,7 @@ final readonly class CertificadoRepository
         $retiro = null;
         if ($fila->estado === 'TERMINADO') {
             $retiro = (new RetiroRepository($this->db))->fecha($contrato)
-                ?? throw new InvalidCertificado('El contrato está terminado y no tiene fecha de retiro. Escríbala en Contratos > Novedades de contratos, en Ver.');
+                ?? throw new InvalidCertificado('El contrato está terminado y no tiene fecha de retiro. Escríbala en la pestaña Historial.');
             // Se puede registrar el retiro antes de que la persona se vaya.
             $retiro = $retiro > $hoy ? null : $retiro;
         }

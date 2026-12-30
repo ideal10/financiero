@@ -77,22 +77,6 @@ final class ContratoRepositoryTest extends TestCase
         $this->assertSame(2, $guardado(4)['tipo']);
     }
 
-    public function test_la_renovacion_sigue_la_vinculacion_del_contrato(): void
-    {
-        $this->assertNull($this->contratos->renovacion(1, 1, '2026-01-01', ''));
-
-        $this->contratos->guardarVinculacion(1, 'trabajador_oficial', ['tipo' => 1, 'terminacion' => '']);
-        $this->assertSame('2026-12-31', $this->contratos->renovacion(1, 2, '2026-01-01', '2026-12-31')?->terminacion);
-        $this->assertSame('trabajador_oficial', $this->contratos->vinculaciones()[1]);
-
-        $this->contratos->guardarVinculacion(1, 'empleado_publico');
-        $this->assertSame('No aplica', $this->contratos->contrato(1)->nombre());
-
-        $this->contratos->guardarVinculacion(1, 'trabajador_oficial', ['tipo' => 1, 'terminacion' => '']);
-        $this->expectException(InvalidContrato::class);
-        $this->contratos->renovacion(1, 2, '2026-01-01', '2028-06-30');
-    }
-
     public function test_la_auditoria_dice_que_se_guardo_y_que_cambio(): void
     {
         $nuevo = json_decode($this->contratos->auditar(1)->toJson(), true);

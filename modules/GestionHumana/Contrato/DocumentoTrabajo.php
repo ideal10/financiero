@@ -6,7 +6,7 @@ namespace Modules\GestionHumana\Contrato;
 
 /**
  * Lo que se pacta en un contrato de trabajo: horario, obligaciones y cláusulas. Se guarda en
- * `jornada` y `contrato`, con el JSON de siempre, que también lee Novedades de contratos.
+ * `jornada` y `contrato`, con el JSON de siempre, que también lee cada renovación.
  */
 final readonly class DocumentoTrabajo
 {

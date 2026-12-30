@@ -58,6 +58,7 @@ final class RoutingTest extends TestCase
         'cont-librosoficiales' => 'contabilidad/reportes/libros-oficiales/menu',
         'cont-nivelcuentas' => 'contabilidad/herramientas/nivel-cuentas',
         'cont-parametrosexogena' => 'informes/contabilidad/informacion-exogena',
+        'gestion-humana/procesos/contratos/menu' => 'gestion-humana/procesos/contratos/contratos-laborales/buscar',
         'parametrizacion/presupuesto/parametros/menu' => 'parametrizacion/presupuesto/parametros/rubro',
         'planeacion/procesos/certificado-proyecto/buscar' => 'planeacion/procesos/certificado-proyecto/crear',
         'planeacion/procesos/solicitud-proyecto/buscar' => 'planeacion/procesos/solicitud-proyecto/crear',
@@ -122,6 +123,15 @@ final class RoutingTest extends TestCase
         'ccp-adicion.php' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
         'ccp-reduccion-vue' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
         'ccp-traslados-vue' => 'presupuesto/procesos/modificacion-programacion-presupuestal/crear',
+    ];
+
+    /**
+     * Controladores borrados con sus pantallas: todas sus URL llegan a la que las reemplazó.
+     */
+    private const array REPLACED = [
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Contratos\\ContratosMenuController' => 'gestion-humana/procesos/contratos/contratos-laborales/buscar',
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Contratos\\ContratosNovedades\\ContratosNovedadesController' => 'gestion-humana/procesos/contratos/contratos-laborales/buscar',
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Contratos\\MotivosRetiro\\MotivosRetiroController' => 'gestion-humana/procesos/contratos/contratos-laborales/buscar',
     ];
 
     /**
@@ -345,6 +355,7 @@ final class RoutingTest extends TestCase
         return match (true) {
             // Una página legacy borrada redirige a su pantalla reescrita (ver MOVED).
             $now['outcome'] === 'redirect' && (self::MOVED[$url] ?? null) === $now['redirect'] => 'legacy page redirects to its rewritten screen',
+            $now['outcome'] === 'redirect' && $before['outcome'] === 'controller' && (self::REPLACED[$before['class']] ?? null) === $now['redirect'] => 'deleted screens redirect to the one that replaced them',
             // Una pantalla reescrita en un controlador nuevo (ver REWRITTEN); si antes
             // no resolvía opción de menú, ahora nombra la del controlador.
             $rewritten => 'screen rewritten in a new controller',

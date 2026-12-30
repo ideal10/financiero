@@ -9,11 +9,13 @@ use Illuminate\Database\Connection;
 use Modules\GestionHumana\NivelSalarial\NivelSalarialRepository;
 use Modules\GestionHumana\ParametrosNomina\ParametrosNomina;
 use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
+use Tests\Unit\RunsMigration;
 use Tests\Unit\ThrowawayDatabase;
 
 /** Las tablas de un contrato laboral como en producción, con lo que se puede escoger. Sin contratos. */
 trait TablasContrato
 {
+    use RunsMigration;
     use ThrowawayDatabase;
 
     private function contratoDatabase(): Connection
@@ -26,6 +28,10 @@ trait TablasContrato
                 tipo_vinculacion VARCHAR(20) NOT NULL DEFAULT '') ENGINE=InnoDB",
             "CREATE TABLE hum_contratos_renovacion (id INT AUTO_INCREMENT PRIMARY KEY, novedad_id INT NOT NULL, tercero VARCHAR(50) NOT NULL, $condiciones) ENGINE=InnoDB",
             'CREATE TABLE hum_contratos_novedades (id INT AUTO_INCREMENT PRIMARY KEY, contrato_id INT NOT NULL, tipo INT NOT NULL, motivo_id INT NOT NULL DEFAULT 0, fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, fecha_retiro DATE NULL) ENGINE=InnoDB',
+            'CREATE TABLE hum_contratos_motivos (id INT AUTO_INCREMENT PRIMARY KEY, motivo VARCHAR(100) NOT NULL) ENGINE=InnoDB COLLATE=utf8mb4_unicode_ci',
+            "INSERT INTO hum_contratos_motivos VALUES (1, 'RENUNCIA'), (2, 'PENSION')",
+            'CREATE TABLE hum_novedadespagos_cab (id DOUBLE AUTO_INCREMENT PRIMARY KEY, mes VARCHAR(2), vigencia VARCHAR(4), estado VARCHAR(1), fecha_nueva DATE) ENGINE=InnoDB',
+            'CREATE TABLE hum_novedadespagos (id DOUBLE AUTO_INCREMENT PRIMARY KEY, codigo DOUBLE, idfun DOUBLE) ENGINE=InnoDB',
             'CREATE TABLE hum_contratos_ptto (id INT AUTO_INCREMENT PRIMARY KEY, contrato_id INT NOT NULL, vinculacion VARCHAR(1) NOT NULL, ptto_salario VARCHAR(1) NOT NULL, ptto_pago VARCHAR(1) NOT NULL, unidad_id VARCHAR(10) NOT NULL, seccion_id VARCHAR(10) NOT NULL,
                 cc_id VARCHAR(10) NOT NULL, fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, ptto_para VARCHAR(1) NOT NULL, fuente VARCHAR(30) NOT NULL, id_bpin VARCHAR(25) NOT NULL, indicador VARCHAR(10) NOT NULL, meta VARCHAR(200) NOT NULL) ENGINE=InnoDB',
             "CREATE TABLE hum_contratos_ptto_pagos (id INT AUTO_INCREMENT PRIMARY KEY, contrato_id INT NOT NULL, fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, unidad VARCHAR(10) NOT NULL, seccion VARCHAR(10) NOT NULL, centro VARCHAR(10) NOT NULL,
@@ -83,6 +89,7 @@ trait TablasContrato
         ] as $sql) {
             $con->query($sql);
         }
+        $this->migrate($con, '2026_12_30_000175_create_hum_contratos_cargos');
 
         return $this->throwawayConnection();
     }

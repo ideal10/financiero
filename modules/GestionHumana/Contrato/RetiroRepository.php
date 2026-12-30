@@ -10,15 +10,18 @@ use DateTimeImmutable;
 use Illuminate\Database\Connection;
 
 /**
- * La fecha de retiro de un contrato, que se escribe en Novedades de contratos. Con ella se
- * liquidan las prestaciones de quien se va (Modules\GestionHumana\Prestacion).
+ * La fecha de retiro de un contrato, que se escribe al retirar o en Historial
+ * (NovedadContratoRecorder). Con ella se liquidan las prestaciones de quien se va
+ * (Modules\GestionHumana\Prestacion).
  */
 final readonly class RetiroRepository
 {
-    private const string TABLA = 'hum_contratos_novedades';
+    public const string TABLA = 'hum_contratos_novedades';
 
-    /** `hum_contratos_novedades.tipo` de un retiro; el 1 es una renovación. */
-    private const int RETIRO = 2;
+    /** `hum_contratos_novedades.tipo`. */
+    public const int RENOVACION = 1;
+
+    public const int RETIRO = 2;
 
     /** Cuántos meses después del retiro se le puede pagar en Preliquidación. */
     private const int MESES = 12;
@@ -44,11 +47,11 @@ final readonly class RetiroRepository
     {
         $retiro = DateTimeImmutable::createFromFormat('!Y-m-d', $fecha);
         if ($retiro === false || $retiro->format('Y-m-d') !== $fecha) {
-            throw new InvalidContrato('Escriba la fecha de retiro: el último día que trabajó.');
+            throw new InvalidContrato('Escriba la fecha de retiro: el último día que trabajó.', 'fecha');
         }
         $ingreso = $this->db->table('hum_contratos')->where('id', $contrato)->value('fecha_inicial') ?? throw new InvalidContrato('El contrato no existe.');
         if ($fecha < substr((string) $ingreso, 0, 10)) {
-            throw new InvalidContrato('La fecha de retiro no puede ser anterior a la de ingreso, '.(new DateTimeImmutable((string) $ingreso))->format('d/m/Y').'.');
+            throw new InvalidContrato('La fecha de retiro no puede ser anterior a la de ingreso, '.(new DateTimeImmutable((string) $ingreso))->format('d/m/Y').'.', 'fecha');
         }
 
         return $fecha;

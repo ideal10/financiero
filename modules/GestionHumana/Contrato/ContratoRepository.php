@@ -84,26 +84,24 @@ final class ContratoRepository
         return $this->actualizada() ? $this->db->table('hum_contratos')->pluck('tipo_vinculacion', 'id')->all() : [];
     }
 
-    /** El tipo de contrato para mostrar, según la vinculación guardada. */
-    public function contrato(int $id): TipoContrato
+    /** El contrato sin terminar que tiene esa persona en ese cargo, o null. */
+    public function abierto(string $tercero, int $cargo, int $excepto = 0): ?int
     {
-        $fila = $this->db->table('hum_contratos')->where('id', $id)->first(['tipo', 'tipo_vinculacion']);
+        $id = $this->db->table('hum_contratos')->where('tercero', $tercero)->where('cargo_id', $cargo)->where('estado', '<>', 'TERMINADO')->where('id', '<>', $excepto)->value('id');
 
-        return $fila === null ? TipoContrato::NoAplica : (TipoVinculacion::tryFrom($fila->tipo_vinculacion) ?? TipoVinculacion::PorDefinir)->contrato((int) $fila->tipo);
+        return $id === null ? null : (int) $id;
     }
 
-    /**
-     * El tipo de contrato y la terminación de una renovación, con la vinculación del contrato que
-     * se renueva. Si está por definir devuelve null: se guarda lo que se escogió.
-     *
-     * @throws InvalidContrato
-     */
-    public function renovacion(int $id, int $tipo, string $ingreso, string $terminacion): ?DuracionContrato
+    public function existePeriodo(int $periodo): bool
     {
-        $fila = $this->db->table('hum_contratos')->where('id', $id)->first(['tipo', 'tipo_vinculacion']) ?? throw new InvalidContrato('El contrato no existe.');
-        $vinculacion = TipoVinculacion::leer((string) $fila->tipo_vinculacion);
+        return $this->db->table('humperiodos')->where('id_periodo', $periodo)->exists();
+    }
 
-        return $vinculacion === TipoVinculacion::PorDefinir ? null : DuracionContrato::leer($vinculacion, $tipo, $ingreso, $terminacion, (int) $fila->tipo);
+    /** Si la cuenta es una de las que la persona tiene en Terceros. */
+    public function esSuCuenta(string $tercero, string $banco, string $cuenta): bool
+    {
+        return $this->db->table('teso_cuentas_terceros AS c')->join('terceros AS t', 't.id_tercero', '=', 'c.id_tercero')
+            ->where('t.cedulanit', $tercero)->where('c.codigo_banco', $banco)->where('c.numero_cuenta', $cuenta)->exists();
     }
 
     /**
@@ -179,8 +177,9 @@ final class ContratoRepository
      * El detalle de la auditoría: todo si es nuevo, o solo lo que cambió.
      *
      * @param  array{campos: array<string, string>, lineas: list<list<string>>}|null  $antes  de foto(); null si se acaba de crear
+     * @param  array<string, string>  $novedad  lo que se registró, si el cambio viene de una novedad
      */
-    public function auditar(int $id, ?array $antes = null): AuditDetail
+    public function auditar(int $id, ?array $antes = null, array $novedad = []): AuditDetail
     {
         $ahora = $this->foto($id);
         $columnas = array_values(self::FORMA_PAGO);
@@ -188,7 +187,7 @@ final class ContratoRepository
             return new AuditDetail($ahora['campos'], $columnas, $ahora['lineas']);
         }
 
-        return AuditDetail::changes(['Tercero' => $antes['campos']['Tercero']], $antes['campos'], $ahora['campos'], $columnas, $antes['lineas'], $ahora['lineas']);
+        return AuditDetail::changes(['Tercero' => $antes['campos']['Tercero']] + $novedad, $antes['campos'], $ahora['campos'], $columnas, $antes['lineas'], $ahora['lineas']);
     }
 
     /** Y-m-d, o null si no hay: SIN_FECHA o nada. */

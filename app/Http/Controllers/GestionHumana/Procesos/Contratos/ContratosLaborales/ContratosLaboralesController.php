@@ -14,6 +14,7 @@ use DateTimeZone;
 use Modules\Contabilidad\TerceroSearch;
 use Modules\GestionHumana\Contrato\ArchivoContrato;
 use Modules\GestionHumana\Contrato\AvisoContrato;
+use Modules\GestionHumana\Contrato\CargoRepository;
 use Modules\GestionHumana\Contrato\CatalogoContrato;
 use Modules\GestionHumana\Contrato\ContratoEncontrado;
 use Modules\GestionHumana\Contrato\ContratoFinder;
@@ -25,7 +26,11 @@ use Modules\GestionHumana\Contrato\ContratoRepository;
 use Modules\GestionHumana\Contrato\ContratoSearch;
 use Modules\GestionHumana\Contrato\ContratosSpreadsheet;
 use Modules\GestionHumana\Contrato\DocumentoTrabajo;
+use Modules\GestionHumana\Contrato\HistorialContrato;
 use Modules\GestionHumana\Contrato\InvalidContrato;
+use Modules\GestionHumana\Contrato\MotivoCargo;
+use Modules\GestionHumana\Contrato\MotivoRetiroRepository;
+use Modules\GestionHumana\Contrato\NovedadContratoRecorder;
 use Modules\GestionHumana\Contrato\TipoContrato;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
 use Modules\GestionHumana\Norma\ConceptoNorma;
@@ -35,8 +40,8 @@ use Throwable;
 
 class ContratosLaboralesController extends Controller
 {
-    /** La opción del menú que lleva los permisos de todas. */
-    private const string OPCION = 'gestion-humana/procesos/contratos/menu';
+    /** La opción del menú, con sus permisos. */
+    public const string OPCION = 'gestion-humana/procesos/contratos/contratos-laborales/buscar';
 
     private const string MODULO = URL.'/principal/modulo/gestion-humana';
 
@@ -46,7 +51,7 @@ class ContratosLaboralesController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:gestion-humana/procesos/contratos/menu');
+        $this->middleware('menu:'.self::OPCION);
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
@@ -58,8 +63,7 @@ class ContratosLaboralesController extends Controller
         $this->pagina('r', 'buscar', 'Buscar contratos laborales', $this->barra()
             ->link('new', 'contratos-laborales/crear', checkPermiso("w", self::OPCION))
             ->action('excel')
-            ->windows(self::MODULO)
-            ->link('back', 'menu'), [
+            ->windows(self::MODULO), [
                 'editable' => checkPermiso("u", self::OPCION),
                 'estados' => ContratoEncontrado::ESTADOS,
                 'avisos' => AvisoContrato::nombres(),
@@ -127,10 +131,19 @@ class ContratosLaboralesController extends Controller
         $this->pagina('r', 'ver', $titulo, $this->barra()
             ->link('new', 'contratos-laborales/crear', checkPermiso("w", self::OPCION))
             ->action('save', $editable)
+            ->custom('cambiar-cargo', 'Cambiar de cargo', 'briefcase', $editable)
+            ->custom('renovar', 'Renovar', 'refresh', $editable)
+            ->custom('retirar', 'Retirar', 'ban', $editable)
             ->action('pdf')
             ->link('search', 'contratos-laborales/buscar')
             ->windows(self::MODULO)
-            ->link('back', 'contratos-laborales/buscar?documento='.(int) $id), ['id' => (int) $id, 'titulo' => $titulo, 'terminado' => $terminado]);
+            ->link('back', 'contratos-laborales/buscar?documento='.(int) $id), [
+                'id' => (int) $id,
+                'titulo' => $titulo,
+                'terminado' => $terminado,
+                'motivosCargo' => MotivoCargo::opciones(),
+                'permisos' => ['crear' => (bool) checkPermiso("w", self::OPCION), 'editar' => (bool) checkPermiso("u", self::OPCION), 'eliminar' => (bool) checkPermiso("d", self::OPCION)],
+            ]);
     }
 
     /** POST: lo que se puede escoger y lo que se propone en un contrato nuevo. */
@@ -153,6 +166,7 @@ class ContratosLaboralesController extends Controller
         if ($contrato === null) {
             $this->responder(["status" => false,"msg" => "El contrato no existe."]);
         }
+        $contrato["historial"] = (new HistorialContrato(Database::connection()))->leer($contrato["id"]);
         $contrato["anexo"] = (new ArchivoContrato(Storage::uploads()))->url($contrato["anexo"]);
         $this->responder(["status" => true,"contrato" => $contrato,"vecinos" => $contratos->vecinos($contrato["id"])]);
     }
@@ -253,6 +267,96 @@ class ContratosLaboralesController extends Controller
         $this->responder(["status" => true,"msg" => "Contrato $intId: ".$tipo->nombre().".","fila" => $busqueda['contratos'][0]->fila(),"avisos" => $busqueda['avisos']]);
     }
 
+    /** POST id y datos (JSON: motivo, cargo, desde, acto y acto_fecha). */
+    public function cambiarCargo(): never
+    {
+        $this->novedad(fn (NovedadContratoRecorder $novedades) => $novedades->cambiarCargo($this->entero('id'), $this->datosNovedad(), $this->auditoria()), 'Cambio de cargo guardado.');
+    }
+
+    /** POST id y datos (JSON: tipo, fecha_ingreso, fecha_terminacion, periodo, banco y cuenta). */
+    public function renovar(): never
+    {
+        $this->novedad(fn (NovedadContratoRecorder $novedades) => $novedades->renovar($this->entero('id'), $this->datosNovedad(), $this->auditoria()), 'Contrato renovado.');
+    }
+
+    /** POST id y datos (JSON: motivo y fecha). */
+    public function retirar(): never
+    {
+        $this->novedad(fn (NovedadContratoRecorder $novedades) => $novedades->retirar($this->entero('id'), $this->datosNovedad(), $this->auditoria()), 'Retiro guardado.');
+    }
+
+    /** POST id y datos (JSON: novedad y fecha): la fecha de un retiro ya guardado. */
+    public function fechaRetiro(): never
+    {
+        $datos = $this->datosNovedad();
+        $this->novedad(fn (NovedadContratoRecorder $novedades) => $novedades->corregirRetiro($this->entero('id'), (int) ($datos['novedad'] ?? 0), (string) ($datos['fecha'] ?? ''), $this->auditoria()), 'Fecha de retiro guardada.');
+    }
+
+    /** POST id: quita la última novedad. */
+    public function deshacer(): never
+    {
+        $this->novedad(fn (NovedadContratoRecorder $novedades) => $novedades->deshacer($this->entero('id'), $this->auditoria()), 'Se deshizo la última novedad.');
+    }
+
+    /** POST: los motivos de retiro. */
+    public function motivos(): never
+    {
+        $this->exigirPermiso("r");
+        $this->responder(["status" => true,"motivos" => (new MotivoRetiroRepository(Database::connection()))->todos()]);
+    }
+
+    /** POST id (0, uno nuevo) y motivo. */
+    public function guardarMotivo(): never
+    {
+        $id = $this->entero('id');
+        $this->exigirPermiso($id === 0 ? "w" : "u");
+        $this->intentar(function () use ($id): array {
+            return ["id" => (new MotivoRetiroRepository(Database::connection()))->guardar($id, $this->texto('motivo'), $this->auditoria()),"msg" => "Motivo guardado."];
+        });
+    }
+
+    /** POST id: solo uno que no esté en ningún retiro. */
+    public function eliminarMotivo(): never
+    {
+        $this->exigirPermiso("d");
+        $this->intentar(function (): array {
+            (new MotivoRetiroRepository(Database::connection()))->eliminar($this->entero('id'), $this->auditoria());
+
+            return ["msg" => "Motivo eliminado."];
+        });
+    }
+
+    /** @param  callable(NovedadContratoRecorder): mixed  $accion */
+    private function novedad(callable $accion, string $mensaje): never
+    {
+        $this->exigirPermiso("u");
+        $this->intentar(function () use ($accion, $mensaje): array {
+            $accion(new NovedadContratoRecorder(Database::connection(), $this->ahora()->format('Y-m-d')));
+
+            return ["msg" => $mensaje];
+        });
+    }
+
+    /** @param  callable(): array<string, mixed>  $accion  lo que se responde si sale bien */
+    private function intentar(callable $accion): never
+    {
+        try {
+            $respuesta = ["status" => true] + $accion();
+        } catch (InvalidContrato $e) {
+            $respuesta = ["status" => false,"msg" => $e->getMessage(),"campo" => $e->campo];
+        } catch (Throwable $e) {
+            error_log('Contratos laborales: '.$e->getMessage().' en '.$e->getFile().':'.$e->getLine());
+            $respuesta = ["status" => false,"msg" => "Ha ocurrido un error y no se guardó nada. Inténtelo de nuevo."];
+        }
+        $this->responder($respuesta);
+    }
+
+    /** @return array<string, mixed> */
+    private function datosNovedad(): array
+    {
+        return (array) json_decode($this->texto('datos'), true);
+    }
+
     private function exigirPermiso(string $permiso): void
     {
         $this->exigirActualizacion();
@@ -272,10 +376,10 @@ class ContratosLaboralesController extends Controller
         return new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
     }
 
-    /** Sin la columna nueva no se puede leer ni guardar un contrato: se dice qué hacer en vez de fallar. */
+    /** Sin las columnas y la tabla nuevas no se puede leer ni guardar un contrato: se dice qué hacer en vez de fallar. */
     private function exigirActualizacion(): void
     {
-        if (!(new ContratoRepository(Database::connection()))->actualizada()) {
+        if (!(new ContratoRepository(Database::connection()))->actualizada() || !(new CargoRepository(Database::connection()))->actualizada()) {
             die(json_encode(["status" => false,"actualizar" => true,"msg" => "Hay una actualización pendiente. Cierre la sesión y vuelva a entrar para terminarla."], JSON_UNESCAPED_UNICODE));
         }
     }

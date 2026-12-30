@@ -1,7 +1,9 @@
 # Contratos laborales
 
-Gestión Humana > Procesos > Contratos > Contratos laborales, en el
-[stylebook](../stylebook.md).
+Gestión Humana > Procesos > Contratos laborales, en el [stylebook](../stylebook.md).
+
+Es la única opción de contratos. Reemplaza el menú Contratos y sus otras dos opciones, Novedades de
+contratos y Motivos de retiro; sus enlaces llevan a Buscar y cada rol conserva los permisos que tenía.
 
 ## Buscar
 
@@ -53,8 +55,8 @@ mismo cargo; si el anterior está terminado, sí se le puede crear otro.
 
 ## Ver y editar
 
-Las mismas partes, en pestañas, más el certificado. Se corrige todo, menos la **persona** y el
-**cargo**. Un contrato terminado solo se consulta, igual que para quien no tiene permiso de editar.
+Las mismas partes, en pestañas, más el certificado. Se corrige todo, menos la **persona**; el
+**cargo** se cambia con [su botón](#cambiar-de-cargo). Un contrato terminado solo se consulta, igual que para quien no tiene permiso de editar.
 
 - En uno renovado, el tipo, las fechas, el periodo, la cuenta y el documento son los de su última
   renovación; allí se guardan. La cuenta se escribe también en el contrato.
@@ -119,8 +121,8 @@ cargo no basta. En Buscar:
 - Si la vinculación no tiene contrato de trabajo, el tipo que estaba guardado no se borra: se
   muestra "No aplica" y el filtro Contrato de trabajo no lo cuenta. La excepción es el aprendizaje,
   que sí se quita: al aprobar la nómina define la cuenta del sueldo.
-- Renovar un contrato (Novedades de contratos) conserva la vinculación y sigue la misma tabla.
-  Un contrato por definir se renueva como antes.
+- Renovar un contrato conserva la vinculación y sigue la misma tabla. Uno por definir se clasifica
+  primero.
 - Por ahora no cambia ningún cálculo de la nómina.
 - Si la base no tiene todavía la columna (se agrega al abrir la página de ingreso), Crear,
   Buscar y Ver piden cerrar la sesión y volver a entrar. No se guarda nada a medias.
@@ -130,19 +132,52 @@ cargo no basta. En Buscar:
 La pestaña **Certificado laboral** de Ver, y el botón **Certificado** de Buscar, expiden el
 [certificado laboral](certificado-laboral.md).
 
+## Cambiar de cargo
+
+Botón de Ver, para un **ascenso**, un **traslado**, un **encargo** o el **fin del encargo**. Pide el
+cargo nuevo, desde cuándo rige y el número y la fecha del acto administrativo. El contrato sigue
+siendo el mismo, con su fecha de ingreso: la persona no pierde el tiempo que lleva.
+
+- La fecha no puede ser futura, ni anterior o igual a la del cargo que tiene.
+- Mientras hay un encargo, la ventana propone terminarlo. La persona vuelve al cargo que tenía, y el
+  acto es opcional.
+- No se puede pasar a un cargo que ya tiene en otro contrato vigente.
+- La nómina lee el cargo actual, como siempre: las que se hagan después usan el salario del cargo
+  nuevo para **todo el mes**. No reparte el mes entre los dos cargos.
+
+## Renovar
+
+Conserva la persona, el cargo y la fecha de ingreso. Se cambian el contrato de trabajo, las fechas,
+el periodo de pago y la cuenta. Se puede repetir; antes había que retirar para renovar otra vez.
+
+La nómina toma las fechas de la renovación desde que se guarda, aunque empiece después: la ventana lo
+avisa para que se pague primero lo que falte.
+
 ## Retirar
 
-Gestión Humana > Procesos > Contratos > Novedades de contratos, novedad **Retirar**. Pide la
-**fecha de retiro**, el último día que trabajó, además del contrato y el motivo.
+Pide el motivo y la **fecha de retiro**, el último día que trabaja. El contrato queda terminado.
 
-- Es obligatoria y no puede ser anterior al ingreso. Con ella se liquidan sus
-  [prestaciones](prestaciones.md#retiro).
-- Los retiros anteriores no la tienen y no salen en Preliquidación. Se les puede escribir en Ver,
-  donde también se corrige.
+- La fecha no puede ser anterior al cargo que tiene. Con ella se liquidan sus
+  [prestaciones](prestaciones.md#retiro), en Preliquidación.
 - Se puede registrar antes de que la persona se vaya: hasta ese mes Preliquidación la trata como
   a los demás. Vacaciones, Incapacidades y Descuentos no muestran contratos terminados, así que
   esas novedades se registran antes del retiro.
-- Buscar muestra la fecha. Crear y corregir un retiro dejan detalle en Auditoría.
+- **Motivos**, en la misma ventana, los crea, corrige y elimina, con el permiso de crear, editar o
+  eliminar. Solo se elimina el que no está en ningún retiro.
+
+## Historial
+
+Pestaña de Ver con los cargos que ha tenido, el contrato inicial, las renovaciones y los retiros.
+
+- **La fecha de un retiro** se escribe o corrige aquí. Los anteriores no la tienen y no salen en
+  Preliquidación hasta escribirla.
+- **Deshacer** quita lo último: un cambio de cargo, una renovación o un retiro. El contrato vuelve a
+  como estaba. No deja si una nómina posterior ya lo usó, y dice cuál.
+- El cargo que tenía cada contrato al actualizar el sistema quedó desde su ingreso: de antes no se
+  sabe otra cosa.
+
+Los cambios, Deshacer y los motivos piden el permiso y dejan el detalle en Auditoría. Novedades solo
+revisaba que hubiera sesión.
 
 ## Otras diferencias con la versión anterior
 
@@ -161,6 +196,7 @@ Gestión Humana > Procesos > Contratos > Novedades de contratos, novedad **Retir
 - La forma de pago podía sumar menos de 100 %.
 - Un terminado se podía editar.
 - Salen los requisitos del cargo: ningún cargo los tenía asignados. Siguen en la pantalla de cargos.
+- Sale la renovación automática: ningún proceso la usaba.
 - Crear y editar dejan detalle en Auditoría, en Administración como las demás opciones.
 
 ## Dónde vive el código
@@ -184,5 +220,13 @@ Gestión Humana > Procesos > Contratos > Novedades de contratos, novedad **Retir
   `GET contratos-laborales/pdf/{id}`.
 - `assets/js/GestionHumana/Procesos/Contratos/ContratosLaborales/`: `crear.js`, `ver.js`, `contrato.js`
   (los datos, lo que se propone y lo que falta) y `formulario/`, con una parte por archivo.
+- Novedades, en la misma carpeta: `NovedadContratoRecorder` (cambiar de cargo, renovar, retirar,
+  corregir la fecha y deshacer), `HistorialContrato` (lo que se muestra y si se puede deshacer),
+  `CargoRepository`, `MotivoCargo` y `MotivoRetiroRepository`. Responden
+  `POST contratos-laborales/{cambiar-cargo,renovar,retirar,fecha-retiro,deshacer,motivos,guardar-motivo,eliminar-motivo}`
+  y las ventanas están en `novedades/`.
+- `hum_contratos_cargos`: los cargos de cada contrato. La crea
+  `2026_12_30_000175_create_hum_contratos_cargos`, que también agrega a `hum_contratos_novedades` la
+  cuenta anterior y el último renglón de nómina que había, para saber si se puede deshacer.
 - Pruebas: `tests/Unit/Modules/GestionHumana/Contrato/`. Las pantallas se revisaron en el
   navegador con una copia de los datos.
