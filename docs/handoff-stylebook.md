@@ -53,6 +53,7 @@ npm install && npm run build && npm test && npm run test:types
 ## How we work
 
 - **What a screen lacks goes to the library**, not to a screen or `css/stylebook.css`.
+- To change the version, follow **Actualizar de versión** in the guides of the library's site, and look at the screens.
 - **The library goes straight to `main`, with no branch or pull request**: version in `package.json`
   and `package-lock.json`, `CHANGELOG.md`, the version in both READMEs and `docs/HANDOFF.md`, `npm run build` with
   `dist/` and `examples/` committed, an annotated tag, and
@@ -68,8 +69,9 @@ Asked for by the user, so not to be undone:
 - A status is a colored box in its cell with 7.5 px around it; less only in `dense` tables.
 - The density `normal` is the default. There is no `comfortable`.
 - The side menu follows the one of Financiero's `main`, and the calendar the one Financiero and AMS have.
-- The calendar has no Hoy button, though the one of `main` has it since `aa82ae8f9`: a field that needs it uses
-  `quick`, which puts Ayer and Hoy beside it.
+- Ayer and Hoy are at the foot of the calendar, only in a field with `quick`; today, only Fecha de la solicitud.
+- The title and the data of the document are two cards, and the data can be folded.
+- Two or more formats to export go in a single menu, `->menu('export', [...])`, as in POAI.
 - Catálogo de cuentas has no pages. Its original had no bold rows; the Mayor accounts are bold by request.
 - Some greens and the weekend of the calendar have low contrast, as in Financiero. It is known and kept.
 
@@ -84,7 +86,7 @@ Asked for by the user, so not to be undone:
 4. Keep the choices of Apariencia in the settings of the user before more screens move (now they are in the browser).
 5. Choose between the current and the proposed colors, and between the two fonts, once they are tried in Apariencia.
 
-In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.4.0`, and the
+In AMS, apart from this branch: its office update to the stylebook should name the tag `v0.5.0`, and the
 empty "Actividades" bar of ICA is in its own `IcaActivityPicker.vue`, not in the library.
 
 ## See a screen without the database
