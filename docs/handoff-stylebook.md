@@ -53,6 +53,7 @@ npm install && npm run build && npm test && npm run test:types
 ## How we work
 
 - **What a screen lacks goes to the library**, not to a screen or `css/stylebook.css`.
+- To change the version, follow **Actualizar de versión** in the guides of the library's site, and look at the screens.
 - **The library goes straight to `main`, with no branch or pull request**: version in `package.json`
   and `package-lock.json`, `CHANGELOG.md`, the version in both READMEs and `docs/HANDOFF.md`, `npm run build` with
   `dist/` and `examples/` committed, an annotated tag, and
@@ -68,8 +69,9 @@ Asked for by the user, so not to be undone:
 - A status is a colored box in its cell with 7.5 px around it; less only in `dense` tables.
 - The density `normal` is the default. There is no `comfortable`.
 - The side menu follows the one of Financiero's `main`, and the calendar the one Financiero and AMS have.
-- The calendar has no Hoy button, though the one of `main` has it since `aa82ae8f9`: a field that needs it uses
-  `quick`, which puts Ayer and Hoy at the foot of its calendar.
+- Ayer and Hoy are at the foot of the calendar, only in a field with `quick`; today, only Fecha de la solicitud.
+- The title and the data of the document are two cards, and the data can be folded.
+- Two or more formats to export go in a single menu, `->menu('export', [...])`; a single format is a button.
 - Catálogo de cuentas has no pages. Its original had no bold rows; the Mayor accounts are bold by request.
 - Some greens and the weekend of the calendar have low contrast, as in Financiero. It is known and kept.
 

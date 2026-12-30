@@ -29,7 +29,7 @@ vuelve a revisar todo al guardar.
 3. **Solicitante.** Área solicitante y objeto, que se copian de los certificados.
 4. **Revisar y guardar.** Todo lo anterior, para leer, con los avisos.
 
-**La fecha** tiene **Ayer** y **Hoy** a un clic y debajo dice los límites que la
+**La fecha** tiene **Ayer** y **Hoy** al pie de su calendario y debajo dice los límites que la
 pantalla conoce, también en Ver cuando se puede editar. Presupuesto no revisa el
 periodo cerrado del usuario, así que no dice si está abierto; las demás reglas de la
 fecha se revisan al guardar.

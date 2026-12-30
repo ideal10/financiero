@@ -40,8 +40,6 @@ dibujan fuera de Vue. **No crece**: lo que le falte a una pantalla va a la libre
    llega a la pantalla. **Los que el usuario no puede usar no se envían**:
    `can("save")` en el navegador lee esa misma lista. `custom()` es una acción con
    su propio texto e icono, para una que la librería no nombra.
-   Dos o más formatos de exportar van en un solo menú, `->menu('export', ['pdf', 'excel'])`;
-   uno solo es un `action()`. A la pantalla le llega igual la clave del formato.
 
    Una página que cuelga de la opción de menú de otra dirección (los auxiliares, de
    `contabilidad/reportes/auxiliares/menu`) la envía en `menu_option`, para que el
@@ -96,6 +94,7 @@ Las buenas prácticas están en el sitio de la librería, en **Guías › Buenas
 - **Quitar una fila con valor pregunta primero**; una sin valor se quita de una vez.
 - **Buscar ofrece 25, 50, 100, 250, 500, 1000 y Todos** por página (`PAGE_SIZES`).
 - **Rojo** para lo que impide guardar, **ámbar** para lo que deja seguir y para cómo funciona la página. No hay notas azules.
+- **Exportar es un solo menú** cuando hay dos o más formatos: `->menu('export', ['pdf', 'excel'])`. La pantalla recibe la acción escogida (`pdf`), no `export`.
 - **Una respuesta que llega tarde se descarta** si el usuario ya pidió otra cosa.
 - **El dominio aparte de la pantalla**: las reglas en funciones simples
   (`formulario/linea.js`, `formulario/requisitos.js`), lo que llena el usuario en un
@@ -115,8 +114,10 @@ Es solo para el piloto: antes de pasar más pantallas, irá en los datos del usu
 
 ## La versión de la librería
 
-`package.json` la fija, por su etiqueta. Para actualizarla, siga **Guías › Actualizar de versión** del sitio de la
-librería, una sección por versión, y devuelva `financiero` a la línea 2 de `package-lock.json`, que `npm install` cambia por `html`. La entrada `overrides` existe porque aquí el paquete `vue` es
+`package.json` la fija, por su etiqueta. Antes de cambiarla, siga **Actualizar de versión**, en las guías del sitio de la librería
+(`dist/site/index.html#/guide/updates`): dice qué cambiar en las páginas ya escritas. Al lado están
+**Migrar una pantalla** y **Buenas prácticas**. Después de instalar, devuelva
+`financiero` a la línea 2 de `package-lock.json`, que `npm install` cambia por `html`. La entrada `overrides` existe porque aquí el paquete `vue` es
 Vue 2 y la librería pide Vue 3, que está como `vue3`.
 
 npm 12 rechaza los paquetes que vienen de una URL, y así se instala este. La línea
