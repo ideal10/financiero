@@ -1,8 +1,8 @@
-# Prestaciones: bonificación por servicios, prima de servicios y vacaciones
+# Prestaciones: bonificación por servicios, primas de servicios y de Navidad, y vacaciones
 
 Gestión Humana > Procesos > Nómina > Preliquidación, pestaña **Otros pagos**, variables
-**07** (bonificación por servicios prestados), **06** (prima de servicio), **40**
-(vacaciones), **41** (indemnización por vacaciones), **16** (prima de vacaciones) y **42**
+**07** (bonificación por servicios prestados), **06** (prima de servicio), **15** (prima de
+Navidad), **40** (vacaciones), **41** (indemnización por vacaciones), **16** (prima de vacaciones) y **42**
 (bonificación de recreación). Antes se escribía el valor; ahora el sistema lo calcula, muestra
 la cuenta y su norma, y deja cambiarlo con un motivo.
 
@@ -44,6 +44,21 @@ desde junio.
 - Quien ingresó después del 1 de julio recibe la parte de sus días, con meses de 30.
 - Si no hay bonificación guardada en ese año y la persona ya había cumplido uno, lo avisa:
   puede haberse pagado antes de usar el sistema.
+
+## Prima de Navidad
+
+Un mes del salario que la persona tiene al 30 de noviembre. Se propone en diciembre.
+
+- Suma sueldo, auxilio de transporte y subsidio de alimentación (si el sueldo no pasa sus
+  topes), gastos de representación y la doceava parte de la prima de servicios, de la prima de
+  vacaciones y de la bonificación.
+- De cada una cuenta lo último pagado hasta noviembre, con sus retroactivos. La prima de
+  vacaciones es la de este año o, si no hay, la del anterior; una pagada en diciembre no entra.
+- Quien ingresó en el año recibe la parte de sus días hasta el 31 de diciembre, con meses de 30.
+  El Decreto 1045 de 1978 pagaba solo los meses completos; los decretos salariales de 2025 y
+  2026 dicen "en proporción al tiempo laborado", y así lo explica Función Pública.
+- Si falta alguna de las tres, o la prima de vacaciones pasa de la de un año, lo avisa.
+- Si ya está en otra preliquidación activa desde noviembre, propone cero y dice en cuál.
 
 ## Vacaciones
 
@@ -94,10 +109,10 @@ incapacidad, corrige los pagos ya agregados y dice cuáles; hay que presionar **
 
 ## Lo que no hace todavía
 
-- La parte proporcional por retiro, incluidas las vacaciones, se escribe a mano, con motivo.
+- La parte proporcional por retiro, incluidas las vacaciones y la prima de Navidad, se escribe a mano, con motivo.
 - Los retroactivos de vacaciones se escriben a mano, con motivo.
 - No descuenta licencias no remuneradas ni suspensiones.
-- La prima no cuenta una bonificación que esté en la misma preliquidación sin guardar.
+- Las primas no cuentan lo que esté en la misma preliquidación sin guardar.
 - No suma el tiempo de un contrato anterior de la misma persona.
 
 ## Cómo se verificó
@@ -124,14 +139,27 @@ guardada, y uno era de un contrato ya terminado.
 
 Una de las compensadas sin registrar, la de julio, dio los tres valores exactos al registrarla.
 
+**Prima de Navidad.** Se compararon los 27 pagos de diciembre de 2026 de la misma copia. 5 dieron
+el mismo valor (hasta un peso), 11 difieren en 4 o 5 pesos y 11 no:
+
+| Pagos | Por qué |
+|---|---|
+| 5 | No tienen guardada la prima de vacaciones: la última se pagó en 2025, antes de usar el sistema, o no la han recibido |
+| 3 | Ingresaron en 2026, según su contrato, y se les pagó el año completo |
+| 1 | Tiene en la variable 07 otro pago de marzo: 7.851 pesos |
+| 2 | Diferencias de 504 y 1.637 pesos, sin explicación en los datos |
+
+Los otros 12 pagos de 2026 son de retiros y no se calculan todavía.
+
 ## Dónde vive el código
 
 - `modules/GestionHumana/Prestacion/`: `CalculadoraBonificacion`,
-  `CalculadoraPrimaServicios` y `CalculadoraVacaciones` (las reglas, sin base de datos),
-  `Factores` (lo que suma la base),
+  `CalculadoraPrimaServicios`, `CalculadoraPrimaNavidad` y `CalculadoraVacaciones` (las reglas,
+  sin base de datos), `Factores` (lo que suma la base), `DiasTrabajados`,
   `PrestacionesPreliquidacion` (lee los datos y revisa lo que se guarda), `Prestacion`
   (las variables que se calculan) y sus valores.
 - Pantalla: la de [Preliquidación](preliquidacion.md); la columna está en `_prestacion.php`.
 - Migraciones: `2026_12_30_000162_add_calculo_prestaciones`,
-  `2026_12_30_000163_insert_hum_normas_prestaciones` y las de [Vacaciones](vacaciones.md).
+  `2026_12_30_000163_insert_hum_normas_prestaciones`,
+  `2026_12_30_000167_insert_hum_normas_navidad` y las de [Vacaciones](vacaciones.md).
 - Pruebas: `tests/Unit/Modules/GestionHumana/Prestacion/`.

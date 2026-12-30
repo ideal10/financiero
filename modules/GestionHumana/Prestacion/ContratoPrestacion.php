@@ -64,6 +64,12 @@ final readonly class ContratoPrestacion
         return $this->ultima(Prestacion::BonificacionServicios, (int) $this->ingreso->format('n'), $hasta);
     }
 
+    /** Lo pagado por prima de vacaciones, con sus retroactivos, en ese año hasta ese mes; si no hay, en el anterior. 0 si no hay. */
+    public function ultimaPrimaVacaciones(Mes $hasta): float
+    {
+        return $this->ultima(Prestacion::PrimaVacaciones, 1, $hasta);
+    }
+
     /** @param  int  $causacion  el mes en que se causa cada año */
     private function ultima(Prestacion $prestacion, int $causacion, Mes $hasta): float
     {

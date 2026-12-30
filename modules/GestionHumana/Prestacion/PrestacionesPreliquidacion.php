@@ -53,6 +53,7 @@ final readonly class PrestacionesPreliquidacion
         foreach ($this->contratos($anio, $id) as $codigo => $contrato) {
             $resultados[Prestacion::BonificacionServicios->value][$codigo] = CalculadoraBonificacion::calcular($contrato, $periodo, $variables);
             $resultados[Prestacion::PrimaServicios->value][$codigo] = CalculadoraPrimaServicios::calcular($contrato, $periodo, $variables[$anio]);
+            $resultados[Prestacion::PrimaNavidad->value][$codigo] = CalculadoraPrimaNavidad::calcular($contrato, $periodo, $variables[$anio]);
             foreach (Prestacion::deVacaciones() as $prestacion) {
                 $resultados[$prestacion->value][$codigo] = CalculadoraVacaciones::calcular($prestacion, $contrato, $periodo, $variables[$anio]);
             }

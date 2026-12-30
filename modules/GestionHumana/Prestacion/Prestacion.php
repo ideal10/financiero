@@ -11,6 +11,7 @@ enum Prestacion: string
 {
     case PrimaServicios = '06';
     case BonificacionServicios = '07';
+    case PrimaNavidad = '15';
     case PrimaVacaciones = '16';
     case Vacaciones = '40';
     case IndemnizacionVacaciones = '41';
@@ -27,6 +28,7 @@ enum Prestacion: string
         return match ($this) {
             self::PrimaServicios => ConceptoNorma::PrimaServicios,
             self::BonificacionServicios => ConceptoNorma::BonificacionServicios,
+            self::PrimaNavidad => ConceptoNorma::PrimaNavidad,
             self::PrimaVacaciones => ConceptoNorma::PrimaVacaciones,
             self::Vacaciones => ConceptoNorma::Vacaciones,
             self::IndemnizacionVacaciones => ConceptoNorma::IndemnizacionVacaciones,

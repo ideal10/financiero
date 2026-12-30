@@ -27,7 +27,7 @@ final class PrestacionesPreliquidacionTest extends TestCase
         // El 1 la tiene en la 5; el 2 se renovó con el cargo 20; el 3 está por definir y el 4, terminado.
         // Las vacaciones del 1 empiezan en junio; las del 2 están anuladas.
         $this->assertSame([
-            '07' => [1 => 0.0, 2 => 1520000.0, 3 => null], '06' => [1 => 0.0, 2 => 0.0, 3 => null],
+            '07' => [1 => 0.0, 2 => 1520000.0, 3 => null], '06' => [1 => 0.0, 2 => 0.0, 3 => null], '15' => [1 => 0.0, 2 => 0.0, 3 => null],
             '16' => [1 => 1177514.0, 2 => 0.0, 3 => null], '40' => [1 => 1805521.0, 2 => 0.0, 3 => null], '41' => [1 => 0.0, 2 => 0.0, 3 => null], '42' => [1 => 200000.0, 2 => 0.0, 3 => null],
         ], $valores($prestaciones->calcular(2026, 5)));
         // Sin contar la suya. La 6, anulada, no cuenta.
@@ -53,7 +53,7 @@ final class PrestacionesPreliquidacionTest extends TestCase
     {
         $this->preliquidacionesDatabase();
 
-        foreach ([$this->pago('07', 3, 5, 'x'), $this->pago('15', 2, 5, 'x')] as $variables) {
+        foreach ([$this->pago('07', 3, 5, 'x'), $this->pago('03', 2, 5, 'x')] as $variables) {
             $this->assertSame([null, '', ''], $this->guardado($this->prestaciones()->revisar($variables, 2026, 5)[0]));
         }
     }
