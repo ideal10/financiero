@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contratacion\RegistroContrato;
 
+use Modules\Tesoreria\Tercero\TerceroNames;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -165,15 +166,14 @@ final readonly class RegistroContratoCatalog
     public function principals(string $fiscalYear, string $text = '', ?int $perPage = 25, int $page = 1): array
     {
         $query = $this->db->table('ccp_registro_contrato as cab')
-            ->leftJoin('terceros as t', 't.cedulanit', '=', 'cab.tercero')
-            ->leftJoin('terceros as s', function ($join): void {
-                $join->on('s.cedulanit', '=', $this->db->raw('CAST(cab.supervisor AS CHAR)'))->where('cab.supervisor', '!=', 0);
-            })
             ->where('cab.vigencia', $fiscalYear)
             ->where('cab.estado', '!=', RegistroContratoRecorder::ANNULLED)
             ->where(fn (Builder $where) => $where->where('cab.es_adicion', 0)->orWhereNull('cab.es_adicion'));
         if ($text !== '') {
             $like = '%'.$text.'%';
+            $named = fn (string $column): array => array_map(strval(...), array_keys(TerceroNames::of($this->db, (clone $query)->where($column, '!=', '0')->distinct()->pluck($column), $text)));
+            $thirdParties = $named('cab.tercero');
+            $supervisors = $named('cab.supervisor');
             $query->where(fn (Builder $where) => $where
                 ->where('cab.codigo', 'like', $like)
                 ->orWhere('cab.contrato', 'like', $like)
@@ -181,8 +181,8 @@ final readonly class RegistroContratoCatalog
                 ->orWhere('cab.objeto', 'like', $like)
                 ->orWhere('cab.tercero', 'like', $like)
                 ->orWhere('cab.supervisor', 'like', $like)
-                ->orWhereRaw(self::searchableName('t').' LIKE ?', [$like])
-                ->orWhereRaw(self::searchableName('s').' LIKE ?', [$like]));
+                ->orWhereIn('cab.tercero', $thirdParties)
+                ->orWhereIn('cab.supervisor', $supervisors));
         }
 
         $total = (clone $query)->count();
@@ -203,13 +203,14 @@ final readonly class RegistroContratoCatalog
             'cab.forma_pago',
             'cab.tipo_secop'
         )
-            ->selectRaw(TerceroRecord::nameSql('t').' AS nombre_tercero, '.TerceroRecord::nameSql('s').' AS nombre_supervisor')
             ->orderByDesc('cab.codigo');
         if ($perPage !== null) {
             $query->forPage($page, $perPage);
         }
 
-        $rows = $query->get()->map(static fn (object $row): array => [
+        $found = $query->get();
+        $names = TerceroNames::of($this->db, [...$found->pluck('tercero'), ...$found->pluck('supervisor')]);
+        $rows = $found->map(static fn (object $row): array => [
             'id' => (int) $row->id,
             'fiscalYear' => (string) $row->vigencia,
             'number' => (int) $row->codigo,
@@ -218,9 +219,9 @@ final readonly class RegistroContratoCatalog
             'contractNumber' => (string) $row->contrato,
             'secopCode' => (string) ($row->secop_codigo ?? ''),
             'thirdParty' => (string) $row->tercero,
-            'thirdPartyName' => (string) ($row->nombre_tercero ?? ''),
+            'thirdPartyName' => $names[trim((string) $row->tercero)] ?? '',
             'supervisor' => (int) $row->supervisor === 0 ? '' : (string) $row->supervisor,
-            'supervisorName' => (string) ($row->nombre_supervisor ?? ''),
+            'supervisorName' => (int) $row->supervisor === 0 ? '' : $names[(string) $row->supervisor] ?? '',
             'governmentType' => (int) $row->tipo_contrato_gobernacion,
             'documentType' => (int) $row->tipo_documento,
             'contractType' => (int) $row->tipo_contrato,
@@ -403,14 +404,6 @@ final readonly class RegistroContratoCatalog
         return $this->db->table($table)->select('id', 'codigo', 'nombre')->orderBy('id')->get()
             ->map(static fn (object $row): array => ['id' => (int) $row->id, 'code' => (string) $row->codigo, 'name' => (string) $row->nombre])
             ->all();
-    }
-
-    /**
-     * The third party's names joined by single spaces, empty ones left out.
-     */
-    private static function searchableName(string $alias): string
-    {
-        return "CONCAT_WS(' ', NULLIF(TRIM({$alias}.nombre1), ''), NULLIF(TRIM({$alias}.nombre2), ''), NULLIF(TRIM({$alias}.apellido1), ''), NULLIF(TRIM({$alias}.apellido2), ''), NULLIF(TRIM({$alias}.razonsocial), ''))";
     }
 
     private static function articleName(string $name): string

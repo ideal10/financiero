@@ -115,6 +115,28 @@ final class RegistroContratoCatalogTest extends TestCase
         $this->assertSame(['', ''], [$all['rows'][0]['thirdPartyName'], $all['rows'][0]['supervisor']]);
     }
 
+    /**
+     * Cada entidad tiene `terceros` con la collation que traía: compararla con un CAST
+     * fallaba ("Illegal mix of collations") y no salía ningún contrato principal.
+     */
+    public function test_the_addition_picker_works_whatever_the_collation_of_the_third_parties(): void
+    {
+        $this->registroDatabase();
+        $this->thirdParty('900123', 'PAPELERIA SAS');
+        $this->thirdParty('1006', '', ['nombre1' => 'LUIS', 'apellido1' => 'GOMEZ']);
+        $this->thirdParty('AB12', 'GOMEZ EXTRANJERO');
+        $this->registration(1, ['supervisor' => 1006]);
+        $this->registration(2, ['tercero' => 'AB12']);
+        $this->registration(3);
+        $this->db->statement('ALTER TABLE terceros CONVERT TO CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish2_ci');
+
+        $all = $this->catalog()->principals('2026');
+        $this->assertSame([3, 2, 1], array_column($all['rows'], 'number'));
+        $this->assertSame(['PAPELERIA SAS', 'LUIS GOMEZ'], [$all['rows'][2]['thirdPartyName'], $all['rows'][2]['supervisorName']]);
+        $byName = $this->catalog()->principals('2026', 'gomez');
+        $this->assertSame([[2, 1], 2], [array_column($byName['rows'], 'number'), $byName['total']], 'Un documento con letras no trae los que no tienen supervisor.');
+    }
+
     public function test_the_article_search_keeps_inactive_articles_out_and_matches_the_start_of_the_unspsc(): void
     {
         $this->registroDatabase();
