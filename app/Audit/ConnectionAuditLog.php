@@ -12,8 +12,17 @@ use Illuminate\Database\Connection;
  */
 final readonly class ConnectionAuditLog
 {
-    public function __construct(private Connection $db)
+    public function __construct(private Connection $db, private bool $allowsModuleZero = false)
     {
+    }
+
+    /**
+     * For the screens of Administración, whose module is the number 0; to
+     * every other caller a 0 means that there is no module.
+     */
+    public static function forModuleZero(Connection $db): self
+    {
+        return new self($db, true);
     }
 
     /**
@@ -22,7 +31,7 @@ final readonly class ConnectionAuditLog
     public function record(AuditEntry $entry): void
     {
         $context = $entry->context;
-        if ($context->moduleId === 0) {
+        if ($context->moduleId === 0 && ! $this->allowsModuleZero) {
             return;
         }
         $this->db->table('auditoria')->insert([

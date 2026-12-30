@@ -1,255 +1,264 @@
-import Button from "../../Components/button.js";
+/**
+ * Administración > Reportes > Auditoría. Los datos, el PDF y el Excel vienen de
+ * app/Http/Controllers/Administracion/Reportes/AuditoriaController.php
+ * (ver docs/es/administracion/auditoria.md y docs/es/stylebook.md).
+ */
+import { mountScreen, openDocument, page, server, toDateInput } from "../../stylebook/index.js";
+import { cargarChart } from "../../Presupuesto/Reportes/Otros/expedidos_por_mes.js";
+import { api, avisar, numero } from "./auditoria/comun.js";
+import { DetalleAuditoria } from "./auditoria/detalle.js";
+import { GraficasAuditoria } from "./auditoria/graficas.js";
+import { VentanaCasos } from "./auditoria/indicadores.js";
+import { TablaRegistros, VentanaRegistros } from "./auditoria/registros.js";
 
-const Multiselect = window["vue-multiselect"]?.default ?? window["vue-multiselect"]?.Multiselect;
+const reportes = server("administracion/reportes");
 
-const app = ({
-    components:{
-        "app-button":Button,
-        "multiselect": Multiselect,
+/** El título de la tarjeta según lo que falta por elegir en los filtros (Desglose.php). */
+const DESTACADOS = { modulo: "Módulo más activo", funcion: "Función más utilizada", accion: "Acción más frecuente" };
+const PESTANAS = [{ value: "reporte", label: "Reporte" }, { value: "graficas", label: "Graficas Indicadores Auditoria" }];
+const TAMANOS = [..."25 50 100 250 500 1000".split(" ").map((cuantos) => ({ value: cuantos, label: cuantos })), { value: "", label: "Todo" }];
+const POR_PAGINA = "25";
+
+/** Los filtros con que se abre la pantalla. */
+const filtrosIniciales = () => ({
+    fecha_inicial: toDateInput(new Date(new Date().getFullYear(), 0, 1)),
+    fecha_final: toDateInput(new Date()),
+    modulo: "",
+    funcion: "",
+    accion: "",
+    usuario: "",
+    consecutivo: "",
+});
+
+/** Chart.js se descarga una vez, la primera que se abre la pestaña de gráficas. */
+let chart = null;
+
+mountScreen({
+    components: { DetalleAuditoria, GraficasAuditoria, TablaRegistros, VentanaCasos, VentanaRegistros },
+    data: () => ({
+        PESTANAS, TAMANOS,
+        titulo: page.screen.titulo,
+        isLoading: false,
+        filtros: filtrosIniciales(),
+        porPagina: POR_PAGINA,
+        /** Los filtros de lo que está en pantalla. */
+        buscado: null,
+        /** La última consulta: la respuesta de una anterior no la reemplaza. */
+        consulta: 0,
+        modulos: [],
+        acciones: [],
+        funciones: [],
+        todasFunciones: [],
+        maximoPdf: 0,
+        registros: [],
+        pagina: 1,
+        paginas: 1,
+        resumen: { total: 0, usuarios: 0, destacado: { tipo: "modulo", nombre: "", total: 0, porcentaje: 0, empatados: 0 } },
+        isResumenPlegado: false,
+        pestana: "reporte",
+        graficas: null,
+        /** Los filtros de las gráficas que se están pidiendo. */
+        pedidos: null,
+        vista: { mapa: "fecha", rol: 0, plegado: false },
+        /** El indicador de actividad inusual cuyos casos se ven; null con la ventana cerrada. */
+        indicador: null,
+    }),
+    computed: {
+        rango() {
+            const { fecha_inicial = "", fecha_final = "" } = this.buscado ?? {};
+            const fecha = (valor) => valor.split("-").reverse().join("/");
+            if (fecha_inicial && fecha_final) {
+                return `${fecha(fecha_inicial)} a ${fecha(fecha_final)}`;
+            }
+            return fecha_inicial ? `Desde ${fecha(fecha_inicial)}` : fecha_final ? `Hasta ${fecha(fecha_final)}` : "Todas las fechas";
+        },
+        /** Las tarjetas. La tercera es lo que más se repite del primer nivel sin elegir; con los tres elegidos no sale. */
+        tarjetas() {
+            const { total, usuarios, destacado } = this.resumen;
+            const cifra = (valor) => (this.buscado ? valor : "…");
+            return [
+                { label: "Total de acciones", value: cifra(numero(total)), note: "Registradas con los filtros aplicados" },
+                { label: "Usuarios activos", value: cifra(numero(usuarios)), note: "Usuarios distintos con al menos una acción" },
+                ...(destacado ? [{ label: DESTACADOS[destacado.tipo], value: cifra(destacado.nombre || "Sin datos"), note: this.notaDestacado }] : []),
+            ];
+        },
+        notaDestacado() {
+            const { total, porcentaje, empatados } = this.resumen.destacado;
+            if (!total) {
+                return this.buscado ? "Sin acciones con estos filtros" : "Cargando…";
+            }
+            const acciones = `${numero(total)} ${total === 1 ? "acción" : "acciones"} · ${porcentaje}% del total`;
+            return empatados ? `${acciones} · empate con ${empatados} más` : acciones;
+        },
     },
-    data() {
-        return {
-            isLoading:false,
-            isModalAuditoria:false,
-            //Filtros
-            strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-            strFechaFinal:new Date().toISOString().split("T")[0],
-            modulo:'',
-            accion:'',
-            funcion:'',
-            usuario:'',
-            consecutivo:'',
-            arrModulos:[],
-            arrUsuarios:[],
-            arrAcciones:[],
-            arrFunciones:[],
-            arrExportData:[],
-            arrDetalle:{
-                "auditoria":{
-                    "cabecera":[],
-                    "detalle":{
-                        "columnas":[],
-                        "contenido":[]
-                    }
-                }
-            },
-            arrIndicadores:{
-                totalAcciones:0,
-                moduloActivo:null
-            },
-
-
-            //Paginación
-            intPagina:1,
-            intInicioPagina:1,
-            intTotalPaginas:1,
-            intTotalBotones:1,
-            intTotalResultados:0,
-            selectPorPagina:25,
-            arrData:[],
-            strBuscar:"",
-
-
-        }
+    watch: {
+        pestana() {
+            this.pedirGraficas();
+        },
     },
     mounted() {
-        const intPageVal = this.$refs.pageType.value;
-        if (intPageVal == 3) {
-            this.getSearch();
-        }
-        this.getModulos();
-        //this.getAcciones();
-        //this.getFunciones();
-        
+        this.buscar();
+        this.pedirOpciones();
     },
     methods: {
-        iterar: function () {
-
+        buscar() {
+            this.consultar(1, { ...this.filtros });
         },
 
-        async getSearch(intPagina=1,tipoBusqueda="buscar"){
-            this.intPagina=intPagina;
-            const formData = new FormData();
-            formData.append("paginas",this.selectPorPagina);
-            formData.append("pagina", this.intPagina);
-            formData.append("buscar", this.strBuscar);
-            formData.append("tipo", tipoBusqueda);
-            formData.append("fecha_inicial",this.strFechaInicial);
-            formData.append("fecha_final",this.strFechaFinal);
-            formData.append("modulo", this.modulo);
-            //formData.append("accion", this.accion);
-            formData.append("funcion", this.funcion);
-            formData.append("usuario",this.usuario);
-            formData.append("consecutivo",this.consecutivo);
-            
+        /** Otra página, u otro tamaño, de lo ya buscado: no toma los filtros que se estén editando. */
+        irA(pagina) {
+            this.consultar(pagina, this.buscado ?? { ...this.filtros });
+        },
 
+        async consultar(pagina, filtros) {
+            const consulta = ++this.consulta;
             this.isLoading = true;
-            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getReporteAuditoria",{method:"POST",body:formData});
-            const objData = await response.json();
+            const respuesta = await api.post("datos", { ...filtros, pagina, por_pagina: this.porPagina }, { quiet: true });
+            if (consulta !== this.consulta) {
+                return;
+            }
             this.isLoading = false;
-            
-            this.arrData=objData.data.data;
-            this.intInicioPagina=objData.data.start_page;
-            this.intTotalBotones=objData.data.limit_page;
-            this.intTotalPaginas=objData.data.total_pages;
-            this.intTotalResultados = objData.data.total_records;
-
-        
-            if(objData.status){
-                this.arrData = objData.data.data; 
-            }else{
-                console.log(objData.data.msg);
+            if (!respuesta.status) {
+                avisar(respuesta.msg);
+                return;
             }
-            
-            this.getBotones();
-            //this.getIndicadores();
-        },
-
-        
-        async getModulos(){
-            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getModulos");
-            const objData = await response.json();
-
-
-            if(objData.status){
-                this.arrModulos = objData.data; 
-            }else{
-                console.log(objData.msg);
-            }
-
-
-        },
-
-        async getAcciones(){
-            
-            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getAcciones");
-            const objData = await response.json();
-            
-
-            if(objData.status){
-                this.arrAcciones = objData.data; 
-            }else{
-                console.log(objData.msg);
-            }
-
-        },
-
-        async getFunciones(){
-            const formData = new FormData();
-            formData.append("modulo", this.modulo);
-            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getFunciones",{method:"POST",body:formData});
-            const objData = await response.json();
-            
-            
-            if(objData.status){
-                this.arrFunciones = objData.data; 
-            }else{
-                console.log(objData.msg);
-            }
-
-        },
-
-        cambiarModulo(){
-            this.getFunciones();
-        },
-
-        async view(id){
-            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getDetalle/"+id);
-            const objData = await response.json();
-            this.arrDetalle = objData;
-            this.isModalAuditoria = true;
-        },
-
-        getBotones:function(){
-            this.arrBotones = [];
-            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
-                this.arrBotones.push(i);
+            const isNueva = filtros !== this.buscado;
+            this.buscado = filtros;
+            this.registros = respuesta.data;
+            this.pagina = respuesta.page;
+            this.paginas = respuesta.total_pages;
+            this.resumen = respuesta.resumen;
+            if (isNueva) {
+                this.graficas = null;
+                this.pedirGraficas();
             }
         },
 
-        exportData:function(){
-            let urlExport =base_url+"/administracion/reportes/auditoria-excel";
-            const form = document.createElement("form");
-            form.method ="post";
-            form.target="_blank";
-            form.action=urlExport;
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
+        /** Al abrir la pestaña y al buscar con ella abierta; una sola vez por búsqueda. */
+        async pedirGraficas() {
+            if (this.pestana !== "graficas" || this.graficas || !this.buscado || this.pedidos === this.buscado) {
+                return;
             }
-            addField("data",JSON.stringify(this.arrData));
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },      
-        
-        exportPdf:function(){
-            let urlExport =base_url+"/administracion/reportes/auditoria-pdf";
-            const form = document.createElement("form");
-            form.method ="post";
-            form.target="_blank";
-            form.action=urlExport;
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
+            const filtros = this.buscado;
+            this.pedidos = filtros;
+            chart ??= cargarChart();
+            const [respuesta] = await Promise.all([api.post("graficas", filtros, { quiet: true }), chart]);
+            if (filtros !== this.buscado) {
+                return;
             }
-            addField("data",JSON.stringify(this.arrData));
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
+            this.pedidos = null;
+            if (!respuesta.status) {
+                avisar(respuesta.msg);
+                return;
+            }
+            this.vista.rol = respuesta.roles[0]?.id ?? 0;
+            this.graficas = respuesta;
         },
 
-        showTab:function(tab){
-            let tabs = this.$refs.tabla.children;
-            let tabsContent = this.$refs.rTabsContent.children;
-            for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
-                tabsContent[i].classList.remove("active")
+        async pedirOpciones() {
+            const respuesta = await api.post("opciones", {}, { quiet: true });
+            if (!respuesta.status) {
+                avisar(respuesta.msg);
+                return;
             }
-            tabs[tab-1].classList.add("active");
-            tabsContent[tab-1].classList.add("active")
+            this.modulos = respuesta.modulos.map(({ id, nombre }) => ({ value: id, label: nombre }));
+            this.acciones = Object.entries(respuesta.acciones).map(([value, label]) => ({ value, label }));
+            this.todasFunciones = respuesta.funciones;
+            this.funciones = respuesta.funciones;
+            this.maximoPdf = respuesta.maximo_pdf;
         },
 
-        formatonumero: function(valor){
-         return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
-        },
-
-        async getIndicadores(){
-
-            const formData = new FormData();
-            formData.append("fecha_inicial",this.strFechaInicial);
-            formData.append("fecha_final",this.strFechaFinal);
-            formData.append("modulo", this.modulo);
-            formData.append("accion", this.accion);
-            formData.append("usuario",this.usuario);
-            
-
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getIndicadores",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-
-        
-            if(objData.status){
-                this.arrIndicadores = objData.data.data; 
-            }else{
-                console.log(objData.data.msg);
+        /** Las funciones son las del módulo elegido. */
+        async cambiarModulo() {
+            this.filtros.funcion = "";
+            const { modulo } = this.filtros;
+            if (modulo === "") {
+                this.funciones = this.todasFunciones;
+                return;
             }
+            const respuesta = await api.post("funciones", { modulo }, { quiet: true });
+            // Se eligió otro módulo, o se limpiaron los filtros, mientras respondía.
+            if (modulo !== this.filtros.modulo) {
+                return;
+            }
+            if (!respuesta.status) {
+                avisar(respuesta.msg);
+                return;
+            }
+            this.funciones = respuesta.funciones;
         },
-     
+
+        /** Vuelve a los filtros iniciales y busca una sola vez. */
+        limpiar() {
+            this.filtros = filtrosIniciales();
+            this.funciones = this.todasFunciones;
+            this.porPagina = POR_PAGINA;
+            this.buscar();
+        },
+
+        ver(id) {
+            this.$refs.detalle.abrir(id);
+        },
+
+        verRegistros(encabezado, titulo, filtros) {
+            this.$refs.registros.abrir(encabezado, titulo, filtros);
+        },
+
+        /** @param {"pdf" | "excel"} formato  la acción de la barra */
+        exportar(formato) {
+            if (!this.buscado) {
+                return;
+            }
+            if (formato === "pdf" && this.maximoPdf && this.resumen.total > this.maximoPdf) {
+                avisar(`El PDF admite hasta ${numero(this.maximoPdf)} registros y hay ${numero(this.resumen.total)}. Use más filtros o descargue el Excel.`);
+                return;
+            }
+            openDocument(reportes.urlOf(`auditoria-${formato}`), this.buscado);
+        },
     },
-    computed: {
-        mostrarFecha: function () {
-            return this.strFecha;
-        }
-        
-    }
-})
-const App = Vue.createApp(app);
-App.mount("#myapp");
+    template: `
+        <app-frame @action="exportar">
+            <div class="ui-page">
+                <ui-page-title icon="history" :title="titulo" />
+
+                <ui-filters :loading="isLoading" @search="buscar" @clear="limpiar">
+                    <period-field class="ui-span-3" v-model:from="filtros.fecha_inicial" v-model:to="filtros.fecha_final" label="Fechas" />
+                    <ui-select v-model="filtros.modulo" label="Módulo" placeholder="Todo" :options="modulos" @update:model-value="cambiarModulo" />
+                    <ui-select class="ui-span-2" v-model="filtros.funcion" label="Función" placeholder="Todo" :options="funciones" />
+                    <ui-select v-model="filtros.accion" label="Acción" placeholder="Todo" :options="acciones" />
+                    <ui-input class="ui-span-2" v-model="filtros.usuario" label="Usuario" placeholder="Nombre, documento o rol" title="Nombre, documento o rol" />
+                    <ui-input v-model="filtros.consecutivo" label="Consecutivo" />
+                    <ui-select v-model="porPagina" label="Por página" :options="TAMANOS" @update:model-value="irA(1)" />
+                </ui-filters>
+
+                <ui-panel title="Resumen">
+                    <template #actions>
+                        <ui-badge tone="primary" pill :label="rango" />
+                        <ui-button variant="ghost" size="sm" :icon-end="isResumenPlegado ? 'chevron-down' : 'chevron-up'" :label="isResumenPlegado ? 'Mostrar resumen' : 'Ocultar resumen'" :aria-expanded="!isResumenPlegado" @click="isResumenPlegado = !isResumenPlegado" />
+                    </template>
+                    <div v-show="!isResumenPlegado" class="ui-stats" aria-live="polite">
+                        <ui-stat v-for="tarjeta in tarjetas" :key="tarjeta.label" v-bind="tarjeta" tone="primary" />
+                    </div>
+                </ui-panel>
+
+                <!-- Eran opciones-tarjeta: su equivalente en la librería. -->
+                <ui-option-cards v-model="pestana" aria-label="Cómo ver la auditoría" :options="PESTANAS" />
+                <!-- El tope en vh deja la tabla entera a la vista, con su encabezado, también en pantallas bajas. -->
+                <div v-if="pestana === 'reporte'" class="ui-page__column">
+                    <tabla-registros max-height="min(580px, 80vh)" :filas="registros" :cargando="isLoading" @ver="ver" />
+                    <ui-pagination :page="pagina" :pages="Math.max(1, paginas)" @change="irA" />
+                </div>
+                <template v-else>
+                    <ui-empty v-if="pedidos || isLoading" icon="chart" title="Consultando estadísticas de auditoría" />
+                    <ui-empty v-else-if="!graficas" icon="chart" title="Sin gráficas" text="No se pudieron cargar. Vuelva a buscar para intentarlo de nuevo." />
+                    <ui-empty v-else-if="!graficas.tiempo.puntos.length" title="Sin acciones" text="No hay registros con estos filtros." />
+                    <graficas-auditoria v-else :graficas="graficas" :total="resumen.total" :rango="rango" :vista="vista" @indicador="indicador = $event" @registros="verRegistros" />
+                </template>
+            </div>
+
+            <!-- En este orden: cada ventana se abre encima de la que la llamó. -->
+            <ventana-casos :indicador="indicador" :rango="rango" @cerrar="indicador = null" @registros="verRegistros" />
+            <ventana-registros ref="registros" :filtros="buscado" @ver="ver" />
+            <detalle-auditoria ref="detalle" />
+        </app-frame>`,
+});

@@ -79,7 +79,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `Librerias/core/Helpers.php`
 - [x] `meci-listadoorganizacionalexcel.php`
 - [x] `tercerosExcel.php`
-- [x] `Vistas/Administracion/Reportes/auditoria-excel.php`
+- [x] `Vistas/Administracion/Reportes/auditoria-excel.php` (deleted: replaced by `modules/Administracion/Auditoria/`)
 - [x] `Vistas/Informes/Tesoreria/informe-cargue-adic-excel.php`
 - [x] `Vistas/Informes/Tesoreria/informe-cargue-contratos-excel.php`
 - [x] `Vistas/ModuloPlantilla/modulo-plantilla-excel-buscar.php`

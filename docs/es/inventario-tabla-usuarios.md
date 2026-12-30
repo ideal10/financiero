@@ -23,13 +23,13 @@ marca un `SELECT *`.
 
 | Acceso | Significado | Referencias | Archivos |
 |---|---|---:|---:|
-| `insert` | crea un usuario | 2 | 2 |
-| `update` | modifica un usuario (contraseña, rol, estado, foto) | 12 | 7 |
-| `delete` | elimina usuarios | 2 | 2 |
-| `credentials` | lee `pass_usu`: un inicio de sesión o una verificación de contraseña | 10 | 8 |
-| `join` | lee `usuarios` junto con otras tablas | 14 | 7 |
-| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 11 | 7 |
-| **Total** | | **51** | **21** |
+| `insert` | crea un usuario | 1 | 1 |
+| `update` | modifica un usuario (contraseña, rol, estado, foto) | 8 | 6 |
+| `delete` | elimina usuarios | 0 | 0 |
+| `credentials` | lee `pass_usu`: un inicio de sesión o una verificación de contraseña | 9 | 7 |
+| `join` | lee `usuarios` junto con otras tablas | 6 | 5 |
+| `lookup` | lee solo `usuarios`, normalmente un usuario por documento o nick | 6 | 5 |
+| **Total** | | **30** | **18** |
 
 ## Por módulo
 
@@ -75,9 +75,6 @@ marca un `SELECT *`.
 
 | Archivo | Acceso | Columnas |
 |---|---|---|
-| `Modelos/Administracion/Reportes/AuditoriaModel.php` | join ×5, lookup ×2 | `id_usu`, `nom_usu`, `cc_usu`, `id_rol` |
-| `Modelos/Administracion/Sistema/PerfilesModel.php` | delete | `id_rol` |
-| `Modelos/Administracion/Sistema/UsuariosModel.php` | insert, update ×4, delete, credentials, join ×3, lookup ×3 | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 | `Modelos/Auth/LoginModel.php` | update ×2, credentials ×3, join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 
 ### `nuevo-*`
