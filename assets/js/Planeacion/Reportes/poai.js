@@ -110,14 +110,14 @@ mountScreen({
     template: `
         <app-frame @action="exportar">
             <div class="ui-page">
-                <ui-page-title :title="titulo" />
+                <ui-page-title icon="chart" :title="titulo" />
                 <ui-filters :buttons="false" @search="generar">
                     <ui-alert class="ui-span-full" message="Los recursos que cada proyecto inscrito tiene en el banco para la vigencia, por meta y fuente, con el subtotal de cada proyecto. Detallado muestra la clasificación completa en columnas. El PDF y el Excel salen con los filtros y el modo elegidos." />
                     <ui-segmented v-model="modo" class="ui-span-auto" label="Modo" :options="MODOS" />
                     <ui-select v-model="filtros.plan" class="ui-span-2" label="Plan de desarrollo" required :options="opcionesDePlan" @update:model-value="cambiarPlan" />
                     <ui-select v-model="filtros.vigencia" label="Vigencia" required :options="vigencias" @update:model-value="limpiar" />
                     <ui-select v-for="lista in LISTAS" :key="lista.campo" v-model="filtros[lista.campo]" :label="lista.nombre" placeholder="Todas" :options="opcionesDe(lista.opciones)" @update:model-value="generar" />
-                    <ui-button variant="primary" label="Limpiar" :disabled="isLoading" @click="limpiar" />
+                    <ui-button label="Limpiar" :disabled="isLoading" @click="limpiar" />
                     <template v-if="avisos.length" #more>
                         <ui-alert tone="warning" title="Por revisar en el plan completo"><div v-for="aviso in avisos" :key="aviso">{{ aviso }}</div></ui-alert>
                     </template>

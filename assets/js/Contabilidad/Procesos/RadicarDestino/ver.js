@@ -105,7 +105,7 @@ mountScreen({
         async function anular() {
             const { id, rp } = guardado.value;
             if (!isOcupado.value && await cambios.canDiscard()
-                && await confirm({ title: `¿Anular el radicado ${id}?`, message: `Quedan anulados el radicado, sus cuentas y sus retenciones. Después se puede volver a radicar el RP ${rp}.`, tone: "danger", confirmText: "Anular" })) {
+                && await confirm({ title: `¿Anular el radicado ${id}?`, message: `Quedan anulados el radicado, sus cuentas y sus retenciones. Después se puede volver a radicar el RP ${rp}.`, tone: "danger", confirmText: "Anular el radicado" })) {
                 cambiar("anular", {}, "No se anuló");
             }
         }

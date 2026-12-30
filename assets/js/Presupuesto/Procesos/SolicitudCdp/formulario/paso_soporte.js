@@ -27,7 +27,7 @@ export const PasoSoporte = {
         conTipoGasto,
         /** If it is not confirmed, the list goes back by itself to the type of the form. */
         async cambiarPresupuesto(tipo) {
-            if (!this.formulario.lineas.length || await confirm({ title: "¿Cambiar el tipo de presupuesto?", message: "Se quitan los rubros y los certificados agregados.", tone: "danger", confirmText: "Cambiar" })) {
+            if (!this.formulario.lineas.length || await confirm({ title: "¿Cambiar el tipo de presupuesto?", message: "Se quitan los rubros y los certificados agregados.", tone: "danger", confirmText: "Cambiar el tipo" })) {
                 this.formulario.cambiarPresupuesto(tipo);
             }
         },

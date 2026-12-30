@@ -6,7 +6,7 @@
 import { AppearanceDrawer } from "./appearance.js";
 import { HelpDrawer } from "./help.js";
 import { useFavorites } from "./favorites.js";
-import { page } from "./page.js";
+import { findAction, page } from "./page.js";
 import { isWaiting } from "./server.js";
 import { rememberOption, useFoldedMenu } from "./sidebar.js";
 
@@ -56,7 +56,7 @@ export const AppFrame = {
             onAction(key) {
                 if (key === "duplicate") {
                     window.open(window.location.href, "_blank");
-                } else if (!actions.find((action) => action.key === key).href) {
+                } else if (!findAction(key).href) {
                     emit("action", key);
                 }
             },

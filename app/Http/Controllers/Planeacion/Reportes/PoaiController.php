@@ -32,7 +32,7 @@ final class PoaiController extends ReporteController
         $this->view->getView($this, 'Templates/stylebook', [
             'titulo_pagina' => Poai::TITULO,
             'js' => 'Planeacion/Reportes/poai.js',
-            'acciones' => (new Toolbar(URL.'/planeacion/reportes/poai/'))->windows(URL.'/principal/modulo/planeacion')->action('pdf')->action('excel')->toArray(),
+            'acciones' => (new Toolbar(URL.'/planeacion/reportes/poai/'))->windows(URL.'/principal/modulo/planeacion')->menu('export', ['pdf', 'excel'])->toArray(),
             'pantalla' => ['titulo' => Poai::TITULO],
         ], true);
     }

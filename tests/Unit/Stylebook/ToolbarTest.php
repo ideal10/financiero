@@ -20,4 +20,22 @@ final class ToolbarTest extends TestCase
             ['key' => 'duplicate'],
         ], $toolbar->toArray());
     }
+
+    public function test_an_action_can_have_its_own_text_and_icon(): void
+    {
+        $this->assertSame(
+            [['key' => 'excel_detallado', 'label' => 'Exportar Excel Ant', 'icon' => 'excel']],
+            (new Toolbar(''))->custom('excel_detallado', 'Exportar Excel Ant', 'excel')->custom('x', 'X', 'pdf', false)->toArray(),
+        );
+    }
+
+    public function test_the_formats_of_an_export_go_in_one_menu(): void
+    {
+        $ant = ['key' => 'excel_detallado', 'label' => 'Exportar Excel Ant', 'icon' => 'excel'];
+
+        $this->assertSame(
+            [['key' => 'export', 'items' => [['key' => 'pdf'], $ant]]],
+            (new Toolbar(''))->menu('export', ['pdf', $ant])->menu('export', ['csv'], false)->toArray(),
+        );
+    }
 }

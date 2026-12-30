@@ -38,7 +38,14 @@ dibujan fuera de Vue. **No crece**: lo que le falte a una pantalla va a la libre
 
    `Toolbar` arma los botones de la barra: `link()` abre una página y `action()` le
    llega a la pantalla. **Los que el usuario no puede usar no se envían**:
-   `can("save")` en el navegador lee esa misma lista.
+   `can("save")` en el navegador lee esa misma lista. `custom()` es una acción con
+   su propio texto e icono, para una que la librería no nombra.
+   Dos o más formatos de exportar van en un solo menú, `->menu('export', ['pdf', 'excel'])`;
+   uno solo es un `action()`. A la pantalla le llega igual la clave del formato.
+
+   Una página que cuelga de la opción de menú de otra dirección (los auxiliares, de
+   `contabilidad/reportes/auxiliares/menu`) la envía en `menu_option`, para que el
+   menú y la ruta de arriba marquen esa opción.
 
 2. **El script** es un componente dentro del marco:
 
@@ -69,6 +76,7 @@ dibujan fuera de Vue. **No crece**: lo que le falte a una pantalla va a la libre
 | `useSteps` | Un formulario por pasos, para `<ui-step-form>` |
 | `useUnsavedChanges` | El aviso en el título y las preguntas antes de perder cambios |
 | `round2`, `sumOf` | Sumas de dinero con el redondeo del servidor |
+| `<period-field>` | Desde y hasta en un solo campo, sobre `<ui-date-range>`: `v-model:from` y `v-model:to`. No se importa |
 | `dateRange` | «desde el … hasta el …» |
 | `alert`, `confirm`, `toast`, `formatMoney`… | Los de la librería |
 
@@ -77,7 +85,12 @@ primera, se trae aquí; no se copia.
 
 ## Reglas
 
+Las buenas prácticas están en el sitio de la librería, en **Guías › Buenas prácticas**. Las que más se ven aquí:
+
 - **El título dice qué hace la pantalla**: «Crear …», «Editar …», «Ver …», «Buscar …».
+- **El `icon` del título** dice qué es la pantalla; sin él, sale el recibo de un documento.
+- **Desde y hasta son un solo campo** (`<period-field>`), y `quick` es solo para una fecha que casi siempre es ayer u hoy.
+- **El botón que confirma dice lo que hace**: «Anular la solicitud», nunca «Aceptar» ni «Sí».
 - **Las filas se abren con doble clic**, nunca con un lápiz.
 - **Un enlace a otro documento abre otra pestaña** (`target="_blank"`), para no perder lo que se está escribiendo.
 - **Quitar una fila con valor pregunta primero**; una sin valor se quita de una vez.
@@ -102,7 +115,8 @@ Es solo para el piloto: antes de pasar más pantallas, irá en los datos del usu
 
 ## La versión de la librería
 
-`package.json` la fija. La entrada `overrides` existe porque aquí el paquete `vue` es
+`package.json` la fija, por su etiqueta. Para actualizarla, siga **Guías › Actualizar de versión** del sitio de la
+librería, una sección por versión, y devuelva `financiero` a la línea 2 de `package-lock.json`, que `npm install` cambia por `html`. La entrada `overrides` existe porque aquí el paquete `vue` es
 Vue 2 y la librería pide Vue 3, que está como `vue3`.
 
 npm 12 rechaza los paquetes que vienen de una URL, y así se instala este. La línea

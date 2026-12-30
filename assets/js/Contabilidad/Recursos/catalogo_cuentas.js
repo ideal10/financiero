@@ -147,14 +147,14 @@ mountScreen({
 
         /** The account stays, inactive; what is being edited is not lost. */
         async function anular() {
-            if (await cambiarEstado(ANULAR, "¿Anular la cuenta?", "Queda en el catálogo, inactiva.", "Anular")) {
+            if (await cambiarEstado(ANULAR, "¿Anular la cuenta?", "Queda en el catálogo, inactiva.", "Anular la cuenta")) {
                 guardada.value.estado = "N";
                 toast.success("Cuenta anulada.");
             }
         }
 
         async function eliminar() {
-            if (await cambiarEstado(ELIMINAR, "¿Eliminar la cuenta?", "Solo se elimina si nunca se ha usado; no se puede deshacer.", "Eliminar")) {
+            if (await cambiarEstado(ELIMINAR, "¿Eliminar la cuenta?", "Solo se elimina si nunca se ha usado; no se puede deshacer.", "Eliminar la cuenta")) {
                 await alert({ title: "Cuenta eliminada.", tone: "success" });
                 cambios.leaveTo(URL_BUSCAR);
             }
@@ -203,7 +203,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page :title="titulo" :dirty="cambios.isDirty" :status="estado" :data="ficha" :note="nota" :note-tone="error ? 'danger' : 'warning'">
+            <ui-form-page icon="book" :title="titulo" :dirty="cambios.isDirty" :status="estado" :data="ficha" :note="nota" :note-tone="error ? 'danger' : 'warning'">
                 <ui-panel v-if="isFormulario" title="Datos de la cuenta">
                     <template v-if="isNueva">
                         <ui-step-title number="1" title="Qué número tiene" />

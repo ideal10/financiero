@@ -34,7 +34,7 @@ export const CertificadosProyecto = {
         },
         async quitar(certificado) {
             const conRubros = this.formulario.lineasDe(certificado).length > 0;
-            if (!conRubros || await confirm({ title: `¿Quitar el certificado ${certificado.number}?`, message: "Se quitan también sus rubros.", tone: "danger", confirmText: "Quitar" })) {
+            if (!conRubros || await confirm({ title: `¿Quitar el certificado ${certificado.number}?`, message: "Se quitan también sus rubros.", tone: "danger", confirmText: "Quitar el certificado" })) {
                 this.formulario.quitarCertificado(certificado);
             }
         },

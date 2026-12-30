@@ -103,7 +103,7 @@ la lista de tipos no se abre sola al elegir la categoría; un número o un tipo 
 comprobantes avisa y deja el que estaba abierto, en vez de vaciar la pantalla; y
 después de guardar se vuelve a leer lo guardado. La plantilla solo está en Crear.
 
-**Guardar**, **Anular**, **Excel** y **PDF** están en la barra solo cuando el
+**Guardar**, **Anular** y el menú **Exportar** (PDF y Excel) están en la barra solo cuando el
 comprobante abierto los permite. Al anular se pregunta antes de perder lo escrito
 sin guardar, y el comprobante se vuelve a cargar.
 

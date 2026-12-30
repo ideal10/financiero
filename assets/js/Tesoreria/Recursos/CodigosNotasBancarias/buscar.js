@@ -83,7 +83,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="excel">
-            <ui-search-page title="Buscar Códigos de Notas Bancarias" :loading="isLoading" :statuses="situaciones" :status="strSituacion" :results-title="resultados" :columns="columnas" :rows="filas" row-key="code"
+            <ui-search-page icon="money" title="Buscar Códigos de Notas Bancarias" :loading="isLoading" :statuses="situaciones" :status="strSituacion" :results-title="resultados" :columns="columnas" :rows="filas" row-key="code"
                 :current="strMarcado" :empty="arrData.length ? 'No se encontraron códigos.' : ''" @search="buscar" @clear="limpiarFiltros" @status="elegirSituacion" @open="abrirFila($event.code)">
                 <template #note><ui-alert message="Son los códigos de lo que cobra o abona el banco, con los que se hacen las Notas DB y CR. Los que tienen error no se pueden usar o entran mal al presupuesto. Abra uno con doble clic." /></template>
                 <template #filters><ui-input v-model="strTexto" label="Buscar" type="search" placeholder="Código o nombre" /></template>
