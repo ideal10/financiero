@@ -273,7 +273,7 @@
             $reporte['totales']['gastos_no_operacionales_actual'] = $totalGastosNoOperacionalesActual; 
 
             $reporte['totales']['ingresos_operacionales_actual_formato'] = formatNum(abs($totalIngresosOperacionalesActual),2); 
-            $reporte['totales']['costos_venta_actual_formato'] = formatNum(abs($totalCostosVentaActual)); 
+            $reporte['totales']['costos_venta_actual_formato'] = formatNum(abs($totalCostosVentaActual),2); 
             $reporte['totales']['gastos_operacionales_actual_formato'] = formatNum(abs($totalGastosOperacionalesActual),2); 
             $reporte['totales']['ingresos_no_operacionales_actual_formato'] = formatNum(abs($totalIngresosNoOperacionalesActual),2); 
             $reporte['totales']['gastos_no_operacionales_actual_formato'] = formatNum(abs($totalGastosNoOperacionalesActual),2); 

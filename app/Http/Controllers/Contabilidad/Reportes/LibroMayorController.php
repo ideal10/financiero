@@ -20,11 +20,13 @@ use Modules\Contabilidad\VigenciaDesbloqueadaRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Contabilidad > Reportes > Libros oficiales > Libro mayor y balances.
- * Replaces cont-mayorybalance.php, which now forwards here; the numbers
+ * Replaces cont-mayorybalance.php; the numbers
  * come from Modules\Contabilidad\LibroMayor, which reproduces the legacy
  * screen. This controller only reads the request and answers.
  */
@@ -32,8 +34,6 @@ class LibroMayorController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/reportes/libros-oficiales/menu';
-
-    private const string URL_PATH = '/contabilidad/reportes/libro-mayor';
 
     public function __construct()
     {
@@ -52,23 +52,19 @@ class LibroMayorController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
-            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
-            'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/libros-oficiales/menu'],
-        ];
-        $data['titulo_pagina'] = 'Libro mayor y balances';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['menu_option'] = self::OPTION;
-        $data['js'] = 'Contabilidad/Reportes/libro_mayor.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/LibroMayor/reporte', $data, true);
+        /* The files are of the report on screen, so the script shows them once there is one. */
+        $toolbar = (new Toolbar(URL.'/contabilidad/reportes/'))
+            ->link('new', 'libro-mayor')
+            ->windows(URL.'/cont-principal')
+            ->menu('export', ['pdf', 'excel', 'csv'])
+            ->link('back', 'libros-oficiales/menu');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Ver Libro Mayor y Balances',
+            'js' => 'Contabilidad/Reportes/LibrosOficiales/libro_mayor.js',
+            'acciones' => $toolbar->toArray(),
+            'menu_option' => self::OPTION,
+        ], true);
     }
 
     /**
@@ -105,8 +101,8 @@ class LibroMayorController extends Controller
         $report = $result->toArray();
         $this->respond([
             'status' => true,
-            'lines' => array_map(fn (array $line): array => $this->withFormatted($line), $report['lines']),
-            'totals' => $this->withFormatted($report['totals']),
+            'lines' => array_map(fn (array $line): array => Amounts::rounded($line, LibroMayorResult::AMOUNTS), $report['lines']),
+            'totals' => Amounts::rounded($report['totals'], LibroMayorResult::AMOUNTS),
         ]);
     }
 
@@ -180,22 +176,6 @@ class LibroMayorController extends Controller
         }
 
         return '';
-    }
-
-    /**
-     * Adds "{key}_formato" with each amount as the legacy screen showed it
-     * (number_format: two decimals, comma thousands).
-     *
-     * @param  array<string, mixed>  $row
-     * @return array<string, mixed>
-     */
-    private function withFormatted(array $row): array
-    {
-        foreach (LibroMayorResult::AMOUNTS as $key) {
-            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
-        }
-
-        return $row;
     }
 
     private function requirePermission(bool $json = false): void

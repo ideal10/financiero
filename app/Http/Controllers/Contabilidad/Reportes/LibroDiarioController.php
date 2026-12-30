@@ -18,11 +18,13 @@ use Modules\Contabilidad\VigenciaDesbloqueadaRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Contabilidad > Reportes > Libros oficiales > Libro diario. Replaces
- * cont-librodiario.php, which now forwards here; the lines come from
+ * cont-librodiario.php; the lines come from
  * Modules\Contabilidad\LibroDiario, which reproduces the legacy screen. This
  * controller only reads the request and answers.
  */
@@ -30,8 +32,6 @@ class LibroDiarioController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/reportes/libros-oficiales/menu';
-
-    private const string URL_PATH = '/contabilidad/reportes/libro-diario';
 
     private const array ENTRY_AMOUNTS = ['debit', 'credit', 'debits_before', 'credits_before'];
 
@@ -52,23 +52,19 @@ class LibroDiarioController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
-            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
-            'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/libros-oficiales/menu'],
-        ];
-        $data['titulo_pagina'] = 'Libro diario';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['menu_option'] = self::OPTION;
-        $data['js'] = 'Contabilidad/Reportes/libro_diario.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/LibroDiario/reporte', $data, true);
+        /* The files are of the report on screen, so the script shows them once there is one. */
+        $toolbar = (new Toolbar(URL.'/contabilidad/reportes/'))
+            ->link('new', 'libro-diario')
+            ->windows(URL.'/cont-principal')
+            ->menu('export', ['pdf', 'excel', 'csv'])
+            ->link('back', 'libros-oficiales/menu');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Ver Libro Diario',
+            'js' => 'Contabilidad/Reportes/LibrosOficiales/libro_diario.js',
+            'acciones' => $toolbar->toArray(),
+            'menu_option' => self::OPTION,
+        ], true);
     }
 
     /**
@@ -102,9 +98,8 @@ class LibroDiarioController extends Controller
         }
 
         $report = (new LibroDiarioCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->calculate($criteria)->toArray();
-        $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
-        $report = $this->withFormatted($report, ['total_debits', 'total_credits']);
-        $this->respond(['status' => true, 'data' => $report]);
+        $report['entries'] = array_map(fn (array $entry): array => Amounts::rounded($entry, self::ENTRY_AMOUNTS), $report['entries']);
+        $this->respond(['status' => true, 'data' => Amounts::rounded($report, ['total_debits', 'total_credits'])]);
     }
 
     /**
@@ -187,23 +182,6 @@ class LibroDiarioController extends Controller
         }
 
         return '';
-    }
-
-    /**
-     * Adds "{key}_formato" with each amount as the legacy screen showed it
-     * (number_format: two decimals, comma thousands).
-     *
-     * @param  array<string, mixed>  $row
-     * @param  list<string>  $keys
-     * @return array<string, mixed>
-     */
-    private function withFormatted(array $row, array $keys): array
-    {
-        foreach ($keys as $key) {
-            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
-        }
-
-        return $row;
     }
 
     private function requirePermission(bool $json = false): void

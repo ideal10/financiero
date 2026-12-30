@@ -59,7 +59,8 @@ masivo).
 
 ### Contabilidad: libros, auxiliares y balances
 
-[libros-oficiales.md](contabilidad/libros-oficiales.md), [balance-prueba.md](contabilidad/balance-prueba.md),
+[libros-oficiales.md](contabilidad/libros-oficiales.md),
+[estados-financieros.md](contabilidad/estados-financieros.md), [balance-prueba.md](contabilidad/balance-prueba.md),
 [balance-prueba-terceros.md](contabilidad/balance-prueba-terceros.md),
 [auxiliar-cuentas.md](contabilidad/auxiliar-cuentas.md),
 [auxiliar-cuenta-tercero.md](contabilidad/auxiliar-cuenta-tercero.md),
