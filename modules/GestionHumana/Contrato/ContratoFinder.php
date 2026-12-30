@@ -75,9 +75,9 @@ final readonly class ContratoFinder
                 trim((string) ($cargo->nombrecargo ?? '')),
                 $vinculacion,
                 $contrato,
-                self::fecha($fila->fecha_inicial),
+                ContratoRepository::fecha($fila->fecha_inicial),
                 // Lo que quedó escrito en uno indefinido no cuenta.
-                $contrato === TipoContrato::Indefinido ? null : self::fecha($vigente->fecha_final),
+                $contrato === TipoContrato::Indefinido ? null : ContratoRepository::fecha($vigente->fecha_final),
                 $fila->estado === 'TERMINADO' ? $retiros[$fila->id] ?? null : null,
                 (float) ($cargo->salario ?? 0),
                 (string) ($periodos[$vigente->periodo] ?? ''),
@@ -94,13 +94,5 @@ final readonly class ContratoFinder
     private function terceros(Collection $documentos): Collection
     {
         return $this->db->table('terceros')->whereIn('cedulanit', $documentos->unique()->map(strval(...))->values())->get(['cedulanit', ...TerceroRecord::NAME_COLUMNS])->keyBy('cedulanit');
-    }
-
-    /** El modelo guarda "0000-00-00 00:00:00" si no hay fecha. */
-    private static function fecha(mixed $valor): ?string
-    {
-        $fecha = substr((string) $valor, 0, 10);
-
-        return $fecha === '' || str_starts_with($fecha, '0000') ? null : $fecha;
     }
 }

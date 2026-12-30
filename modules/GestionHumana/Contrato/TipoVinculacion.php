@@ -70,6 +70,12 @@ enum TipoVinculacion: string
         return $this->contratos() === [TipoContrato::NoAplica] ? TipoContrato::NoAplica : TipoContrato::tryFrom($guardado) ?? TipoContrato::NoAplica;
     }
 
+    /** Si hay contrato de trabajo, con su horario, obligaciones y cláusulas. */
+    public function tieneContrato(): bool
+    {
+        return $this === self::TrabajadorOficial || $this === self::Aprendiz;
+    }
+
     /** @return list<string> las vinculaciones en las que el tipo de contrato guardado significa algo */
     public static function conContrato(): array
     {

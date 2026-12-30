@@ -9,8 +9,8 @@ use App\Audit\AuditSnapshot;
 use Illuminate\Database\Connection;
 
 /**
- * El tipo de vinculación de los contratos laborales y el detalle de su auditoría. Lo
- * demás del contrato lo guarda todavía ContratosLaboralesModel.
+ * El tipo de vinculación de los contratos laborales, de qué renglón se lee cada uno y el
+ * detalle de su auditoría. Los crea y los edita ContratoRecorder.
  */
 final class ContratoRepository
 {
@@ -31,8 +31,10 @@ final class ContratoRepository
 
     private const array FORMA_PAGO = ['unidad' => 'Unidad', 'seccion' => 'Sección', 'centro' => 'Centro de costo', 'porcentaje' => 'Porcentaje'];
 
-    /** Como guarda el modelo un contrato sin fecha de terminación. */
-    private const string SIN_FECHA = '0000-00-00 00:00:00';
+    private const array DOCUMENTO = ['jornada' => 'Jornada laboral', 'empleador' => 'Obligaciones del empleador', 'trabajador' => 'Obligaciones del trabajador', 'clausulas' => 'Cláusulas', 'anexo' => 'Contrato firmado'];
+
+    /** Como se guarda una fecha que no hay: las columnas no admiten nulos. */
+    public const string SIN_FECHA = '0000-00-00 00:00:00';
 
     public function __construct(private readonly Connection $db)
     {
@@ -105,26 +107,72 @@ final class ContratoRepository
     }
 
     /**
-     * Cómo está guardado ahora. Se toma antes de cambiarlo, para auditar(). El modelo
-     * agrega un renglón de presupuesto y otro de seguridad en cada guardado: vale el último.
+     * El renglón que rige un contrato: el suyo o, si se renovó, el de su última renovación. Es el
+     * mismo que lee la nómina. Un terminado pudo no renovarse nunca: vale el inicial.
+     *
+     * @return array{tabla: string, id: int, anexo: string, documento: int, fila: object}|null
+     *     anexo y documento, con los que se guarda su contrato firmado en hum_contratos_anexos
+     */
+    public function vigente(int $id): ?array
+    {
+        $contrato = $this->db->table('hum_contratos')->where('id', $id)->first();
+        if ($contrato === null) {
+            return null;
+        }
+        $renovacion = $contrato->estado === 'ACTIVO' ? null : $this->db->table('hum_contratos_renovacion AS r')->join('hum_contratos_novedades AS n', 'n.id', '=', 'r.novedad_id')
+            ->where('n.contrato_id', $id)->orderByDesc('n.id')->orderByDesc('r.id')->first('r.*');
+
+        return $renovacion === null
+            ? ['tabla' => 'hum_contratos', 'id' => $id, 'anexo' => 'CONTRATO', 'documento' => $id, 'fila' => $contrato]
+            : ['tabla' => 'hum_contratos_renovacion', 'id' => (int) $renovacion->id, 'anexo' => 'RENOVADO', 'documento' => (int) $renovacion->novedad_id, 'fila' => $renovacion];
+    }
+
+    /**
+     * Cómo está guardado ahora. Se toma antes de cambiarlo, para auditar(). Presupuesto y
+     * seguridad guardan un renglón por cambio: vale el último.
      *
      * @return array{campos: array<string, string>, lineas: list<list<string>>}
      */
     public function foto(int $id): array
     {
-        $contrato = (array) $this->db->table('hum_contratos')->where('id', $id)->first(array_keys(self::CONTRATO));
+        $guardado = (array) $this->db->table('hum_contratos')->where('id', $id)->first();
+        $vigente = $this->vigente($id);
+        $contrato = array_intersect_key((array) ($vigente['fila'] ?? []), array_flip(['tipo', 'periodo', 'fecha_inicial', 'fecha_final', 'cargo_id', 'banco', 'cuenta'])) + $guardado;
         $vinculacion = TipoVinculacion::tryFrom($contrato['tipo_vinculacion'] ?? '');
         $contrato['tipo'] = $vinculacion?->contrato((int) ($contrato['tipo'] ?? 0))->nombre();
         $contrato['tipo_vinculacion'] = $vinculacion?->nombre();
-        if (str_starts_with((string) ($contrato['fecha_final'] ?? ''), '0000')) {
-            $contrato['fecha_final'] = null;
+        foreach (['fecha_inicial', 'fecha_final'] as $campo) {
+            $contrato[$campo] = self::fecha($contrato[$campo] ?? null);
         }
-        $ultimo = fn (string $tabla, array $campos): array => AuditSnapshot::fields($this->db->table($tabla)->where('contrato_id', $id)->orderByDesc('id')->first(array_keys($campos)), $campos);
+        $documento = DocumentoTrabajo::fromJson((string) ($vigente['fila']->jornada ?? ''), (string) ($vigente['fila']->contrato ?? ''));
+        $seguridad = (array) $this->db->table('hum_contratos_seguridad')->where('contrato_id', $id)->orderByDesc('id')->first(array_keys(self::SEGURIDAD));
+        foreach (array_filter(array_keys(self::SEGURIDAD), static fn (string $campo): bool => str_starts_with($campo, 'fecha_')) as $campo) {
+            $seguridad[$campo] = self::fecha($seguridad[$campo] ?? null);
+        }
 
         return [
-            'campos' => AuditSnapshot::fields($contrato, self::CONTRATO) + $ultimo('hum_contratos_ptto', self::PRESUPUESTO) + $ultimo('hum_contratos_seguridad', self::SEGURIDAD),
+            'campos' => AuditSnapshot::fields($contrato, self::CONTRATO)
+                + AuditSnapshot::fields($this->db->table('hum_contratos_ptto')->where('contrato_id', $id)->orderByDesc('id')->first(array_keys(self::PRESUPUESTO)), self::PRESUPUESTO)
+                + AuditSnapshot::fields($seguridad, self::SEGURIDAD)
+                + AuditSnapshot::fields($documento->estaVacio() ? [] : [
+                    'jornada' => implode('; ', $documento->horarios()),
+                    'empleador' => implode(' ', $documento->empleador),
+                    'trabajador' => implode(' ', $documento->trabajador),
+                    'clausulas' => implode(' ', array_map(static fn (array $clausula): string => trim(implode(' ', $clausula)), $documento->clausulas)),
+                ], array_diff_key(self::DOCUMENTO, ['anexo' => '']))
+                + [self::DOCUMENTO['anexo'] => $vigente === null ? '' : $this->anexo($vigente)],
             'lineas' => AuditSnapshot::lines($this->db->table('hum_contratos_ptto_pagos')->where('contrato_id', $id)->where('estado', 'S')->orderBy('id')->get(array_keys(self::FORMA_PAGO)), self::FORMA_PAGO),
         ];
+    }
+
+    /**
+     * El archivo del contrato firmado, sin su carpeta; vacío si no tiene.
+     *
+     * @param  array{anexo: string, documento: int, ...}  $vigente  de vigente()
+     */
+    public function anexo(array $vigente): string
+    {
+        return (string) $this->db->table('hum_contratos_anexos')->where('tipo', $vigente['anexo'])->where('documento_id', $vigente['documento'])->orderByDesc('id')->value('ruta');
     }
 
     /**
@@ -141,5 +189,13 @@ final class ContratoRepository
         }
 
         return AuditDetail::changes(['Tercero' => $antes['campos']['Tercero']], $antes['campos'], $ahora['campos'], $columnas, $antes['lineas'], $ahora['lineas']);
+    }
+
+    /** Y-m-d, o null si no hay: SIN_FECHA o nada. */
+    public static function fecha(mixed $valor): ?string
+    {
+        $fecha = substr((string) $valor, 0, 10);
+
+        return $fecha === '' || str_starts_with($fecha, '0000') ? null : $fecha;
     }
 }
