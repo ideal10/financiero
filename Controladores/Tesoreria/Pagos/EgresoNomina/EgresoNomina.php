@@ -302,7 +302,7 @@
                             $strFecha = strClean($data['fecha']);
                             $strFormaPago = strtolower(strClean($data['forma_pago']));
                             $strMedioPago = strtolower(strClean($data['medio_pago']));
-                            $strTransferencia = strtoupper(strClean($data['numero_transferencia']));
+                            $strTransferencia = strtoupper(strClean($data['numero_transferencia'] ?? $data['numero_transfrencia'] ?? ""));
                             $intVigencia = $arrNomina['vigencia'];
                             $intTipoEgreso = intval($data['tipo_egreso']);
                             $intValorTotal = intval($data['total']);
@@ -319,6 +319,12 @@
                                     $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
                                 }
                                 $this->model->commit();
+                            } catch (DomainException $e) {
+                                $this->model->rollback();
+                                $arrResponse = array(
+                                    "status"=>false,
+                                    "msg"=>$e->getMessage(),
+                                );
                             } catch (Exception $e) {
                                 $this->model->rollback();
                                 error_log("Error al guardar egreso de nómina: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
@@ -451,9 +457,17 @@
                 foreach ($arrTerceros as $tercero) {
                     $detalle = array_values(array_filter($arrDet,function($e)use($tercero){return $tercero == $e['documento'];}));
                     $arrTemp = [];
+                    $arrDetEmpleado = [];
     
                     $totalValor = 0;
                     $totalNeto = 0;
+
+                    if($intTipoEgreso == 1){
+                        $arrEmpleado = $this->armarDetalleEmpleado($detalle, $arrCambioVariables);
+                        $arrDetEmpleado = $arrEmpleado['filas'];
+                        $totalNeto = $arrEmpleado['total_neto'];
+                        $totalValor = $arrEmpleado['total_valor'];
+                    }else{
                     foreach ($detalle as $det) {
 
                         if($intTipoEgreso == 3){
@@ -482,27 +496,7 @@
                                 ));
                             }
                         }else{
-                            if($intTipoEgreso == 1 && $det['valor_neto'] > 0){
-                                
-                                $arr = $det;
-                                $tipoPtto = in_array($det['tipo_pago'],$arrCambioVariables) ? $arr['ptto_salario'] : $arr['ptto_pago'];
-                                $arrPtto = $det['presupuesto'];
-                                $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$tipoPtto){
-                                    return $tipoPtto == $e['tipoGasto'] && $arr['tipo_pago'] == $e['tipoPago'];
-                                }));
-                                
-                                if(count($arrPtto) == 1){
-                                    $arrPtto = $arrPtto[0];
-                                }
-                                $totalNeto += $arr['valor_neto'];
-                                $totalValor+=$arr['total'];
-                                $arr['selected'] = 1;
-                                $arr['type']="det";
-                                $arr['nombre_tercero'] = $arr['nombre'];
-                                $arr['nombre'] = $arr['descripcion'];
-                                $arr['presupuesto']= $arrPtto;
-                                array_push($arrLiquidacion,$arr);
-                            }else if($intTipoEgreso == 2){
+                            if($intTipoEgreso == 2){
                                 $det['selected'] = 1;
                                 $det['type']="det";
                                 $pttoPara = $det['ptto_para'];
@@ -739,8 +733,12 @@
                             }
                         }
                     }
+                    }
 
                     if($intTipoEgreso == 1 && $totalNeto > 0){
+                        foreach ($arrDetEmpleado as $filaEmpleado) {
+                            array_push($arrLiquidacion, $filaEmpleado);
+                        }
                         array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                     }else if($intTipoEgreso == 2){
                         $arrEntidadesTemp = [];
@@ -787,6 +785,42 @@
             die();
         }
 
+        public function armarDetalleEmpleado(array $detalle, array $arrCambioVariables){
+            $arrFilas = [];
+            $totalNeto = 0;
+            $totalValor = 0;
+
+            foreach ($detalle as $det) {
+                if(floatval($det['valor_neto']) != 0){
+                    $arr = $det;
+                    $tipoPtto = in_array($det['tipo_pago'],$arrCambioVariables) ? $arr['ptto_salario'] : $arr['ptto_pago'];
+                    $arrPtto = isset($det['presupuesto']) && is_array($det['presupuesto']) ? $det['presupuesto'] : [];
+                    $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$tipoPtto){
+                        return $tipoPtto == $e['tipoGasto'] && $arr['tipo_pago'] == $e['tipoPago'];
+                    }));
+
+                    if(count($arrPtto) == 1){
+                        $arrPtto = $arrPtto[0];
+                    }
+
+                    $totalNeto += floatval($arr['valor_neto']);
+                    $totalValor += floatval($arr['total']);
+                    $arr['selected'] = 1;
+                    $arr['type'] = "det";
+                    $arr['nombre_tercero'] = $arr['nombre'];
+                    $arr['nombre'] = $arr['descripcion'];
+                    $arr['presupuesto'] = $arrPtto;
+                    array_push($arrFilas,$arr);
+                }
+            }
+
+            return [
+                "filas" => $arrFilas,
+                "total_neto" => $totalNeto,
+                "total_valor" => $totalValor,
+            ];
+        }
+
         public function orderDescuentos($arrData,$intTipoEgreso){
             $arrTerceros = array_values(array_unique(array_column($arrData,"documento_entidad")));
             $arrLiquidacion = [];
@@ -816,12 +850,42 @@
                     $request = $this->model->selectId($intConsecutivo);
                     if(!empty($request)){
                         if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
-                            $request = $this->model->updateAnular($intConsecutivo);
-                            if($request>0){
-                                insertAuditoria("teso_auditoria","teso_funciones_id",1,"Anular",$intConsecutivo,"Egreso nomina","teso_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"El egreso se anuló correctamente.");
-                            }else{
-                                $arrResponse = array("status"=>false,"msg"=>"El egreso no se ha podido anular, intente de nuevo.");
+                            try {
+                                $this->model->beginTransaction();
+                                $arrDatosAuditoria = $this->model->selectDatos($intConsecutivo, 1);
+                                $resAnular = $this->model->updateAnular($intConsecutivo);
+                                if($resAnular>0){
+                                    $infoDetalle = [];
+                                    if(!empty($arrDatosAuditoria['detalle'])){
+                                        foreach ($arrDatosAuditoria['detalle'] as $det) {
+                                            $infoDetalle[] = ($det['tipo'] ?? '') . "|" . ($det['tercero'] ?? '') . "|" . ($det['cuentap'] ?? '') . "|" . formatNum($det['valor'] ?? 0, 2);
+                                        }
+                                    }
+                                    $info = [
+                                        "cabecera" => [
+                                            "Consecutivo|" . $intConsecutivo,
+                                            "Nómina aprobada|" . ($request['id_orden'] ?? ''),
+                                            "Fecha|" . HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$request['fecha']]),
+                                            "Tercero|" . ($request['tercero'] ?? '') . "-" . ($arrDatosAuditoria['nombre_tercero'] ?? ''),
+                                            "Concepto|" . ($request['concepto'] ?? ''),
+                                            "Total|" . formatNum($arrDatosAuditoria['valorpago'] ?? ($request['valorpago'] ?? 0), 2),
+                                        ],
+                                        "detalle" => [
+                                            "columnas" => ["Tipo", "Tercero", "Cuenta presupuestal", "Valor"],
+                                            "contenido" => $infoDetalle,
+                                        ],
+                                    ];
+                                    HelperVarios::auditoria($intConsecutivo, "anular", "Egreso nomina", $info);
+                                    $this->model->commit();
+                                    $arrResponse = array("status"=>true,"msg"=>"El egreso se anuló correctamente.");
+                                }else{
+                                    $this->model->rollback();
+                                    $arrResponse = array("status"=>false,"msg"=>"El egreso no se ha podido anular, intente de nuevo.");
+                                }
+                            } catch (Exception $e) {
+                                $this->model->rollback();
+                                error_log("Error al anular egreso de nómina: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
+                                $arrResponse = array("status"=>false,"msg"=>"No se pudo anular el egreso. Por favor, comuníquese con soporte.");
                             }
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");

@@ -249,15 +249,19 @@ var app = new Vue({
         },
 
         formatMoney:function(valor){
-            valor = new String(valor);
+            if(valor === null || valor === undefined || valor === "") return "$0";
+            let strValor = String(valor).trim();
+            const isNegative = strValor.startsWith("-");
+            if(isNegative){ strValor = strValor.slice(1); }
             // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
+            const [integerPart, decimalPart] = strValor.split(",");
 
             // Formatear la parte entera
             const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            const prefix = isNegative ? "-$" : "$";
             return decimalPart !== undefined
-            ? `$${formattedInteger},${decimalPart}`
-            : `$${formattedInteger}`;
+            ? `${prefix}${formattedInteger},${decimalPart}`
+            : `${prefix}${formattedInteger}`;
         },
 
         changeAll:function(){

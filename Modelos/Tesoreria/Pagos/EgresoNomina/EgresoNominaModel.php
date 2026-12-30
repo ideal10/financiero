@@ -29,6 +29,71 @@
             parent::__construct();
         }
 
+        public function consolidarDetalleEmpleados(array $arrDet){
+            $arrAgrupado = [];
+
+            foreach ($arrDet as $det) {
+                $arrPtto = isset($det['presupuesto']) && is_array($det['presupuesto']) ? $det['presupuesto'] : [];
+                $pttoFirma = $this->getFirmaPresupuesto($arrPtto);
+                $llave = implode("|", [
+                    $det['documento'] ?? '',
+                    $det['id'] ?? '',
+                    $det['tipo_pago'] ?? '',
+                    $pttoFirma,
+                ]);
+
+                if(!isset($arrAgrupado[$llave])){
+                    $det['valor_neto'] = floatval($det['valor_neto'] ?? 0);
+                    $det['total'] = floatval($det['total'] ?? 0);
+                    $arrAgrupado[$llave] = $det;
+                }else{
+                    $arrAgrupado[$llave]['valor_neto'] += floatval($det['valor_neto'] ?? 0);
+                    $arrAgrupado[$llave]['total'] += floatval($det['total'] ?? 0);
+                }
+            }
+
+            $arrConsolidado = [];
+            foreach ($arrAgrupado as $item) {
+                if(round(floatval($item['valor_neto']), 2) != 0){
+                    $arrConsolidado[] = $item;
+                }
+            }
+
+            return $arrConsolidado;
+        }
+
+        private function getFirmaPresupuesto(array $arrPtto){
+            if(empty($arrPtto)){
+                return "";
+            }
+            if(isset($arrPtto['cuentaPresu'])){
+                return implode("|", [
+                    $arrPtto['cuentaPresu'] ?? '',
+                    $arrPtto['centroCosto'] ?? '',
+                    $arrPtto['fuente'] ?? '',
+                    $arrPtto['programatico'] ?? '',
+                    $arrPtto['proyecto'] ?? '',
+                    $arrPtto['seccionPresu'] ?? '',
+                    $arrPtto['meta'] ?? '',
+                ]);
+            }
+            $partes = [];
+            foreach ($arrPtto as $ptto) {
+                $partes[] = implode("|", [
+                    $ptto['cuentaPresu'] ?? '',
+                    $ptto['centroCosto'] ?? '',
+                    $ptto['fuente'] ?? '',
+                    $ptto['programatico'] ?? '',
+                    $ptto['proyecto'] ?? '',
+                    $ptto['seccionPresu'] ?? '',
+                    $ptto['meta'] ?? '',
+                    $ptto['porcentaje'] ?? '',
+                ]);
+            }
+            sort($partes);
+            return implode(";", $partes);
+        }
+
         public function insertEgreso(array $arrNomina,array $arrBanco,string $strFecha,string $strFormaPago,string $strMedioPago,string $strTransferencia,int $intVigencia,int $intTipoEgreso){
             $tipoComprobante = 17;
             $cuentaCaja = HelperTesoreria::getCuentaCaja();
@@ -50,13 +115,27 @@
                 $this->intValorDevengado = $cab['total_valor'];
                 $this->strTercero = $intTipoEgreso == 2 ? $arrNomina['tercero'] : $cab['tercero'];
 
-                $arrDet = array_filter($arrLiquidacion,function($e)use($cab,$intTipoEgreso){
+                $arrDet = array_values(array_filter($arrLiquidacion,function($e)use($cab,$intTipoEgreso){
                     if($intTipoEgreso == 1){
                         return $cab['tercero'] == $e['documento']  && $e['type'] != "total";
                     }else{
                         return $cab['tercero'] == $e['documento_entidad'] && $e['type'] != "total";
                     }
-                });
+                }));
+
+                if($intTipoEgreso == 1){
+                    $arrDet = $this->consolidarDetalleEmpleados($arrDet);
+                    $this->intValorTotal = array_reduce($arrDet, function($carry, $item){
+                        return $carry + floatval($item['valor_neto'] ?? 0);
+                    }, 0);
+                    $this->intValorDevengado = array_reduce($arrDet, function($carry, $item){
+                        return $carry + floatval($item['total'] ?? 0);
+                    }, 0);
+
+                    if(empty($arrDet) || $this->intValorTotal <= 0){
+                        throw new DomainException("El valor neto a pagar para el tercero {$this->strTercero} debe ser mayor a cero.");
+                    }
+                }
 
                 //Guardo egreso
                 $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago, medio_pago, estado, version)
@@ -78,8 +157,7 @@
                     1,
                 ];
 
-                $this->intIdEgreso = $this->insert($sql,$arrData);              
-                insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
+                $this->intIdEgreso = $this->insert($sql,$arrData);
                 setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,$tipoComprobante,1,false,$this);
                 //Guardo detalle del egreso
                 $medioPago = $this->strMedioPago;
@@ -235,6 +313,31 @@
                 if($intTipoEgreso == 3){
                     $this->update("UPDATE tesoegresosnomina SET medio_pago = ? WHERE id_egreso =?",[$medioPago,$this->intIdEgreso]);
                 }
+
+                $infoDetalleAuditoria = [];
+                foreach ($arrDet as $detAud) {
+                    $tipoAud = $intTipoEgreso == 3 ? ($detAud['nombre_tipo'] ?? $detAud['tipo_descuento'] ?? '') : ($detAud['nombre_variable'] ?? $detAud['tipo_pago'] ?? '');
+                    $terceroAud = $intTipoEgreso != 1 ? ($detAud['documento_entidad'] ?? '') : ($detAud['documento'] ?? '');
+                    $infoDetalleAuditoria[] = $tipoAud . "|" . $terceroAud . "|" . formatNum($detAud['valor_neto'] ?? 0, 2);
+                }
+                $bancoAud = $strFormaPago == "caja" ? "Caja" : (($arrBanco['cuenta_banco'] ?? '') . "-" . ($arrBanco['nombre'] ?? ''));
+                $infoAuditoria = [
+                    "cabecera" => [
+                        "Consecutivo|" . $this->intIdEgreso,
+                        "Nómina aprobada|" . $this->intIdOrden,
+                        "Fecha|" . HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$this->strFecha]),
+                        "Forma de pago|" . $this->strFormaPago,
+                        "Banco|" . $bancoAud,
+                        "Tercero|" . $this->strTercero,
+                        "Concepto|" . $this->strConcepto,
+                        "Total|" . formatNum($this->intValorTotal, 2),
+                    ],
+                    "detalle" => [
+                        "columnas" => ["Tipo", "Tercero", "Valor"],
+                        "contenido" => $infoDetalleAuditoria,
+                    ],
+                ];
+                HelperVarios::auditoria($this->intIdEgreso, "crear", "Egreso nomina", $infoAuditoria);
             }
             
             return $this->intIdEgreso;
@@ -603,7 +706,6 @@
                     $this->update($sqlUpdateDescNom,['S']);
                 }
             }
-            insertAuditoria("teso_auditoria","teso_funciones_id",16,"Anular",$this->intConsecutivo,"Egreso nomina","teso_funciones");
             return $request;
         }
 
