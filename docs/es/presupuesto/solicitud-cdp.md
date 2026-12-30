@@ -29,7 +29,7 @@ vuelve a revisar todo al guardar.
 3. **Solicitante.** Área solicitante y objeto, que se copian de los certificados.
 4. **Revisar y guardar.** Todo lo anterior, para leer, con los avisos.
 
-**La fecha** tiene **Ayer** y **Hoy** a un clic y debajo dice los límites que la
+**La fecha** tiene **Ayer** y **Hoy** al pie de su calendario y debajo dice los límites que la
 pantalla conoce, también en Ver cuando se puede editar. Presupuesto no revisa el
 periodo cerrado del usuario, así que no dice si está abierto; las demás reglas de la
 fecha se revisan al guardar.
@@ -115,14 +115,14 @@ si están vacíos. Si no se ha escogido el tipo de presupuesto, queda en Inversi
 - El valor propuesto de cada rubro es lo menor entre lo que le falta por solicitar al
   certificado y el saldo de Presupuesto. Si el saldo no alcanza, avisa; sin saldo, el
   rubro no se agrega.
-- El certificado **no trae la cuenta CCPET ni el CPC**: el botón **Completar** de cada rubro
-  los pide y sigue con el próximo que falte. Sin ellos no se pasa del paso 2.
+- El certificado **no trae la cuenta CCPET ni el CPC**: se piden al abrir cada
+  rubro con doble clic, y la ventana sigue con el próximo que falte. Sin ellos no se pasa del paso 2.
 - Al completar un rubro se puede **repartir en varias cuentas y CPC**, cada uno con su
   valor: se escribe el valor del primero y se oprime **Agregar otra cuenta o CPC**. La
   cuenta queda puesta para escoger otro CPC, o se cambia por otra, y se propone lo que
   falta por repartir. **Aplicar al rubro** cambia el renglón por uno por cada parte, todos
   del mismo certificado. Se puede repartir menos de lo que tenía (se borra el valor que
-  queda), pero no más de lo disponible.
+  queda), pero no más de lo disponible. Mientras haya partes no se cambia de rubro.
 - Un certificado se puede pedir por partes en varias solicitudes. "Por solicitar" es lo
   certificado menos lo pedido en solicitudes sin anular.
 - Las solicitudes anteriores al 2026-12-26 no dicen de qué certificado salieron, y no se
