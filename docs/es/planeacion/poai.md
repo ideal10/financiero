@@ -34,8 +34,8 @@ fuente, con el subtotal de cada proyecto y el total.
   juntas y su total: línea, sector, programa, subprograma, producto, actividades, indicador, unidad,
   BPIN, proyecto, meta, línea base, metas, dependencia, fuentes, valor y total.
 
-El PDF y el Excel salen en el modo de la pantalla. En el detallado llevan una fila por fuente, para
-que el valor se pueda filtrar y sumar.
+El menú **Exportar** tiene el PDF y el Excel, que salen en el modo de la pantalla. En el detallado
+llevan una fila por fuente, para que el valor se pueda filtrar y sumar.
 
 ## Avisos
 

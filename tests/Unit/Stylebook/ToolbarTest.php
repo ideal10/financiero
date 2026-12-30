@@ -20,4 +20,11 @@ final class ToolbarTest extends TestCase
             ['key' => 'duplicate'],
         ], $toolbar->toArray());
     }
+
+    public function test_a_menu_holds_its_actions_in_order(): void
+    {
+        $toolbar = (new Toolbar('https://app.test/poai/'))->menu('export', ['pdf', 'excel'])->menu('more', ['csv'], false);
+
+        $this->assertSame([['key' => 'export', 'items' => [['key' => 'pdf'], ['key' => 'excel']]]], $toolbar->toArray());
+    }
 }

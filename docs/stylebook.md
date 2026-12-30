@@ -80,6 +80,7 @@ moves here; it is not copied.
 - **Taking out a row with a value asks first**; one without a value goes at once.
 - **Buscar offers 25, 50, 100, 250, 500, 1000 and Todos** per page (`PAGE_SIZES`).
 - **Red** for what prevents saving, **amber** for what lets one go on and for how the page works. No blue notes.
+- **Exporting is a single menu** when there are two or more formats: `->menu('export', ['pdf', 'excel'])`. The screen gets the action that was chosen (`pdf`), not `export`.
 - **An answer that comes late is dropped** when the user has already asked for something else.
 - **The domain apart from the screen**: rules in plain functions
   (`formulario/linea.js`, `formulario/requisitos.js`), what the user fills in in
@@ -99,7 +100,9 @@ That is only for the pilot: before more screens move, it goes to the settings of
 
 ## The version of the library
 
-`package.json` pins it. The `overrides` entry is there because `vue` is Vue 2 in
+`package.json` pins it. Before changing it, follow **Update the version**, in the guides of the library's site
+(`dist/site/index.html#/guide/updates`): it says what to change in the pages already written. Beside it are
+**Migrate a screen** and **Best practices**. The `overrides` entry is there because `vue` is Vue 2 in
 this repository and the library asks for Vue 3, which is here as `vue3`.
 
 npm 12 refuses packages that come from a URL, which is how this one is installed. The line

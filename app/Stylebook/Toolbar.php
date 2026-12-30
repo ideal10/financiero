@@ -13,7 +13,7 @@ final readonly class Toolbar
 {
     /**
      * @param  string  $base  what the pages of the screen start with, ending in a slash
-     * @param  list<array<string, string>>  $actions
+     * @param  list<array<string, mixed>>  $actions
      */
     public function __construct(private string $base, private array $actions = [])
     {
@@ -36,6 +36,17 @@ final readonly class Toolbar
     }
 
     /**
+     * A menu with several actions of the script, such as the formats to export
+     * to. With one format there is nothing to choose: use action().
+     *
+     * @param  list<string>  $keys
+     */
+    public function menu(string $key, array $keys, bool $allowed = true): self
+    {
+        return $this->with(['key' => $key, 'items' => array_map(static fn (string $item): array => ['key' => $item], $keys)], $allowed);
+    }
+
+    /**
      * The module in another window, and this same page in another one.
      */
     public function windows(string $module): self
@@ -44,7 +55,7 @@ final readonly class Toolbar
     }
 
     /**
-     * @return list<array<string, string>>
+     * @return list<array<string, mixed>>
      */
     public function toArray(): array
     {
@@ -52,7 +63,7 @@ final readonly class Toolbar
     }
 
     /**
-     * @param  array<string, string>  $action
+     * @param  array<string, mixed>  $action
      */
     private function with(array $action, bool $allowed = true): self
     {
