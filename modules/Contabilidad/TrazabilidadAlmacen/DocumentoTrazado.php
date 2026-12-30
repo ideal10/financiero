@@ -18,16 +18,14 @@ final readonly class DocumentoTrazado
     }
 
     /**
-     * @return array{number: string, date: string, date_formatted: string, amount: float, amount_formatted: string}
+     * @return array{number: string, date: string, amount: float}
      */
     public function toArray(): array
     {
         return [
             'number' => $this->number,
             'date' => $this->date,
-            'date_formatted' => TrazaFormat::date($this->date),
             'amount' => $this->amount,
-            'amount_formatted' => TrazaFormat::amount($this->amount),
         ];
     }
 }

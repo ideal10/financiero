@@ -23,7 +23,7 @@ el error 1 de abajo, y la pantalla nueva las conserva igual.
 
 Cada fila muestra el tipo de comprobante, el número, la fecha, el concepto, el
 débito y el crédito. Al final va el total de débitos y créditos. La tabla pinta
-las filas de 100 en 100 a medida que se baja.
+las filas de 200 en 200 a medida que se baja.
 
 **Filtros:** fecha inicial y final (por defecto el 1 de enero del año actual y
 hoy, como la página legacy) y tipo de comprobante (los activos, por nombre), o
@@ -41,7 +41,7 @@ así, busca de una vez.
 **Exportar Excel:** descarga un `.xlsx` en la paleta de la interfaz con la
 entidad, el título, los filtros y **todas** las filas de la búsqueda (no solo
 las que la tabla ya pintó), con las columnas de la tabla y los totales. Se
-recalcula en el servidor con los filtros del último **Buscar**; sin buscar,
+recalcula en el servidor con los filtros del último **Generar**; sin buscar,
 avisa.
 
 ## Las páginas legacy
@@ -156,6 +156,23 @@ y el año, marzo y el 31 de diciembre de seis años, sin tipo, con los tipos
 filas, orden, nombres, textos, montos, totales, doble clic y página de
 reflejar.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- el tipo de comprobante se puede buscar en la lista;
+- Reflejar es el botón de la última columna y abre en otra pestaña;
+- un tipo que no está en el catálogo avisa al hacer doble clic que no se puede
+  abrir, en vez de no hacer nada.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -165,6 +182,6 @@ reflejar.
 | Excel | `modules/Contabilidad/EstadoComprobantes/`: `ComprobanteStatusReport`, `ComprobanteStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_descuadrados.js` |
+| Pantalla (stylebook) | `comprobantes_descuadrados.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/ComprobantesDescuadrados/` |

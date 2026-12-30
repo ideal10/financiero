@@ -168,7 +168,7 @@ final class TopBarTemplateTest extends TestCase
             foreach ($screens as $screen) {
                 $controller = (string) file_get_contents(dirname(__DIR__, 2)."/app/Http/Controllers/Contabilidad/Reportes/{$screen}Controller.php");
                 $this->assertStringContainsString("private const string OPTION = '{$option}';", $controller, $screen);
-                $this->assertStringContainsString("\$data['menu_option'] = self::OPTION;", $controller, $screen);
+                $this->assertMatchesRegularExpression("~'menu_option'(\] =| =>) self::OPTION~", $controller, $screen);
             }
         }
     }

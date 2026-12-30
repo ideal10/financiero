@@ -1,14 +1,21 @@
-/**
- * Contabilidad > Herramientas > Estado comprobantes > Estructura >
- * Comprobantes incompletos. The report comes from
- * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletosController.php,
- * which computes it through Modules\Contabilidad\TotalesComprobantes like the legacy
- * cont-compincompleto.php. Opened with ?fecha=&fecha2=&tipocomprobante=
- * (as the screen leaves its URL after Buscar) it searches right away.
- */
-import { crearReporte } from "./reporte_comprobantes.js";
+/** Contabilidad > Estado de comprobantes > Comprobantes incompletos (docs/es/contabilidad/comprobantes-incompletos-completos.md). */
+import { montarEstructura, valor } from "./comun/informe.js";
 
-Vue.createApp(crearReporte({
-    controlador: "/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletos",
-    reporte: "/contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos",
-})).mount("#myapp");
+const VALORES = [
+    valor("header_debit", "Débito"),
+    valor("header_credit", "Crédito"),
+    valor("line_debit", "Débito detalle"),
+    valor("line_credit", "Crédito detalle"),
+];
+
+montarEstructura({
+    controlador: "ComprobantesIncompletos",
+    columnas: [{ key: "concept", label: "Concepto" }, ...VALORES],
+    vacio: "No hay comprobantes incompletos en el periodo.",
+    isPorTipo: true,
+    totales: (data) => ({ concept: "Total", ...Object.fromEntries(VALORES.map(({ key }) => [key, data[key]])) }),
+    propias: {
+        convenciones: [{ label: "Detalle por revisar", tone: "danger" }],
+        tono: ({ flagged }) => (flagged ? "danger" : ""),
+    },
+});

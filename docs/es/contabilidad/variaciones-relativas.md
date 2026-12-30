@@ -157,6 +157,21 @@ auxiliar y los totales.
 204 casos en las seis bases y 81.608 filas legacy, con la fila de total de
 cada caso: **cero diferencias**.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las cuentas sin variación porcentual llevan el tono verde, con su leyenda;
+- la nota es un botón: un lápiz si no la hay y una hoja verde si ya está
+  escrita; "Limpiar" ahora se llama "Borrar".
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -167,6 +182,6 @@ cada caso: **cero diferencias**.
 | Excel | `modules/Contabilidad/VariacionesRelativas/VariacionesRelativasSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativasController.php` |
 | Ruta | `routes/contabilidad.php`: `.../variaciones-relativas` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/variaciones_relativas.js` y `reporte_comprobantes.js` |
+| Pantalla (stylebook) | `variaciones_relativas.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/VariacionesRelativas/` |

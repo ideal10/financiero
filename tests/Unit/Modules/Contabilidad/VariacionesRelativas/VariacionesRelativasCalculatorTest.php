@@ -122,7 +122,6 @@ final class VariacionesRelativasCalculatorTest extends TestCase
         $line = $this->calculate($con)->lines[4];
 
         $this->assertSame(0.0, $line->percentVariation);
-        $this->assertSame('0.00 %', $line->toArray()['percent_variation_formato']);
         $this->assertTrue($line->isUnchanged());
     }
 

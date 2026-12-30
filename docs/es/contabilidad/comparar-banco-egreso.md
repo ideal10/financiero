@@ -124,6 +124,24 @@ el año, marzo y el 31 de diciembre de 2018 a 2026, más un rango invertido.
 Dio **igual en todos los casos**: filas, orden, medio de pago, conceptos,
 montos formateados, color y doble clic. Salieron filas de todos los colores.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las filas se marcan con los tonos de la librería, y la leyenda va a la
+  derecha del título: Diferencias en ámbar, Reversado en azul, SSF en
+  verde y Anulado en rojo;
+- la tabla tiene una sola fila de encabezados, así que cada columna de valor
+  dice de dónde es ("Valor tesorería", "Valor contabilidad");
+- esta pantalla sigue sin exportar a Excel.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -132,7 +150,6 @@ montos formateados, color y doble clic. Salieron filas de todos los colores.
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_banco_egreso.js` |
-| Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend` y `.status-orange`, `.status-amber`, `.status-teal`, `.status-red` |
+| Pantalla (stylebook) | `comparar_banco_egreso.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/ComparacionBancoEgreso/` |

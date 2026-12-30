@@ -102,14 +102,14 @@ final class TrazaEntradaAlmacenCalculatorTest extends TestCase
         $this->assertSame([], $this->calculate($con));
     }
 
-    public function test_the_row_lists_its_value_and_date_formatted(): void
+    public function test_the_row_lists_its_value_and_date(): void
     {
         $con = $this->database();
         $this->warehouseEntry($con, 11, '2026-03-02', lines: [[20, 1234.5]]);
 
         $row = $this->calculate($con)[0]->toArray();
 
-        $this->assertSame(['02/03/2026', '1.234,50'], [$row['date_formatted'], $row['amount_formatted']]);
+        $this->assertSame(['2026-03-02', 1234.5], [$row['date'], $row['amount']]);
     }
 
     /**

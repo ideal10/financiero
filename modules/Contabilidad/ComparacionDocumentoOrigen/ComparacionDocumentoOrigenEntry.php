@@ -63,9 +63,6 @@ final readonly class ComparacionDocumentoOrigenEntry
     }
 
     /**
-     * The amounts also come formatted as the report prints them: two
-     * decimals, comma decimal and dot thousands (1.234,00).
-     *
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -73,7 +70,6 @@ final readonly class ComparacionDocumentoOrigenEntry
         return [
             'position' => $this->position,
             'date' => $this->date,
-            'date_formatted' => self::displayDate($this->date),
             'voucher_type_code' => $this->voucherTypeCode,
             'voucher_type_label' => $this->voucherTypeLabel,
             'voucher_number' => $this->voucherNumber,
@@ -81,17 +77,13 @@ final readonly class ComparacionDocumentoOrigenEntry
             'third_party_name' => $this->thirdPartyName,
             'detail' => $this->detail,
             'debit' => $this->debit,
-            'debit_formatted' => self::format($this->debit),
             'credit' => $this->credit,
-            'credit_formatted' => self::format($this->credit),
-            'balance_before_formatted' => $this->balanceBefore === null ? null : self::format($this->balanceBefore),
-            'balance_after_formatted' => $this->balanceAfter === null ? null : self::format($this->balanceAfter),
+            'balance_before' => $this->balanceBefore,
+            'balance_after' => $this->balanceAfter,
             'is_crossed' => $this->isCrossed,
             'crossed_numbers' => $this->crossedNumbers,
             'amount' => $this->amount,
-            'amount_formatted' => $this->amount === null ? null : self::format($this->amount),
             'difference' => $this->difference,
-            'difference_formatted' => $this->difference === null ? null : self::format($this->difference),
             'status' => $this->status->value,
             'voucher_category' => $this->voucherCategory,
             'row_id' => $this->rowId(),
@@ -104,10 +96,5 @@ final readonly class ComparacionDocumentoOrigenEntry
     public static function displayDate(string $date): string
     {
         return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 ? "{$parts[3]}/{$parts[2]}/{$parts[1]}" : $date;
-    }
-
-    private static function format(float $amount): string
-    {
-        return number_format($amount, 2, ',', '.');
     }
 }

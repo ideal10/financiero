@@ -34,15 +34,11 @@ final class ComparacionIngresosCalculatorTest extends TestCase
         $this->assertSame([[
             'document_id' => '10',
             'date' => '2026-03-05',
-            'date_formatted' => '05/03/2026',
             'payment_method' => null,
             'concept' => 'Ingreso interno de marzo',
             'income_amount' => 1000.0,
-            'income_amount_formatted' => '1.000,00',
             'voucher_amount' => 1000.0,
-            'voucher_amount_formatted' => '1.000,00',
             'difference' => 0.0,
-            'difference_formatted' => '0,00',
             'status' => '',
             'voucher_type' => '25',
             'voucher_category' => '1',
@@ -178,9 +174,9 @@ final class ComparacionIngresosCalculatorTest extends TestCase
 
         /* The bank value is never rounded; the legacy pages of the other sources print cents. */
         foreach ([$classified, $transferred] as $row) {
-            $this->assertSame(['1.001,00', '500,40', '500,00'], [$row['income_amount_formatted'], $row['voucher_amount_formatted'], $row['difference_formatted']]);
+            $this->assertSame([1001.0, 500.4, 500.0], [$row['income_amount'], $row['voucher_amount'], $row['difference']]);
         }
-        $this->assertSame(['1.000,60', '500,40', '500,20'], [$internal['income_amount_formatted'], $internal['voucher_amount_formatted'], $internal['difference_formatted']]);
+        $this->assertSame([1000.6, 500.4, 500.2], [$internal['income_amount'], $internal['voucher_amount'], round($internal['difference'], 2)]);
     }
 
     public function test_quirk_the_collections_by_transfer_with_funds_differ_from_100_and_those_without_always_have_their_own_colour(): void

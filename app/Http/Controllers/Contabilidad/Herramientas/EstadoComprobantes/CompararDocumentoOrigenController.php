@@ -16,6 +16,7 @@ use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenSo
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Comparación > Comparar
@@ -36,10 +37,13 @@ use App\Storage\Branding;
  */
 class CompararDocumentoOrigenController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/';
+    private const array AMOUNTS = ['debit', 'credit', 'balance_before', 'balance_after', 'amount', 'difference'];
+
 
     public function __construct()
     {
@@ -137,7 +141,7 @@ class CompararDocumentoOrigenController extends Controller
         $this->respond([
             'status' => true,
             'account_name' => $criteria->account === '' ? '' : (new LegacyNames($connection))->account($criteria->account),
-            'data' => array_map(fn (ComparacionDocumentoOrigenEntry $entry): array => $entry->toArray(), $entries),
+            'data' => array_map($this->row(...), $entries),
         ]);
     }
 
@@ -180,22 +184,32 @@ class CompararDocumentoOrigenController extends Controller
     {
         $this->requirePermission();
 
-        $url = URL.self::URL_PATH.$source->routeSegment();
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => $url],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
-            'atras' => ['mostrar' => true, 'url' => URL.self::URL_PATH.'comparacion'],
-        ];
-        $data['titulo_pagina'] = $source->title();
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comparar_documento_origen.js';
-        $data['fuente'] = $source;
-        $data['url_reporte'] = $url;
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/reporte', $data, true);
+        $this->screen($source->title(), $source->routeSegment(), 'comparacion', 'comparar_documento_origen.js', [
+            'fuente' => $source->value,
+            'vacio' => $source->emptyMessage(),
+            'convenciones' => $this->legend($source->statuses()),
+            'cruzado' => $source->crossedLabel(),
+            'tipos' => array_map(
+                static fn (int|string $value, array $group): array => ['value' => (string) $value, 'label' => $group['label']],
+                array_keys($source->groups()),
+                $source->groups(),
+            ),
+            'isNomina' => $source->isPayroll(),
+            'hasSaldos' => $source->hasBalances(),
+        ]);
+    }
+
+    /**
+     * The movement with its amounts rounded; the ones it does not have stay
+     * null, which the screen shows as a dash.
+     *
+     * @return array<string, mixed>
+     */
+    private function row(ComparacionDocumentoOrigenEntry $entry): array
+    {
+        $row = $entry->toArray();
+
+        return Amounts::rounded($row, array_values(array_filter(self::AMOUNTS, static fn (string $key): bool => $row[$key] !== null)));
     }
 
     private function today(): DateTimeImmutable

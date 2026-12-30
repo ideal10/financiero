@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionDocumentoOrigen;
 
+use Modules\Contabilidad\EstadoComprobantes\ComparacionStatus;
+
 /**
  * The colour a row of the payroll - egresos screens takes, as the legacy
  * pages painted it. The other source document screens never coloured a row.
  */
-enum ComparacionDocumentoOrigenStatus: string
+enum ComparacionDocumentoOrigenStatus: string implements ComparacionStatus
 {
     case Matching = '';
 
@@ -36,13 +38,13 @@ enum ComparacionDocumentoOrigenStatus: string
     }
 
     /**
-     * The colour of the status in the legend and the rows (css/style.css).
+     * {@inheritDoc}
      */
-    public function colour(): string
+    public function tone(): string
     {
         return match ($this) {
             self::Matching => '',
-            self::OtherType => 'purple',
+            self::OtherType => 'info',
         };
     }
 }

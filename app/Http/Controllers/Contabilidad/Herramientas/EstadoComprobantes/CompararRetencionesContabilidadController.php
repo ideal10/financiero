@@ -15,6 +15,7 @@ use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesSpreadshee
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
 use Modules\Tesoreria\ParametrosContables;
 
 /**
@@ -29,10 +30,13 @@ use Modules\Tesoreria\ParametrosContables;
  */
 class CompararRetencionesContabilidadController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/';
+    private const array AMOUNTS = ['treasury_total', 'voucher_total', 'treasury_withholdings', 'voucher_withholdings'];
+
 
     public function __construct()
     {
@@ -52,22 +56,12 @@ class CompararRetencionesContabilidadController extends Controller
         $this->requirePermission();
 
         $mode = $this->mode();
-        $url = URL.self::URL_PATH.'comparar-retenciones';
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => $url],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
-            'atras' => ['mostrar' => true, 'url' => URL.self::URL_PATH.'comparacion'],
-        ];
-        $data['titulo_pagina'] = $mode->title();
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comparar_retenciones_contabilidad.js';
-        $data['modo'] = $mode;
-        $data['url_reporte'] = $url;
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad/reporte', $data, true);
+        $this->screen($mode->title(), 'comparar-retenciones', 'comparacion', 'comparar_retenciones_contabilidad.js', [
+            'documento' => $mode->documentLabel(),
+            'vacio' => $mode->emptyMessage(),
+            'convenciones' => $this->legend($mode->statuses()),
+            'hasPaymentMethod' => $mode->hasPaymentMethod(),
+        ]);
     }
 
     /**
@@ -102,7 +96,7 @@ class CompararRetencionesContabilidadController extends Controller
         $connection = Database::mysqli();
         $mode = ComparacionRetencionesMode::forPayablePayments(ParametrosContables::paysThroughPayables($connection));
         $entries = (new ComparacionRetencionesCalculator(Database::connection()))->calculate($mode, new ComparacionRetencionesCriteria($dateFrom, $dateTo));
-        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionRetencionesEntry $entry): array => $entry->toArray(), $entries)]);
+        $this->respond(['status' => true, 'data' => array_map(static fn (ComparacionRetencionesEntry $entry): array => Amounts::rounded($entry->toArray(), self::AMOUNTS), $entries)]);
     }
 
     /**

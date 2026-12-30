@@ -44,7 +44,7 @@ final class ComparacionDocumentoOrigenSourceTest extends TestCase
             [ComparacionDocumentoOrigenStatus::Matching, ComparacionDocumentoOrigenStatus::Matching, ComparacionDocumentoOrigenStatus::OtherType],
             [ComparacionDocumentoOrigenStatus::forPayrollType(4), ComparacionDocumentoOrigenStatus::forPayrollType(17), ComparacionDocumentoOrigenStatus::forPayrollType(5)],
         );
-        $this->assertSame(['Otro tipo', 'purple'], [ComparacionDocumentoOrigenStatus::OtherType->label(), ComparacionDocumentoOrigenStatus::OtherType->colour()]);
+        $this->assertSame(['Otro tipo', 'info'], [ComparacionDocumentoOrigenStatus::OtherType->label(), ComparacionDocumentoOrigenStatus::OtherType->tone()]);
     }
 
     public function test_the_entry_formats_a_date_and_leaves_what_is_not_one(): void

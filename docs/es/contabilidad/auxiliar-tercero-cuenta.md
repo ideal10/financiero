@@ -16,17 +16,17 @@ su propio test, así que corregirla es un cambio deliberado.
 Lista, para un tercero y un rango de cuentas, cada línea de comprobante del
 periodo: fecha, tipo y número de comprobante, centro de costo, cuenta, tercero,
 detalle, saldo anterior, débito, crédito y nuevo saldo. Al final van los
-totales. La tabla pinta las filas de 100 en 100 a medida que se baja, como el
+totales. La tabla pinta las filas de 200 en 200 a medida que se baja, como el
 auxiliar por cuenta; los totales y las exportaciones usan siempre todas.
 
 **Filtros:**
 
 - fecha inicial y final;
-- tercero, que se escribe o se busca con doble clic en el campo, con su nombre
-  al lado;
+- tercero, que se escribe o se busca con la lupa o con doble clic en el campo,
+  con su nombre debajo;
 - centro de costo;
-- cuenta inicial y final, que se escriben o se buscan con doble clic, cada una
-  con su nombre al lado.
+- cuenta inicial y final, que se escriben o se buscan con la lupa o con
+  doble clic, cada una con su nombre debajo.
   El buscador muestra las cuentas auxiliares y, encima de cada una, en
   negrilla, las cuentas Mayor de las que dependen; las Mayor sin auxiliares
   debajo no salen. Como las cuentas son un rango, también se puede elegir una
@@ -36,14 +36,27 @@ Como en la página legacy:
 
 - **Generar** pide las fechas y las dos cuentas;
 - al salir del tercero o de una cuenta con algo escrito, el auxiliar se vuelve
-  a generar si están las fechas, aunque falte la otra cuenta;
-- un tercero sin nombre muestra "Tercero incorrecto" y una cuenta sin nombre
-  de cuenta auxiliar, "Cuenta incorrecta".
+  a generar si están las fechas, aunque falte la otra cuenta. Si nada
+  cambió desde el último, no lo repite.
 
 Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
-de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+de generar, avisa que la tabla y las exportaciones siguen con los
 anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
 quedan fijos al pie de la tabla.
+
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni los
+archivos. Lo que se ve distinto:
+
+- el menú **Exportar** (Excel y CSV) sale cuando ya hay un auxiliar generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- los valores llevan el signo `$`, y los nombres se muestran como están
+  guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- un tercero que no existe o una cuenta que no es auxiliar lo dicen debajo de su
+  campo, en vez de "Tercero incorrecto" y "Cuenta incorrecta";
+- el nombre de la cuenta va debajo de su código, en la misma columna;
+- si no hay movimientos, los saldos y totales salen encima de la tabla.
 
 **Exportaciones** (con los filtros del último Generar):
 
@@ -59,10 +72,10 @@ quedan fijos al pie de la tabla.
 La página legacy no tenía botón de PDF (la función existía, pero nada la
 llamaba), así que la nueva tampoco lo tiene.
 
-**Doble clic** sobre el número de comprobante: abre el comprobante en otra
+**Doble clic** sobre un movimiento: abre el comprobante en otra
 pestaña (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`),
 con la categoría (`id_cat`) y el código de su tipo de comprobante. Un tipo sin
-fila en `tipo_comprobante` no tiene categoría, y su número no abre nada. La
+fila en `tipo_comprobante` no tiene categoría: no se abre, y un aviso lo dice. La
 página legacy no tenía esta opción.
 
 **Desde otras pantallas:** el auxiliar abre ya generado cuando la URL trae
@@ -193,6 +206,5 @@ totales.
 | Compartido | `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroCuentaController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero-cuenta` |
-| Vista | `Vistas/Contabilidad/Reportes/AuxiliarTerceroCuenta/reporte.php` |
-| Vue | `assets/js/Contabilidad/Reportes/auxiliar_tercero_cuenta.js` |
+| Pantalla (stylebook) | `assets/js/Contabilidad/Reportes/Auxiliares/auxiliar_tercero_cuenta.js`, con `codigos.js` y `movimientos.js` de la misma carpeta y `../comun/` (ver `balance-prueba.md`) |
 | Tests | `tests/Unit/Modules/Contabilidad/AuxiliarTerceroCuenta/` |

@@ -1,15 +1,10 @@
-/**
- * Contabilidad > Herramientas > Estado comprobantes > Estructura >
- * Cabeceras repetidas. The report comes from
- * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidasController.php,
- * which computes it through Modules\Contabilidad\IntegridadComprobantes like the
- * legacy cont-cabecerarepetida.php. Opened with ?fecha=&fecha2= (as the screen
- * leaves its URL after Buscar) it searches right away.
- */
-import { crearReporte } from "./reporte_comprobantes.js";
+/** Contabilidad > Estado de comprobantes > Cabeceras repetidas (docs/es/contabilidad/chequeos-comprobantes.md). */
+import { montarEstructura } from "./comun/informe.js";
 
-Vue.createApp(crearReporte({
-    controlador: "/Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidas",
-    reporte: "/contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas",
-    filtros: ["fecha", "fecha2"],
-})).mount("#myapp");
+montarEstructura({
+    controlador: "CabecerasRepetidas",
+    columnas: [{ key: "concept", label: "Objeto" }],
+    vacio: "No hay comprobantes con cabeceras repetidas en el periodo.",
+    nombre: ["cabecera", "cabeceras"],
+    isReflejable: false,
+});

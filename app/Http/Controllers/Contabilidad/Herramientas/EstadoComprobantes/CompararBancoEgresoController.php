@@ -9,8 +9,10 @@ use InvalidArgumentException;
 use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCalculator;
 use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
 use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoEntry;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoStatus;
 use Modules\Contabilidad\ComprobanteReportRequest;
 use App\Database;
+use App\Stylebook\Amounts;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Comparación >
@@ -21,10 +23,13 @@ use App\Database;
  */
 class CompararBancoEgresoController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso';
+    private const array AMOUNTS = ['treasury_amount', 'accounting_amount', 'difference'];
+
 
     public function __construct()
     {
@@ -43,18 +48,11 @@ class CompararBancoEgresoController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/comparacion'],
-        ];
-        $data['titulo_pagina'] = 'Comparar valor banco - egreso neto';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comparar_banco_egreso.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso/reporte', $data, true);
+        $this->screen('Comparar valor banco - egreso neto', 'comparar-banco-egreso', 'comparacion', 'comparar_banco_egreso.js', [
+            'controlador' => 'CompararBancoEgreso',
+            'vacio' => 'No hay egresos en el periodo.',
+            'convenciones' => $this->legend([ComparacionBancoEgresoStatus::Reversed, ComparacionBancoEgresoStatus::Difference, ComparacionBancoEgresoStatus::WithoutFunds, ComparacionBancoEgresoStatus::Annulled]),
+        ], hasExcel: false);
     }
 
     /**
@@ -86,7 +84,7 @@ class CompararBancoEgresoController extends Controller
         }
 
         $entries = (new ComparacionBancoEgresoCalculator(Database::connection()))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
-        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionBancoEgresoEntry $entry): array => $entry->toArray(), $entries)]);
+        $this->respond(['status' => true, 'data' => array_map(static fn (ComparacionBancoEgresoEntry $entry): array => Amounts::rounded($entry->toArray(), self::AMOUNTS), $entries)]);
     }
 
     private function today(): DateTimeImmutable

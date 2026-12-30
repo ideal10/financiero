@@ -36,13 +36,9 @@ final class ComparacionRetencionesCalculatorTest extends TestCase
             'concept' => 'Pago de servicios',
             'payment_method' => null,
             'treasury_total' => 1500.0,
-            'treasury_total_formatted' => '1.500,00',
             'voucher_total' => 1500.0,
-            'voucher_total_formatted' => '1.500,00',
             'treasury_withholdings' => 200.0,
-            'treasury_withholdings_formatted' => '200,00',
             'voucher_withholdings' => 200.0,
-            'voucher_withholdings_formatted' => '200,00',
             'status' => '',
             'status_label' => '',
             'voucher_category' => '2',
@@ -91,7 +87,7 @@ final class ComparacionRetencionesCalculatorTest extends TestCase
 
         $entry = $this->calculate($con, ComparacionRetencionesMode::Payable)[0];
 
-        $this->assertSame(['difference', '1.000,00', '1.000,00'], [$entry->status->value, $entry->toArray()['treasury_total_formatted'], $entry->toArray()['voucher_total_formatted']]);
+        $this->assertSame(['difference', 1000.0, 1000.0], [$entry->status->value, $entry->toArray()['treasury_total'], $entry->toArray()['voucher_total']]);
     }
 
     public function test_only_the_positive_lines_of_the_order_count_and_only_movement_201(): void
@@ -168,13 +164,9 @@ final class ComparacionRetencionesCalculatorTest extends TestCase
             'concept' => 'Pago de la obligación 7',
             'payment_method' => 'CSF',
             'treasury_total' => 1500.0,
-            'treasury_total_formatted' => '1.500,00',
             'voucher_total' => 1500.0,
-            'voucher_total_formatted' => '1.500,00',
             'treasury_withholdings' => 200.0,
-            'treasury_withholdings_formatted' => '200,00',
             'voucher_withholdings' => 200.0,
-            'voucher_withholdings_formatted' => '200,00',
             'status' => '',
             'status_label' => '',
             'voucher_category' => '2',

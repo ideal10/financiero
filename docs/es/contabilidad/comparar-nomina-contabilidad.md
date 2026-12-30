@@ -197,6 +197,26 @@ los dos valores del filtro Estado: 210 casos y 42.298 filas, todas iguales en id
 concepto, valor del documento, valor contabilidad, diferencia (en los textos
 impresos), estado y comprobante que abre.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las filas se marcan con los tonos de la librería, y la leyenda va a la
+  derecha del título: Diferencias en ámbar y Sin causación contable en
+  verde;
+- la tabla tiene una sola fila de encabezados, así que cada columna de valor
+  dice de dónde es ("Valor tesorería", "Valor contabilidad");
+- un tipo que no está en el catálogo avisa al hacer doble clic que no se puede
+  abrir, en vez de no hacer nada.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -206,7 +226,6 @@ impresos), estado y comprobante que abre.
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente` y `estado`) |
 | Rutas | `routes/contabilidad.php`: `comparar-liquidacion-nomina-hasta-2025`, `comparar-liquidacion-nomina-2026` y `comparar-egreso-nomina-2026` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_nomina_contabilidad.js` |
-| Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber` y `.status-teal` |
+| Pantalla (stylebook) | `comparar_nomina_contabilidad.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/ComparacionNomina/` |

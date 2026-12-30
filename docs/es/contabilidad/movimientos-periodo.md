@@ -17,7 +17,7 @@ Lista cada línea de comprobante del periodo, de todas las cuentas, terceros y
 centros de costo: fecha, tipo y número de comprobante, cuenta y su nombre,
 centro de costo, tercero, detalle, débito y crédito. Antes de las líneas de
 cada comprobante va una fila con su fecha, tipo y número. Al final van los
-totales de débitos y créditos. La tabla pinta las filas de 100 en 100 a medida
+totales de débitos y créditos. La tabla pinta las filas de 200 en 200 a medida
 que se baja; los totales y las exportaciones usan siempre todas.
 
 **Filtros:**
@@ -28,9 +28,21 @@ que se baja; los totales y las exportaciones usan siempre todas.
 **Generar** pide las dos fechas.
 
 Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
-de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+de generar, avisa que la tabla y las exportaciones siguen con los
 anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
 quedan fijos al pie de la tabla.
+
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni los
+archivos. Lo que se ve distinto:
+
+- el menú **Exportar** (PDF, Excel y CSV) sale cuando ya hay un reporte generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- los valores llevan el signo `$`, y los nombres se muestran como están
+  guardados, en mayúscula;
+- la fecha que falta se señala en su campo;
+- el tipo de comprobante se puede buscar en la lista;
+- el nombre de la cuenta va debajo de su código, en la misma columna.
 
 **Exportaciones** (con los filtros del último Generar):
 
@@ -47,11 +59,11 @@ quedan fijos al pie de la tabla.
   créditos al final;
 - CSV, con el formato del que la página legacy escribía en cada consulta.
 
-**Doble clic** sobre el número de comprobante de la fila del comprobante: lo
-abre en otra pestaña
+**Doble clic** sobre la fila del comprobante o uno de sus movimientos: abre el
+comprobante en otra pestaña
 (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`).
-Un tipo sin fila en `tipo_comprobante` no tiene categoría, y su número no abre
-nada. La página legacy no tenía esta opción.
+Un tipo sin fila en `tipo_comprobante` no tiene categoría: no se abre, y un
+aviso lo dice. La página legacy no tenía esta opción.
 
 La URL queda con los filtros (`?fecha=&fecha2=&tipocomprobante=`) y, abierta
 así, genera el reporte de una vez.
@@ -138,6 +150,10 @@ Las líneas, el orden y los montos son los mismos. Cambió lo siguiente:
   consulta, y el botón bajaba el último que hubiera, aunque los filtros
   hubieran cambiado; `cont-librodiario.php` escribe el mismo archivo, así que
   podía bajar el del libro diario.
+- **Opción de menú:** la petición corre con la opción de los auxiliares. Hasta el
+  29 de diciembre de 2026 dejaba en la sesión la de los estados financieros,
+  como resolvía esta dirección el router anterior; esa opción de la sesión es la
+  que leen la auditoría y el token de los PDF firmados. El permiso para entrar siempre fue el de los auxiliares.
 - **Botones:** no está **Agenda**, que la barra de la interfaz nueva no
   tiene, y **Duplicar pantalla** abre esta pantalla (el legacy abría una
   ventana vacía, porque usaba una variable que nunca se definía).
@@ -166,6 +182,5 @@ totales con los 14 dígitos que iban al PDF legacy y el CSV byte a byte.
 | Compartido | `Modules\Contabilidad\LegacyNames` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/MovimientosPeriodoController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/movimientos-periodo` |
-| Vista | `Vistas/Contabilidad/Reportes/MovimientosPeriodo/reporte.php` |
-| Vue | `assets/js/Contabilidad/Reportes/movimientos_periodo.js` |
+| Pantalla (stylebook) | `assets/js/Contabilidad/Reportes/Auxiliares/movimientos_periodo.js`, con `movimientos.js` de la misma carpeta y `../comun/` (ver `balance-prueba.md`) |
 | Tests | `tests/Unit/Modules/Contabilidad/MovimientosPeriodo/` |

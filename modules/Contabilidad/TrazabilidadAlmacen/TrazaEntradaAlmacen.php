@@ -36,9 +36,7 @@ final readonly class TrazaEntradaAlmacen
      *     number: string,
      *     register_type: string,
      *     date: string,
-     *     date_formatted: string,
      *     amount: float,
-     *     amount_formatted: string,
      *     budget_commitment: ?string,
      *     destinations: list<array{filing_id: string, account: string, purchase_destination_name: string}>
      * }
@@ -49,9 +47,7 @@ final readonly class TrazaEntradaAlmacen
             'number' => $this->number,
             'register_type' => $this->registerType,
             'date' => $this->date,
-            'date_formatted' => TrazaFormat::date($this->date),
             'amount' => $this->amount,
-            'amount_formatted' => TrazaFormat::amount($this->amount),
             'budget_commitment' => $this->budgetCommitment,
             'destinations' => array_map(fn (DestinoEntradaAlmacen $destination): array => $destination->toArray(), $this->destinations),
         ];

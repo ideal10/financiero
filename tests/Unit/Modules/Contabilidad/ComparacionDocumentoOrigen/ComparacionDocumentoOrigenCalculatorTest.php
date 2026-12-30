@@ -389,7 +389,7 @@ final class ComparacionDocumentoOrigenCalculatorTest extends TestCase
         $this->assertSame('Nómina - OTRO SAS', $this->calculate($con, ComparacionDocumentoOrigenSource::PayrollDisbursement)[0]->detail);
     }
 
-    public function test_the_entry_lists_its_amounts_formatted_and_its_row_id(): void
+    public function test_the_entry_lists_its_amounts_and_its_row_id(): void
     {
         $con = $this->database();
         $this->movement($con, 28, 5, '2026-03-02', credit: 1234.5);
@@ -399,8 +399,8 @@ final class ComparacionDocumentoOrigenCalculatorTest extends TestCase
         $row = $this->calculate($con, ComparacionDocumentoOrigenSource::IncomeSettlement, group: '1')[0]->toArray();
 
         $this->assertSame(
-            ['28_5', '02/03/2026', '0,00', '1.234,50', '1.000,00', '234,50', '0 28 - TIPO 28'],
-            [$row['row_id'], $row['date_formatted'], $row['debit_formatted'], $row['credit_formatted'], $row['amount_formatted'], $row['difference_formatted'], $row['voucher_type_label']],
+            ['28_5', '2026-03-02', 0.0, 1234.5, 1000.0, 234.5, '0 28 - TIPO 28'],
+            [$row['row_id'], $row['date'], $row['debit'], $row['credit'], $row['amount'], $row['difference'], $row['voucher_type_label']],
         );
     }
 

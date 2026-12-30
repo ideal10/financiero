@@ -14,6 +14,7 @@ use Modules\Contabilidad\LegacyNames;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
@@ -23,10 +24,13 @@ use App\Storage\Branding;
  */
 class ComprobantesAnuladosController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/comprobantes-anulados';
+    private const array AMOUNTS = ['debit', 'credit'];
+
 
     public function __construct()
     {
@@ -45,18 +49,7 @@ class ComprobantesAnuladosController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
-        ];
-        $data['titulo_pagina'] = 'Comprobantes anulados';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comprobantes_anulados.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/ComprobantesAnulados/reporte', $data, true);
+        $this->screen('Ver Comprobantes Anulados', 'comprobantes-anulados', 'estructura', 'comprobantes_anulados.js');
     }
 
     /**
@@ -90,7 +83,9 @@ class ComprobantesAnuladosController extends Controller
         }
 
         $result = (new InconsistenciasDetalleCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->annulled($criteria);
-        $this->respond(['status' => true, 'data' => $result->toArray()]);
+        $report = Amounts::rounded($result->toArray(), self::AMOUNTS);
+        $report['entries'] = array_map(static fn (array $entry): array => Amounts::rounded($entry, self::AMOUNTS), $report['entries']);
+        $this->respond(['status' => true, 'data' => $report]);
     }
 
     /**

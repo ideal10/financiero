@@ -1,14 +1,15 @@
-/**
- * Contabilidad > Herramientas > Estado comprobantes > Estructura >
- * Comprobantes sin cuenta contable. The report comes from
- * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuentaController.php,
- * which computes it through Modules\Contabilidad\InconsistenciasDetalle like the legacy
- * cont-compsincuenta.php. Opened with ?fecha=&fecha2=&tipocomprobante=
- * (as the screen leaves its URL after Buscar) it searches right away.
- */
-import { crearReporte } from "./reporte_comprobantes.js";
+/** Contabilidad > Estado de comprobantes > Comprobantes sin cuenta contable (docs/es/contabilidad/comprobantes-sin-cuenta-anulados.md). */
+import { montarEstructura, valor } from "./comun/informe.js";
 
-Vue.createApp(crearReporte({
-    controlador: "/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta",
-    reporte: "/contabilidad/herramientas/estado-comprobantes/comprobantes-sin-cuenta",
-})).mount("#myapp");
+montarEstructura({
+    controlador: "ComprobantesSinCuenta",
+    columnas: [
+        { key: "third_party", label: "Tercero", fit: true },
+        { key: "third_party_name", label: "Nombre" },
+        { key: "concept", label: "Concepto" },
+        valor("debit", "Débito"),
+        valor("credit", "Crédito"),
+    ],
+    vacio: "No hay comprobantes sin cuenta contable en el periodo.",
+    isPorTipo: true,
+});

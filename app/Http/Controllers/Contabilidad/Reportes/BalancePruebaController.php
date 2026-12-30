@@ -19,6 +19,8 @@ use Modules\Contabilidad\BalancePrueba\BalancePruebaSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -32,7 +34,7 @@ class BalancePruebaController extends Controller
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/reportes/balance-prueba';
 
-    private const string URL_PATH = '/contabilidad/reportes/balance-prueba';
+    private const array AMOUNTS = ['opening_balance', 'debits', 'credits', 'closing_balance'];
 
     public function __construct()
     {
@@ -51,19 +53,17 @@ class BalancePruebaController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
-            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
-        ];
-        $data['titulo_pagina'] = 'Balance de prueba';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['js'] = 'Contabilidad/Reportes/balance_prueba.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/BalancePrueba/reporte', $data, true);
+        /* The PDF and the Excel are of the report on screen, so the script shows them once there is one. */
+        $toolbar = (new Toolbar(URL.'/'.self::OPTION))
+            ->link('new', '')
+            ->windows(URL.'/cont-principal')
+            ->menu('export', ['pdf', 'excel']);
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Ver Balance de Prueba',
+            'js' => 'Contabilidad/Reportes/BalancePrueba/balance_prueba.js',
+            'acciones' => $toolbar->toArray(),
+        ], true);
     }
 
     /**
@@ -96,12 +96,11 @@ class BalancePruebaController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $amounts = ['opening_balance', 'debits', 'credits', 'closing_balance'];
         $report = $result->toArray();
         $this->respond([
             'status' => true,
-            'lines' => array_map(fn (array $line): array => $this->withFormatted($line, $amounts), $report['lines']),
-            'totals' => $this->withFormatted($report['totals'], $amounts),
+            'lines' => array_map(static fn (array $line): array => Amounts::rounded($line, self::AMOUNTS), $report['lines']),
+            'totals' => Amounts::rounded($report['totals'], self::AMOUNTS),
         ]);
     }
 
@@ -187,24 +186,6 @@ class BalancePruebaController extends Controller
         $this->requirePermission(json: true);
 
         $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::connection()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
-    }
-
-    /**
-     * Adds "{key}_formato" with each amount as the legacy screen showed it
-     * (number_format: two decimals, comma thousands), so the half cents round
-     * as PHP rounds them.
-     *
-     * @param  array<string, mixed>  $row
-     * @param  list<string>  $keys
-     * @return array<string, mixed>
-     */
-    private function withFormatted(array $row, array $keys): array
-    {
-        foreach ($keys as $key) {
-            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
-        }
-
-        return $row;
     }
 
     private function requirePermission(bool $json = false): void

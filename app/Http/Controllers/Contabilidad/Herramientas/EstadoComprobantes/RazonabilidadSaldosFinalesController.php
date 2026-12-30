@@ -13,6 +13,7 @@ use Modules\Contabilidad\CentroCostoRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -24,10 +25,11 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  */
 class RazonabilidadSaldosFinalesController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales';
 
     public function __construct()
     {
@@ -46,19 +48,7 @@ class RazonabilidadSaldosFinalesController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
-        ];
-        $data['titulo_pagina'] = 'Razonabilidad saldos finales';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/razonabilidad_saldos_finales.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales/reporte', $data, true);
+        $this->screen('Ver Razonabilidad de Saldos Finales', 'razonabilidad-saldos-finales', 'estructura', 'razonabilidad_saldos_finales.js');
     }
 
     /**
@@ -93,8 +83,7 @@ class RazonabilidadSaldosFinalesController extends Controller
 
         $result = (new RazonabilidadSaldosCalculator(Database::connection()))->calculate($criteria);
         $lines = array_map(
-            /* As the legacy screen showed it: number_format, two decimals, comma thousands. */
-            fn (array $line): array => [...$line, 'closing_balance_formato' => number_format($line['closing_balance'], 2)],
+            static fn (array $line): array => Amounts::rounded($line, ['closing_balance']),
             $result->toArray()['lines'],
         );
         $this->respond(['status' => true, 'data' => ['lines' => $lines]]);

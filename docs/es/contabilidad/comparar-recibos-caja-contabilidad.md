@@ -37,7 +37,7 @@ orden en que los entrega la base.
 
 Columnas: **Id recaudo**, **Concepto**, **Valor total** (tesorería), **Valor
 total** (contabilidad, el débito) y **Diferencia**, con el formato de las demás
-pantallas nuevas (`$1.234,00`). La tabla pinta las filas de 100 en 100 a medida
+pantallas nuevas (`$1.234,00`). La tabla pinta las filas de 200 en 200 a medida
 que se baja. No hay totales en pantalla, como en las páginas legacy.
 
 **Convenciones** (las páginas legacy mostraban colores que ninguna fila de su
@@ -187,6 +187,26 @@ en recibo de caja, con y sin la exclusión de recibos: 126 casos y
 (en los textos impresos), color, texto rojo, estados de tesorería y de
 contabilidad y comprobante que abre.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las filas se marcan con los tonos de la librería, y la leyenda va a la
+  derecha del título: Diferencias en ámbar, Anulado en rojo y Estado
+  distinto en azul; el "Anulado" del texto es una insignia roja;
+- la tabla tiene una sola fila de encabezados, así que cada columna de valor
+  dice de dónde es ("Valor tesorería", "Valor contabilidad");
+- un tipo que no está en el catálogo avisa al hacer doble clic que no se puede
+  abrir, en vez de no hacer nada.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -196,7 +216,6 @@ contabilidad y comprobante que abre.
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
 | Rutas | `routes/contabilidad.php`: `comparar-recibos-caja` y `comparar-recaudo-servicios-publicos` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_recibos_caja_contabilidad.js` |
-| Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber`, `.status-purple`, `.status-red` y `.badge` |
+| Pantalla (stylebook) | `comparar_recibos_caja_contabilidad.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/ComparacionRecibosCaja/` |

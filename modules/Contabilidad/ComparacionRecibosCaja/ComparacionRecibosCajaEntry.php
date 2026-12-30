@@ -41,10 +41,7 @@ final readonly class ComparacionRecibosCajaEntry
     }
 
     /**
-     * The amounts also come formatted as the report prints them: two
-     * decimals, comma decimal and dot thousands (1.234,00).
-     *
-     * @return array{document_id: string, concept: string, treasury_status: string, voucher_status: string, treasury_amount: float, treasury_amount_formatted: string, voucher_amount: float, voucher_amount_formatted: string, difference: float, difference_formatted: string, status: string, is_annulled_text: bool, voucher_type: string, voucher_category: string}
+     * @return array{document_id: string, concept: string, treasury_status: string, voucher_status: string, treasury_amount: float, voucher_amount: float, difference: float, status: string, is_annulled_text: bool, voucher_type: string, voucher_category: string}
      */
     public function toArray(): array
     {
@@ -54,11 +51,8 @@ final readonly class ComparacionRecibosCajaEntry
             'treasury_status' => $this->treasuryStatus,
             'voucher_status' => $this->voucherStatus(),
             'treasury_amount' => $this->treasuryAmount,
-            'treasury_amount_formatted' => self::format($this->treasuryAmount),
             'voucher_amount' => $this->voucherAmount,
-            'voucher_amount_formatted' => self::format($this->voucherAmount),
             'difference' => $this->difference,
-            'difference_formatted' => self::format($this->difference),
             'status' => $this->status->value,
             'is_annulled_text' => $this->isAnnulledText,
             'voucher_type' => $this->voucherType,
@@ -72,10 +66,5 @@ final readonly class ComparacionRecibosCajaEntry
     public function voucherStatus(): string
     {
         return $this->isVoucherActive ? 'S' : 'N';
-    }
-
-    private static function format(float $amount): string
-    {
-        return number_format($amount, 2, ',', '.');
     }
 }

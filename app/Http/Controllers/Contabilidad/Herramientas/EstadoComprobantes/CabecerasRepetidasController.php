@@ -22,10 +22,11 @@ use App\Storage\Branding;
  */
 class CabecerasRepetidasController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas';
 
     public function __construct()
     {
@@ -44,18 +45,7 @@ class CabecerasRepetidasController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
-        ];
-        $data['titulo_pagina'] = 'Cabeceras repetidas';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/cabeceras_repetidas.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidas/reporte', $data, true);
+        $this->screen('Ver Comprobantes con Cabeceras Repetidas', 'cabeceras-repetidas', 'estructura', 'cabeceras_repetidas.js');
     }
 
     /**

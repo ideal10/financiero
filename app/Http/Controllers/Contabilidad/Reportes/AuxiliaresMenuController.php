@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
+use App\Stylebook\Toolbar;
 
 /**
  * Contabilidad > Reportes > Auxiliares: the menu of the auxiliary reports
@@ -36,14 +37,10 @@ class AuxiliaresMenuController extends Controller
             die();
         }
 
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
-        ];
-        $data['titulo_pagina'] = 'Auxiliares contabilidad';
-        $data['nombre_tipo_pagina'] = 'Menú';
-        $data['modulo'] = 'cont';
-        $data['js'] = 'menu.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/Auxiliares/menu', $data, true);
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Auxiliares de Contabilidad',
+            'js' => 'Contabilidad/Reportes/Auxiliares/menu.js',
+            'acciones' => (new Toolbar(URL.'/contabilidad/reportes/'))->windows(URL.'/cont-principal')->toArray(),
+        ], true);
     }
 }

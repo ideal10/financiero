@@ -68,7 +68,7 @@ final class ComparacionIngresosStatusTest extends TestCase
     public function test_every_status_has_its_label_and_colour_and_each_source_its_legend(): void
     {
         $this->assertSame(['', 'Diferencias', 'SSF', 'Sin causación contable'], array_map(fn (ComparacionIngresosStatus $status): string => $status->label(), ComparacionIngresosStatus::cases()));
-        $this->assertSame(['', 'amber', 'teal', 'teal'], array_map(fn (ComparacionIngresosStatus $status): string => $status->colour(), ComparacionIngresosStatus::cases()));
+        $this->assertSame(['', 'warning', 'success', 'success'], array_map(fn (ComparacionIngresosStatus $status): string => $status->tone(), ComparacionIngresosStatus::cases()));
         $this->assertSame(
             [['Diferencias'], ['Diferencias'], ['Diferencias', 'SSF'], ['Diferencias', 'Sin causación contable'], ['Diferencias'], ['Diferencias', 'Sin causación contable'], ['Diferencias', 'Sin causación contable']],
             array_map(fn (ComparacionIngresosSource $source): array => array_map(fn (ComparacionIngresosStatus $status): string => $status->label(), $source->statuses()), ComparacionIngresosSource::cases()),

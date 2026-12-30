@@ -41,7 +41,7 @@ así, busca de una vez.
 entidad, el título, los filtros y **todas** las filas de la búsqueda (no solo
 las que la tabla ya pintó), con las columnas de la tabla y los totales
 (Anulados) o el conteo de comprobantes (Sin cuenta). Se recalcula en el
-servidor con los filtros del último **Buscar**; sin buscar, avisa.
+servidor con los filtros del último **Generar**; sin buscar, avisa.
 
 ## Las páginas legacy
 
@@ -131,6 +131,23 @@ concepto se compararon con el dato corregido. Los resultados están en
 Sin cuenta tiene pocas filas porque en las bases locales casi no hay líneas
 sin cuenta; sus reglas están cubiertas además por los tests.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- el tipo de comprobante se puede buscar en la lista;
+- Reflejar es el botón de la última columna y abre en otra pestaña;
+- un tipo que no está en el catálogo avisa al hacer doble clic que no se puede
+  abrir, en vez de no hacer nada.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -139,6 +156,6 @@ sin cuenta; sus reglas están cubiertas además por los tests.
 | Excel | `modules/Contabilidad/EstadoComprobantes/`: `ComprobanteStatusReport`, `ComprobanteStatusSpreadsheet` |
 | Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuentaController.php`, `ComprobantesAnuladosController.php` |
 | Rutas | `routes/contabilidad.php`: `.../comprobantes-sin-cuenta` y `.../comprobantes-anulados` |
-| Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta/reporte.php`, `ComprobantesAnulados/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_cuenta.js`, `comprobantes_anulados.js` y `reporte_comprobantes.js` |
+| Pantalla (stylebook) | `comprobantes_sin_cuenta.js`, `comprobantes_anulados.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/InconsistenciasDetalle/` |

@@ -15,6 +15,7 @@ use Modules\Contabilidad\ComprobanteReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Comparación > Comparar
@@ -36,10 +37,13 @@ use App\Storage\Branding;
  */
 class CompararIngresosContabilidadController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/';
+    private const array AMOUNTS = ['income_amount', 'voucher_amount', 'difference'];
+
 
     public function __construct()
     {
@@ -124,7 +128,7 @@ class CompararIngresosContabilidadController extends Controller
         }
 
         $entries = (new ComparacionIngresosCalculator(Database::connection()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
-        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionIngresosEntry $entry): array => $entry->toArray(), $entries)]);
+        $this->respond(['status' => true, 'data' => array_map(static fn (ComparacionIngresosEntry $entry): array => Amounts::rounded($entry->toArray(), self::AMOUNTS), $entries)]);
     }
 
     /**
@@ -166,22 +170,12 @@ class CompararIngresosContabilidadController extends Controller
     {
         $this->requirePermission();
 
-        $url = URL.self::URL_PATH.$source->routeSegment();
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => $url],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
-            'atras' => ['mostrar' => true, 'url' => URL.self::URL_PATH.'comparacion'],
-        ];
-        $data['titulo_pagina'] = $source->title();
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comparar_ingresos_contabilidad.js';
-        $data['fuente'] = $source;
-        $data['url_reporte'] = $url;
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/reporte', $data, true);
+        $this->screen($source->title(), $source->routeSegment(), 'comparacion', 'comparar_ingresos_contabilidad.js', [
+            'fuente' => $source->value,
+            'vacio' => $source->emptyMessage(),
+            'convenciones' => $this->legend($source->statuses()),
+            'hasPaymentMethod' => $source->hasPaymentMethod(),
+        ]);
     }
 
     /**

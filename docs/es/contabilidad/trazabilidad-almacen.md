@@ -58,7 +58,7 @@ los separa de la tabla.
 **Doble clic** sobre el número de un radicado: lo abre en su pantalla
 (`/contabilidad/procesos/radicar-destino/ver/{id}`) en otra pestaña.
 
-**Exportar Excel:** descarga el reporte del último Buscar con el formato de
+**Exportar Excel:** descarga el reporte del último Generar con el formato de
 los listados (`App\Spreadsheet\ListingSpreadsheet`), con la misma distribución
 de la pantalla: en radicados, las filas **TOTAL** de órdenes y entradas como
 subtotales y al pie el total del valor RP; en entradas, al pie el total del
@@ -164,6 +164,23 @@ de fechas (todo el historial; el año, marzo y el 31 de diciembre de 2018 a
 filas, todas iguales en radicado o entrada, fechas, RP, valores, órdenes,
 entradas, rubros, totales y repeticiones.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- el radicado se abre con un clic en su número, que es un enlace;
+- las demás líneas de un documento van debajo de la primera, más pequeñas;
+- la tabla tiene una sola fila de encabezados, así que las columnas dicen a qué
+  bloque pertenecen ("Fecha orden", "Valor entrada").
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -173,6 +190,6 @@ entradas, rubros, totales y repeticiones.
 | Excel | `TrazaRadicadoSpreadsheet` y `TrazaEntradaAlmacenSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `reporte`) |
 | Rutas | `routes/contabilidad.php`: `trazabilidad-radicados` y `trazabilidad-entradas-almacen` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/trazabilidad_almacen.js` |
+| Pantalla (stylebook) | `trazabilidad_almacen.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/TrazabilidadAlmacen/` |

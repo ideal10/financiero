@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Contabilidad\Procesos;
 
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Stylebook\Amounts;
 use App\Stylebook\Toolbar;
 use Closure;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
@@ -99,19 +100,14 @@ abstract class CierreController extends Controller
     }
 
     /**
-     * The row with its amounts in cents, rounded here because the browser
-     * rounds the half cents another way.
+     * The row with its amounts in cents.
      *
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
      */
     protected static function rounded(array $row): array
     {
-        foreach (self::AMOUNTS as $key) {
-            $row[$key] = round((float) $row[$key], 2) + 0.0; // + 0.0 turns -0.0 into 0
-        }
-
-        return $row;
+        return Amounts::rounded($row, self::AMOUNTS);
     }
 
     protected function requirePermission(bool $json = false): void

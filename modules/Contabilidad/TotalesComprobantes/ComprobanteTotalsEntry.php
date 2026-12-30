@@ -34,8 +34,7 @@ final readonly class ComprobanteTotalsEntry
     }
 
     /**
-     * The row for the screen; each amount also comes as the legacy screen
-     * printed it ("{key}_formato", a missing sum as 0.00).
+     * The row for the screen, which shows a missing sum (null) as 0.00.
      *
      * @return array<string, string|float|bool|null>
      */
@@ -54,10 +53,6 @@ final readonly class ComprobanteTotalsEntry
             'line_credit' => $this->lineCredit,
             'flagged' => $this->flagged,
             'reflect_page' => $this->reflectPage,
-            'header_debit_formato' => number_format($this->headerDebit, 2),
-            'header_credit_formato' => number_format($this->headerCredit, 2),
-            'line_debit_formato' => number_format($this->lineDebit ?? 0.0, 2),
-            'line_credit_formato' => number_format($this->lineCredit ?? 0.0, 2),
         ];
     }
 }

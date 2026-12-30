@@ -24,10 +24,7 @@ final readonly class ComprobanteTotalsResult
     }
 
     /**
-     * The report for the screen, the totals also as the legacy screen
-     * printed them ("{key}_formato").
-     *
-     * @return array{entries: list<array<string, mixed>>, header_debit: float, header_credit: float, line_debit: float, line_credit: float, header_debit_formato: string, header_credit_formato: string, line_debit_formato: string, line_credit_formato: string}
+     * @return array{entries: list<array<string, mixed>>, header_debit: float, header_credit: float, line_debit: float, line_credit: float}
      */
     public function toArray(): array
     {
@@ -37,10 +34,6 @@ final readonly class ComprobanteTotalsResult
             'header_credit' => $this->headerCredit,
             'line_debit' => $this->lineDebit,
             'line_credit' => $this->lineCredit,
-            'header_debit_formato' => number_format($this->headerDebit, 2),
-            'header_credit_formato' => number_format($this->headerCredit, 2),
-            'line_debit_formato' => number_format($this->lineDebit, 2),
-            'line_credit_formato' => number_format($this->lineCredit, 2),
         ];
     }
 }

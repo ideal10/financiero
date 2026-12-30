@@ -41,17 +41,13 @@ final readonly class ComparacionTesoreriaEntry
     }
 
     /**
-     * The amounts also come formatted as the report prints them: two
-     * decimals, comma decimal and dot thousands (1.234,00).
-     *
-     * @return array{document_id: string, date: string, date_formatted: string, treasury_status: string, bank_account: string, cost_center: string|null, transfer_type: string|null, direction: string|null, concept: string, treasury_amount: float, treasury_amount_formatted: string, voucher_status: string, debit: float, debit_formatted: string, credit: float, credit_formatted: string, difference: float, difference_formatted: string, status: string, voucher_type: string}
+     * @return array{document_id: string, date: string, treasury_status: string, bank_account: string, cost_center: string|null, transfer_type: string|null, direction: string|null, concept: string, treasury_amount: float, voucher_status: string, debit: float, credit: float, difference: float, status: string, voucher_type: string}
      */
     public function toArray(): array
     {
         return [
             'document_id' => $this->documentId,
             'date' => $this->date,
-            'date_formatted' => self::displayDate($this->date),
             'treasury_status' => $this->treasuryStatus,
             'bank_account' => $this->bankAccount,
             'cost_center' => $this->costCenter,
@@ -59,14 +55,10 @@ final readonly class ComparacionTesoreriaEntry
             'direction' => $this->direction,
             'concept' => $this->concept,
             'treasury_amount' => $this->treasuryAmount,
-            'treasury_amount_formatted' => self::format($this->treasuryAmount),
             'voucher_status' => $this->voucherStatus(),
             'debit' => $this->debit,
-            'debit_formatted' => self::format($this->debit),
             'credit' => $this->credit,
-            'credit_formatted' => self::format($this->credit),
             'difference' => $this->difference,
-            'difference_formatted' => self::format($this->difference),
             'status' => $this->status->value,
             'voucher_type' => $this->voucherType,
         ];
@@ -83,10 +75,5 @@ final readonly class ComparacionTesoreriaEntry
     public static function displayDate(string $date): string
     {
         return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 ? "{$parts[3]}/{$parts[2]}/{$parts[1]}" : $date;
-    }
-
-    private static function format(float $amount): string
-    {
-        return number_format($amount, 2, ',', '.');
     }
 }

@@ -192,6 +192,7 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::pdf' => 'App\\Http\\Controllers\\Tesoreria\\Pagos\\ObligacionesController::pdf',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoCdpController::reporte',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte' => 'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte',
+        'App\\Http\\Controllers\\Contabilidad\\Reportes\\MovimientosPeriodoController::reporte' => 'App\\Http\\Controllers\\Contabilidad\\Reportes\\MovimientosPeriodoController::reporte',
         // El mismo controlador: antes sin ruta propia (URL automática), ahora en routes/tesoreria.php.
         'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::crear' => 'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::crear',
         'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Traslados\\ConsignacionesController::buscar',
@@ -227,7 +228,8 @@ final class RoutingTest extends TestCase
      * la legacy usaba la de otra pantalla: Clase::método antes => opción
      * ahora. El auxiliar de ingresos tomaba los permisos del de gastos; la
      * ejecución de gastos por dependencia, los de la ejecución de ingresos; el
-     * reporte de compromisos, los del de disponibilidades.
+     * reporte de compromisos, los del de disponibilidades; los movimientos por
+     * periodo, los de los estados financieros.
      */
     private const array REWRITTEN_OPTIONS = [
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Detalle\\AuxiliarController::ingresos' => 'presupuesto/reportes/auxiliar/ingresos',
@@ -257,6 +259,7 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::ver' => 'tesoreria/pagos/obligaciones/crear',
         'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::pdf' => 'tesoreria/pagos/obligaciones/crear',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte' => 'presupuesto/reportes/otros/consolidado-rp',
+        'App\\Http\\Controllers\\Contabilidad\\Reportes\\MovimientosPeriodoController::reporte' => 'contabilidad/reportes/auxiliares/menu',
     ];
 
     #[RunInSeparateProcess]

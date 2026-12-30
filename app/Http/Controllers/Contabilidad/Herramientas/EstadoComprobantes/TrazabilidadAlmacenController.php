@@ -18,6 +18,7 @@ use Modules\Contabilidad\TrazabilidadAlmacen\TrazabilidadAlmacenReport;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Trazabilidad >
@@ -33,10 +34,11 @@ use App\Storage\Branding;
  */
 class TrazabilidadAlmacenController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/';
 
     public function __construct()
     {
@@ -97,7 +99,7 @@ class TrazabilidadAlmacenController extends Controller
 
         $this->respond([
             'status' => true,
-            'data' => array_map(fn (TrazaRadicado|TrazaEntradaAlmacen $trace): array => $trace->toArray(), $this->traces($report, $criteria)),
+            'data' => array_map($this->row(...), $this->traces($report, $criteria)),
         ]);
     }
 
@@ -148,22 +150,10 @@ class TrazabilidadAlmacenController extends Controller
     {
         $this->requirePermission();
 
-        $url = URL.self::URL_PATH.$report->routeSegment();
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => $url],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
-            'atras' => ['mostrar' => true, 'url' => URL.self::URL_PATH.'trazabilidad'],
-        ];
-        $data['titulo_pagina'] = $report->title();
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/trazabilidad_almacen.js';
-        $data['reporte'] = $report;
-        $data['url_reporte'] = $url;
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen/reporte', $data, true);
+        $this->screen('Ver '.$report->title(), $report->routeSegment(), 'trazabilidad', 'trazabilidad_almacen.js', [
+            'reporte' => $report->value,
+            'vacio' => $report->emptyMessage(),
+        ]);
     }
 
     /**
@@ -180,6 +170,24 @@ class TrazabilidadAlmacenController extends Controller
         }
 
         return new TrazabilidadAlmacenCriteria($dateFrom, $dateTo);
+    }
+
+    /**
+     * The traced document with its amounts, and the ones of its documents, rounded.
+     *
+     * @return array<string, mixed>
+     */
+    private function row(TrazaRadicado|TrazaEntradaAlmacen $trace): array
+    {
+        if ($trace instanceof TrazaEntradaAlmacen) {
+            return Amounts::rounded($trace->toArray(), ['amount']);
+        }
+        $row = Amounts::rounded($trace->toArray(), ['amount', 'payment_orders_total', 'warehouse_entries_total']);
+        foreach (['payment_orders', 'warehouse_entries'] as $key) {
+            $row[$key] = array_map(static fn (array $document): array => Amounts::rounded($document, ['amount']), $row[$key]);
+        }
+
+        return $row;
     }
 
     private function today(): DateTimeImmutable

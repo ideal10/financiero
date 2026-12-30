@@ -24,10 +24,11 @@ use App\Storage\Branding;
  */
 class ComprobantesSinUtilizarController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/comprobantes-sin-utilizar';
 
     public function __construct()
     {
@@ -46,18 +47,7 @@ class ComprobantesSinUtilizarController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
-        ];
-        $data['titulo_pagina'] = 'Comprobantes sin utilizar';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_utilizar.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar/reporte', $data, true);
+        $this->screen('Ver Comprobantes sin Utilizar', 'comprobantes-sin-utilizar', 'estructura', 'comprobantes_sin_utilizar.js');
     }
 
     /**

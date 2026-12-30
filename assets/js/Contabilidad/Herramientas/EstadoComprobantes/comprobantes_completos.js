@@ -1,14 +1,10 @@
-/**
- * Contabilidad > Herramientas > Estado comprobantes > Estructura >
- * Comprobantes completos. The report comes from
- * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletosController.php,
- * which computes it through Modules\Contabilidad\TotalesComprobantes like the legacy
- * cont-compcompleto.php. Opened with ?fecha=&fecha2=&tipocomprobante=
- * (as the screen leaves its URL after Buscar) it searches right away.
- */
-import { crearReporte } from "./reporte_comprobantes.js";
+/** Contabilidad > Estado de comprobantes > Comprobantes completos (docs/es/contabilidad/comprobantes-incompletos-completos.md). */
+import { montarEstructura, valor } from "./comun/informe.js";
 
-Vue.createApp(crearReporte({
-    controlador: "/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletos",
-    reporte: "/contabilidad/herramientas/estado-comprobantes/comprobantes-completos",
-})).mount("#myapp");
+montarEstructura({
+    controlador: "ComprobantesCompletos",
+    columnas: [{ key: "concept", label: "Concepto" }, valor("line_debit", "Débito"), valor("line_credit", "Crédito")],
+    vacio: "No hay comprobantes completos en el periodo.",
+    isPorTipo: true,
+    totales: ({ line_debit, line_credit }) => ({ concept: "Total", line_debit, line_credit }),
+});

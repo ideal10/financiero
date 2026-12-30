@@ -25,10 +25,11 @@ use App\TenantNetwork;
  */
 class ComprobantesSinContabilizacionController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion';
 
     /**
      * The legacy page left out every receipt and every voucher numbered 916
@@ -53,18 +54,7 @@ class ComprobantesSinContabilizacionController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
-        ];
-        $data['titulo_pagina'] = 'Comprobantes sin contabilización';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_contabilizacion.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion/reporte', $data, true);
+        $this->screen('Ver Comprobantes sin Contabilización', 'comprobantes-sin-contabilizacion', 'estructura', 'comprobantes_sin_contabilizacion.js');
     }
 
     /**

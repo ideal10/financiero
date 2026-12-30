@@ -18,6 +18,8 @@ use Modules\Contabilidad\CentroCostoRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -62,27 +64,18 @@ class AuxiliarCuentaController extends Controller
             die();
         }
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
-            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
-            'otros_botones' => [[
-                'titulo' => 'Exportar Excel Ant',
-                'evento' => '@click',
-                'funcion' => "exportar('excel_detallado')",
-                'icono' => '',
-            ]],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
-        ];
-        $data['titulo_pagina'] = 'Auxiliar por cuenta';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['menu_option'] = self::OPTION;
-        $data['js'] = 'Contabilidad/Reportes/auxiliar_cuenta.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/AuxiliarCuenta/reporte', $data, true);
+        $toolbar = (new Toolbar(URL.'/contabilidad/reportes/'))
+            ->link('new', 'auxiliar-cuenta')
+            ->windows(URL.'/cont-principal')
+            ->menu('export', ['pdf', 'excel', ['key' => 'excel_detallado', 'label' => 'Exportar Excel Ant', 'icon' => 'excel']])
+            ->link('back', 'auxiliares/menu');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Ver Auxiliar por Cuenta',
+            'menu_option' => self::OPTION,
+            'js' => 'Contabilidad/Reportes/Auxiliares/auxiliar_cuenta.js',
+            'acciones' => $toolbar->toArray(),
+        ], true);
     }
 
     /**
@@ -115,10 +108,10 @@ class AuxiliarCuentaController extends Controller
         }
 
         $report = $ledger->toArray();
-        $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, ['balance_before', 'debit', 'credit', 'balance_after']), $report['entries']);
+        $report['entries'] = array_map(static fn (array $entry): array => Amounts::rounded($entry, ['balance_before', 'debit', 'credit', 'balance_after']), $report['entries']);
         $this->respond([
             'status' => true,
-            ...$this->withFormatted($report, ['opening_balance', 'total_debits', 'total_credits', 'closing_balance']),
+            ...Amounts::rounded($report, ['opening_balance', 'total_debits', 'total_credits', 'closing_balance']),
         ]);
     }
 
@@ -205,24 +198,6 @@ class AuxiliarCuentaController extends Controller
         $this->requirePermission(json: true);
 
         $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::connection()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
-    }
-
-    /**
-     * Adds "{key}_formato" with each amount as the legacy screen showed it
-     * (number_format: two decimals, comma thousands), so the half cents round
-     * as PHP rounds them.
-     *
-     * @param  array<string, mixed>  $row
-     * @param  list<string>  $keys
-     * @return array<string, mixed>
-     */
-    private function withFormatted(array $row, array $keys): array
-    {
-        foreach ($keys as $key) {
-            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
-        }
-
-        return $row;
     }
 
     private function requirePermission(bool $json = false): void

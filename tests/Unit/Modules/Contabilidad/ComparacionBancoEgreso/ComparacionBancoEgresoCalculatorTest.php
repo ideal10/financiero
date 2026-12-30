@@ -37,11 +37,8 @@ final class ComparacionBancoEgresoCalculatorTest extends TestCase
             'payment_method' => 'CSF',
             'concept' => 'Pago proveedor',
             'treasury_amount' => 1500.0,
-            'treasury_amount_formatted' => '1.500,00',
             'accounting_amount' => 1500.0,
-            'accounting_amount_formatted' => '1.500,00',
             'difference' => 0.0,
-            'difference_formatted' => '0,00',
             'status' => '',
             'voucher_category' => '3',
             'voucher_type_code' => '6',
@@ -49,7 +46,7 @@ final class ComparacionBancoEgresoCalculatorTest extends TestCase
         ]], array_map(fn (ComparacionBancoEgresoEntry $entry): array => $entry->toArray(), $this->calculate($con, '2026-03-01', '2026-03-31')));
     }
 
-    public function test_the_amounts_are_formatted_as_the_legacy_screen_printed_them(): void
+    public function test_the_amounts_keep_their_cents(): void
     {
         $con = $this->database();
         $this->disbursement($con, 11, '2026-03-05', 1234567.891);
@@ -57,7 +54,7 @@ final class ComparacionBancoEgresoCalculatorTest extends TestCase
 
         $row = $this->calculate($con, '2026-03-05', '2026-03-05')[0]->toArray();
 
-        $this->assertSame(['1.234.567,89', '1.000.000,00', '234.567,89'], [$row['treasury_amount_formatted'], $row['accounting_amount_formatted'], $row['difference_formatted']]);
+        $this->assertSame([1234567.89, 1000000.0, 234567.89], array_map(static fn (float $amount): float => round($amount, 2), [$row['treasury_amount'], $row['accounting_amount'], $row['difference']]));
     }
 
     public function test_only_the_credits_to_bank_accounts_of_the_type_6_voucher_count(): void

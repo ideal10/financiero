@@ -138,7 +138,7 @@ final class TrazaRadicadoCalculatorTest extends TestCase
         $this->assertSame([[], 0.0], [$trace->warehouseEntries, $trace->warehouseEntriesTotal]);
     }
 
-    public function test_the_row_lists_its_values_and_dates_formatted(): void
+    public function test_the_row_lists_its_values_and_dates(): void
     {
         $con = $this->database();
         $this->filing($con, 1, 10, '2026-03-02', [['2101', 1234.5]]);
@@ -146,8 +146,8 @@ final class TrazaRadicadoCalculatorTest extends TestCase
 
         $row = $this->calculate($con)[0]->toArray();
 
-        $this->assertSame(['02/03/2026', '1.234,50', '05/03/2026', '1.000,00', '1.000,00', '0,00'], [
-            $row['date_formatted'], $row['amount_formatted'], $row['payment_orders'][0]['date_formatted'], $row['payment_orders'][0]['amount_formatted'], $row['payment_orders_total_formatted'], $row['warehouse_entries_total_formatted'],
+        $this->assertSame(['2026-03-02', 1234.5, '2026-03-05', 1000.0, 1000.0, 0.0], [
+            $row['date'], $row['amount'], $row['payment_orders'][0]['date'], $row['payment_orders'][0]['amount'], $row['payment_orders_total'], $row['warehouse_entries_total'],
         ]);
     }
 

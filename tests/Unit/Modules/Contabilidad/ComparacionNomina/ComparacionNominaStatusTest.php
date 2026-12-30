@@ -31,7 +31,7 @@ final class ComparacionNominaStatusTest extends TestCase
     public function test_every_status_has_its_label_and_colour(): void
     {
         $this->assertSame(['', 'Diferencias', 'Sin causación contable'], array_map(fn (ComparacionNominaStatus $status): string => $status->label(), ComparacionNominaStatus::cases()));
-        $this->assertSame(['', 'amber', 'teal'], array_map(fn (ComparacionNominaStatus $status): string => $status->colour(), ComparacionNominaStatus::cases()));
+        $this->assertSame(['', 'warning', 'success'], array_map(fn (ComparacionNominaStatus $status): string => $status->tone(), ComparacionNominaStatus::cases()));
     }
 
     public function test_every_source_has_its_voucher_type_route_and_headings(): void

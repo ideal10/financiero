@@ -32,9 +32,6 @@ final readonly class IntegridadComprobantesEntry
     }
 
     /**
-     * The row for the screen, each amount also as the legacy screen printed
-     * it ("{key}_formato").
-     *
      * @return array<string, string|float>
      */
     public function toArray(): array
@@ -50,8 +47,6 @@ final readonly class IntegridadComprobantesEntry
             'debit' => $this->debit,
             'credit' => $this->credit,
             'reflect_page' => $this->reflectPage,
-            'debit_formato' => number_format($this->debit, 2),
-            'credit_formato' => number_format($this->credit, 2),
         ];
     }
 }

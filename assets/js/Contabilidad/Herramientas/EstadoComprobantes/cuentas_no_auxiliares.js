@@ -1,15 +1,10 @@
-/**
- * Contabilidad > Herramientas > Estado comprobantes > Estructura >
- * Cuentas no auxiliares. The report comes from
- * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliaresController.php,
- * which computes it through Modules\Contabilidad\IntegridadComprobantes like the
- * legacy cont-cuentasdiferentesvig.php. Opened with ?fecha=&fecha2= (as the screen
- * leaves its URL after Buscar) it searches right away.
- */
-import { crearReporte } from "./reporte_comprobantes.js";
+/** Contabilidad > Estado de comprobantes > Cuentas no auxiliares (docs/es/contabilidad/chequeos-comprobantes.md). */
+import { montarEstructura, valor } from "./comun/informe.js";
 
-Vue.createApp(crearReporte({
-    controlador: "/Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliares",
-    reporte: "/contabilidad/herramientas/estado-comprobantes/cuentas-no-auxiliares",
-    filtros: ["fecha", "fecha2"],
-})).mount("#myapp");
+montarEstructura({
+    controlador: "CuentasNoAuxiliares",
+    columnas: [{ key: "account", label: "Cuenta", fit: true }, valor("debit", "Débito"), valor("credit", "Crédito")],
+    vacio: "No hay comprobantes con cuentas no auxiliares en el periodo.",
+    nombre: ["movimiento", "movimientos"],
+    totales: ({ debit, credit }) => ({ account: "Total", debit, credit }),
+});
