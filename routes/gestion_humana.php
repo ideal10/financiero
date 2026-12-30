@@ -16,7 +16,6 @@ use App\Http\Controllers\GestionHumana\Procesos\Nomina\Solicitud\SolicitudContro
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Vacaciones\VacacionesController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Validar\ValidarController;
 use App\Http\Controllers\GestionHumana\Reportes\DesprendibleNominaController;
-use App\Http\Controllers\GestionHumana\Reportes\DiferenciasAportesController;
 use App\Http\Controllers\GestionHumana\Reportes\ReporteDescuentosGlobalizadoController;
 use App\Http\Controllers\GestionHumana\Reportes\ReporteEntidadController;
 use App\Http\Controllers\GestionHumana\Reportes\ReporteVariablesPagoController;
@@ -105,6 +104,3 @@ Route::any('gestion-humana/reportes/reportes-nomina-excel/{id?}', [ReportesNomin
 Route::any('gestion-humana/reportes/reporte-descuentos-globalizado/reporte', [ReporteDescuentosGlobalizadoController::class, 'ReporteDescuentosGlobalizado']);
 
 Route::any('gestion-humana/reportes/reporte-variables-pago/reporte', [ReporteVariablesPagoController::class, 'ReporteVariablesPago']);
-
-//Diferencias en aportes
-Route::get('gestion-humana/reportes/diferencias-aportes', [DiferenciasAportesController::class, 'reporte']);
