@@ -18,10 +18,14 @@ use App\Http\Controllers\Tesoreria\Ingresos\IngresosOtrosTributosController;
 use App\Http\Controllers\Tesoreria\Ingresos\IngresosPredialController;
 use App\Http\Controllers\Tesoreria\Ingresos\IngresosVentaController;
 use App\Http\Controllers\Tesoreria\Pagos\DevolucionComisionController;
-use App\Http\Controllers\Tesoreria\Pagos\EgresoNoPresupuestalController;
-use App\Http\Controllers\Tesoreria\Pagos\LegalizacionComisionController;
 use App\Http\Controllers\Tesoreria\Pagos\EgresoNomina\EgresoNominaController;
+use App\Http\Controllers\Tesoreria\Pagos\EgresoNoPresupuestalController;
 use App\Http\Controllers\Tesoreria\Pagos\EgresosController;
+use App\Http\Controllers\Tesoreria\Pagos\GestionCajaMenor\AcuerdoCajaMenorController;
+use App\Http\Controllers\Tesoreria\Pagos\GestionCajaMenor\ComprobanteCajaMenorController;
+use App\Http\Controllers\Tesoreria\Pagos\GestionCajaMenor\EgresoCajaMenorController;
+use App\Http\Controllers\Tesoreria\Pagos\GestionCajaMenor\GestionCajaMenorController;
+use App\Http\Controllers\Tesoreria\Pagos\LegalizacionComisionController;
 use App\Http\Controllers\Tesoreria\Pagos\NotasBancariasController;
 use App\Http\Controllers\Tesoreria\Pagos\ObligacionesController;
 use App\Http\Controllers\Tesoreria\Pagos\PagoTerceros\PagoTercerosController;
@@ -270,6 +274,16 @@ Route::any('tesoreria/pagos/nomina/descuentos/buscar', [EgresoNominaController::
 Route::any('tesoreria/pagos/nomina/empleados/pdf/{tipoEgreso?}/{id?}', [EgresoNominaController::class, 'pdf']);
 Route::any('tesoreria/pagos/nomina/planilla/pdf/{tipoEgreso?}/{id?}', [EgresoNominaController::class, 'pdf']);
 Route::any('tesoreria/pagos/nomina/descuentos/pdf/{tipoEgreso?}/{id?}', [EgresoNominaController::class, 'pdf']);
+
+//Caja menor. Sus datos los piden por la ruta automática (App\Http\Routing\Fallback)
+Route::any('tesoreria/pagos/gestion-caja-menor/menu', [GestionCajaMenorController::class, 'menu']);
+Route::any('tesoreria/pagos/acuerdo-caja-menor/buscar', [AcuerdoCajaMenorController::class, 'buscar']);
+Route::any('tesoreria/pagos/egreso-caja-menor/buscar', [EgresoCajaMenorController::class, 'buscar']);
+Route::any('tesoreria/pagos/egreso-caja-menor/crear', [EgresoCajaMenorController::class, 'crear']);
+Route::any('tesoreria/pagos/egreso-caja-menor/ver/{params?}', [EgresoCajaMenorController::class, 'ver']);
+Route::any('tesoreria/pagos/comprobante-caja-menor/buscar', [ComprobanteCajaMenorController::class, 'buscar']);
+Route::any('tesoreria/pagos/comprobante-caja-menor/crear', [ComprobanteCajaMenorController::class, 'crear']);
+Route::any('tesoreria/pagos/comprobante-caja-menor/ver/{params?}', [ComprobanteCajaMenorController::class, 'ver']);
 
 //Pago recaudo terceros
 Route::any('tesoreria/pagos/terceros/crear', [PagoTercerosController::class, 'crear']);

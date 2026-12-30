@@ -21,7 +21,7 @@ class CertificadoContratosPdf extends TCPDF
         $strRazon = mb_strtoupper(trim((string) ($this->entidad['razonsocial'] ?? '')), 'UTF-8');
 
         // Escudo institucional (parte izquierda)
-        $escudoPath = BASE_URL . '/imagenes/escudo.jpg';
+        $escudoPath = App\Storage\Branding::logoPath();
         if (file_exists($escudoPath)) {
             $this->Image($escudoPath, 13, 13, 20, 20, '', '', 'T', true, 300, '', false, false, 0, false, false, false);
         }

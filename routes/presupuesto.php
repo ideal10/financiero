@@ -1,9 +1,10 @@
 <?php
 
+use App\Http\Controllers\Presupuesto\Herramientas\CertificadoContratosTerceroController;
+use App\Http\Controllers\Presupuesto\Herramientas\ClasificadorCpcController;
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresGastosController;
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresIngresosController;
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresMenuController;
-use App\Http\Controllers\Presupuesto\Herramientas\ClasificadorCpcController;
 use App\Http\Controllers\Presupuesto\Herramientas\DistribucionConpesController;
 use App\Http\Controllers\Presupuesto\Herramientas\ReversionRubrosController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentas\SeleccionCuentasGastosController;
@@ -18,31 +19,31 @@ use App\Http\Controllers\Presupuesto\Procesos\ConstitucionCierre\CuentasPorPagar
 use App\Http\Controllers\Presupuesto\Procesos\ConstitucionCierre\ReservasApropiacionController;
 use App\Http\Controllers\Presupuesto\Procesos\CreacionRubros\CreacionRubrosController;
 use App\Http\Controllers\Presupuesto\Procesos\ModificacionPresupuestal\ModificacionPresupuestalController;
-use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
-use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpController;
-use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpNominaController;
-use App\Http\Controllers\Presupuesto\Procesos\RegistroContrato\RegistroContratoController;
 use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\DiferenciaFuentesController;
 use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\GastosInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\IngresosInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\InversionInicialController;
 use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\LiquidacionPresupuestoController;
 use App\Http\Controllers\Presupuesto\Procesos\PresupuestoInicial\PresupuestoInicialController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroContrato\RegistroContratoController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpBasicoController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpController;
+use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestal\RpNominaController;
 use App\Http\Controllers\Presupuesto\Procesos\RegistroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Procesos\SolicitudCdp\SolicitudCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarComprobantesController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarGastosController;
 use App\Http\Controllers\Presupuesto\Reportes\Detalle\AuxiliarIngresosController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionCuipoController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosCpcController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosDependenciaController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosGeneralController;
-use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionGastosCpcController;
+use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosDependenciaController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosGeneralController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionInversionController;
-use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionCuipoController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\ReporteFuentesController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\ReportePacController;
 use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\ValorRpRubrosController;
-use App\Http\Controllers\Presupuesto\Reportes\Ejecuciones\EjecucionIngresosDependenciaController;
 use App\Http\Controllers\Presupuesto\Reportes\Graficos\TableroPresupuestalController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoCdpController;
 use App\Http\Controllers\Presupuesto\Reportes\Otros\ConsolidadoRpController;
@@ -476,3 +477,7 @@ Route::post('presupuesto/reportes/otros/saldos-rp/datos', [SaldosRpController::c
 Route::get('presupuesto/reportes/otros/saldos-rp/excel', [SaldosRpController::class, 'excel']);
 
 //comparar Nomina - CDP - RP - Egresos
+
+//Certificados de contratos por tercero
+Route::any('presupuesto/herramientas/certificado-contratos-tercero/buscar', [CertificadoContratosTerceroController::class, 'buscar']);
+Route::any('presupuesto/herramientas/certificado-contratos-tercero/pdf', [CertificadoContratosTerceroController::class, 'pdf']);

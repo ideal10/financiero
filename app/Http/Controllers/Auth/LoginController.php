@@ -100,6 +100,10 @@ class LoginController extends Controller
                 "nombre" => "Modificación a la programación presupuestal",
                 "modulo" => 11
             ],
+            [
+                "nombre" => "Certificados de contratos por tercero",
+                "modulo" => 11
+            ],
         ]);
         $nav = new Navegacion(new Mysql());
         $nav->update();

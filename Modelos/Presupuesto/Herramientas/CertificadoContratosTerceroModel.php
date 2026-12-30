@@ -63,32 +63,36 @@ class CertificadoContratosTerceroModel extends Mysql
         $sql = "SELECT
                     cab.id AS firma_id,
                     det.usuario AS usuario_id,
-                    u.nom_usu AS nombre,
                     det.cargo AS cargo,
                     det.fecha_inicial,
                     det.fecha_final,
                     det.orden
                 FROM adm_firma cab
                 INNER JOIN adm_firma_det det ON det.firma_id = cab.id
-                INNER JOIN usuarios u ON u.id_usu = det.usuario
                 WHERE cab.nombre = ?
                   AND cab.modulo_id = ?
                   AND cab.estado = 1
                   AND (? BETWEEN det.fecha_inicial AND det.fecha_final)
-                ORDER BY det.orden ASC, det.id ASC
-                LIMIT 1";
+                ORDER BY det.orden ASC, det.id ASC";
 
-        $row = $this->select($sql, [
+        $rows = $this->select_all($sql, [
             self::NOMBRE_DOCUMENTO_FIRMA,
             self::MODULO_PRESUPUESTO_ID,
             $fecha,
         ]);
 
-        if (!empty($row)) {
+        $usuarios = \App\Identity\Identity::users()->manyByLocalIds(array_map(intval(...), array_column($rows, 'usuario_id')));
+        foreach ($rows as $row) {
+            // Quien ya no existe como usuario no firma: sigue el próximo en el orden.
+            $usuario = $usuarios[(int) $row['usuario_id']] ?? null;
+            if ($usuario === null) {
+                continue;
+            }
+
             return [
                 'tiene_firma' => true,
                 'firma_id' => (int) $row['firma_id'],
-                'nombre' => trim((string) ($row['nombre'] ?? '')),
+                'nombre' => trim($usuario->displayName),
                 'cargo' => trim((string) ($row['cargo'] ?? '')),
             ];
         }

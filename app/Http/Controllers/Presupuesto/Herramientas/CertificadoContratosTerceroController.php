@@ -1,12 +1,21 @@
 <?php
 
-class CertificadoContratosTercero extends Controllers
+namespace App\Http\Controllers\Presupuesto\Herramientas;
+
+use App\Http\Controllers\Controller;
+use App\Identity\Identity;
+use CertificadoContratosTerceroModel;
+use HelperPaginacion;
+
+class CertificadoContratosTerceroController extends Controller
 {
     private const RUTA_PERMISO = 'presupuesto/herramientas/certificado-contratos-tercero/buscar';
 
     public function __construct()
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         parent::__construct();
         if (empty($_SESSION)) {
             header('location: ' . URL);
@@ -187,8 +196,8 @@ class CertificadoContratosTercero extends Controllers
         }
 
         $entidad = $this->model->selectDatosEntidad();
-        $usuarioActual = !empty($_SESSION['cedulausu']) ? searchUser((string) $_SESSION['cedulausu']) : [];
-        $elaboradoPor = trim((string) ($usuarioActual['nom_usu'] ?? ($_SESSION['nickusu'] ?? '')));
+        $usuarioActual = Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''));
+        $elaboradoPor = trim((string) ($usuarioActual?->displayName ?? $_SESSION['nickusu'] ?? ''));
 
         $valorTotal = 0.0;
         foreach ($contratos as $c) {
