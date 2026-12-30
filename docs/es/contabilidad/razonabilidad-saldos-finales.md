@@ -24,7 +24,7 @@ naturaleza:
   débito mayor a 0,1;
 - las demás cuentas, de naturaleza **débito**, con saldo crédito mayor a 0,1.
 
-Las cuentas mayores van en negrilla. La tabla pinta las filas de 100 en 100 a
+Las cuentas mayores van en negrilla. La tabla pinta las filas de 200 en 200 a
 medida que se baja.
 
 **Filtros:** fecha inicial y final (por defecto el 1 de enero del año actual y
@@ -208,6 +208,22 @@ casos**: cuentas, orden, nombres, saldos finales, avisos, negrillas, doble clic
 y las columnas del Excel legacy (saldo inicial y CHIP), antes de cambiar el
 Excel a las columnas de la pantalla.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las cuentas por revisar marcan toda la fila en ámbar, con el mismo aviso; ya
+  no sale el dibujo que lo acompañaba;
+- el centro de costo se puede buscar en la lista.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -217,6 +233,6 @@ Excel a las columnas de la pantalla.
 | Excel | `RazonabilidadSaldosSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinalesController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/razonabilidad_saldos_finales.js` |
+| Pantalla (stylebook) | `razonabilidad_saldos_finales.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/RazonabilidadSaldos/` |

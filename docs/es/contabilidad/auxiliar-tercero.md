@@ -16,13 +16,13 @@ su propio test, así que corregirla es un cambio deliberado.
 Lista, para un tercero, cada línea de comprobante del periodo en **todas las
 cuentas**: fecha, tipo y número de comprobante, centro de costo, cuenta y su
 nombre, tercero, detalle, saldo anterior, débito, crédito y nuevo saldo. Al
-final van los totales. La tabla pinta las filas de 100 en 100 a medida que se
+final van los totales. La tabla pinta las filas de 200 en 200 a medida que se
 baja; los totales y las exportaciones usan siempre todas.
 
 **Filtros:**
 
-- tercero, que se escribe o se busca con doble clic en el campo, con su nombre
-  al lado;
+- tercero, que se escribe o se busca con la lupa o con doble clic en el campo,
+  con su nombre debajo;
 - fecha inicial y final;
 - centro de costo.
 
@@ -30,13 +30,26 @@ Como en la página legacy:
 
 - **Generar** pide las fechas y un tercero con nombre;
 - al cambiar el tercero se busca su nombre y se borra el auxiliar que había
-  (la página legacy recargaba para buscarlo); un tercero sin nombre muestra
-  "Tercero incorrecto".
+  (la página legacy recargaba para buscarlo); bajo un tercero sin nombre dice
+  "Ningún tercero tiene ese documento".
 
 Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
-de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+de generar, avisa que la tabla y las exportaciones siguen con los
 anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
 quedan fijos al pie de la tabla.
+
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni los
+archivos. Lo que se ve distinto:
+
+- el menú **Exportar** (PDF y Excel) sale cuando ya hay un auxiliar generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- los valores llevan el signo `$`, y los nombres se muestran como están
+  guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo, y un tercero que no existe
+  lo dice debajo del suyo, en vez de "Tercero incorrecto";
+- el nombre de la cuenta va debajo de su código, en la misma columna;
+- si no hay movimientos, los saldos y totales salen encima de la tabla.
 
 **Exportaciones** (con los filtros del último Generar):
 
@@ -52,10 +65,10 @@ quedan fijos al pie de la tabla.
   filtro, celdas con su tipo (fecha, texto para comprobantes y cuentas,
   montos) y los totales al final.
 
-**Doble clic** sobre el número de comprobante: abre el comprobante en otra
+**Doble clic** sobre un movimiento: abre el comprobante en otra
 pestaña (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`).
-Un tipo sin fila en `tipo_comprobante` no tiene categoría, y su número no abre
-nada. La página legacy no tenía esta opción.
+Un tipo sin fila en `tipo_comprobante` no tiene categoría: no se abre, y un
+aviso lo dice. La página legacy no tenía esta opción.
 
 La URL queda con los filtros (`?tercero=&fecha=&fecha2=&cc=`) y, abierta así,
 genera el auxiliar de una vez.
@@ -179,6 +192,5 @@ los 14 dígitos que iban a las exportaciones y totales.
 | Compartido | `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero` |
-| Vista | `Vistas/Contabilidad/Reportes/AuxiliarTercero/reporte.php` |
-| Vue | `assets/js/Contabilidad/Reportes/auxiliar_tercero.js` |
+| Pantalla (stylebook) | `assets/js/Contabilidad/Reportes/Auxiliares/auxiliar_tercero.js`, con `codigos.js` y `movimientos.js` de la misma carpeta y `../comun/` (ver `balance-prueba.md`) |
 | Tests | `tests/Unit/Modules/Contabilidad/AuxiliarTercero/` |

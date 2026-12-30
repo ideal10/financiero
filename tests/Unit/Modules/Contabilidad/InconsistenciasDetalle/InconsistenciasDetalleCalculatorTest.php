@@ -123,7 +123,7 @@ final class InconsistenciasDetalleCalculatorTest extends TestCase
             fn (InconsistenciasDetalleEntry $entry): array => [$entry->concept, $entry->date, $entry->account, $entry->thirdParty, $entry->thirdPartyName],
             $result->entries,
         ));
-        $this->assertSame([10.0, 7.5, '10.00', '7.50'], [$result->debit, $result->credit, $result->toArray()['debit_formato'], $result->toArray()['credit_formato']]);
+        $this->assertSame([10.0, 7.5], [$result->debit, $result->credit]);
     }
 
     public function test_the_filter_lists_the_active_types_by_name(): void

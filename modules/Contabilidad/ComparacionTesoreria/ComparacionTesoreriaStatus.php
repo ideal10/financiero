@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionTesoreria;
 
+use Modules\Contabilidad\EstadoComprobantes\ComparacionStatus;
+
 /**
  * The colour a row of the Comparar ... - contabilidad reports takes, as the
  * legacy screens painted it (they had no legend).
  */
-enum ComparacionTesoreriaStatus: string
+enum ComparacionTesoreriaStatus: string implements ComparacionStatus
 {
     /** Treasury and accounting agree and both are active. */
     case Matching = '';
@@ -56,6 +58,19 @@ enum ComparacionTesoreriaStatus: string
             self::Difference => 'Diferencias',
             self::Annulled => 'Anulado',
             self::StatusMismatch => 'Estado distinto',
+        };
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Matching => '',
+            self::Difference => 'warning',
+            self::Annulled => 'danger',
+            self::StatusMismatch => 'info',
         };
     }
 }

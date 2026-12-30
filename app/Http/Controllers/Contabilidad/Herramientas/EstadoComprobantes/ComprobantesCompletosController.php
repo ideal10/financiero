@@ -13,6 +13,7 @@ use Modules\Contabilidad\TotalesComprobantes\ComprobanteTotalsCalculator;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
@@ -22,10 +23,13 @@ use App\Storage\Branding;
  */
 class ComprobantesCompletosController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/comprobantes-completos';
+    private const array AMOUNTS = ['line_debit', 'line_credit'];
+
 
     public function __construct()
     {
@@ -44,18 +48,7 @@ class ComprobantesCompletosController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
-        ];
-        $data['titulo_pagina'] = 'Comprobantes completos';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comprobantes_completos.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletos/reporte', $data, true);
+        $this->screen('Ver Comprobantes Completos', 'comprobantes-completos', 'estructura', 'comprobantes_completos.js');
     }
 
     /**
@@ -89,7 +82,9 @@ class ComprobantesCompletosController extends Controller
         }
 
         $result = (new ComprobanteTotalsCalculator(Database::connection()))->complete($criteria);
-        $this->respond(['status' => true, 'data' => $result->toArray()]);
+        $report = Amounts::rounded($result->toArray(), self::AMOUNTS);
+        $report['entries'] = array_map(static fn (array $entry): array => Amounts::rounded($entry, self::AMOUNTS), $report['entries']);
+        $this->respond(['status' => true, 'data' => $report]);
     }
 
     /**

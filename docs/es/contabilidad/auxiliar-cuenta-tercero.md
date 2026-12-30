@@ -16,33 +16,42 @@ Para un rango de cuentas muestra una línea por cada pareja cuenta–tercero con
 movimientos en el periodo: saldo anterior, débitos, créditos y nuevo saldo.
 Antes de las líneas de cada cuenta va una fila con la cuenta y su nombre.
 Al final van los totales de todas las líneas.
-El auxiliar llega completo del servidor, pero la tabla pinta las filas de 100
-en 100 y agrega las siguientes a medida que se baja, como el auxiliar por
-cuenta. Debajo de las filas pintadas deja un espacio del alto estimado de las
-que faltan, para que la barra de desplazamiento tenga su tamaño final desde el
-principio. Los totales y las exportaciones usan siempre todas las líneas.
+El auxiliar llega completo del servidor, pero la tabla pinta las filas de 200
+en 200 y agrega las siguientes a medida que se baja, como el auxiliar por
+cuenta. Los totales y las exportaciones usan siempre todas las líneas.
 
 **Filtros:**
 
 - fecha inicial y final (obligatorias);
 - centro de costo;
-- tercero, que se escribe o se busca con doble clic en el campo, con su nombre
-  al lado;
-- cuenta inicial y final, que se escriben o se buscan con doble clic en el
-  campo, cada una con su nombre al lado.
+- tercero, que se escribe o se busca con la lupa o con doble clic en el campo,
+  con su nombre debajo;
+- cuenta inicial y final, que se escriben o se buscan con la lupa o con
+  doble clic en el campo, cada una con su nombre debajo.
   El buscador muestra las cuentas auxiliares y, encima de cada una, en
   negrilla, las cuentas Mayor de las que dependen; las Mayor sin auxiliares
   debajo no salen. Como las cuentas son un rango, también se puede elegir una
-  Mayor. Como en la página legacy:
-  - una cuenta sin nombre de cuenta auxiliar muestra "Cuenta incorrecta";
-  - al salir de la cuenta final con una cuenta válida y las fechas puestas, el
+  Mayor.
+  - bajo una cuenta sin nombre de cuenta auxiliar dice "No es una cuenta auxiliar";
+  - como en la página legacy, al salir de la cuenta final con una cuenta válida y las fechas puestas, el
     auxiliar se genera solo;
 - **Consolidado:** incluye los comprobantes de consolidación (tipo 19).
 
 Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
-de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+de generar, avisa que la tabla y las exportaciones siguen con los
 anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
 quedan fijos al pie de la tabla.
+
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni los
+archivos. Lo que se ve distinto:
+
+- el menú **Exportar** (PDF, Excel y CSV) sale cuando ya hay un auxiliar generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- los valores llevan el signo `$`, y los nombres se muestran como están
+  guardados, en mayúscula;
+- una cuenta que no es auxiliar o un tercero que no existe lo dicen debajo de su
+  campo, en vez del mensaje "Cuenta incorrecta".
 
 **Exportaciones** (recalculan el auxiliar con los filtros del último
 **Generar**):
@@ -187,6 +196,5 @@ los valores que iban al PDF.
 | Compartido | `Modules\Contabilidad\LegacyNames` (nombres de cuenta y tercero como `buscacuenta()` y `buscatercero()`), `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaTerceroController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuenta-tercero` |
-| Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentaTercero/reporte.php` |
-| Vue | `assets/js/Contabilidad/Reportes/auxiliar_cuenta_tercero.js` |
+| Pantalla (stylebook) | `assets/js/Contabilidad/Reportes/Auxiliares/auxiliar_cuenta_tercero.js`, con `codigos.js` de la misma carpeta y `../comun/` (ver `balance-prueba.md`) |
 | Tests | `tests/Unit/Modules/Contabilidad/AuxiliarCuentaTercero/`, `LegacyNamesTest`, `ThirdPartySearchTest` |

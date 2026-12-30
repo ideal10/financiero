@@ -17,24 +17,35 @@ elegido y sus cuentas padre, el saldo anterior, los débitos y créditos del
 periodo y el saldo final, y debajo de cada cuenta del nivel elegido, en verde,
 una fila por tercero con sus débitos y créditos del periodo (saldo anterior y
 saldo final en 0,00). Al final van los totales, que suman solo las cuentas del
-nivel elegido (no los terceros). La tabla pinta las filas de 100 en 100 a
+nivel elegido (no los terceros). La tabla pinta las filas de 200 en 200 a
 medida que se baja; los totales y las exportaciones usan siempre todas.
 
 **Filtros:**
 
 - nivel;
 - fecha inicial y final (desde 2018, como pedía la página legacy);
-- cuenta inicial y final, que se escriben o se buscan con doble clic en el
-  campo, con el buscador del balance de prueba. Si falta una de las dos, el
+- cuenta inicial y final, que se escriben o se buscan con la lupa o con doble
+  clic en el campo, con el buscador del balance de prueba. Si falta una de las dos, el
   balance sale de todas las cuentas;
-- centros de costo de la entidad (uno o varios; vacío es todos). Los elegidos
-  quedan como fichas que se quitan con la ×, y la lista se busca por código o
-  nombre.
+- centros de costo de la entidad (uno o varios; vacío es todos). La lista
+  se busca por código o nombre.
 
 Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
-de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+de generar, avisa que la tabla y las exportaciones siguen con los
 anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
 quedan fijos al pie de la tabla.
+
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni los
+archivos. Lo que se ve distinto:
+
+- el menú **Exportar** (PDF, Excel y CSV) sale cuando ya hay un balance generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- los valores llevan el signo `$`, y los nombres se muestran como están
+  guardados, en mayúscula;
+- la fecha que falta se señala en su campo;
+- si el nivel no muestra cuentas auxiliares, la nota dice que no hay auxiliar
+  que abrir.
 
 **Exportaciones** (recalculan el balance con los filtros del último
 **Generar**):
@@ -187,6 +198,5 @@ cuentas y totales.
 | Compartido | `Modules\Contabilidad\BalancePrueba\` (`BalancePruebaCalculator`, `BalancePruebaCriteria`, `BalancePruebaRequest`, `BalancePruebaPdf`), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaTercerosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba-terceros` |
-| Vista | `Vistas/Contabilidad/Reportes/BalancePruebaTerceros/reporte.php` |
-| Vue | `assets/js/Contabilidad/Reportes/balance_prueba_terceros.js` |
+| Pantalla (stylebook) | `assets/js/Contabilidad/Reportes/Auxiliares/balance_prueba_terceros.js`, con `../comun/` (ver `balance-prueba.md`) |
 | Tests | `tests/Unit/Modules/Contabilidad/BalancePruebaTerceros/` |

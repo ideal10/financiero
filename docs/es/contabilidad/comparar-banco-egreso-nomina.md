@@ -22,7 +22,7 @@ Cada fila muestra el id del egreso, la fecha, el medio de pago (CSF o SSF,
 como lo guarda el egreso), el concepto, el valor de tesorería, el de
 contabilidad y la diferencia, con el formato de la página legacy
 (`$1.234,00`: los valores van redondeados a pesos). La tabla pinta las filas
-de 100 en 100 a medida que se baja. No hay totales en pantalla, como en la
+de 200 en 200 a medida que se baja. No hay totales en pantalla, como en la
 página legacy.
 
 **Convenciones** (la página legacy no tenía leyenda; la nueva la pone a la
@@ -152,6 +152,24 @@ montos formateados, color, marca de reversado y doble clic. En esas bases salier
 filas sin marca, con diferencias, con estado distinto y SSF; ninguna tenía
 egresos de nómina reversados, que quedan cubiertos por los tests.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las filas se marcan con los tonos de la librería, y la leyenda va a la
+  derecha del título: Diferencias en ámbar, Estado distinto en azul
+  y SSF en verde; "Reversado" es una insignia roja junto al número;
+- la tabla tiene una sola fila de encabezados, así que cada columna de valor
+  dice de dónde es ("Valor tesorería", "Valor contabilidad").
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -161,7 +179,6 @@ egresos de nómina reversados, que quedan cubiertos por los tests.
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNominaController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNomina/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_banco_egreso_nomina.js` |
-| Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber`, `.status-purple` y `.status-teal`; la insignia es `.badge-danger` |
+| Pantalla (stylebook) | `comparar_banco_egreso.js` (el mismo de Comparar banco - egreso), en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/ComparacionBancoEgresoNomina/` |

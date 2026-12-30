@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionRetenciones;
 
+use Modules\Contabilidad\EstadoComprobantes\ComparacionStatus;
+
 /**
  * The colour a row of the Comparar retenciones - contabilidad report takes,
  * as the legacy screens painted it. Which statuses a row can take depends on
  * the mode (see ComparacionRetencionesMode::statuses()).
  */
-enum ComparacionRetencionesStatus: string
+enum ComparacionRetencionesStatus: string implements ComparacionStatus
 {
     /** Treasury and accounting agree. */
     case Matching = '';
@@ -76,15 +78,15 @@ enum ComparacionRetencionesStatus: string
     }
 
     /**
-     * The colour of the status in the legend and the rows (css/style.css).
+     * {@inheritDoc}
      */
-    public function colour(): string
+    public function tone(): string
     {
         return match ($this) {
             self::Matching => '',
-            self::Difference => 'amber',
-            self::Reversed => 'orange',
-            self::WithoutFunds => 'teal',
+            self::Difference => 'warning',
+            self::Reversed => 'info',
+            self::WithoutFunds => 'success',
         };
     }
 }

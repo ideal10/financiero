@@ -182,6 +182,26 @@ fecha, el concepto, el medio de pago, los cuatro montos mostrados, los cuatro
 montos sin redondear, el color de la fila y el tipo y la categoría del doble
 clic, con comparación estricta; todo igual.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las filas se marcan con los tonos de la librería, y la leyenda va a la
+  derecha del título: Diferencias en ámbar, Reversado en azul y SSF en
+  verde;
+- la tabla tiene una sola fila de encabezados: "Valor tesorería", "Valor
+  contabilidad", "Retenciones tesorería" y "Retenciones contabilidad";
+- un tipo que no está en el catálogo avisa al hacer doble clic que no se puede
+  abrir, en vez de no hacer nada.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -192,7 +212,6 @@ clic, con comparación estricta; todo igual.
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `ComparacionRetencionesCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidadController.php` |
 | Ruta | `routes/contabilidad.php`: `comparar-retenciones` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_retenciones_contabilidad.js` |
-| Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-orange`, `.status-amber` y `.status-teal` |
+| Pantalla (stylebook) | `comparar_retenciones_contabilidad.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/ComparacionRetenciones/` |

@@ -50,7 +50,7 @@ final readonly class VariacionesRelativasLine
     }
 
     /**
-     * @return array{account: string, name: string, previous_balance: float, current_balance: float, relative_variation: float, percent_variation: float|null, detail: bool, unchanged: bool, has_note: bool, note_balance: float, previous_balance_formato: string, current_balance_formato: string, relative_variation_formato: string, percent_variation_formato: string}
+     * @return array{account: string, name: string, previous_balance: float, current_balance: float, relative_variation: float, percent_variation: float|null, detail: bool, unchanged: bool, has_note: bool, note_balance: float}
      */
     public function toArray(): array
     {
@@ -65,10 +65,6 @@ final readonly class VariacionesRelativasLine
             'unchanged' => $this->isUnchanged(),
             'has_note' => $this->hasNote,
             'note_balance' => $this->noteBalance(),
-            'previous_balance_formato' => number_format($this->previousBalance, 2),
-            'current_balance_formato' => number_format($this->currentBalance, 2),
-            'relative_variation_formato' => number_format($this->relativeVariation, 2),
-            'percent_variation_formato' => $this->percentVariation === null ? '' : number_format($this->percentVariation, 2).' %',
         ];
     }
 }

@@ -17,6 +17,8 @@ use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -30,8 +32,6 @@ class MovimientosPeriodoController extends Controller
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/reportes/auxiliares/menu';
 
-    private const string URL_PATH = '/contabilidad/reportes/movimientos-periodo';
-
     private const array ENTRY_AMOUNTS = ['debit', 'credit'];
 
     private const array TOTALS = ['total_debits', 'total_credits'];
@@ -42,7 +42,7 @@ class MovimientosPeriodoController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:contabilidad/reportes/estados-financieros/menu');
+        $this->middleware('menu:contabilidad/reportes/auxiliares/menu');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();
@@ -53,23 +53,18 @@ class MovimientosPeriodoController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
-            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
-            'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
-        ];
-        $data['titulo_pagina'] = 'Movimientos por periodo';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['menu_option'] = self::OPTION;
-        $data['js'] = 'Contabilidad/Reportes/movimientos_periodo.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/MovimientosPeriodo/reporte', $data, true);
+        $toolbar = (new Toolbar(URL.'/contabilidad/reportes/'))
+            ->link('new', 'movimientos-periodo')
+            ->windows(URL.'/cont-principal')
+            ->menu('export', ['pdf', 'excel', 'csv'])
+            ->link('back', 'auxiliares/menu');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Ver Movimientos por Periodo',
+            'menu_option' => self::OPTION,
+            'js' => 'Contabilidad/Reportes/Auxiliares/movimientos_periodo.js',
+            'acciones' => $toolbar->toArray(),
+        ], true);
     }
 
     /**
@@ -95,8 +90,8 @@ class MovimientosPeriodoController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $report = $this->withFormatted($result->toArray(), self::TOTALS);
-        $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
+        $report = Amounts::rounded($result->toArray(), self::TOTALS);
+        $report['entries'] = array_map(static fn (array $entry): array => Amounts::rounded($entry, self::ENTRY_AMOUNTS), $report['entries']);
         $report['exported_totals'] = $result->exportedTotals();
         $this->respond(['status' => true, 'data' => $report]);
     }
@@ -184,24 +179,6 @@ class MovimientosPeriodoController extends Controller
     private function calculate(array $input): MovimientosPeriodoResult
     {
         return (new MovimientosPeriodoCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->calculate(MovimientosPeriodoRequest::criteria($input));
-    }
-
-    /**
-     * Adds "{key}_formato" with each amount as the legacy screen showed it
-     * (number_format: two decimals, comma thousands), so the half cents round
-     * as PHP rounds them.
-     *
-     * @param  array<string, mixed>  $row
-     * @param  list<string>  $keys
-     * @return array<string, mixed>
-     */
-    private function withFormatted(array $row, array $keys): array
-    {
-        foreach ($keys as $key) {
-            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
-        }
-
-        return $row;
     }
 
     private function requirePermission(bool $json = false): void

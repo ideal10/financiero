@@ -37,10 +37,7 @@ final readonly class ComparacionRetencionesEntry
     }
 
     /**
-     * The amounts also come formatted as the report prints them: whole pesos
-     * with two zero decimals, comma decimal and dot thousands (1.234,00).
-     *
-     * @return array{document_id: string, date: string, concept: string, payment_method: string|null, treasury_total: float, treasury_total_formatted: string, voucher_total: float, voucher_total_formatted: string, treasury_withholdings: float, treasury_withholdings_formatted: string, voucher_withholdings: float, voucher_withholdings_formatted: string, status: string, status_label: string, voucher_category: string, voucher_type: string}
+     * @return array{document_id: string, date: string, concept: string, payment_method: string|null, treasury_total: float, voucher_total: float, treasury_withholdings: float, voucher_withholdings: float, status: string, status_label: string, voucher_category: string, voucher_type: string}
      */
     public function toArray(): array
     {
@@ -49,14 +46,10 @@ final readonly class ComparacionRetencionesEntry
             'date' => $this->date,
             'concept' => $this->concept,
             'payment_method' => $this->paymentMethod,
-            'treasury_total' => $this->treasuryTotal,
-            'treasury_total_formatted' => self::format($this->treasuryTotal),
-            'voucher_total' => $this->voucherTotal,
-            'voucher_total_formatted' => self::format($this->voucherTotal),
-            'treasury_withholdings' => $this->treasuryWithholdings,
-            'treasury_withholdings_formatted' => self::format($this->treasuryWithholdings),
-            'voucher_withholdings' => $this->voucherWithholdings,
-            'voucher_withholdings_formatted' => self::format($this->voucherWithholdings),
+            'treasury_total' => self::shown($this->treasuryTotal),
+            'voucher_total' => self::shown($this->voucherTotal),
+            'treasury_withholdings' => self::shown($this->treasuryWithholdings),
+            'voucher_withholdings' => self::shown($this->voucherWithholdings),
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'voucher_category' => $this->voucherCategory,
@@ -70,10 +63,5 @@ final readonly class ComparacionRetencionesEntry
     public static function shown(float $amount): float
     {
         return round($amount);
-    }
-
-    private static function format(float $amount): string
-    {
-        return number_format(self::shown($amount), 2, ',', '.');
     }
 }

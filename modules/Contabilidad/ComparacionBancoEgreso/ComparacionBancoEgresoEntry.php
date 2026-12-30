@@ -34,10 +34,7 @@ final readonly class ComparacionBancoEgresoEntry
     }
 
     /**
-     * The amounts also come formatted as the legacy screen printed them:
-     * two decimals, comma decimal and dot thousands (1.234,56).
-     *
-     * @return array{disbursement_id: string, date: string, payment_method: string, concept: string, treasury_amount: float, treasury_amount_formatted: string, accounting_amount: float, accounting_amount_formatted: string, difference: float, difference_formatted: string, status: string, voucher_category: string, voucher_type_code: string, voucher_number: string}
+     * @return array{disbursement_id: string, date: string, payment_method: string, concept: string, treasury_amount: float, accounting_amount: float, difference: float, status: string, voucher_category: string, voucher_type_code: string, voucher_number: string}
      */
     public function toArray(): array
     {
@@ -47,20 +44,12 @@ final readonly class ComparacionBancoEgresoEntry
             'payment_method' => $this->paymentMethod,
             'concept' => $this->concept,
             'treasury_amount' => $this->treasuryAmount,
-            'treasury_amount_formatted' => self::format($this->treasuryAmount),
             'accounting_amount' => $this->accountingAmount,
-            'accounting_amount_formatted' => self::format($this->accountingAmount),
             'difference' => $this->difference,
-            'difference_formatted' => self::format($this->difference),
             'status' => $this->status->value,
             'voucher_category' => $this->voucherCategory,
             'voucher_type_code' => $this->voucherTypeCode,
             'voucher_number' => $this->voucherNumber,
         ];
-    }
-
-    private static function format(float $amount): string
-    {
-        return number_format($amount, 2, ',', '.');
     }
 }

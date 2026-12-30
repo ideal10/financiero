@@ -38,7 +38,7 @@ estado (S o N), el débito, el crédito y la diferencia, con el formato de las
 demás pantallas nuevas (`$1.234,00`). En **traslados** las dos columnas son
 **Movimiento** (SALIDA o ENTRADA) y **Tipo** de traslado; en **recaudos
 terceros** y **otros egresos**, la **Cuenta** (banco) y el **CC**. La tabla
-pinta las filas de 100 en 100 a medida que se baja. No hay totales en pantalla,
+pinta las filas de 200 en 200 a medida que se baja. No hay totales en pantalla,
 como en las páginas legacy.
 
 **Convenciones** (la página legacy no tenía leyenda; la nueva la pone a la
@@ -180,6 +180,24 @@ diferencia y color. El script legacy emite un aviso de PHP ("offset on null")
 cuando un documento no tiene comprobante; ese caso salió y da **N**, como en
 la clase nueva.
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las filas se marcan con los tonos de la librería, y la leyenda va a la
+  derecha del título: Diferencias en ámbar, Estado distinto en azul y
+  Anulado en rojo;
+- la tabla tiene una sola fila de encabezados: el estado se llama "Estado
+  tesorería" o "Estado contabilidad".
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -189,7 +207,6 @@ la clase nueva.
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
 | Rutas | `routes/contabilidad.php`: `comparar-traslados-bancarios`, `comparar-recaudo-terceros` y `comparar-otros-egresos` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_tesoreria_contabilidad.js` |
-| Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber`, `.status-purple` y `.status-red` |
+| Pantalla (stylebook) | `comparar_tesoreria_contabilidad.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/ComparacionTesoreria/` |

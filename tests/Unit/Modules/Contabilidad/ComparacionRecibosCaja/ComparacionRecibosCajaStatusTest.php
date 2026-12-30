@@ -38,7 +38,7 @@ final class ComparacionRecibosCajaStatusTest extends TestCase
     public function test_the_labels_and_colours_and_the_legend_of_each_source(): void
     {
         $this->assertSame(['', 'Diferencias', 'Anulado', 'Estado distinto'], array_map(fn (ComparacionRecibosCajaStatus $status): string => $status->label(), ComparacionRecibosCajaStatus::cases()));
-        $this->assertSame(['', 'amber', 'red', 'purple'], array_map(fn (ComparacionRecibosCajaStatus $status): string => $status->colour(), ComparacionRecibosCajaStatus::cases()));
+        $this->assertSame(['', 'warning', 'danger', 'info'], array_map(fn (ComparacionRecibosCajaStatus $status): string => $status->tone(), ComparacionRecibosCajaStatus::cases()));
         $this->assertSame(
             [['Diferencias', 'Anulado'], ['Diferencias', 'Estado distinto']],
             array_map(fn (ComparacionRecibosCajaSource $source): array => array_map(fn (ComparacionRecibosCajaStatus $status): string => $status->label(), $source->statuses()), ComparacionRecibosCajaSource::cases()),

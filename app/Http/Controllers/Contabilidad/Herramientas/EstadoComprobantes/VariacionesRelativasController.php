@@ -16,6 +16,7 @@ use Modules\Contabilidad\VigenciaUsuario;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -28,10 +29,15 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  */
 class VariacionesRelativasController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/variaciones-relativas';
+    private const array AMOUNTS = ['previous_balance', 'current_balance', 'relative_variation'];
+
+    private const array TOTALS = ['previous_total', 'current_total'];
+
 
     public function __construct()
     {
@@ -50,19 +56,7 @@ class VariacionesRelativasController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
-        ];
-        $data['titulo_pagina'] = 'Variaciones relativas';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/variaciones_relativas.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte', $data, true);
+        $this->screen('Ver Variaciones Relativas', 'variaciones-relativas', 'estructura', 'variaciones_relativas.js');
     }
 
     /**
@@ -93,8 +87,10 @@ class VariacionesRelativasController extends Controller
 
         $criteria = $this->criteria(json: true);
         $result = (new VariacionesRelativasCalculator(Database::connection()))->calculate($criteria);
+        $report = Amounts::rounded($result->toArray(), self::TOTALS);
+        $report['lines'] = array_map(static fn (array $line): array => Amounts::rounded($line, self::AMOUNTS), $report['lines']);
         $this->respond(['status' => true, 'data' => [
-            ...$result->toArray(),
+            ...$report,
             'fecha' => $criteria->dateFrom(),
             'fecha2' => $criteria->dateTo(),
         ]]);

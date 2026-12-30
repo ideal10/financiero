@@ -14,6 +14,7 @@ use Modules\Contabilidad\LegacyNames;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
@@ -23,10 +24,13 @@ use App\Storage\Branding;
  */
 class ComprobantesSinCuentaController extends Controller
 {
+    use EstadoComprobantesScreen;
+
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
 
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/comprobantes-sin-cuenta';
+    private const array AMOUNTS = ['debit', 'credit'];
+
 
     public function __construct()
     {
@@ -45,18 +49,7 @@ class ComprobantesSinCuentaController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
-        ];
-        $data['titulo_pagina'] = 'Comprobantes sin cuenta contable';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_cuenta.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta/reporte', $data, true);
+        $this->screen('Ver Comprobantes sin Cuenta Contable', 'comprobantes-sin-cuenta', 'estructura', 'comprobantes_sin_cuenta.js');
     }
 
     /**
@@ -90,7 +83,9 @@ class ComprobantesSinCuentaController extends Controller
         }
 
         $result = (new InconsistenciasDetalleCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->withoutAccount($criteria);
-        $this->respond(['status' => true, 'data' => $result->toArray()]);
+        $report = Amounts::rounded($result->toArray(), self::AMOUNTS);
+        $report['entries'] = array_map(static fn (array $entry): array => Amounts::rounded($entry, self::AMOUNTS), $report['entries']);
+        $this->respond(['status' => true, 'data' => $report]);
     }
 
     /**

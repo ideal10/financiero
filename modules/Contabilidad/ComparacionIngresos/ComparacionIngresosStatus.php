@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionIngresos;
 
+use Modules\Contabilidad\EstadoComprobantes\ComparacionStatus;
+
 /**
  * The colour a row of the Comparar ... - contabilidad income reports takes,
  * as the legacy screens painted it. Which statuses a row can take depends on
  * the source (see ComparacionIngresosSource::statuses()).
  */
-enum ComparacionIngresosStatus: string
+enum ComparacionIngresosStatus: string implements ComparacionStatus
 {
     /** The income and the voucher agree (or, for the transfers with funds, differ by less than 100). */
     case Matching = '';
@@ -66,14 +68,14 @@ enum ComparacionIngresosStatus: string
     }
 
     /**
-     * The colour of the status in the legend and the rows (css/style.css).
+     * {@inheritDoc}
      */
-    public function colour(): string
+    public function tone(): string
     {
         return match ($this) {
             self::Matching => '',
-            self::Difference => 'amber',
-            self::WithoutFunds, self::NoPostingRequired => 'teal',
+            self::Difference => 'warning',
+            self::WithoutFunds, self::NoPostingRequired => 'success',
         };
     }
 }

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionNomina;
 
+use Modules\Contabilidad\EstadoComprobantes\ComparacionStatus;
+
 /**
  * The colour a row of the Comparar liquidación de nómina and egreso de nómina
  * - contabilidad reports takes, as the legacy screens painted it.
  */
-enum ComparacionNominaStatus: string
+enum ComparacionNominaStatus: string implements ComparacionStatus
 {
     /** The document and the voucher agree. */
     case Matching = '';
@@ -50,14 +52,14 @@ enum ComparacionNominaStatus: string
     }
 
     /**
-     * The colour of the status in the legend and the rows (css/style.css).
+     * {@inheritDoc}
      */
-    public function colour(): string
+    public function tone(): string
     {
         return match ($this) {
             self::Matching => '',
-            self::Difference => 'amber',
-            self::NoPostingRequired => 'teal',
+            self::Difference => 'warning',
+            self::NoPostingRequired => 'success',
         };
     }
 }

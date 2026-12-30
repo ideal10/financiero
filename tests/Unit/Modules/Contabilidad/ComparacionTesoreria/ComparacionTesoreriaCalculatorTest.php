@@ -37,7 +37,6 @@ final class ComparacionTesoreriaCalculatorTest extends TestCase
         $this->assertSame([[
             'document_id' => '10',
             'date' => '2026-03-05',
-            'date_formatted' => '05/03/2026',
             'treasury_status' => 'S',
             'bank_account' => '111005001',
             'cost_center' => null,
@@ -45,14 +44,10 @@ final class ComparacionTesoreriaCalculatorTest extends TestCase
             'direction' => 'SALIDA',
             'concept' => 'Traslado a fiducia',
             'treasury_amount' => 1500.0,
-            'treasury_amount_formatted' => '1.500,00',
             'voucher_status' => 'S',
             'debit' => 0.0,
-            'debit_formatted' => '0,00',
             'credit' => 1500.0,
-            'credit_formatted' => '1.500,00',
             'difference' => 0.0,
-            'difference_formatted' => '0,00',
             'status' => '',
             'voucher_type' => '10',
         ]], array_map(fn (ComparacionTesoreriaEntry $entry): array => $entry->toArray(), $this->calculate($con, ComparacionTesoreriaSource::BankTransfer)));
@@ -129,7 +124,6 @@ final class ComparacionTesoreriaCalculatorTest extends TestCase
         $this->assertSame([[
             'document_id' => '30',
             'date' => '2026-03-05',
-            'date_formatted' => '05/03/2026',
             'treasury_status' => 'S',
             'bank_account' => '111005001',
             'cost_center' => '01',
@@ -137,14 +131,10 @@ final class ComparacionTesoreriaCalculatorTest extends TestCase
             'direction' => null,
             'concept' => 'Pago retenciones',
             'treasury_amount' => 1500.0,
-            'treasury_amount_formatted' => '1.500,00',
             'voucher_status' => 'S',
             'debit' => 0.0,
-            'debit_formatted' => '0,00',
             'credit' => 1500.0,
-            'credit_formatted' => '1.500,00',
             'difference' => 0.0,
-            'difference_formatted' => '0,00',
             'status' => '',
             'voucher_type' => '12',
         ]], array_map(fn (ComparacionTesoreriaEntry $entry): array => $entry->toArray(), $this->calculate($con, ComparacionTesoreriaSource::ThirdPartyPayment)));
@@ -273,7 +263,7 @@ final class ComparacionTesoreriaCalculatorTest extends TestCase
 
         $entry = $this->calculate($con, ComparacionTesoreriaSource::ThirdPartyPayment)[0];
 
-        $this->assertSame([0.5, '0,50', ComparacionTesoreriaStatus::Difference], [$entry->difference, $entry->toArray()['difference_formatted'], $entry->status]);
+        $this->assertSame([0.5, ComparacionTesoreriaStatus::Difference], [$entry->difference, $entry->status]);
     }
 
     /**

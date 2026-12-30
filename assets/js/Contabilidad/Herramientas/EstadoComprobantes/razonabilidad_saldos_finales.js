@@ -1,180 +1,40 @@
-/**
- * Contabilidad > Herramientas > Estado comprobantes > Estructura >
- * Razonabilidad saldos finales. The report comes from
- * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinalesController.php,
- * which computes it through Modules\Contabilidad\RazonabilidadSaldos like the
- * legacy cont-razonabilidadsaldofinal.php. Opened with ?fecha=&fecha2=&cc=
- * (as the screen leaves its URL after Generar) it generates right away.
- */
-import { exportarFiltros } from "./reporte_comprobantes.js";
+/** Contabilidad > Estado de comprobantes > Razonabilidad saldos finales (docs/es/contabilidad/razonabilidad-saldos-finales.md). */
+import { mountScreen } from "../../../stylebook/index.js";
+import { opcionDe } from "../../Reportes/comun/reporte.js";
+import { InformePeriodo, PERIODO, abrirAuxiliar, leerDireccion, servidor, valor } from "./comun/informe.js";
 
-const urlControlador = base_url + "/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales";
-const urlReporte = base_url + "/contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales";
-const urlAuxiliar = base_url + "/contabilidad/reportes/auxiliar-cuenta";
+const POR_REVISAR = "Revisar saldo o naturaleza de la cuenta";
 
-/** Rows rendered at first, and at least as many more each time the table needs them. */
-const filasPorTanda = 100;
-
-/** How far below the visible part of the table rows are rendered ahead, in pixels. */
-const margenPrevio = 600;
-
-const app = {
-    data() {
-        const params = new URLSearchParams(window.location.search);
+mountScreen({
+    components: { InformePeriodo },
+    setup() {
+        const filtros = leerDireccion({ ...PERIODO, cc: "" });
         return {
-            isLoading: false,
-            arrCentros: [],
-            objFiltros: {
-                fecha: params.get("fecha") ?? "",
-                fecha2: params.get("fecha2") ?? "",
-                cc: params.get("cc") ?? "",
+            filtros, opcionDe,
+            informe: {
+                api: servidor("RazonabilidadSaldosFinales"),
+                columnas: [
+                    { key: "account", label: "Cuenta", fit: true },
+                    { key: "name", label: "Nombre" },
+                    valor("closing_balance", "Saldo final"),
+                    { key: "estado", label: "Estado saldo" },
+                ],
+                nombre: ["cuenta", "cuentas"],
+                vacio: "No hay cuentas con saldo o movimientos.",
+                leer: ({ data }) => ({ lineas: data.lines.map((linea) => ({ ...linea, estado: linea.needs_review ? POR_REVISAR : "" })) }),
+                /** With the dates of the filters now, as the legacy screen did. */
+                abrir: (linea) => abrirAuxiliar(linea, filtros),
+                textoAbrir: "Doble clic en una cuenta auxiliar para ver sus movimientos",
+                convenciones: [{ label: "Por revisar", tone: "warning" }],
+                tono: ({ needs_review }) => (needs_review ? "warning" : ""),
+                negrita: ({ detail }) => !detail,
             },
-            objGenerado: null,
-            objReporte: null,
-            intFilasVisibles: filasPorTanda,
-            floatAltoFila: 0,
         };
     },
-    computed: {
-        /** The rows rendered so far: the whole report is loaded, but long ones are drawn in batches. */
-        arrFilasVisibles() {
-            return this.objReporte ? this.objReporte.lines.slice(0, this.intFilasVisibles) : [];
-        },
-        hayMasFilas() {
-            return this.objReporte !== null && this.intFilasVisibles < this.objReporte.lines.length;
-        },
-        /**
-         * Height of the empty row standing in for the rows not rendered yet,
-         * so the scrollbar has its final size from the start.
-         */
-        altoPendiente() {
-            return this.hayMasFilas ? (this.objReporte.lines.length - this.intFilasVisibles) * this.floatAltoFila : 0;
-        },
-    },
-    async mounted() {
-        this.alRedimensionar = () => this.programarAjuste();
-        window.addEventListener("resize", this.alRedimensionar);
-        await this.getDatos();
-        if (new URLSearchParams(window.location.search).has("fecha")) {
-            this.generar();
-        }
-    },
-    beforeUnmount() {
-        window.removeEventListener("resize", this.alRedimensionar);
-    },
-    methods: {
-        /** Shared text formatter (funciones_generales.js), so the table does not show everything in capitals. */
-        textoOracion,
-
-        /** Runs ajustarFilas() once per frame at most, as the table scrolls. */
-        programarAjuste() {
-            if (this.isAjustePendiente) {
-                return;
-            }
-            this.isAjustePendiente = true;
-            requestAnimationFrame(() => {
-                this.isAjustePendiente = false;
-                this.ajustarFilas();
-            });
-        },
-
-        /** Renders the rows down to the visible part of the table, plus a margin. */
-        ajustarFilas() {
-            const contenedor = this.$refs.contenedor;
-            const pendiente = this.$refs.pendiente;
-            if (!contenedor || !pendiente || !this.hayMasFilas) {
-                return;
-            }
-            this.medirAltoFila();
-            const inicioPendiente = pendiente.getBoundingClientRect().top - contenedor.getBoundingClientRect().top;
-            const faltante = contenedor.clientHeight + margenPrevio - inicioPendiente;
-            if (faltante <= 0) {
-                return;
-            }
-            const filas = Math.max(filasPorTanda, Math.ceil(faltante / this.floatAltoFila));
-            this.intFilasVisibles = Math.min(this.intFilasVisibles + filas, this.objReporte.lines.length);
-            this.$nextTick(() => this.ajustarFilas());
-        },
-
-        /** The average height of the rows rendered, used to size the empty row. */
-        medirAltoFila() {
-            const filas = this.$refs.contenedor.querySelectorAll("tr.fila-cuenta");
-            if (filas.length === 0) {
-                return;
-            }
-            const alto = (filas[filas.length - 1].getBoundingClientRect().bottom - filas[0].getBoundingClientRect().top) / filas.length;
-            if (alto > 0) {
-                this.floatAltoFila = alto;
-            }
-        },
-
-        /**
-         * The cost centers of the filter, and the legacy default dates
-         * (January 1 of this year and today) for the empty ones.
-         */
-        async getDatos() {
-            const objData = await this.post("/getDatos", new FormData());
-            if (objData?.status) {
-                this.arrCentros = objData.centros;
-                this.objFiltros.fecha ||= objData.fecha;
-                this.objFiltros.fecha2 ||= objData.fecha2;
-            }
-        },
-
-        async generar() {
-            const filtros = { ...this.objFiltros };
-            this.isLoading = true;
-            const objData = await this.post("/getReporte", this.formData(filtros));
-            this.isLoading = false;
-            if (!objData) {
-                return;
-            }
-            if (!objData.status) {
-                Swal.fire("Atención!", objData.msg, "warning");
-                return;
-            }
-            this.objGenerado = filtros;
-            this.objReporte = objData.data;
-            this.intFilasVisibles = filasPorTanda;
-            this.$refs.contenedor.scrollTop = 0;
-            this.$nextTick(() => this.ajustarFilas());
-            window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(filtros).toString());
-        },
-
-        /** The Excel of the whole report, recomputed with the filters of the last Generar. */
-        exportar() {
-            exportarFiltros(urlControlador + "/exportar", this.objGenerado);
-        },
-
-        /**
-         * A detail account's ledger in another tab, with the dates in the
-         * filters at the time of the double click, as the legacy screen read
-         * them (it opened cont-auxiliarcuenta.php, which forwards there).
-         */
-        abrirAuxiliar(linea) {
-            if (!linea.detail) {
-                return;
-            }
-            const params = new URLSearchParams({ cuenta: linea.account, fecha: this.objFiltros.fecha, fecha2: this.objFiltros.fecha2 });
-            window.open(urlAuxiliar + "?" + params.toString());
-        },
-
-        formData(valores) {
-            const formData = new FormData();
-            Object.entries(valores).forEach(([clave, valor]) => formData.append(clave, valor));
-            return formData;
-        },
-
-        async post(ruta, formData) {
-            try {
-                const response = await fetch(urlControlador + ruta, { method: "POST", body: formData });
-                return await response.json();
-            } catch (error) {
-                Swal.fire("Error", "No se pudo consultar el reporte.", "error");
-                return null;
-            }
-        },
-    },
-};
-
-Vue.createApp(app).mount("#myapp");
+    template: `
+        <informe-periodo v-bind="informe" :filtros="filtros">
+            <template #filtros="{ datos }">
+                <ui-combobox label="Centro de costo" clearable placeholder="Todos" :options="(datos.centros ?? []).map(opcionDe)" :model-value="filtros.cc" @update:model-value="filtros.cc = $event ?? ''" />
+            </template>
+        </informe-periodo>`,
+});

@@ -18,6 +18,8 @@ use Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -30,8 +32,6 @@ class BalancePruebaTercerosController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/reportes/auxiliares/menu';
-
-    private const string URL_PATH = '/contabilidad/reportes/balance-prueba-terceros';
 
     private const array AMOUNTS = ['opening_balance', 'debits', 'credits', 'closing_balance'];
 
@@ -52,23 +52,18 @@ class BalancePruebaTercerosController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
-            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
-            'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
-        ];
-        $data['titulo_pagina'] = 'Balance de prueba por tercero';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['menu_option'] = self::OPTION;
-        $data['js'] = 'Contabilidad/Reportes/balance_prueba_terceros.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/BalancePruebaTerceros/reporte', $data, true);
+        $toolbar = (new Toolbar(URL.'/contabilidad/reportes/'))
+            ->link('new', 'balance-prueba-terceros')
+            ->windows(URL.'/cont-principal')
+            ->menu('export', ['pdf', 'excel', 'csv'])
+            ->link('back', 'auxiliares/menu');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Ver Balance de Prueba por Tercero',
+            'menu_option' => self::OPTION,
+            'js' => 'Contabilidad/Reportes/Auxiliares/balance_prueba_terceros.js',
+            'acciones' => $toolbar->toArray(),
+        ], true);
     }
 
     /**
@@ -103,11 +98,11 @@ class BalancePruebaTercerosController extends Controller
         $report = $result->toArray();
         $this->respond([
             'status' => true,
-            'lines' => array_map(fn (array $line): array => [
-                ...$this->withFormatted($line, self::AMOUNTS),
-                'third_parties' => array_map(fn (array $thirdParty): array => $this->withFormatted($thirdParty, ['debits', 'credits']), $line['third_parties']),
+            'lines' => array_map(static fn (array $line): array => [
+                ...Amounts::rounded($line, self::AMOUNTS),
+                'third_parties' => array_map(static fn (array $thirdParty): array => Amounts::rounded($thirdParty, ['debits', 'credits']), $line['third_parties']),
             ], $report['lines']),
-            'totals' => $this->withFormatted($report['totals'], self::AMOUNTS),
+            'totals' => Amounts::rounded($report['totals'], self::AMOUNTS),
         ]);
     }
 
@@ -202,24 +197,6 @@ class BalancePruebaTercerosController extends Controller
         $this->requirePermission(json: true);
 
         $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::connection()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
-    }
-
-    /**
-     * Adds "{key}_formato" with each amount as the legacy screen showed it
-     * (number_format: two decimals, comma thousands), so the half cents round
-     * as PHP rounds them.
-     *
-     * @param  array<string, mixed>  $row
-     * @param  list<string>  $keys
-     * @return array<string, mixed>
-     */
-    private function withFormatted(array $row, array $keys): array
-    {
-        foreach ($keys as $key) {
-            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
-        }
-
-        return $row;
     }
 
     private function requirePermission(bool $json = false): void

@@ -22,7 +22,7 @@ final readonly class IntegridadComprobantesResult
     }
 
     /**
-     * @return array{entries: list<array<string, string|float>>, debit: float, credit: float, debit_formato: string, credit_formato: string}
+     * @return array{entries: list<array<string, string|float>>, debit: float, credit: float}
      */
     public function toArray(): array
     {
@@ -30,8 +30,6 @@ final readonly class IntegridadComprobantesResult
             'entries' => array_map(fn (IntegridadComprobantesEntry $entry): array => $entry->toArray(), $this->entries),
             'debit' => $this->debit,
             'credit' => $this->credit,
-            'debit_formato' => number_format($this->debit, 2),
-            'credit_formato' => number_format($this->credit, 2),
         ];
     }
 }

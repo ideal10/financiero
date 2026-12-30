@@ -36,11 +36,8 @@ final class ComparacionBancoEgresoNominaCalculatorTest extends TestCase
             'payment_method' => 'CSF',
             'concept' => 'Nómina marzo',
             'treasury_amount' => 1500.0,
-            'treasury_amount_formatted' => '1.500,00',
             'accounting_amount' => 1500.0,
-            'accounting_amount_formatted' => '1.500,00',
             'difference' => 0.0,
-            'difference_formatted' => '0,00',
             'status' => '',
             'is_reversed_text' => false,
             'voucher_category' => '4',
@@ -57,10 +54,10 @@ final class ComparacionBancoEgresoNominaCalculatorTest extends TestCase
         $this->disbursement($con, 12, '2026-03-05', [1234567.6]);
         $this->voucher($con, 12, [[self::BANK, 0, 1000000.2]]);
 
-        [$formatted, $rounded] = array_map(fn (ComparacionBancoEgresoNominaEntry $entry): array => $entry->toArray(), $this->calculate($con, '2026-03-05', '2026-03-05'));
+        [$millions, $rounded] = array_map(fn (ComparacionBancoEgresoNominaEntry $entry): array => $entry->toArray(), $this->calculate($con, '2026-03-05', '2026-03-05'));
 
         $this->assertSame([100.0, 100.0, 0.0, ''], [$rounded['treasury_amount'], $rounded['accounting_amount'], $rounded['difference'], $rounded['status']]);
-        $this->assertSame(['1.234.568,00', '1.000.000,00', '234.568,00'], [$formatted['treasury_amount_formatted'], $formatted['accounting_amount_formatted'], $formatted['difference_formatted']]);
+        $this->assertSame([1234568.0, 1000000.0, 234568.0], [$millions['treasury_amount'], $millions['accounting_amount'], $millions['difference']]);
     }
 
     public function test_the_treasury_amount_sums_every_detail_line(): void

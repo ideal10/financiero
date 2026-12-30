@@ -24,10 +24,9 @@ los débitos y créditos del periodo y el saldo final.
 **Filtros:**
 
 - nivel;
-- fecha inicial y final (desde 2018, como la página legacy), cuyo ícono de
-  calendario abre el calendario compartido
-  (`assets/js/Components/calendario/campo.js`) en lugar del del navegador;
-- cuenta inicial y final, que se escriben o se buscan con doble clic en el campo.
+- fecha inicial y final (desde 2018, como la página legacy);
+- cuenta inicial y final, que se escriben o se buscan con la lupa o con doble clic
+  en el campo; un clic en la lista elige la cuenta.
   El buscador muestra las cuentas auxiliares y, encima de cada una, en
   negrilla, las cuentas Mayor de las que dependen; las Mayor sin auxiliares
   debajo no salen. Como las cuentas son un rango, también se puede elegir una
@@ -36,8 +35,7 @@ los débitos y créditos del periodo y el saldo final.
   legacy, dos interruptores que se apagaban entre sí):
   - **Entidad** (el de entrada): el balance es de la base de la entidad.
     Es el único caso que admite filtrar por centros de costo (uno o varios;
-    vacío es todos). Los elegidos quedan como fichas que se quitan con la ×, y
-    la lista se busca por código o nombre;
+    vacío es todos). La lista se busca por código o nombre;
   - **Agregado** suma las bases de la red de entidades marcadas para la
     consolidación contable;
   - **Externo** lee la base de la entidad externa que se elija de esa red.
@@ -46,9 +44,21 @@ los débitos y créditos del periodo y el saldo final.
   reversiones. Viene marcado por defecto.
 
 Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
-de generar, avisa en rojo que la tabla, el PDF y el Excel siguen con los
+de generar, avisa que la tabla, el PDF y el Excel siguen con los
 anteriores hasta volver a *Generar*. Los totales quedan fijos al pie de la
-tabla.
+tabla, que pinta las cuentas de 200 en 200 a medida que se baja.
+
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni los
+archivos. Lo que se ve distinto:
+
+- el menú **Exportar** (PDF y Excel) sale cuando ya hay un balance generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- los valores llevan el signo `$`, y los nombres de cuenta se muestran como están
+  guardados, en mayúscula;
+- la entidad externa que falta se señala en rojo en su campo;
+- la dirección guarda también **Sin reversión** apagado. Antes se perdía, y al
+  recargar o duplicar la ventana el balance salía sin las reversiones.
 
 **Exportaciones:**
 
@@ -76,16 +86,14 @@ y las fechas.
 Lista los movimientos de una cuenta en el periodo, con el saldo antes y después
 de cada uno.
 El auxiliar llega completo del servidor, pero la tabla pinta los movimientos de
-100 en 100 y agrega los siguientes a medida que se baja. Debajo de las filas
-pintadas deja un espacio del alto estimado de las que faltan, para que la barra
-de desplazamiento tenga su tamaño final desde el principio. Los totales y las
+200 en 200 y agrega los siguientes a medida que se baja. Los totales y las
 exportaciones usan siempre todos los movimientos.
 
 **Filtros:**
 
 - fecha inicial y final;
-- cuenta, que se escribe o se busca con doble clic en el campo (la búsqueda
-  filtra mientras se escribe), con su nombre al lado. El buscador muestra las
+- cuenta, que se escribe o se busca con la lupa o con doble clic en el campo (la
+  búsqueda filtra mientras se escribe), con su nombre debajo. El buscador muestra las
   cuentas auxiliares y, encima de cada una, en negrilla, las cuentas Mayor de
   las que dependen. Las Mayor no se pueden elegir, y las que no tienen
   auxiliares debajo no salen. Al buscar el nombre o el código de una Mayor
@@ -97,6 +105,18 @@ exportaciones usan siempre todos los movimientos.
 
 La nota de arriba, los filtros plegables y los totales fijos funcionan como en
 el balance de prueba.
+
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni los
+archivos. Lo que se ve distinto:
+
+- el menú **Exportar** (PDF, Excel y Excel Ant) sale cuando ya hay un auxiliar generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- los valores llevan el signo `$`, y los nombres se muestran como están
+  guardados, en mayúscula;
+- la cuenta que falta se señala en su campo, y una que no es auxiliar lo dice
+  debajo, en vez del mensaje "Cuenta incorrecta";
+- si no hay movimientos, los saldos y totales salen encima de la tabla.
 
 **Exportaciones** (recalculan el auxiliar con los filtros del último Generar):
 
@@ -117,10 +137,10 @@ el balance de prueba.
 
 **Otras opciones:**
 
-- doble clic sobre el número de comprobante: abre el comprobante en otra
+- doble clic sobre un movimiento: abre el comprobante en otra
   pestaña (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`),
   con la categoría (`id_cat`) y el código de su tipo de comprobante. Un tipo
-  sin fila en `tipo_comprobante` no tiene categoría, y su número no abre nada;
+  sin fila en `tipo_comprobante` no tiene categoría: no se abre, y un aviso lo dice;
 - el botón **Auxiliar por cuenta y tercero** abre esa pantalla con la cuenta y
   el periodo (ver `auxiliar-cuenta-tercero.md`);
 - **Atrás** vuelve al menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`,
@@ -254,10 +274,12 @@ tests.
 | Compartido | `Modules\Contabilidad\CuentaSearch` (buscador de cuentas), `Modules\Contabilidad\CentroCostoRepository` |
 | Controladores | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaController.php` y `AuxiliarCuentaController.php` |
 | Rutas | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba` y `contabilidad/reportes/auxiliar-cuenta` |
-| Vistas | `Vistas/Contabilidad/Reportes/BalancePrueba/reporte.php` y `AuxiliarCuenta/reporte.php` |
-| Vue | `assets/js/Contabilidad/Reportes/balance_prueba.js` y `auxiliar_cuenta.js` |
+| Pantalla del balance (stylebook) | `assets/js/Contabilidad/Reportes/BalancePrueba/`: `balance_prueba.js` |
+| Pantalla del auxiliar (stylebook) | `assets/js/Contabilidad/Reportes/Auxiliares/auxiliar_cuenta.js` |
+| Compartido por los auxiliares | `Auxiliares/codigos.js` (nombres de las cuentas y del tercero, centros de costo) y `Auxiliares/movimientos.js` (columnas, totales y comprobante) |
+| Compartido por los reportes | `assets/js/Contabilidad/Reportes/comun/`: `reporte.js` (generar, la nota, exportar y la dirección), `obligatorios.js` (lo que falta para generar), `balance.js` (lo común con el balance por tercero) y `campo_codigo.js` (la cuenta o el tercero que se escribe o se busca) |
 | Tests | `tests/Unit/Modules/Contabilidad/BalancePrueba/` y `tests/Unit/Modules/Contabilidad/AuxiliarCuenta/` |
 
-**Montos en pantalla:** se formatean en el servidor con `number_format`. Así los
-medios centavos redondean igual que en la página legacy; en JavaScript a veces
+**Montos en pantalla:** el servidor los redondea a centavos
+(`App\Stylebook\Amounts`). Así los medios centavos redondean igual que en la página legacy; en JavaScript a veces
 daban un centavo distinto.

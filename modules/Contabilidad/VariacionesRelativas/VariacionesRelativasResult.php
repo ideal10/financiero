@@ -33,7 +33,7 @@ final readonly class VariacionesRelativasResult
     }
 
     /**
-     * @return array{lines: list<array<string, mixed>>, previous_total: float, current_total: float, previous_total_formato: string, current_total_formato: string}
+     * @return array{lines: list<array<string, mixed>>, previous_total: float, current_total: float}
      */
     public function toArray(): array
     {
@@ -41,8 +41,6 @@ final readonly class VariacionesRelativasResult
             'lines' => array_map(fn (VariacionesRelativasLine $line): array => $line->toArray(), $this->lines),
             'previous_total' => $this->previousTotal,
             'current_total' => $this->currentTotal,
-            'previous_total_formato' => number_format($this->previousTotal, 2),
-            'current_total_formato' => number_format($this->currentTotal, 2),
         ];
     }
 }

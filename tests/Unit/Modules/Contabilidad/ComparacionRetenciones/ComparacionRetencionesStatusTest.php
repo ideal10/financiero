@@ -49,7 +49,7 @@ final class ComparacionRetencionesStatusTest extends TestCase
     {
         $this->assertSame(['Reversado', 'Diferencias'], array_map(fn (ComparacionRetencionesStatus $status): string => $status->label(), ComparacionRetencionesMode::Payable->statuses()));
         $this->assertSame(['Diferencias', 'SSF'], array_map(fn (ComparacionRetencionesStatus $status): string => $status->label(), ComparacionRetencionesMode::Disbursement->statuses()));
-        $this->assertSame(['orange', 'amber', 'teal'], [ComparacionRetencionesStatus::Reversed->colour(), ComparacionRetencionesStatus::Difference->colour(), ComparacionRetencionesStatus::WithoutFunds->colour()]);
+        $this->assertSame(['info', 'warning', 'success'], [ComparacionRetencionesStatus::Reversed->tone(), ComparacionRetencionesStatus::Difference->tone(), ComparacionRetencionesStatus::WithoutFunds->tone()]);
     }
 
     public function test_the_entity_picks_the_mode_from_paying_through_payables(): void

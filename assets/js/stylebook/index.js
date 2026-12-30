@@ -13,4 +13,4 @@ export { useToolbar } from "./toolbar.js";
 export { useSteps } from "./steps.js";
 export { useUnsavedChanges } from "./unsaved_changes.js";
 export { round2, sumOf } from "./numbers.js";
-export const { alert, confirm, toast, formatDate, formatMoney, matchesWords, toDateInput } = window.Stylebook;
+export const { alert, confirm, toast, formatDate, formatMoney, formatNumber, matchesWords, toDateInput } = window.Stylebook;

@@ -1,19 +1,25 @@
-/**
- * Contabilidad > Herramientas > Estado comprobantes > Estructura >
- * Comprobantes sin utilizar. The report comes from
- * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizarController.php,
- * which computes it through Modules\Contabilidad\ComprobantesSinUtilizar like the legacy
- * cont-compsinutilizar.php, grouped by type; each unused number becomes a
- * row here. Opened with ?tipocomprobante= (as the screen leaves its URL
- * after Buscar) it searches right away.
- */
-import { crearReporte } from "./reporte_comprobantes.js";
+/** Contabilidad > Estado de comprobantes > Comprobantes sin utilizar (docs/es/contabilidad/comprobantes-sin-utilizar.md). */
+import { mountScreen } from "../../../stylebook/index.js";
+import { COLUMNAS_COMPROBANTE, CampoTipoComprobante, InformePeriodo, leerDireccion, servidor } from "./comun/informe.js";
 
-Vue.createApp(crearReporte({
-    controlador: "/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar",
-    reporte: "/contabilidad/herramientas/estado-comprobantes/comprobantes-sin-utilizar",
-    filtros: ["tipocomprobante"],
-    preparar: (data) => ({
-        entries: data.types.flatMap((tipo) => tipo.numbers.map((numero) => ({ voucher_type_name: tipo.voucher_type_name, voucher_number: numero }))),
-    }),
-})).mount("#myapp");
+const [TIPO, NUMERO] = COLUMNAS_COMPROBANTE;
+
+const INFORME = {
+    api: servidor("ComprobantesSinUtilizar"),
+    columnas: [TIPO, NUMERO],
+    nombre: ["número", "números"],
+    vacio: "No hay números de comprobante sin utilizar.",
+    inicial: "Pulse Generar. Sin tipo de comprobante, salen los números sin utilizar de todos.",
+    leer: ({ data }) => ({ lineas: data.types.flatMap(({ voucher_type_name, numbers }) => numbers.map((voucher_number) => ({ voucher_type_name, voucher_number }))) }),
+    /** There is no voucher to open. */
+    abrir: null,
+};
+
+mountScreen({
+    components: { InformePeriodo, CampoTipoComprobante },
+    setup: () => ({ INFORME, filtros: leerDireccion({ tipocomprobante: "" }) }),
+    template: `
+        <informe-periodo v-bind="INFORME" :filtros="filtros">
+            <template #filtros="{ datos }"><campo-tipo-comprobante v-model="filtros.tipocomprobante" :tipos="datos.tipos" /></template>
+        </informe-periodo>`,
+});

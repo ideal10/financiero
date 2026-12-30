@@ -1,14 +1,16 @@
-/**
- * Contabilidad > Herramientas > Estado comprobantes > Estructura >
- * Comprobantes anulados. The report comes from
- * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesAnuladosController.php,
- * which computes it through Modules\Contabilidad\InconsistenciasDetalle like the legacy
- * cont-companulados.php. Opened with ?fecha=&fecha2=&tipocomprobante=
- * (as the screen leaves its URL after Buscar) it searches right away.
- */
-import { crearReporte } from "./reporte_comprobantes.js";
+/** Contabilidad > Estado de comprobantes > Comprobantes anulados (docs/es/contabilidad/comprobantes-sin-cuenta-anulados.md). */
+import { montarEstructura, valor } from "./comun/informe.js";
 
-Vue.createApp(crearReporte({
-    controlador: "/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesAnulados",
-    reporte: "/contabilidad/herramientas/estado-comprobantes/comprobantes-anulados",
-})).mount("#myapp");
+montarEstructura({
+    controlador: "ComprobantesAnulados",
+    columnas: [
+        { key: "account", label: "Cuenta", fit: true },
+        { key: "third_party_name", label: "Tercero" },
+        { key: "concept", label: "Concepto" },
+        valor("debit", "Débito"),
+        valor("credit", "Crédito"),
+    ],
+    vacio: "No hay comprobantes anulados en el periodo.",
+    isPorTipo: true,
+    totales: ({ debit, credit }) => ({ concept: "Total", debit, credit }),
+});

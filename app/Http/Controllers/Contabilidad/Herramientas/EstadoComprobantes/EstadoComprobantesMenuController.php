@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Contabilidad\Herramientas\EstadoComprobantes;
 
 use App\Http\Controllers\Controller;
 use App\Database;
+use App\Stylebook\Toolbar;
 use Modules\Tesoreria\ParametrosContables;
 
 /**
@@ -18,8 +19,6 @@ class EstadoComprobantesMenuController extends Controller
 {
     /** The menu option the screens hang from. */
     private const string OPTION = 'contabilidad/herramientas/estado-comprobantes/menu';
-
-    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes';
 
     public function __construct()
     {
@@ -36,7 +35,7 @@ class EstadoComprobantesMenuController extends Controller
 
     public function menu(): void
     {
-        $this->render('menu', 'Estado comprobantes', null);
+        $this->render('menu', 'Estado de Comprobantes', hasBack: false);
     }
 
     public function estructura(): void
@@ -50,7 +49,7 @@ class EstadoComprobantesMenuController extends Controller
      */
     public function comparacion(): void
     {
-        $this->render('comparacion', 'Comparación frente a documento origen', '/menu', [
+        $this->render('comparacion', 'Comparación frente a Documento Origen', extra: [
             'pagos_por_cxp' => ParametrosContables::paysThroughPayables(Database::mysqli()),
         ]);
     }
@@ -61,29 +60,27 @@ class EstadoComprobantesMenuController extends Controller
     }
 
     /**
-     * @param  ?string  $back  the path of the Atrás button under URL_PATH, null for none
+     * @param  string  $menu  the cards of the page (menu.js), and its address
+     * @param  bool  $hasBack  whether Atrás returns to the first menu
      * @param  array<string, mixed>  $extra
      */
-    private function render(string $view, string $title, ?string $back = '/menu', array $extra = []): void
+    private function render(string $menu, string $title, bool $hasBack = true, array $extra = []): void
     {
         if (! checkPermiso('r', self::OPTION)) {
             header('location: '.URL);
             die();
         }
 
-        $path = self::URL_PATH.'/'.$view;
-        $data = $extra;
-        $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.$path],
-        ];
-        if ($back !== null) {
-            $data['botones']['atras'] = ['mostrar' => true, 'url' => URL.self::URL_PATH.$back];
-        }
-        $data['titulo_pagina'] = $title;
-        $data['nombre_tipo_pagina'] = 'Menú';
-        $data['modulo'] = 'cont';
-        $data['js'] = 'menu.js';
-        $this->view->getView($this, "Contabilidad/Herramientas/EstadoComprobantes/Menu/{$view}", $data, true);
+        $toolbar = (new Toolbar(URL.'/contabilidad/herramientas/estado-comprobantes/'))
+            ->windows(URL.'/cont-principal')
+            ->link('back', 'menu', $hasBack);
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $title,
+            'menu_option' => self::OPTION,
+            'js' => 'Contabilidad/Herramientas/EstadoComprobantes/menu.js',
+            'acciones' => $toolbar->toArray(),
+            'pantalla' => ['titulo' => $title, 'menu' => $menu, ...$extra],
+        ], true);
     }
 }

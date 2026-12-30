@@ -17,6 +17,8 @@ use Modules\Contabilidad\TerceroSearch;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
+use App\Stylebook\Amounts;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -30,8 +32,6 @@ class AuxiliarCuentaTerceroController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/reportes/auxiliares/menu';
-
-    private const string URL_PATH = '/contabilidad/reportes/auxiliar-cuenta-tercero';
 
     private const array AMOUNTS = ['opening_balance', 'debits', 'credits', 'closing_balance'];
 
@@ -52,22 +52,18 @@ class AuxiliarCuentaTerceroController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
-            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
-            'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
-            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
-        ];
-        $data['titulo_pagina'] = 'Auxiliar por cuenta y tercero';
-        $data['nombre_tipo_pagina'] = 'Reporte';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['cargando'] = true;
-        $data['menu_option'] = self::OPTION;
-        $data['js'] = 'Contabilidad/Reportes/auxiliar_cuenta_tercero.js';
-        $this->view->getView($this, 'Contabilidad/Reportes/AuxiliarCuentaTercero/reporte', $data, true);
+        $toolbar = (new Toolbar(URL.'/contabilidad/reportes/'))
+            ->link('new', 'auxiliar-cuenta-tercero')
+            ->windows(URL.'/cont-principal')
+            ->menu('export', ['pdf', 'excel', 'csv'])
+            ->link('back', 'auxiliares/menu');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Ver Auxiliar por Cuenta y Tercero',
+            'menu_option' => self::OPTION,
+            'js' => 'Contabilidad/Reportes/Auxiliares/auxiliar_cuenta_tercero.js',
+            'acciones' => $toolbar->toArray(),
+        ], true);
     }
 
     /**
@@ -111,8 +107,8 @@ class AuxiliarCuentaTerceroController extends Controller
         ];
         $this->respond([
             'status' => true,
-            'lines' => array_map(fn (array $line): array => $this->withFormatted($line, self::AMOUNTS), $report['lines']),
-            'totals' => $this->withFormatted($totals, self::AMOUNTS),
+            'lines' => array_map(static fn (array $line): array => Amounts::rounded($line, self::AMOUNTS), $report['lines']),
+            'totals' => Amounts::rounded($totals, self::AMOUNTS),
         ]);
     }
 
@@ -211,24 +207,6 @@ class AuxiliarCuentaTerceroController extends Controller
         }
         fclose($output);
         die();
-    }
-
-    /**
-     * Adds "{key}_formato" with each amount as the legacy screen showed it
-     * (number_format: two decimals, comma thousands), so the half cents round
-     * as PHP rounds them.
-     *
-     * @param  array<string, mixed>  $row
-     * @param  list<string>  $keys
-     * @return array<string, mixed>
-     */
-    private function withFormatted(array $row, array $keys): array
-    {
-        foreach ($keys as $key) {
-            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
-        }
-
-        return $row;
     }
 
     private function requirePermission(bool $json = false): void

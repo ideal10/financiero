@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionRecibosCaja;
 
+use Modules\Contabilidad\EstadoComprobantes\ComparacionStatus;
+
 /**
  * The colour a row of the Comparar recibo de ingreso and recaudo servicios
  * públicos - contabilidad reports takes, as the legacy screens painted it.
  * Which statuses a row can take depends on the source (see
  * ComparacionRecibosCajaSource::statuses()).
  */
-enum ComparacionRecibosCajaStatus: string
+enum ComparacionRecibosCajaStatus: string implements ComparacionStatus
 {
     /** The receipt and the voucher agree. */
     case Matching = '';
@@ -69,15 +71,15 @@ enum ComparacionRecibosCajaStatus: string
     }
 
     /**
-     * The colour of the status in the legend and the rows (css/style.css).
+     * {@inheritDoc}
      */
-    public function colour(): string
+    public function tone(): string
     {
         return match ($this) {
             self::Matching => '',
-            self::Difference => 'amber',
-            self::Annulled => 'red',
-            self::StatusMismatch => 'purple',
+            self::Difference => 'warning',
+            self::Annulled => 'danger',
+            self::StatusMismatch => 'info',
         };
     }
 }

@@ -1,15 +1,9 @@
-/**
- * Contabilidad > Herramientas > Estado comprobantes > Estructura >
- * Comprobantes negativos. The report comes from
- * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativosController.php,
- * which computes it through Modules\Contabilidad\IntegridadComprobantes like the
- * legacy cont-comprobantesnegativos.php. Opened with ?fecha=&fecha2= (as the screen
- * leaves its URL after Buscar) it searches right away.
- */
-import { crearReporte } from "./reporte_comprobantes.js";
+/** Contabilidad > Estado de comprobantes > Comprobantes negativos (docs/es/contabilidad/chequeos-comprobantes.md). */
+import { montarEstructura } from "./comun/informe.js";
 
-Vue.createApp(crearReporte({
-    controlador: "/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativos",
-    reporte: "/contabilidad/herramientas/estado-comprobantes/comprobantes-negativos",
-    filtros: ["fecha", "fecha2"],
-})).mount("#myapp");
+montarEstructura({
+    controlador: "ComprobantesNegativos",
+    columnas: [{ key: "account", label: "Cuenta" }],
+    vacio: "No hay comprobantes negativos en el periodo.",
+    nombre: ["movimiento", "movimientos"],
+});

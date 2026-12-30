@@ -52,7 +52,7 @@ Columnas: **Fecha**, **Tipo comp.**, **No. comp.**, **CC**, **Tercero**,
 **Recaudo** (en las pantallas de recibos de caja, **Recibo de caja**; en
 obligación - egresos y en nómina, **Egreso**; en egresos - obligación,
 **Obligación**), **Valor** y **Diferencia**, con el formato de las demás
-pantallas nuevas (`$1.234,00`). La tabla pinta las filas de 100 en 100 a medida
+pantallas nuevas (`$1.234,00`). La tabla pinta las filas de 200 en 200 a medida
 que se baja. No hay totales en pantalla, como en las páginas legacy.
 
 **Filtros:** fecha inicial y final (por defecto el 1 de enero del año actual y
@@ -280,3 +280,23 @@ filas de un grupo de empate o con columnas fuera del `GROUP BY` que salen
 distintas entre dos ejecuciones de la propia consulta legacy; en ellas se
 comprobó el conjunto de filas y que el valor impreso fuera el de una línea del
 comprobante (error 1).
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las filas se marcan con los tonos de la librería, y la leyenda va a la
+  derecha del título: en nómina, Otro tipo en azul;
+- el resaltado de los documentos cruzados usa el tono ámbar y sale al pasar el
+  puntero por los números, no por toda la celda;
+- la cuenta se busca con el botón de la lupa o con doble clic, y su nombre va
+  debajo del campo;
+- un tipo que no está en el catálogo avisa al hacer doble clic que no se puede
+  abrir, en vez de no hacer nada.
+

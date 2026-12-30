@@ -18,18 +18,18 @@ movimientos en el periodo, una fila con la cuenta y su nombre y debajo sus
 movimientos, con fecha, tipo y número de comprobante, centro de costo, tercero,
 detalle, saldo anterior, débito, crédito y nuevo saldo. Al final van los
 totales de débitos y créditos de todas las cuentas. La tabla pinta las filas
-de 100 en 100 a medida que se baja; los totales y el Excel usan siempre todas.
+de 200 en 200 a medida que se baja; los totales y el Excel usan siempre todas.
 
 **Filtros:**
 
-- cuenta inicial y final, que se escriben o se buscan con doble clic en el
-  campo, cada una con su nombre al lado. El buscador es el de los otros
+- cuenta inicial y final, que se escriben o se buscan con la lupa o con doble
+  clic en el campo, cada una con su nombre debajo. El buscador es el de los otros
   auxiliares (las auxiliares con sus cuentas Mayor encima); como las cuentas
   son un rango, también se puede elegir una Mayor. La cuenta inicial puede
-  quedar vacía (todas hasta la final); la final es obligatoria. Una cuenta sin
-  nombre de cuenta auxiliar muestra "Cuenta incorrecta". Como en la página
+  quedar vacía (todas hasta la final); la final es obligatoria. Bajo una
+  cuenta sin nombre de cuenta auxiliar dice "No es una cuenta auxiliar". Como en la página
   legacy, al salir de la cuenta inicial con una cuenta válida el auxiliar se
-  genera solo (aquí, si ya hay cuenta final);
+  genera solo (aquí, si ya hay cuenta final y algo cambió desde el último);
 - fecha inicial y final (obligatorias);
 - centro de costo;
 - **Consolidado:** incluye los comprobantes de consolidación (tipo 19) y los
@@ -40,9 +40,21 @@ de 100 en 100 a medida que se baja; los totales y el Excel usan siempre todas.
 Las tres casillas empiezan apagadas, como en la página legacy.
 
 Una nota arriba de los filtros dice qué sigue. Si se cambia un filtro después
-de generar, avisa en rojo que la tabla y las exportaciones siguen con los
+de generar, avisa que la tabla y las exportaciones siguen con los
 anteriores hasta volver a *Generar*. Los filtros se pliegan y los totales
 quedan fijos al pie de la tabla.
+
+**Librería Ideal 10 (29 de diciembre de 2026).** La pantalla usa solo las piezas
+del [stylebook](../stylebook.md). No cambian el cálculo, los permisos ni los
+archivos. Lo que se ve distinto:
+
+- el botón **Exportar Excel** sale cuando ya hay un auxiliar generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- los valores llevan el signo `$`, y los nombres se muestran como están
+  guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- una cuenta que no es auxiliar lo dice debajo de su campo, en vez del mensaje
+  "Cuenta incorrecta".
 
 **Exportación:** Excel (`auxiliar_cuentas.xlsx`), en la paleta de la interfaz
 (`App\Spreadsheet\ListingSpreadsheet`): entidad con logo, título y filtros
@@ -54,9 +66,10 @@ comprobantes y terceros, montos) y los totales de débitos y créditos al final.
 Recalcula el auxiliar con los filtros del último **Generar**. La página legacy
 no tenía botón de PDF.
 
-**Doble clic** sobre el número de comprobante: lo abre en otra pestaña
+**Doble clic** sobre un movimiento: abre su comprobante en otra pestaña
 (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`),
-como en el auxiliar por cuenta. La página legacy no tenía esta opción.
+como en el auxiliar por cuenta; si su tipo no está en `tipo_comprobante`, no se
+abre y un aviso lo dice. La página legacy no tenía esta opción.
 
 La URL queda con los filtros (`?cuenta=&cuenta2=&fecha=&fecha2=&cc=&consolidado=&resumido=&sin_reversion=`)
 y, abierta así, genera el auxiliar de una vez.
@@ -198,6 +211,5 @@ Las líneas de un mismo día se compararon sin su orden (ver "Qué cambió").
 | Compartido | `Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaEntry` (cada línea), `AuxiliarCuentaSpreadsheet` (sus columnas detalladas), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\CuentaSearch` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentasController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuentas` |
-| Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentas/reporte.php` |
-| Vue | `assets/js/Contabilidad/Reportes/auxiliar_cuentas.js` |
+| Pantalla (stylebook) | `assets/js/Contabilidad/Reportes/Auxiliares/auxiliar_cuentas.js`, con `codigos.js` y `movimientos.js` de la misma carpeta y `../comun/` (ver `balance-prueba.md`) |
 | Tests | `tests/Unit/Modules/Contabilidad/AuxiliarCuentas/` |

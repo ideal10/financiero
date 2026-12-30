@@ -52,7 +52,7 @@ transferencias), **Concepto**, **Valor ingreso**, **Valor contabilidad** y
 concepto es el del comprobante (sin comprobante, vacío), salvo en recaudo por
 clasificar y por transferencias, que traen el suyo (las liquidaciones leen el
 del comprobante). La tabla pinta las filas de
-100 en 100 a medida que se baja. No hay totales en pantalla, como en las
+200 en 200 a medida que se baja. No hay totales en pantalla, como en las
 páginas legacy.
 
 **Convenciones** (las páginas legacy mostraban colores que ninguna fila de su
@@ -218,6 +218,26 @@ en 363 con diferencia, 2.014 sin causación contable y 16.966 sin color
 una vez). Cada fuente tiene documentos en casi todas las bases (ingresos
 internos de 1 a 5.389 por base; recaudo transferencia de 0 a 1.983).
 
+## Librería Ideal 10 (29 de diciembre de 2026)
+
+La pantalla usa solo las piezas del [stylebook](../stylebook.md). No cambian
+las filas, los valores, los permisos ni el Excel. Lo que se ve distinto, por
+encima de lo que digan las secciones anteriores sobre textos, colores y botones:
+
+- el botón **Exportar Excel** sale cuando ya hay un informe generado;
+- las dos fechas van juntas en **Periodo**, y cada una limita a la otra;
+- el botón de los filtros es **Generar**;
+- los valores llevan el signo `$`, y los nombres y conceptos se muestran como
+  están guardados, en mayúscula;
+- lo que falta para generar se señala en cada campo;
+- las filas se marcan con los tonos de la librería, y la leyenda va a la
+  derecha del título: Diferencias en ámbar; SSF y Sin causación
+  contable en verde;
+- la tabla tiene una sola fila de encabezados, así que cada columna de valor
+  dice de dónde es ("Valor tesorería", "Valor contabilidad");
+- un tipo que no está en el catálogo avisa al hacer doble clic que no se puede
+  abrir, en vez de no hacer nada.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
@@ -227,7 +247,6 @@ internos de 1 a 5.389 por base; recaudo transferencia de 0 a 1.983).
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
 | Rutas | `routes/contabilidad.php`: `comparar-ingresos-internos`, `comparar-recaudo-por-clasificar`, `comparar-recaudo-transferencias`, `comparar-otros-recaudos`, `comparar-retenciones-ica`, `comparar-liquidacion-ingresos-internos` y `comparar-liquidacion-recaudo-transferencia` |
-| Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/reporte.php` |
-| Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_ingresos_contabilidad.js` |
-| Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber` y `.status-teal` |
+| Pantalla (stylebook) | `comparar_ingresos_contabilidad.js`, en `assets/js/Contabilidad/Herramientas/EstadoComprobantes/` |
+| Partes comunes | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comun/informe.js` y `EstadoComprobantesScreen` (la página de cada controlador) |
 | Tests | `tests/Unit/Modules/Contabilidad/ComparacionIngresos/` |
