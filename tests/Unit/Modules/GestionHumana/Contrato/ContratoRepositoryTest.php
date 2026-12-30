@@ -31,11 +31,11 @@ final class ContratoRepositoryTest extends TestCase
 
     public function test_cuenta_los_vigentes_por_definir_y_baja_al_clasificar(): void
     {
-        $this->assertSame(3, $this->contratos->porDefinir());
+        $this->assertSame(3, $this->porDefinir());
 
         $this->assertSame(TipoVinculacion::EleccionPopular, $this->contratos->guardarVinculacion(1, 'eleccion_popular'));
 
-        $this->assertSame(2, $this->contratos->porDefinir());
+        $this->assertSame(2, $this->porDefinir());
         $this->assertSame('eleccion_popular', $this->throwawayConnection()->table('hum_contratos')->where('id', 1)->value('tipo_vinculacion'));
     }
 
@@ -57,7 +57,7 @@ final class ContratoRepositoryTest extends TestCase
             }
         }
 
-        $this->assertSame(3, $this->contratos->porDefinir());
+        $this->assertSame(3, $this->porDefinir());
     }
 
     public function test_guarda_el_contrato_que_corresponde_a_la_vinculacion(): void
@@ -107,5 +107,10 @@ final class ContratoRepositoryTest extends TestCase
         $cambio = json_decode($this->contratos->auditar(1, $antes)->toJson(), true);
         $this->assertSame(['Tercero|10', 'Tipo de contrato|Indefinido → No aplica', 'Tipo de vinculación|Por definir → Empleado público', 'Centro de costo|01 → 02'], $cambio['cabecera']);
         $this->assertSame(['Agregada|01|02|03|100'], $cambio['detalle']['contenido']);
+    }
+
+    private function porDefinir(): int
+    {
+        return $this->throwawayConnection()->table('hum_contratos')->where('tipo_vinculacion', '')->where('estado', '!=', 'TERMINADO')->count();
     }
 }

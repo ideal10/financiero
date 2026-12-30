@@ -31,6 +31,9 @@ Route::any('gestion-humana/procesos/contratos/menu', [ContratosMenuController::c
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/crear', [ContratosLaboralesController::class, 'crear']);
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/ver/{id?}', [ContratosLaboralesController::class, 'ver']);
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/buscar', [ContratosLaboralesController::class, 'buscar']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/busqueda', [ContratosLaboralesController::class, 'busqueda']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/excel', [ContratosLaboralesController::class, 'excel']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/vinculacion', [ContratosLaboralesController::class, 'vinculacion']);
 Route::any('gestion-humana/procesos/contratos/contratos-laborales/pdf', [ContratosLaboralesController::class, 'pdf']);
 
 Route::get('gestion-humana/procesos/contratos/certificado-laboral/datos/{contrato}', [CertificadoLaboralController::class, 'datos'])->whereNumber('contrato');

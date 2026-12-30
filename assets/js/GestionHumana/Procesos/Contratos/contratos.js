@@ -15,18 +15,13 @@ const App = Vue.createApp({
             intTotalPaginas:1,
             intTotalBotones:1,
             selectPorPagina:25,
-            selectTipoContrato:"",
-            selectFiltroVinculacion:"",
             selectTipoVinculacion:"",
             intContratoGuardado:"",
-            intPorDefinir:0,
             arrVinculaciones:[],
             objNormas:{},
             arrBotones:[],
             arrConsecutivos:[],
             arrRequisitos:[],
-            strCodigo:"",
-            strTercero:"",
             strBuscar:"",
             txtSearchTercero:"",
             txtSearchCargo:"",
@@ -145,16 +140,11 @@ const App = Vue.createApp({
             this.getEdit();
             // Desde el botón Certificado de Buscar.
             if(window.location.hash === "#certificado") this.showTab(7);
-        }else{
-            this.getSearch(1,"buscar");
         }
     },
     watch:{
         // El tipo de contrato depende de la vinculación: si solo admite uno, queda puesto.
         selectTipoVinculacion:"ajustarContrato",
-        selectFiltroVinculacion:function(){
-            this.selectTipoContrato = "";
-        },
     },
     methods: {
         storageUrl: (...args) => window.storageUrl(...args),
@@ -309,12 +299,7 @@ const App = Vue.createApp({
             const formData = new FormData();
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
-            formData.append("tipo_contrato",this.selectTipoContrato);
-            formData.append("tipo_vinculacion",this.selectFiltroVinculacion);
-            formData.append("fecha_final",this.strFechaFinal);
-            formData.append("codigo",this.strCodigo);
             formData.append("tipo",tipoBusqueda);
-            formData.append("tercero",this.strTercero);
             formData.append("sector",this.selectSector);
             formData.append("programa",this.selectPrograma);
             formData.append("producto",this.selectProducto);
@@ -330,11 +315,6 @@ const App = Vue.createApp({
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
-            if(objData.vinculaciones){
-                this.setVinculaciones(objData);
-                this.intPorDefinir = objData.por_definir;
-            }
-
             if(tipoBusqueda == "terceros" && inputBusqueda != ""){
                 if(this.arrData.length > 0){
                     let data = this.arrData[0];
@@ -406,47 +386,6 @@ const App = Vue.createApp({
             else if(this.muestraTerminacion && this.txtFechaTerminacion && this.txtFechaTerminacion < this.txtFechaIngreso) msg = "La fecha de terminación no puede ser menor a la de ingreso.";
             if(msg) Swal.fire("Atención",msg,"warning");
             return msg === "";
-        },
-
-        nombreVinculacion:function(codigo){
-            return this.arrVinculaciones.find(e=>e.codigo === codigo)?.nombre ?? "";
-        },
-
-        verContrato:function(id){
-            window.location.href = base_url+"/gestion-humana/procesos/contratos/contratos-laborales/ver/"+id;
-        },
-
-        verPorDefinir:function(){
-            this.strCodigo = "";
-            this.strTercero = "";
-            this.strBuscar = "";
-            this.selectTipoContrato = "";
-            this.selectFiltroVinculacion = "sin";
-            this.getSearch(1,"buscar");
-        },
-
-        cambiarVinculacion:async function(contrato,event){
-            const select = event.target;
-            const formData = new FormData();
-            formData.append("consecutivo",contrato.id);
-            formData.append("tipo_vinculacion",select.value);
-            this.isLoading = true;
-            const response = await fetch(base_url+"/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/saveVinculacion",{method:"POST",body:formData});
-            const objData = await this.leer(response);
-            if(!objData){
-                select.value = contrato.tipo_vinculacion;
-                return;
-            }
-            this.isLoading = false;
-            if(objData.status){
-                contrato.tipo_vinculacion = select.value;
-                // El de un renovado es el de la renovación: aquí solo deja de aplicar.
-                if(contrato.estado != "renovado" || objData.contrato == "No aplica") contrato.tipo = objData.contrato;
-                this.intPorDefinir = objData.por_definir;
-            }else{
-                select.value = contrato.tipo_vinculacion;
-                Swal.fire("Atención",objData.msg,"warning");
-            }
         },
 
         getBotones:function(){
@@ -841,11 +780,6 @@ const App = Vue.createApp({
         },
         ayudaContrato:function(){
             return this.arrTiposContrato.find(e=>e.codigo === this.selectContrato)?.ayuda ?? "";
-        },
-        arrFiltroContrato:function(){
-            const codigo = this.selectFiltroVinculacion === "sin" ? "" : this.selectFiltroVinculacion;
-            const contratos = this.selectFiltroVinculacion === "" ? this.arrVinculaciones[0]?.contratos : this.arrVinculaciones.find(e=>e.codigo === codigo)?.contratos;
-            return (contratos ?? []).filter(e=>e.codigo !== 0 && e.codigo !== 3);
         },
         ayudaVinculacion:function(){
             return this.arrVinculaciones.find(e=>e.codigo === this.selectTipoVinculacion)?.ayuda ?? "";

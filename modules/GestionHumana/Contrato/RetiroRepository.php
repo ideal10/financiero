@@ -95,6 +95,12 @@ final readonly class RetiroRepository
         return $fecha === null ? null : (string) $fecha;
     }
 
+    /** @return array<int, string|null>  la del último retiro de cada contrato que tuvo uno, Y-m-d */
+    public function fechas(): array
+    {
+        return $this->actualizada() ? $this->db->table(self::TABLA)->where('tipo', self::RETIRO)->orderBy('id')->pluck('fecha_retiro', 'contrato_id')->all() : [];
+    }
+
     /** @return array<string, string>  cómo está guardado, para auditar() */
     public function foto(int $novedad): array
     {

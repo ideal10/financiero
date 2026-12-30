@@ -48,14 +48,6 @@ final class ContratoRepository
     }
 
     /**
-     * @return int cuántos contratos activos o renovados siguen por definir
-     */
-    public function porDefinir(): int
-    {
-        return $this->db->table('hum_contratos')->where('tipo_vinculacion', '')->whereIn('estado', ['ACTIVO', 'RENOVADO'])->count();
-    }
-
-    /**
      * Guarda el tipo de vinculación con el tipo de contrato y la fecha de terminación que le
      * corresponden. En un contrato renovado esos dos son de la renovación y no se tocan aquí.
      *

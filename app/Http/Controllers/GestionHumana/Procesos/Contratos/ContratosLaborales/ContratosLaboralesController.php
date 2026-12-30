@@ -4,17 +4,32 @@ namespace App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosLaboral
 
 use App\Database;
 use App\Http\Controllers\Controller;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use App\Stylebook\Toolbar;
+use DateTimeImmutable;
+use DateTimeZone;
 use HelperNomina;
 use HelperPaginacion;
+use Modules\GestionHumana\Contrato\AvisoContrato;
+use Modules\GestionHumana\Contrato\ContratoEncontrado;
+use Modules\GestionHumana\Contrato\ContratoFinder;
 use Modules\GestionHumana\Contrato\ContratoRepository;
+use Modules\GestionHumana\Contrato\ContratoSearch;
+use Modules\GestionHumana\Contrato\ContratosSpreadsheet;
 use Modules\GestionHumana\Contrato\DuracionContrato;
 use Modules\GestionHumana\Contrato\InvalidContrato;
+use Modules\GestionHumana\Contrato\TipoContrato;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\NormaRepository;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class ContratosLaboralesController extends Controller
 {
+    /** La opción del menú que lleva los permisos de todas. */
+    private const string OPCION = 'gestion-humana/procesos/contratos/menu';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -28,24 +43,68 @@ class ContratosLaboralesController extends Controller
         }
     }
 
-    public function buscar()
+    public function buscar(): void
     {
-        if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w", "gestion-humana/procesos/contratos/menu"),"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
-                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/menu"],
-            ];
-            $data['titulo_pagina'] = "Contratos laborales";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['vue'] = 1;
-            $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
-            $this->view->getView($this, "contratos-buscar", $data);
-        } else {
+        if (!checkPermiso("r", self::OPCION)) {
             header("location: ".URL);
             die();
         }
+        $barra = (new Toolbar(URL.'/gestion-humana/procesos/contratos/'))
+            ->link('new', 'contratos-laborales/crear', checkPermiso("w", self::OPCION))
+            ->action('excel')
+            ->windows(URL.'/principal/modulo/gestion-humana')
+            ->link('back', 'menu');
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Buscar contratos laborales',
+            'js' => 'GestionHumana/Procesos/Contratos/ContratosLaborales/buscar.js',
+            'acciones' => $barra->toArray(),
+            'menu_option' => self::OPCION,
+            'pantalla' => [
+                'editable' => checkPermiso("u", self::OPCION),
+                'estados' => ContratoEncontrado::ESTADOS,
+                'avisos' => AvisoContrato::nombres(),
+                'norma' => (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::TipoVinculacion)[ConceptoNorma::TipoVinculacion->value],
+                'vinculaciones' => TipoVinculacion::opciones(),
+                'contratos' => array_map(static fn (TipoContrato $tipo): array => ['value' => $tipo->value, 'label' => $tipo->nombre()], TipoContrato::cases()),
+            ],
+        ], true);
+    }
+
+    /** POST los filtros: la página de contratos que encuentran. */
+    public function busqueda(): never
+    {
+        $this->exigirPermiso("r");
+        $busqueda = (new ContratoFinder(Database::connection()))->buscar(ContratoSearch::fromInput($_POST), $this->ahora());
+        $this->responder([
+            "status" => true,
+            "data" => array_map(static fn (ContratoEncontrado $contrato): array => $contrato->fila(), $busqueda['contratos']),
+            "total" => $busqueda['total'],
+            "paginas" => $busqueda['paginas'],
+            "estados" => $busqueda['estados'],
+            "avisos" => $busqueda['avisos'],
+            "cargos" => $busqueda['cargos'],
+        ]);
+    }
+
+    /** POST los filtros: el Excel de todos los que encuentran. */
+    public function excel(): never
+    {
+        $this->exigirPermiso("r");
+        $search = ContratoSearch::fromInput([...$_POST, 'por_pagina' => '']);
+        $busqueda = (new ContratoFinder(Database::connection()))->buscar($search, $this->ahora());
+        $libro = (new ContratosSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            $search->label(array_column($busqueda['cargos'], 'nombre', 'codigo')[$search->cargo ?? 0] ?? ''),
+            $busqueda['contratos'],
+            $this->ahora()->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.ContratosSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($libro, 'Xlsx')->save('php://output');
+        die();
     }
 
     public function crear()
@@ -386,18 +445,12 @@ class ContratosLaboralesController extends Controller
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));
-                $strTipoContrato = strClean($_POST['tipo_contrato']);
-                $strCodigo = strClean($_POST['codigo']);
-                $strTercero = strtolower(replaceChar(strClean($_POST['tercero'])));
                 $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
                 $strSector = strClean($_POST['sector']);
                 $strPrograma = strClean($_POST['programa']);
                 $strProducto = strClean($_POST['producto']);
                 $strIndicador = strClean($_POST['indicador']);
-                if ($strTipo == "buscar") {
-                    $request = getPaginacionContratos($intPaginas, $intPaginaNow, $strBuscar, $strCodigo, $strTercero, $strTipoContrato, $this->filtroVinculacion());
-                    $request += $this->vinculaciones() + ["por_definir" => (new ContratoRepository(Database::connection()))->porDefinir()];
-                } elseif ($strTipo == "terceros") {
+                if ($strTipo == "terceros") {
                     $request = getPaginacionTerceros($intPaginas, $intPaginaNow, $strBuscar);
                 } elseif ($strTipo == "cargos") {
                     $request = getPaginacionCargos($intPaginas, $intPaginaNow, $strBuscar);
@@ -412,24 +465,40 @@ class ContratosLaboralesController extends Controller
         die();
     }
 
-    /** Cambia el tipo de vinculación desde la búsqueda. POST consecutivo y tipo_vinculacion. */
-    public function saveVinculacion()
+    /** Cambia el tipo de vinculación desde Buscar. POST contrato y vinculacion. */
+    public function vinculacion(): never
+    {
+        $this->exigirPermiso("u");
+        $contratos = new ContratoRepository(Database::connection());
+        $intId = intval($_POST['contrato'] ?? 0);
+        $arrAntes = $contratos->foto($intId);
+        try {
+            $tipo = $contratos->guardarVinculacion($intId, strval($_POST['vinculacion'] ?? ''));
+        } catch (InvalidContrato $e) {
+            $this->responder(["status" => false,"msg" => $e->getMessage()]);
+        }
+        insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Editar", $intId, "Contratos laborales", "hum_funciones", $this->detalle($intId, $arrAntes));
+        $busqueda = (new ContratoFinder(Database::connection()))->buscar(new ContratoSearch(numero: $intId), $this->ahora());
+        $this->responder(["status" => true,"msg" => "Contrato $intId: ".$tipo->nombre().".","fila" => $busqueda['contratos'][0]->fila(),"avisos" => $busqueda['avisos']]);
+    }
+
+    private function exigirPermiso(string $permiso): void
     {
         $this->exigirActualizacion();
-        if (checkPermiso("u", "gestion-humana/procesos/contratos/menu") && $_POST) {
-            $contratos = new ContratoRepository(Database::connection());
-            $intId = intval($_POST['consecutivo'] ?? 0);
-            $arrAntes = $contratos->foto($intId);
-            try {
-                $tipo = $contratos->guardarVinculacion($intId, strval($_POST['tipo_vinculacion'] ?? ''));
-                insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Editar", $intId, "Contratos laborales", "hum_funciones", $this->detalle($intId, $arrAntes));
-                $arrResponse = ["status" => true,"msg" => "Contrato $intId: ".$tipo->nombre().".","contrato" => $contratos->contrato($intId)->nombre(),"por_definir" => $contratos->porDefinir()];
-            } catch (InvalidContrato $e) {
-                $arrResponse = ["status" => false,"msg" => $e->getMessage()];
-            }
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        if (!checkPermiso($permiso, self::OPCION)) {
+            $this->responder(["status" => false,"msg" => "No tiene permiso para esta acción."]);
         }
-        die();
+    }
+
+    private function responder(array $respuesta): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        die(json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+
+    private function ahora(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
     }
 
     /** Sin la columna nueva no se puede leer ni guardar un contrato: se dice qué hacer en vez de fallar. */
@@ -438,18 +507,6 @@ class ContratosLaboralesController extends Controller
         if (!(new ContratoRepository(Database::connection()))->actualizada()) {
             die(json_encode(["status" => false,"actualizar" => true,"msg" => "Hay una actualización pendiente. Cierre la sesión y vuelva a entrar para terminarla."], JSON_UNESCAPED_UNICODE));
         }
-    }
-
-    /** El filtro de la búsqueda: "sin" son los activos por definir; vacío, todos. */
-    private function filtroVinculacion(): ?TipoVinculacion
-    {
-        $strFiltro = strval($_POST['tipo_vinculacion'] ?? '');
-
-        return match ($strFiltro) {
-            '' => null,
-            'sin' => TipoVinculacion::PorDefinir,
-            default => TipoVinculacion::tryFrom($strFiltro),
-        };
     }
 
     /** La lista de tipos y su norma, para las tres pantallas. */
