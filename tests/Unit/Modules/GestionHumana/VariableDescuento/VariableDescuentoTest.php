@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Modules\GestionHumana\VariableRetencion;
+namespace Tests\Unit\Modules\GestionHumana\VariableDescuento;
 
 use Modules\GestionHumana\Catalogo\InvalidParametroNomina;
-use Modules\GestionHumana\VariableRetencion\VariableRetencion;
-use Modules\GestionHumana\VariableRetencion\VariableRetencionRecorder;
-use Modules\GestionHumana\VariableRetencion\VariableRetencionRepository;
+use Modules\GestionHumana\VariableDescuento\VariableDescuento;
+use Modules\GestionHumana\VariableDescuento\VariableDescuentoRecorder;
+use Modules\GestionHumana\VariableDescuento\VariableDescuentoRepository;
 use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Modules\GestionHumana\Catalogo\CatalogoNominaTables;
 
-final class VariableRetencionTest extends TestCase
+final class VariableDescuentoTest extends TestCase
 {
     use CatalogoNominaTables;
 
@@ -22,7 +22,7 @@ final class VariableRetencionTest extends TestCase
     /** El 10 es el código de un medio de pago sin situación de fondos. */
     public function test_crear_salta_los_codigos_de_los_medios_de_pago_y_audita_todo(): void
     {
-        $con = $this->retencionDatabase();
+        $con = $this->descuentosDatabase();
 
         $this->assertSame('11', $this->recorder()->crear($this->variable(), $this->auditoria()));
 
@@ -34,19 +34,19 @@ final class VariableRetencionTest extends TestCase
     /** La 09 tiene un tercero inactivo y una cuenta sin fecha: no impiden corregir el nombre. */
     public function test_editar_el_nombre_conserva_lo_antiguo(): void
     {
-        $con = $this->retencionDatabase();
+        $con = $this->descuentosDatabase();
         $cuentas = [['fecha' => '', 'cuenta' => '242499', 'naturaleza' => 'C']];
 
         $this->assertFalse($this->recorder()->editar('09', $this->variable(['nombre' => 'CONGENTE', 'beneficiario' => '903', 'cuentas' => $cuentas]), $this->auditoria()));
         $this->assertTrue($this->recorder()->editar('09', $this->variable(['nombre' => 'CONGENTE LTDA', 'beneficiario' => '903', 'cuentas' => $cuentas]), $this->auditoria()));
 
         $this->assertSame([['25', '0000-00-00']], $con->query("SELECT id_det, fechainicial FROM humvariablesretenciones_det WHERE codigo = '09'")->fetch_all());
-        $this->assertSame(['editar 09', 'Variable de retención|09 - CONGENTE', 'Nombre|CONGENTE → CONGENTE LTDA'], $this->auditado($con));
+        $this->assertSame(['editar 09', 'Variable de descuento|09 - CONGENTE', 'Nombre|CONGENTE → CONGENTE LTDA'], $this->auditado($con));
     }
 
     public function test_agregar_una_cuenta_no_toca_la_que_estaba(): void
     {
-        $con = $this->retencionDatabase();
+        $con = $this->descuentosDatabase();
         $antes = ['fecha' => '2025-01-01', 'cuenta' => '242407001', 'naturaleza' => 'C'];
 
         $this->recorder()->editar('01', $this->variable(['nombre' => 'SINDICATO', 'cuentas' => [self::CUENTA, $antes]]), $this->auditoria());
@@ -55,29 +55,29 @@ final class VariableRetencionTest extends TestCase
         $this->recorder()->editar('01', $this->variable(['nombre' => 'SINDICATO', 'cuentas' => [self::CUENTA]]), $this->auditoria());
         $this->assertSame([['26']], $con->query("SELECT id_det FROM humvariablesretenciones_det WHERE codigo = '01'")->fetch_all());
         $this->assertSame([
-            'editar 01', 'Variable de retención|01 - SINDICATO', 'Agregada|2026-01-01|242407001|Crédito',
-            'editar 01', 'Variable de retención|01 - SINDICATO', 'Eliminada|2025-01-01|242407001|Crédito',
+            'editar 01', 'Variable de descuento|01 - SINDICATO', 'Agregada|2026-01-01|242407001|Crédito',
+            'editar 01', 'Variable de descuento|01 - SINDICATO', 'Eliminada|2025-01-01|242407001|Crédito',
         ], $this->auditado($con));
     }
 
     /** El egreso de una nómina ya liquidada se busca por el tercero de la variable. */
     public function test_el_tercero_no_cambia_si_ya_se_desconto(): void
     {
-        $con = $this->retencionDatabase();
+        $con = $this->descuentosDatabase();
         $this->recorder()->editar('09', $this->variable(['nombre' => 'CONGENTE']), $this->auditoria());
         $this->assertSame(['860'], $con->query("SELECT beneficiario FROM humvariablesretenciones WHERE codigo = '09'")->fetch_row());
 
-        $this->expectExceptionObject(new InvalidParametroNomina(VariableRetencionRecorder::TERCERO_FIJO));
+        $this->expectExceptionObject(new InvalidParametroNomina(VariableDescuentoRecorder::TERCERO_FIJO));
         $this->recorder()->editar('01', $this->variable(['nombre' => 'SINDICATO', 'beneficiario' => '901']), $this->auditoria());
     }
 
     /** El descuento 3 es del medio de pago 9, no de la variable 09. */
     public function test_no_se_inactiva_con_cuotas_sin_pagar(): void
     {
-        $con = $this->retencionDatabase();
+        $con = $this->descuentosDatabase();
         $this->recorder()->cambiarEstado('09', false, $this->auditoria());
         $this->assertSame([['09']], $con->query("SELECT codigo FROM humvariablesretenciones WHERE estado = 'N'")->fetch_all());
-        $this->assertSame(['anular 09', 'Variable de retención|09 - CONGENTE', 'Estado|Activa → Inactiva'], $this->auditado($con));
+        $this->assertSame(['anular 09', 'Variable de descuento|09 - CONGENTE', 'Estado|Activa → Inactiva'], $this->auditado($con));
 
         $this->expectExceptionObject(new InvalidParametroNomina('No se puede inactivar: un descuento de empleado tiene cuotas sin pagar.'));
         $this->recorder()->cambiarEstado('01', false, $this->auditoria());
@@ -89,7 +89,7 @@ final class VariableRetencionTest extends TestCase
     #[DataProvider('rechazadas')]
     public function test_lo_que_no_se_puede_guardar_no_escribe_nada(array $cambios, string $campo, string $mensaje): void
     {
-        $con = $this->retencionDatabase();
+        $con = $this->descuentosDatabase();
 
         try {
             $this->recorder()->crear($this->variable($cambios), $this->auditoria());
@@ -106,7 +106,7 @@ final class VariableRetencionTest extends TestCase
     public static function rechazadas(): iterable
     {
         yield 'sin nombre' => [['nombre' => ' '], 'nombre', 'Escriba el nombre.'];
-        yield 'nombre repetido' => [['nombre' => 'sindicato'], 'nombre', 'Ya existe una variable de retención con ese nombre.'];
+        yield 'nombre repetido' => [['nombre' => 'sindicato'], 'nombre', 'Ya existe una variable de descuento con ese nombre.'];
         yield 'sin tercero' => [['beneficiario' => ''], 'beneficiario', 'Escoja el tercero al que se le paga.'];
         yield 'tercero inactivo' => [['beneficiario' => '903'], 'beneficiario', 'El tercero no existe o está inactivo.'];
         yield 'sin cuentas' => [['cuentas' => []], 'cuentas', 'Agregue al menos una cuenta crédito: con ella se contabiliza el descuento.'];
@@ -122,9 +122,9 @@ final class VariableRetencionTest extends TestCase
     /** Con dos cuentas crédito, la nómina toma la de fecha más antigua. */
     public function test_buscar_muestra_la_cuenta_que_usa_la_nomina(): void
     {
-        $con = $this->retencionDatabase();
+        $con = $this->descuentosDatabase();
         $con->query("INSERT INTO humvariablesretenciones_det (codigo, tipo, tipocuenta, cuenta, debito, credito, estado, modulo, fechainicial) VALUES ('01', 'R', 'N', '999', 'N', 'S', 'S', '2', '2026-06-01')");
-        $repository = new VariableRetencionRepository($this->throwawayConnection());
+        $repository = new VariableDescuentoRepository($this->throwawayConnection());
 
         $this->assertSame([[
             'id' => 1, 'codigo' => '01', 'nombre' => 'SINDICATO', 'tercero' => ['code' => '860', 'name' => 'ALCALDIA'], 'cuenta' => ['code' => '242407001', 'name' => 'LIBRANZAS'], 'estado' => 'S',
@@ -137,20 +137,20 @@ final class VariableRetencionTest extends TestCase
     /**
      * @param  array<string, mixed>  $cambios
      */
-    private function variable(array $cambios = []): VariableRetencion
+    private function variable(array $cambios = []): VariableDescuento
     {
         $entrada = $cambios + ['nombre' => 'BANCO POPULAR', 'beneficiario' => '860', 'cuentas' => [self::CUENTA]];
 
-        return VariableRetencion::fromInput(['cuentas' => json_encode($entrada['cuentas'])] + $entrada);
+        return VariableDescuento::fromInput(['cuentas' => json_encode($entrada['cuentas'])] + $entrada);
     }
 
-    private function recorder(): VariableRetencionRecorder
+    private function recorder(): VariableDescuentoRecorder
     {
-        return new VariableRetencionRecorder($this->throwawayConnection());
+        return new VariableDescuentoRecorder($this->throwawayConnection());
     }
 
     /** Variables 01 (ya descontada y con cuotas pendientes) y 09 (con datos antiguos), y el medio de pago 10. */
-    private function retencionDatabase(): mysqli
+    private function descuentosDatabase(): mysqli
     {
         $con = $this->catalogoDatabase();
         $con->query("SET SESSION sql_mode = ''");

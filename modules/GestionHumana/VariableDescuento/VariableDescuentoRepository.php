@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\GestionHumana\VariableRetencion;
+namespace Modules\GestionHumana\VariableDescuento;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -11,7 +11,7 @@ use Modules\Tesoreria\Tercero\TerceroRecord;
 /**
  * Lee los descuentos de nómina a favor de terceros y dónde se usan.
  */
-final readonly class VariableRetencionRepository
+final readonly class VariableDescuentoRepository
 {
     public const string TABLA = 'humvariablesretenciones';
 
@@ -55,11 +55,11 @@ final readonly class VariableRetencionRepository
         })->all();
     }
 
-    public function encontrar(string $codigo): ?VariableRetencion
+    public function encontrar(string $codigo): ?VariableDescuento
     {
         $fila = $this->db->table(self::TABLA)->where('codigo', $codigo)->first();
 
-        return $fila === null ? null : VariableRetencion::fromRow($fila, $this->db->table(self::DETALLE)->where('codigo', $codigo)->orderBy('fechainicial')->orderBy('id_det')->get());
+        return $fila === null ? null : VariableDescuento::fromRow($fila, $this->db->table(self::DETALLE)->where('codigo', $codigo)->orderBy('fechainicial')->orderBy('id_det')->get());
     }
 
     /**
@@ -67,7 +67,7 @@ final readonly class VariableRetencionRepository
      *
      * @return array<string, mixed>
      */
-    public function formulario(VariableRetencion $variable): array
+    public function formulario(VariableDescuento $variable): array
     {
         $cuentas = $this->cuentas(array_column($variable->cuentas, 'cuenta'));
 

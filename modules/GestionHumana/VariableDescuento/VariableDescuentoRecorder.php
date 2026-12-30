@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\GestionHumana\VariableRetencion;
+namespace Modules\GestionHumana\VariableDescuento;
 
 use App\Audit\AuditAction;
 use App\Audit\AuditContext;
@@ -16,16 +16,16 @@ use Modules\GestionHumana\Catalogo\InvalidParametroNomina;
 /**
  * Crea, edita, inactiva y reactiva los descuentos de nómina a favor de terceros
  * con sus cuentas, en una transacción con su auditoría
- * (docs/es/gestion-humana/variables-retencion.md).
+ * (docs/es/gestion-humana/variables-descuentos.md).
  */
-final readonly class VariableRetencionRecorder
+final readonly class VariableDescuentoRecorder
 {
     /** El nombre de la función en el reporte de auditoría. */
-    public const string FUNCION = 'Variables de retención de nómina';
+    public const string FUNCION = 'Variables de descuentos de nómina';
 
     public const string TERCERO_FIJO = 'El tercero no se cambia: ya se descontó en una nómina, y sus egresos se buscan por él. Cree otra variable.';
 
-    /** Lo que llevan todas las filas del detalle: módulo de nómina, retención. */
+    /** Lo que llevan todas las filas del detalle: módulo y tipo. */
     private const array FIJOS = ['tipo' => 'R', 'tipocuenta' => 'N', 'estado' => 'S', 'modulo' => '2'];
 
     public function __construct(private Connection $db)
@@ -37,17 +37,17 @@ final readonly class VariableRetencionRecorder
      *
      * @throws InvalidParametroNomina
      */
-    public function crear(VariableRetencion $nueva, AuditContext $auditoria): string
+    public function crear(VariableDescuento $nueva, AuditContext $auditoria): string
     {
         return $this->db->transaction(function () use ($nueva, $auditoria): string {
             // La declaración de retenciones no distingue una variable de un medio de pago con el mismo código.
             $medios = $this->db->table('tesomediodepagossf')->pluck('id')->map(intval(...))->all();
-            $codigo = (new CodigosNomina($this->db, VariableRetencionRepository::TABLA))->siguiente($medios);
+            $codigo = (new CodigosNomina($this->db, VariableDescuentoRepository::TABLA))->siguiente($medios);
             $this->validar($codigo, $nueva, null);
 
-            $this->db->table(VariableRetencionRepository::TABLA)->insert(['codigo' => $codigo, 'estado' => 'S'] + $nueva->toRow());
+            $this->db->table(VariableDescuentoRepository::TABLA)->insert(['codigo' => $codigo, 'estado' => 'S'] + $nueva->toRow());
             $this->guardarCuentas($codigo, $nueva);
-            $this->auditar($auditoria, AuditAction::Create, $codigo, new AuditDetail(['Código' => $codigo] + $nueva->campos(), VariableRetencion::COLUMNAS, $nueva->cuentasTexto()));
+            $this->auditar($auditoria, AuditAction::Create, $codigo, new AuditDetail(['Código' => $codigo] + $nueva->campos(), VariableDescuento::COLUMNAS, $nueva->cuentasTexto()));
 
             return $codigo;
         });
@@ -58,7 +58,7 @@ final readonly class VariableRetencionRecorder
      *
      * @throws InvalidParametroNomina
      */
-    public function editar(string $codigo, VariableRetencion $nueva, AuditContext $auditoria): bool
+    public function editar(string $codigo, VariableDescuento $nueva, AuditContext $auditoria): bool
     {
         return $this->db->transaction(function () use ($codigo, $nueva, $auditoria): bool {
             $antes = $this->bloquear($codigo);
@@ -70,16 +70,16 @@ final readonly class VariableRetencionRecorder
             $this->validar($codigo, $nueva, $antes);
 
             if ($cambios !== []) {
-                $this->db->table(VariableRetencionRepository::TABLA)->where('codigo', $codigo)->update($cambios);
+                $this->db->table(VariableDescuentoRepository::TABLA)->where('codigo', $codigo)->update($cambios);
             }
             if ($isCuentas) {
                 $this->guardarCuentas($codigo, $nueva);
             }
             $this->auditar($auditoria, AuditAction::Edit, $codigo, AuditDetail::changes(
-                ['Variable de retención' => $codigo.' - '.$antes->nombre],
+                ['Variable de descuento' => $codigo.' - '.$antes->nombre],
                 $antes->campos(),
                 $nueva->campos(),
-                VariableRetencion::COLUMNAS,
+                VariableDescuento::COLUMNAS,
                 $antes->cuentasTexto(),
                 $nueva->cuentasTexto(),
             ));
@@ -98,35 +98,35 @@ final readonly class VariableRetencionRecorder
             if ($variable->activa === $activa) {
                 throw new InvalidParametroNomina('La variable ya está '.($activa ? 'activa.' : 'inactiva.'));
             }
-            if (! $activa && ($pendientes = (new VariableRetencionRepository($this->db))->descuentosPendientes($codigo)) > 0) {
+            if (! $activa && ($pendientes = (new VariableDescuentoRepository($this->db))->descuentosPendientes($codigo)) > 0) {
                 throw new InvalidParametroNomina('No se puede inactivar: '.($pendientes === 1 ? 'un descuento de empleado tiene' : "{$pendientes} descuentos de empleados tienen").' cuotas sin pagar.');
             }
 
-            $this->db->table(VariableRetencionRepository::TABLA)->where('codigo', $codigo)->update(['estado' => $activa ? 'S' : 'N']);
+            $this->db->table(VariableDescuentoRepository::TABLA)->where('codigo', $codigo)->update(['estado' => $activa ? 'S' : 'N']);
             $this->auditar($auditoria, $activa ? AuditAction::Edit : AuditAction::Annul, $codigo, AuditDetail::changes(
-                ['Variable de retención' => $codigo.' - '.$variable->nombre],
+                ['Variable de descuento' => $codigo.' - '.$variable->nombre],
                 ['Estado' => $variable->activa ? 'Activa' : 'Inactiva'],
                 ['Estado' => $activa ? 'Activa' : 'Inactiva'],
             ));
         });
     }
 
-    private function bloquear(string $codigo): VariableRetencion
+    private function bloquear(string $codigo): VariableDescuento
     {
-        $this->db->table(VariableRetencionRepository::TABLA)->where('codigo', $codigo)->lockForUpdate()->first();
+        $this->db->table(VariableDescuentoRepository::TABLA)->where('codigo', $codigo)->lockForUpdate()->first();
 
-        return (new VariableRetencionRepository($this->db))->encontrar($codigo) ?? throw new InvalidParametroNomina('La variable de retención no existe.');
+        return (new VariableDescuentoRepository($this->db))->encontrar($codigo) ?? throw new InvalidParametroNomina('La variable de descuento no existe.');
     }
 
     /** El tercero y las filas que ya estaban no se revisan, para que uno antiguo no impida corregir otro dato. */
-    private function validar(string $codigo, VariableRetencion $nueva, ?VariableRetencion $antes): void
+    private function validar(string $codigo, VariableDescuento $nueva, ?VariableDescuento $antes): void
     {
-        if ($nueva->nombre !== $antes?->nombre && $this->db->table(VariableRetencionRepository::TABLA)->where('nombre', $nueva->nombre)->where('codigo', '<>', $codigo)->exists()) {
-            throw new InvalidParametroNomina('Ya existe una variable de retención con ese nombre.', 'nombre');
+        if ($nueva->nombre !== $antes?->nombre && $this->db->table(VariableDescuentoRepository::TABLA)->where('nombre', $nueva->nombre)->where('codigo', '<>', $codigo)->exists()) {
+            throw new InvalidParametroNomina('Ya existe una variable de descuento con ese nombre.', 'nombre');
         }
 
         if ($nueva->beneficiario !== $antes?->beneficiario) {
-            if ($antes !== null && (new VariableRetencionRepository($this->db))->estaLiquidada($codigo)) {
+            if ($antes !== null && (new VariableDescuentoRepository($this->db))->estaLiquidada($codigo)) {
                 throw new InvalidParametroNomina(self::TERCERO_FIJO, 'beneficiario');
             }
             if (! $this->db->table('terceros')->where('cedulanit', $nueva->beneficiario)->where('estado', 'S')->exists()) {
@@ -136,7 +136,7 @@ final readonly class VariableRetencionRecorder
 
         $anteriores = $antes?->claves() ?? [];
         foreach ($nueva->cuentas as $linea) {
-            if (in_array(VariableRetencion::clave($linea), $anteriores, true)) {
+            if (in_array(VariableDescuento::clave($linea), $anteriores, true)) {
                 continue;
             }
             if ($linea['fecha'] === '') {
@@ -149,23 +149,23 @@ final readonly class VariableRetencionRecorder
     }
 
     /** Quita las filas que ya no están y agrega las nuevas; las demás no se tocan. */
-    private function guardarCuentas(string $codigo, VariableRetencion $variable): void
+    private function guardarCuentas(string $codigo, VariableDescuento $variable): void
     {
         $claves = $variable->claves();
         $guardadas = [];
-        foreach ($this->db->table(VariableRetencionRepository::DETALLE)->where('codigo', $codigo)->get() as $fila) {
-            $clave = VariableRetencion::clave(VariableRetencion::cuentaFromRow($fila));
+        foreach ($this->db->table(VariableDescuentoRepository::DETALLE)->where('codigo', $codigo)->get() as $fila) {
+            $clave = VariableDescuento::clave(VariableDescuento::cuentaFromRow($fila));
             if (in_array($clave, $claves, true)) {
                 $guardadas[] = $clave;
             } else {
-                $this->db->table(VariableRetencionRepository::DETALLE)->where('id_det', $fila->id_det)->delete();
+                $this->db->table(VariableDescuentoRepository::DETALLE)->where('id_det', $fila->id_det)->delete();
             }
         }
 
         foreach ($variable->cuentas as $linea) {
-            if (! in_array(VariableRetencion::clave($linea), $guardadas, true)) {
+            if (! in_array(VariableDescuento::clave($linea), $guardadas, true)) {
                 $isCredito = $linea['naturaleza'] === 'C';
-                $this->db->table(VariableRetencionRepository::DETALLE)->insert(self::FIJOS + [
+                $this->db->table(VariableDescuentoRepository::DETALLE)->insert(self::FIJOS + [
                     'codigo' => $codigo, 'cuenta' => $linea['cuenta'], 'debito' => $isCredito ? 'N' : 'S', 'credito' => $isCredito ? 'S' : 'N', 'fechainicial' => $linea['fecha'],
                 ]);
             }

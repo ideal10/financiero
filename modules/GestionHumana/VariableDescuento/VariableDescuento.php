@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\GestionHumana\VariableRetencion;
+namespace Modules\GestionHumana\VariableDescuento;
 
 use DateTimeImmutable;
 use Modules\GestionHumana\Catalogo\EntradaNomina;
@@ -11,9 +11,9 @@ use Modules\GestionHumana\Catalogo\InvalidParametroNomina;
 /**
  * Un descuento que se le hace al empleado para pagarle a un tercero: libranza,
  * embargo, sindicato (`humvariablesretenciones`), con las cuentas contables en que
- * se registra (`humvariablesretenciones_det`). No es la retención en la fuente.
+ * se registra (`humvariablesretenciones_det`).
  */
-final readonly class VariableRetencion
+final readonly class VariableDescuento
 {
     public const array NATURALEZAS = ['D' => 'Débito', 'C' => 'Crédito'];
 

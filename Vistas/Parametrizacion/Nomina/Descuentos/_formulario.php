@@ -2,7 +2,7 @@
 /**
  * El formulario de Crear y de Ver: el tercero al que se le paga y las cuentas del
  * descuento. Quien no puede editar lo ve sin campos. Datos y métodos:
- * assets/js/Parametrizacion/Nomina/retenciones.js y
+ * assets/js/Parametrizacion/Nomina/descuentos.js y
  * assets/js/Parametrizacion/parametro_comun.js.
  *
  * @var array{editable: bool} $data

@@ -247,7 +247,7 @@ var app = new Vue({
                 return false;
             }
             if(this.selectModoPago == "CSF" && this.selectRetencion =="" || this.selectModoPago == "SSF" && this.selectSsf ==""){
-                Swal.fire("Atención!","Debe seleccionar la variable de retención.","warning");
+                Swal.fire("Atención!","Debe seleccionar la variable de descuento.","warning");
                 return false;
             }
             Swal.fire({

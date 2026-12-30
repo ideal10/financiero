@@ -1,6 +1,6 @@
 <?php
 /**
- * Variables de retención > Ver: el código con sus vecinos, el estado y el formulario
+ * Variables de descuentos > Ver: el código con sus vecinos, el estado y el formulario
  * (_formulario.php), que se edita si el usuario tiene permiso.
  *
  * @var array{editable: bool} $data
@@ -17,7 +17,7 @@ require dirname(__DIR__, 3).'/Templates/identidad.php';
 ?>
     <template v-if="isCargado">
         <div class="d-flex align-items-center barra-estado">
-            <p class="nota-ayuda nota-ayuda--en-linea"><?= $data['editable'] ? 'Es un descuento para pagarle a un tercero; la retención en la fuente no se configura aquí. No se inactiva mientras haya cuotas sin pagar.' : 'Es un descuento para pagarle a un tercero; la retención en la fuente no se configura aquí. Solo puede consultarlo.' ?></p>
+            <p class="nota-ayuda nota-ayuda--en-linea"><?= $data['editable'] ? 'Es un descuento para pagarle a un tercero. No se inactiva mientras haya cuotas sin pagar.' : 'Es un descuento para pagarle a un tercero. Solo puede consultarlo.' ?></p>
 <?php if ($data['editable']) { ?>
             <estado-formulario modo="edicion" :cambios="hayCambios"></estado-formulario>
 <?php } ?>

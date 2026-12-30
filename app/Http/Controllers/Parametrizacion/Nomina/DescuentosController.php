@@ -12,27 +12,27 @@ use Modules\GestionHumana\Catalogo\CodigosNomina;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\CopiaNormas;
 use Modules\GestionHumana\Norma\NormaRepository;
-use Modules\GestionHumana\VariableRetencion\VariableRetencion;
-use Modules\GestionHumana\VariableRetencion\VariableRetencionRecorder;
-use Modules\GestionHumana\VariableRetencion\VariableRetencionRepository;
+use Modules\GestionHumana\VariableDescuento\VariableDescuento;
+use Modules\GestionHumana\VariableDescuento\VariableDescuentoRecorder;
+use Modules\GestionHumana\VariableDescuento\VariableDescuentoRepository;
 
 /**
- * Parametrización > Nómina > Variables de retención: buscar, crear y ver los
+ * Parametrización > Nómina > Variables de descuentos: buscar, crear y ver los
  * descuentos a favor de terceros. La lógica está en
- * Modules\GestionHumana\VariableRetencion (ver docs/es/gestion-humana/variables-retencion.md).
+ * Modules\GestionHumana\VariableDescuento (ver docs/es/gestion-humana/variables-descuentos.md).
  * Permisos: r para buscar y ver, w para crear, u para editar, d para inactivar.
  */
-class RetencionesController extends PantallaParametroController
+class DescuentosController extends PantallaParametroController
 {
     protected const string CARPETA = 'Nomina';
 
-    protected const string RUTA = 'parametrizacion/nomina/retenciones';
+    protected const string RUTA = 'parametrizacion/nomina/descuentos';
 
-    protected const string TITULO = 'Variables de retención';
+    protected const string TITULO = 'Variables de descuentos';
 
-    protected const string VISTAS = 'Retenciones/retenciones';
+    protected const string VISTAS = 'Descuentos/descuentos';
 
-    protected const string SCRIPT = 'retenciones.js';
+    protected const string SCRIPT = 'descuentos.js';
 
     private const int LIMITE_CUENTAS = 100;
 
@@ -61,26 +61,26 @@ class RetencionesController extends PantallaParametroController
         $codigo = $this->codigos()->deNumero($this->id());
         $variable = $this->repository()->encontrar($codigo);
         if ($variable === null) {
-            $this->respond(['status' => false, 'msg' => 'La variable de retención no existe.']);
+            $this->respond(['status' => false, 'msg' => 'La variable de descuento no existe.']);
         }
 
         $this->respond(['status' => true, 'data' => [
             'registro' => ['codigo' => $codigo, ...$this->repository()->formulario($variable)],
             'vecinos' => $this->vecinos($this->id()),
             'opciones' => $this->opciones(),
-            'fijo' => $this->repository()->estaLiquidada($codigo) ? VariableRetencionRecorder::TERCERO_FIJO : '',
+            'fijo' => $this->repository()->estaLiquidada($codigo) ? VariableDescuentoRecorder::TERCERO_FIJO : '',
             'usos' => $this->repository()->descuentosPendientes($codigo),
         ]]);
     }
 
-    /** POST id (0 para crear) y los campos de VariableRetencion::fromInput(). */
+    /** POST id (0 para crear) y los campos de VariableDescuento::fromInput(). */
     public function guardar(): void
     {
         $id = $this->id();
         $this->requireAction($id > 0 ? 'u' : 'w');
 
         $this->store(function () use ($id): array {
-            $variable = VariableRetencion::fromInput($_POST);
+            $variable = VariableDescuento::fromInput($_POST);
             if ($id === 0) {
                 $codigo = $this->recorder()->crear($variable, $this->audit());
 
@@ -142,18 +142,18 @@ class RetencionesController extends PantallaParametroController
         return ['normas' => (new NormaRepository($db))->catalogo(ConceptoNorma::Descuentos)];
     }
 
-    private function repository(): VariableRetencionRepository
+    private function repository(): VariableDescuentoRepository
     {
-        return new VariableRetencionRepository(Database::connection());
+        return new VariableDescuentoRepository(Database::connection());
     }
 
-    private function recorder(): VariableRetencionRecorder
+    private function recorder(): VariableDescuentoRecorder
     {
-        return new VariableRetencionRecorder(Database::connection());
+        return new VariableDescuentoRecorder(Database::connection());
     }
 
     private function codigos(): CodigosNomina
     {
-        return new CodigosNomina(Database::connection(), VariableRetencionRepository::TABLA);
+        return new CodigosNomina(Database::connection(), VariableDescuentoRepository::TABLA);
     }
 }

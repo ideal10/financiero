@@ -1,11 +1,11 @@
 <?php
 /**
- * Variables de retención > Crear. Los campos están en _formulario.php, compartido con Ver.
+ * Variables de descuentos > Crear. Los campos están en _formulario.php, compartido con Ver.
  */
 headerAdmin(['seccion' => true] + $data);
 ?>
     <div class="d-flex align-items-center barra-estado">
-        <p class="nota-ayuda nota-ayuda--en-linea">Es un descuento para pagarle a un tercero: una libranza, un embargo, una cuota sindical. La retención en la fuente no se configura aquí. Los campos con (*) son obligatorios.</p>
+        <p class="nota-ayuda nota-ayuda--en-linea">Es un descuento para pagarle a un tercero: una libranza, un embargo, una cuota sindical. Los campos con (*) son obligatorios.</p>
         <estado-formulario modo="creacion" :cambios="hayCambios"></estado-formulario>
     </div>
     <div class="page-scroll-body">

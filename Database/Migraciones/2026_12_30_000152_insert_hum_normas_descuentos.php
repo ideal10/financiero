@@ -1,8 +1,8 @@
 <?php
 /**
  * Las normas de los descuentos a favor de terceros (libranzas, embargos, cuotas
- * sindicales), leídas en su página oficial, para el botón Norma de Variables de
- * retención. No agrega las que ya estén, así que volver a correrla no cambia nada.
+ * sindicales), leídas en su página oficial, para el botón Norma de Variables
+ * de descuentos. No agrega las que ya estén, así que volver a correrla no cambia nada.
  * Cuando ideal-10.com entregue las suyas, reemplazan la copia.
  *
  * @var Mysql $con

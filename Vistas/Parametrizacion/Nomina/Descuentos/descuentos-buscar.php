@@ -1,11 +1,11 @@
 <?php
 /**
- * Variables de retención > Buscar. Doble clic o el lápiz abren uno
+ * Variables de descuentos > Buscar. Doble clic o el lápiz abren uno
  * (assets/js/Parametrizacion/parametro_comun.js).
  */
 headerAdmin(['seccion' => true] + $data);
 ?>
-    <p class="nota-ayuda">Son los descuentos para pagarle a un tercero: libranzas, embargos, cuotas sindicales. La retención en la fuente no se configura aquí. Abra uno con doble clic o con el lápiz; allí se inactiva o reactiva.</p>
+    <p class="nota-ayuda">Son los descuentos para pagarle a un tercero: libranzas, embargos, cuotas sindicales. Abra uno con doble clic o con el lápiz; allí se inactiva o reactiva.</p>
     <div class="formulario-fila">
         <div class="form-control campo-lg">
             <label class="form-label" for="texto">Buscar</label>
@@ -23,7 +23,7 @@ headerAdmin(['seccion' => true] + $data);
             <button type="button" class="btn btn-primary" :disabled="isLoading" @click="getBusqueda(1)">{{ isLoading ? 'Buscando…' : 'Buscar' }}</button>
         </div>
     </div>
-    <h2 class="titulos m-0 mt-2">Variables de retención <span class="panel-formulario__contador">{{ intTotal }}</span></h2>
+    <h2 class="titulos m-0 mt-2">Variables de descuentos <span class="panel-formulario__contador">{{ intTotal }}</span></h2>
     <div class="table-responsive">
         <table class="table table-hover fw-normal">
             <thead>
@@ -50,7 +50,7 @@ headerAdmin(['seccion' => true] + $data);
                     </td>
                 </tr>
                 <tr v-if="arrFilas.length === 0">
-                    <td colspan="6" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay variables de retención con esos filtros.' }}</td>
+                    <td colspan="6" class="text-center">{{ isLoading || !isCargado ? 'Cargando…' : 'No hay variables de descuentos con esos filtros.' }}</td>
                 </tr>
             </tbody>
         </table>

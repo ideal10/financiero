@@ -49,7 +49,7 @@
             </select>
         </div>
         <div class="form-control">
-            <label class="form-label">Variable de retención <span class="text-danger fw-bolder">*</span>:</label>
+            <label class="form-label">Variable de descuento <span class="text-danger fw-bolder">*</span>:</label>
             <select v-if="selectModoPago == 'CSF'" v-model="selectRetencion" disabled>
                 <option value="">Seleccione</option>
                 <option v-for="(data,index) in arrVariablesRet" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>

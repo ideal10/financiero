@@ -35,7 +35,7 @@
         ->setCellValue('B3', 'Valor')
         ->setCellValue('C3', 'Cuotas')
         ->setCellValue('D3', 'Modo de pago')
-        ->setCellValue('E3', 'Variable de retención')
+        ->setCellValue('E3', 'Variable de descuento')
         ->setCellValue('F3', 'Tipo de pago')
         ->setCellValue('G3', 'Descripción');
     $objPHPExcel-> getActiveSheet ()

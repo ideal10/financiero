@@ -4875,11 +4875,11 @@
 					],
 					[
 						"llave"=>"opciones.legacy.438",
-						"nombre"=>"Variables Retencion",
+						"nombre"=>"Variables de descuentos",
 						"comando"=>"HAB",
 						"orden"=>7,
 						"estado"=>1,
-						"ruta"=>"parametrizacion/nomina/retenciones/buscar",
+						"ruta"=>"parametrizacion/nomina/descuentos/buscar",
 					],
 					[
 						"llave"=>"opciones.normas_nomina",

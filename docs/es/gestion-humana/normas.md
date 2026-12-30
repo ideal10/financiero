@@ -3,7 +3,7 @@
 Parametrización > Nómina > Normas de nómina: las normas que muestra el botón
 **Norma** de [Variables generales](variables-generales.md),
 [Variables de pago](variables-pago.md), [Parafiscales](parafiscales.md),
-[Variables de retención](variables-retencion.md) y
+[Variables de descuentos](variables-descuentos.md) y
 [Parámetros de nómina](parametros-nomina.md).
 Las escribe Ideal 10 en el panel de ideal-10.com, para todas las entidades; aquí
 **solo se consultan**, como los artículos de la Ayuda.

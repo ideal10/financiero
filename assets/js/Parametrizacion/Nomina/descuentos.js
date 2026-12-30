@@ -1,7 +1,7 @@
 /**
- * Parametrización > Nómina > Variables de retención. Los datos vienen de
- * app/Http/Controllers/Parametrizacion/Nomina/RetencionesController.php. Reglas:
- * docs/es/gestion-humana/variables-retencion.md.
+ * Parametrización > Nómina > Variables de descuentos. Los datos vienen de
+ * app/Http/Controllers/Parametrizacion/Nomina/DescuentosController.php. Reglas:
+ * docs/es/gestion-humana/variables-descuentos.md.
  */
 import { NormaConsulta } from "../../Components/norma_consulta.js";
 import { SelectorTercero } from "../../Components/selector_tercero.js";
@@ -10,7 +10,7 @@ import { montarParametro } from "../parametro_comun.js";
 
 montarParametro({
     modulo: "nomina",
-    ruta: "retenciones",
+    ruta: "descuentos",
     nombre: "la variable",
     filtros: { estado: "" },
     vacio: () => ({ nombre: "", tercero: vacio(), cuentas: [{ fecha: "", cuenta: vacio(), naturaleza: "C" }] }),
@@ -29,7 +29,7 @@ montarParametro({
     extra: {
         data: () => ({
             ...ventanaCuentasContables.data(),
-            urlTerceros: base_url + "/parametrizacion/nomina/retenciones/terceros",
+            urlTerceros: base_url + "/parametrizacion/nomina/descuentos/terceros",
             /** La fila a la que va la cuenta que se escoja en la ventana. */
             intLinea: 0,
         }),

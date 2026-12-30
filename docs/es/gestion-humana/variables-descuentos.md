@@ -1,16 +1,15 @@
-# Variables de retención (Parametrización)
+# Variables de descuentos (Parametrización)
 
-Parametrización > Nómina > Variables Retencion: los descuentos que se le hacen al
+Parametrización > Nómina > Variables de descuentos: los descuentos que se le hacen al
 empleado para pagarle a un tercero (libranzas, embargos, cuotas sindicales), con el
-tercero y sus cuentas contables. **No es la retención en la fuente**, que se escoge en
-[Parámetros de nómina](parametros-nomina.md). Tablas `humvariablesretenciones` y
-`humvariablesretenciones_det`.
+tercero y sus cuentas contables. Tablas `humvariablesretenciones` y
+`humvariablesretenciones_det`. La opción se llamaba "Variables Retencion".
 
 | Pantalla | Ruta | Permiso |
 |---|---|---|
-| Buscar | `/parametrizacion/nomina/retenciones/buscar` | `r` |
-| Crear | `/parametrizacion/nomina/retenciones/crear` | `w` |
-| Ver y editar | `/parametrizacion/nomina/retenciones/ver/{código}` | `r`; `u` para guardar, `d` para inactivar |
+| Buscar | `/parametrizacion/nomina/descuentos/buscar` | `r` |
+| Crear | `/parametrizacion/nomina/descuentos/crear` | `w` |
+| Ver y editar | `/parametrizacion/nomina/descuentos/ver/{código}` | `r`; `u` para guardar, `d` para inactivar |
 
 El botón **Norma** dice cuándo se puede descontar y hasta cuánto: Decreto 3135 de 1968,
 Decreto 1848 de 1969 y Ley 1527 de 2012. La pantalla no revisa esos límites.
@@ -50,24 +49,24 @@ Decreto 1848 de 1969 y Ley 1527 de 2012. La pantalla no revisa esos límites.
 
 ## Dónde vive el código
 
-- `modules/GestionHumana/VariableRetencion/` y `modules/GestionHumana/Catalogo/`.
-- Controlador: `app/Http/Controllers/Parametrizacion/Nomina/RetencionesController.php`.
-- Vistas: `Vistas/Parametrizacion/Nomina/Retenciones/`. JS:
-  `assets/js/Parametrizacion/Nomina/retenciones.js`, sobre `parametro_comun.js`. La
+- `modules/GestionHumana/VariableDescuento/` y `modules/GestionHumana/Catalogo/`.
+- Controlador: `app/Http/Controllers/Parametrizacion/Nomina/DescuentosController.php`.
+- Vistas: `Vistas/Parametrizacion/Nomina/Descuentos/`. JS:
+  `assets/js/Parametrizacion/Nomina/descuentos.js`, sobre `parametro_comun.js`. La
   ventana de cuentas, `assets/js/Parametrizacion/cuentas_contables.js`, es la misma de
   Medios de Pago y Cuentas Bancarias.
 - Normas: migración `2026_12_30_000152_insert_hum_normas_descuentos`.
-- Pruebas: `tests/Unit/Modules/GestionHumana/VariableRetencion/`.
+- Pruebas: `tests/Unit/Modules/GestionHumana/VariableDescuento/`.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| POST | `…/retenciones/getDatosIniciales` | Las normas |
-| POST | `…/retenciones/getBuscar` | Las variables |
-| POST | `…/retenciones/getDatos` | Una y sus vecinas |
-| POST | `…/retenciones/guardar` | Crea o edita |
-| POST | `…/retenciones/cambiarEstado` | Inactiva o reactiva |
-| POST | `…/retenciones/terceros` | Los terceros |
-| POST | `…/retenciones/cuentas-contables` | Las cuentas auxiliares |
+| POST | `…/descuentos/getDatosIniciales` | Las normas |
+| POST | `…/descuentos/getBuscar` | Las variables |
+| POST | `…/descuentos/getDatos` | Una y sus vecinas |
+| POST | `…/descuentos/guardar` | Crea o edita |
+| POST | `…/descuentos/cambiarEstado` | Inactiva o reactiva |
+| POST | `…/descuentos/terceros` | Los terceros |
+| POST | `…/descuentos/cuentas-contables` | Las cuentas auxiliares |
 
 Reemplaza `hum-buscavariablesretenciones.php`, `hum-variablesretenciones.php` y
 `hum-editavariablesretenciones.php`, eliminadas. Se comprobó en el navegador con una copia

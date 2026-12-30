@@ -74,7 +74,7 @@ date_default_timezone_set("America/Bogota");
         <article>
             <div class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Gestión humana - Buscar variable de retención</h2>
+                    <h2 class="titulos m-0">Gestión humana - Buscar variable de descuento</h2>
                     <div class="form-control w-50">
                         <div class="d-flex">
                             <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search('search')">

@@ -30,7 +30,7 @@
                         <p class="me-2" v-if="data.valor ==''">valor</p>
                         <p class="me-2" v-if="data.cuotas ==''">cuotas</p>
                         <p class="me-2" v-if="data.modo_pago ==''">modo de pago</p>
-                        <p class="me-2" v-if="data.retencion ==''">variable retención</p>
+                        <p class="me-2" v-if="data.retencion ==''">variable de descuento</p>
                         <p class="me-2" v-if="data.tipo_pago ==''">variable pago</p>
                         <p class="me-2" v-if="data.descripcion ==''">descripción</p>
                     </li>
