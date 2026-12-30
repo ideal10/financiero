@@ -34,7 +34,7 @@ de cada instalación. El token se genera en el panel, en Financiero > Conexión.
 ## Lo que debe entregar ideal-10.com
 
 **Pendiente en ese sitio**, que es otro proyecto. Mientras no exista, cada entidad
-muestra las veintisiete primeras normas.
+muestra las veintiocho primeras normas.
 
 `GET /api/financiero/normas-nomina`, con el mismo token de la Ayuda
 (`Authorization: Bearer …`). Todas las normas activas en una sola respuesta:
@@ -77,12 +77,14 @@ muestra las veintisiete primeras normas.
 | `horas_mensuales` (Horas mensuales) | No, siempre `null` |
 | `periodo_pago` (Periodo de pago) | No, siempre `null` |
 | `descuentos` (Descuentos a favor de terceros) | No, siempre `null` |
+| `redondeo_aportes` (Redondeo de los aportes) | No, siempre `null` |
 
 La norma que no cumple se salta y queda en el registro de errores; las demás se usan.
-La primera respuesta reemplaza las veintisiete iniciales, así que el panel debe empezar
+La primera respuesta reemplaza las veintiocho iniciales, así que el panel debe empezar
 con ellas: están en las migraciones `2026_12_29_000145_create_hum_normas`,
 `2026_12_29_000147_insert_hum_normas_aportes`, `2026_12_29_000149_insert_hum_normas_salario` y
-`2026_12_30_000152_insert_hum_normas_descuentos`.
+`2026_12_30_000152_insert_hum_normas_descuentos` y
+`2026_12_30_000153_insert_hum_normas_redondeo`.
 
 ## Reglas
 

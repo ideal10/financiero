@@ -23,6 +23,6 @@ final class ConceptoNormaTest extends TestCase
     {
         $fijos = array_filter(ConceptoNorma::cases(), static fn (ConceptoNorma $concepto): bool => ! $concepto->cambiaCadaAnio());
 
-        $this->assertSame(['base_fondo', 'arl', 'parafiscales', 'base_cotizacion', 'salud', 'pension', 'horas_mensuales', 'periodo_pago', 'descuentos'], array_column($fijos, 'value'));
+        $this->assertSame(['base_fondo', 'arl', 'parafiscales', 'base_cotizacion', 'salud', 'pension', 'horas_mensuales', 'periodo_pago', 'descuentos', 'redondeo_aportes'], array_column($fijos, 'value'));
     }
 }

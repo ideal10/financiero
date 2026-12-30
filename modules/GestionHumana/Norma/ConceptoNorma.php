@@ -27,6 +27,7 @@ enum ConceptoNorma: string
     case HorasMensuales = 'horas_mensuales';
     case PeriodoPago = 'periodo_pago';
     case Descuentos = 'descuentos';
+    case RedondeoAportes = 'redondeo_aportes';
 
     public function titulo(): string
     {
@@ -47,6 +48,7 @@ enum ConceptoNorma: string
             self::HorasMensuales => 'Horas mensuales',
             self::PeriodoPago => 'Periodo de pago',
             self::Descuentos => 'Descuentos a favor de terceros',
+            self::RedondeoAportes => 'Redondeo de los aportes',
         };
     }
 
@@ -69,6 +71,7 @@ enum ConceptoNorma: string
             self::HorasMensuales => 'El salario se divide entre estas horas para saber cuánto vale una, y con ese valor se pagan las horas extras y los recargos. Con más horas de las debidas, cada una vale menos.',
             self::PeriodoPago => 'Sus días dividen el salario para saber cuánto vale un día.',
             self::Descuentos => 'Son las libranzas, los embargos, las cuotas sindicales y otros pagos que la entidad descuenta del sueldo y le gira a un tercero. La norma dice cuándo se pueden hacer y hasta cuánto.',
+            self::RedondeoAportes => 'Cada aporte se lleva a la centena siguiente. Se redondea el aporte completo; la entidad paga lo que falta después de lo que se le descontó al empleado.',
         };
     }
 
@@ -76,7 +79,7 @@ enum ConceptoNorma: string
     public function cambiaCadaAnio(): bool
     {
         return match ($this) {
-            self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos => false,
+            self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos, self::RedondeoAportes => false,
             default => true,
         };
     }
