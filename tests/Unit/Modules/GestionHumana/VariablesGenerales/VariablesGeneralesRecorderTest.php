@@ -20,14 +20,15 @@ final class VariablesGeneralesRecorderTest extends TestCase
         $id = $this->recorder()->crear($this->variables(['vigencia' => '2027', 'uvt' => '55673', 'inst' => '899', 'horas_mensuales' => '190']), $this->auditoria());
 
         $this->assertSame(
-            ['3', '2027', '55673', '1750905', '249095', '105857', '5694000', '2968261', '3501810', 'S', '899', '899', '899', '899', '899', '860', 'N', 'N', '190'],
+            ['3', '2027', '55673', '1750905', '249095', '105857', '5694000', '2968261', '3501810', 'S', '899', '899', '899', '899', '899', '860', 'N', 'N', '190', '2968262', '53', '38'],
             $con->query("SELECT * FROM admfiscales WHERE id = {$id}")->fetch_row(),
         );
         [$accion, $consecutivo, $detalle] = $con->query('SELECT accion, consecutivo, detalle FROM auditoria')->fetch_row();
         $this->assertSame(['crear', '3'], [$accion, $consecutivo]);
         $this->assertSame([
             'Vigencia|2027', 'UVT|55,673.00', 'Salario mínimo|1,750,905.00', 'Auxilio de transporte|249,095.00', 'Tope de auxilio de transporte|3,501,810.00',
-            'Subsidio de alimentación|105,857.00', 'Tope de subsidio de alimentación|2,968,261.00', 'Base del fondo de solidaridad|5,694,000.00', 'Horas mensuales|190',
+            'Subsidio de alimentación|105,857.00', 'Tope de subsidio de alimentación|2,968,261.00', 'Base del fondo de solidaridad|5,694,000.00', 'Tope de la bonificación por servicios|2,968,262.00',
+            'Bonificación por servicios hasta el tope|53 %', 'Bonificación por servicios desde el tope|38 %', 'Horas mensuales|190',
             'ARL|860', 'ICBF|899', 'SENA|899', 'Institutos técnicos|899', 'Caja de compensación|899', 'ESAP|899',
         ], json_decode($detalle, true)['cabecera']);
     }

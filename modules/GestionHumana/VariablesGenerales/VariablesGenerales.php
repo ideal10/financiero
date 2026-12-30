@@ -21,6 +21,13 @@ final readonly class VariablesGenerales
         'alimentacion' => ['alimentacion', 'Subsidio de alimentación'],
         'base_alimentacion' => ['balimentacion', 'Tope de subsidio de alimentación'],
         'base_fondo' => ['bfsol', 'Base del fondo de solidaridad'],
+        'tope_bonificacion' => ['tope_bonificacion', 'Tope de la bonificación por servicios'],
+    ];
+
+    /** campo => [columna, nombre] de cada porcentaje. En cero, la bonificación no se calcula sola. */
+    public const array PORCENTAJES = [
+        'bonificacion_menor' => ['bonificacion_menor', 'Bonificación por servicios hasta el tope'],
+        'bonificacion_mayor' => ['bonificacion_mayor', 'Bonificación por servicios desde el tope'],
     ];
 
     /** campo => [columna, nombre] de cada tercero. La ARL está en `indiceinca` y los institutos en `iti`. */
@@ -40,7 +47,7 @@ final readonly class VariablesGenerales
     private const array MAYORES_QUE_CERO = ['uvt', 'salario'];
 
     /**
-     * @param  array<string, float>  $valores  por campo de VALORES
+     * @param  array<string, float>  $valores  por campo de VALORES y de PORCENTAJES
      * @param  array<string, string>  $terceros  el documento, por campo de TERCEROS
      * @param  int  $horasMensuales  entre las que se divide el salario para saber cuánto vale una; 0 si faltan
      */
@@ -49,7 +56,7 @@ final readonly class VariablesGenerales
     }
 
     /**
-     * @param  array<string, mixed>  $entrada  vigencia, horas_mensuales y los campos de VALORES y TERCEROS; un valor vacío es cero
+     * @param  array<string, mixed>  $entrada  vigencia, horas_mensuales y los campos de VALORES, PORCENTAJES y TERCEROS; un valor vacío es cero
      *
      * @throws InvalidVariablesGenerales con el primer campo que falla
      */
@@ -62,13 +69,16 @@ final readonly class VariablesGenerales
         }
 
         $valores = [];
-        foreach (self::VALORES as $campo => [, $nombre]) {
+        foreach (self::VALORES + self::PORCENTAJES as $campo => [, $nombre]) {
             $valor = $texto($campo) === '' ? '0' : $texto($campo);
             if (preg_match('/^\d{1,12}(\.\d{1,2})?$/D', $valor) !== 1) {
                 throw new InvalidVariablesGenerales("{$nombre}: escriba un número sin signo, con dos decimales como máximo.", $campo);
             }
             if (in_array($campo, self::MAYORES_QUE_CERO, true) && (float) $valor <= 0.0) {
                 throw new InvalidVariablesGenerales("{$nombre}: debe ser mayor que cero.", $campo);
+            }
+            if (isset(self::PORCENTAJES[$campo]) && (float) $valor > 100) {
+                throw new InvalidVariablesGenerales("{$nombre}: no puede pasar de 100 %.", $campo);
             }
             $valores[$campo] = (float) $valor;
         }
@@ -96,7 +106,8 @@ final readonly class VariablesGenerales
     {
         return new self(
             (int) $fila->vigencia,
-            array_map(static fn (array $campo): float => (float) $fila->{$campo[0]}, self::VALORES),
+            // Las de la bonificación faltan hasta que corre su migración.
+            array_map(static fn (array $campo): float => (float) ($fila->{$campo[0]} ?? 0), self::VALORES + self::PORCENTAJES),
             array_map(static fn (array $campo): string => trim((string) $fila->{$campo[0]}), self::TERCEROS),
             (int) $fila->horas_mensuales,
         );
@@ -108,7 +119,7 @@ final readonly class VariablesGenerales
     public function toRow(): array
     {
         $fila = ['vigencia' => (string) $this->vigencia, 'horas_mensuales' => $this->horasMensuales];
-        foreach (self::VALORES as $campo => [$columna]) {
+        foreach (self::VALORES + self::PORCENTAJES as $campo => [$columna]) {
             $fila[$columna] = $this->valores[$campo];
         }
         foreach (self::TERCEROS as $campo => [$columna]) {
@@ -126,6 +137,9 @@ final readonly class VariablesGenerales
         $campos = ['Vigencia' => (string) $this->vigencia];
         foreach (self::VALORES as $campo => [, $nombre]) {
             $campos[$nombre] = AuditDetail::amount($this->valores[$campo]);
+        }
+        foreach (self::PORCENTAJES as $campo => [, $nombre]) {
+            $campos[$nombre] = "{$this->valores[$campo]} %";
         }
         $campos['Horas mensuales'] = (string) $this->horasMensuales;
         foreach (self::TERCEROS as $campo => [, $nombre]) {

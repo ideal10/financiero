@@ -35,7 +35,7 @@ enum NovedadNomina
     private function detalle(): array
     {
         return match ($this) {
-            self::Preliquidacion => ['hum_novedadespagos', 'codigo', ['tipo' => 'Variable', 'documento' => 'Empleado', 'dias' => 'Días', 'valorb' => 'Básico', 'valord' => 'Valor']],
+            self::Preliquidacion => ['hum_novedadespagos', 'codigo', ['tipo' => 'Variable', 'documento' => 'Empleado', 'dias' => 'Días', 'valorb' => 'Básico', 'valord' => 'Valor', 'valor_calculado' => 'Calculado', 'motivo' => 'Motivo del cambio']],
             self::Incapacidad => ['hum_incapacidades_det', 'num_inca', ['vigencia' => 'Año', 'mes' => 'Mes', 'porcentaje' => 'Porcentaje', 'dias_inca' => 'Días', 'valor_dia' => 'Valor día', 'valor_total' => 'Valor']],
             self::Descuento => ['humretenempleados_det', 'cab_id', ['cuota' => 'Cuota', 'mes' => 'Mes', 'tipo_pago' => 'Tipo de pago', 'valor' => 'Valor', 'estado' => 'Estado']],
         };

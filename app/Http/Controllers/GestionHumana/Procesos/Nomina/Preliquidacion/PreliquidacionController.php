@@ -12,6 +12,9 @@ use Modules\GestionHumana\Preliquidacion\HorasPreliquidacion;
 use Modules\GestionHumana\Preliquidacion\InvalidHoras;
 use Modules\GestionHumana\Preliquidacion\PagoHoras;
 use Modules\GestionHumana\Preliquidacion\TipoHora;
+use Modules\GestionHumana\Prestacion\InvalidPrestacion;
+use Modules\GestionHumana\Prestacion\Prestacion;
+use Modules\GestionHumana\Prestacion\PrestacionesPreliquidacion;
 use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 
 class PreliquidacionController extends Controller
@@ -113,6 +116,7 @@ class PreliquidacionController extends Controller
     public function getData()
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+            $this->exigirActualizada();
             $intMes = intval($_POST['mes']);
             $intAnio = intval($_POST['anio']);
             try {
@@ -123,6 +127,7 @@ class PreliquidacionController extends Controller
                     "contratos" => $this->model->selectContratos($intAnio, $intMes),
                     "hora" => $this->horas($intAnio, intval($_POST['consecutivo'] ?? 0)),
                     "variables" => $this->model->selectVariablesPago(),
+                    "prestaciones" => $this->prestaciones($intAnio, $intMes, intval($_POST['consecutivo'] ?? 0)),
                     "factores" => TipoHora::factores(),
                     "normas" => $this->normas()
                 ];
@@ -136,6 +141,7 @@ class PreliquidacionController extends Controller
     public function save()
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+            $this->exigirActualizada();
             $arrData = json_decode($_POST['data'], true);
             if (empty($_POST['anio']) || empty($_POST['mes']) || empty($arrData) || empty($_POST['descripcion'])) {
                 $arrResponse = ["status" => false,"msg" => "Error de datos"];
@@ -144,7 +150,7 @@ class PreliquidacionController extends Controller
             } elseif (($intHoras = $this->horas(intval($_POST['anio']), intval($_POST['consecutivo']))) !== intval($_POST['horas'] ?? 0)) {
                 // Los valores vienen calculados de la pantalla: con otras horas no se guardan.
                 $arrResponse = ["status" => false,"msg" => "Las horas mensuales son {$intHoras} y los pagos se calcularon con otras. Presione Preparar y vuelva a generarlos."];
-            } elseif (($strError = $this->calcularHoras($arrData, $intHoras)) !== null) {
+            } elseif (($strError = $this->calcularHoras($arrData, $intHoras) ?? $this->revisarPrestaciones($arrData)) !== null) {
                 $arrResponse = ["status" => false,"msg" => $strError];
             } else {
                 $strFecha = strClean($_POST['fecha']);
@@ -189,6 +195,7 @@ class PreliquidacionController extends Controller
     public function getEdit()
     {
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
+            $this->exigirActualizada();
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectEdit($intId);
             if (empty($request)) {
@@ -372,6 +379,9 @@ class PreliquidacionController extends Controller
                                 "valor_hora" => $calcularHora($sueldo['valorb']),
                                 "valor_otros" => $sueldo['valord'],
                                 "valor_otros_formateado" => formatNum($sueldo['valord'], 0, ',', '.'),
+                                "valor_calculado" => $sueldo['valor_calculado'],
+                                "calculo" => $sueldo['calculo'],
+                                "motivo" => $sueldo['motivo'],
                                 "ordinaria_diurna" => 0,
                                 "ordinaria_nocturna" => 0,
                                 "dominical_diurna" => 0,
@@ -431,6 +441,8 @@ class PreliquidacionController extends Controller
                     "contratos" => $arrContratos,
                     "hora" => $horaMensual,
                     "variables" => $arrVariables,
+                    // Una liquidada o anulada muestra la cuenta con la que se guardó, no la de hoy.
+                    "prestaciones" => $strAviso === null && $request['estado'] == "S" && $request['prenomina'] == 0 ? $this->prestaciones((int) $intAnio, (int) $intMes, $intId) : [],
                     "generales" => $arrGenerales,
                     "factores" => TipoHora::factores(),
                     "normas" => $this->normas(),
@@ -460,6 +472,7 @@ class PreliquidacionController extends Controller
     public function changeData()
     {
         if (checkPermiso("u", "gestion-humana/procesos/nomina/menu")) {
+            $this->exigirActualizada();
             $id = intval($_POST['id']);
             $estado = $_POST['estado'];
             $arrAntes = NovedadNomina::Preliquidacion->foto(Database::connection(), $id);
@@ -478,6 +491,7 @@ class PreliquidacionController extends Controller
     public function delData()
     {
         if (checkPermiso("d", "gestion-humana/procesos/nomina/menu")) {
+            $this->exigirActualizada();
             $id = intval($_POST['id']);
             $arrBorrada = $this->detalle($id);
             $request = $this->model->deleteData($id);
@@ -519,9 +533,49 @@ class PreliquidacionController extends Controller
         return null;
     }
 
+    /** Responde un aviso y termina si faltan las columnas de una migración: corre al abrir la página de ingreso. */
+    private function exigirActualizada(): void
+    {
+        if (!(new PrestacionesPreliquidacion(Database::connection()))->actualizada()) {
+            die(json_encode(["status" => false,"actualizar" => true,"msg" => "Hay una actualización pendiente. Cierre la sesión y vuelva a entrar para terminarla."], JSON_UNESCAPED_UNICODE));
+        }
+    }
+
+    /**
+     * Lo que se debe a cada contrato por las prestaciones que calcula el sistema.
+     *
+     * @throws SinVariablesGenerales
+     */
+    private function prestaciones(int $intAnio, int $intMes, int $intId): array
+    {
+        return array_map(
+            static fn (array $contratos): array => array_map(static fn ($resultado): array => $resultado->toArray(), $contratos),
+            (new PrestacionesPreliquidacion(Database::connection()))->calcular($intAnio, $intMes, $intId)
+        );
+    }
+
+    /** Pone en cada pago lo que calcula el servidor; devuelve el mensaje si falta un motivo. */
+    private function revisarPrestaciones(array &$arrData): ?string
+    {
+        try {
+            $arrData = (new PrestacionesPreliquidacion(Database::connection()))->revisar($arrData, intval($_POST['anio']), intval($_POST['mes']), intval($_POST['consecutivo']));
+        } catch (InvalidPrestacion $error) {
+            return $error->getMessage();
+        }
+
+        return null;
+    }
+
+    /** Las de Horas extras, y las de cada prestación por su código de variable. */
     private function normas(): array
     {
-        return (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::HorasExtras, ConceptoNorma::HorasMensuales);
+        $repository = new NormaRepository(Database::connection());
+        $prestaciones = [];
+        foreach (Prestacion::cases() as $prestacion) {
+            $prestaciones[$prestacion->value] = $repository->catalogo($prestacion->norma())[$prestacion->norma()->value];
+        }
+
+        return ["horas" => $repository->catalogo(ConceptoNorma::HorasExtras, ConceptoNorma::HorasMensuales),"prestaciones" => $prestaciones];
     }
 
     /** Lo que va en el detalle de la auditoría. */

@@ -13,7 +13,7 @@ final class VariablesGeneralesTest extends TestCase
 {
     private const array ENTRADA = [
         'vigencia' => '2027', 'uvt' => '55673', 'salario' => '1900000.50', 'transporte' => '290000', 'base_transporte' => '3800001',
-        'alimentacion' => '', 'base_alimentacion' => '7', 'base_fondo' => '8', 'horas_mensuales' => '190',
+        'alimentacion' => '', 'base_alimentacion' => '7', 'base_fondo' => '8', 'tope_bonificacion' => '9', 'bonificacion_menor' => '53.5', 'horas_mensuales' => '190',
         'arl' => '1', 'icbf' => '2', 'sena' => '3', 'inst' => '4', 'ccf' => '5', 'esap' => '6',
     ];
 
@@ -21,7 +21,7 @@ final class VariablesGeneralesTest extends TestCase
     {
         $esperada = [
             'vigencia' => '2027', 'horas_mensuales' => 190, 'uvt' => 55673.0, 'salario' => 1900000.5, 'transporte' => 290000.0, 'btransporte' => 3800001.0,
-            'alimentacion' => 0.0, 'balimentacion' => 7.0, 'bfsol' => 8.0,
+            'alimentacion' => 0.0, 'balimentacion' => 7.0, 'bfsol' => 8.0, 'tope_bonificacion' => 9.0, 'bonificacion_menor' => 53.5, 'bonificacion_mayor' => 0.0,
             'indiceinca' => '1', 'icbf' => '2', 'sena' => '3', 'iti' => '4', 'cajas' => '5', 'esap' => '6',
         ];
 
@@ -51,6 +51,7 @@ final class VariablesGeneralesTest extends TestCase
         yield 'vigencia con SQL' => ['vigencia', '2027 OR 1', 'Escriba la vigencia con cuatro cifras.'];
         yield 'negativo' => ['transporte', '-1', "Auxilio de transporte: {$numero}"];
         yield 'no es un número' => ['base_fondo', '1e9', "Base del fondo de solidaridad: {$numero}"];
+        yield 'más de cien por ciento' => ['bonificacion_mayor', '100.01', 'Bonificación por servicios desde el tope: no puede pasar de 100 %.'];
         yield 'arreglo' => ['uvt', ['1'], 'UVT: debe ser mayor que cero.'];
         yield 'sin salario' => ['salario', '0', 'Salario mínimo: debe ser mayor que cero.'];
         foreach (['' => 'sin horas', '0' => 'cero horas', '241' => 'más de 240 horas', '19.5' => 'horas con decimales'] as $horas => $caso) {

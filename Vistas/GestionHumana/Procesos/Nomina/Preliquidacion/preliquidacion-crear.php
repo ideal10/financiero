@@ -914,7 +914,7 @@
                 <div class="form-control">
                     <span class="text-primary fw-bold text-center">{{"El valor hora se calculará con base en " + txtHoraMensual+" horas mensuales"}}</span>
                 </div>
-                <norma-consulta v-for="(norma, clave) in objNormas" :key="clave" :etiqueta="'Norma: ' + norma.titulo" :norma="norma" :vigencia="selectVigencia"></norma-consulta>
+                <norma-consulta v-for="(norma, clave) in objNormas.horas" :key="clave" :etiqueta="'Norma: ' + norma.titulo" :norma="norma" :vigencia="selectVigencia"></norma-consulta>
             </div>
             <div class="overflow-auto" style="height:40vh">
                 <table class="table fw-normal">
@@ -1291,6 +1291,10 @@
                         <label for=""></label>
                         <button type="button" class="btn btn-primary" @click="isModalContrato=true;">Seleccionar contratos</button>
                     </div>
+                    <div v-if="objNormaPrestacion" class="form-control justify-between">
+                        <label for=""></label>
+                        <norma-consulta :norma="objNormaPrestacion" :vigencia="selectVigencia"></norma-consulta>
+                    </div>
                 </div>
             </div>
             <div class="overflow-auto" style="height:40vh">
@@ -1301,6 +1305,7 @@
                             <th>CC/NIT</th>
                             <th>Días</th>
                             <th>Valor</th>
+                            <th v-if="objNormaPrestacion" style="min-width: 320px;">Cómo se calcula</th>
                             <th>
                                 <div class="d-flex">
                                     <div class="form-control">
@@ -1466,6 +1471,7 @@
                                     </div>
                                 </div>
                             </td>
+<?php require __DIR__.'/_prestacion.php'; ?>
                             <td>
                                 <div class="d-flex justify-center align-items-center">
                                     <label :for="'labelCheckNameSF'+index" class="form-switch">

@@ -69,7 +69,15 @@ const App = Vue.createApp({
             //Lo que vale cada clase de hora frente a una ordinaria (TipoHora)
             objFactores:{},
             objNormas:{},
+            //Lo que se debe por cada prestación, por variable y contrato (PrestacionesPreliquidacion)
+            objPrestaciones:{},
         }
+    },
+    computed: {
+        /** La norma de la variable abierta en Otros pagos, o nada si el sistema no la calcula. */
+        objNormaPrestacion:function(){
+            return this.objNormas.prestaciones?.[this.arrVariablesPago[this.indexOtros]?.codigo] ?? null;
+        },
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
@@ -122,6 +130,7 @@ const App = Vue.createApp({
             this.txtHoraMensual = objData.hora;
             this.objFactores = objData.factores;
             this.objNormas = objData.normas;
+            this.objPrestaciones = objData.prestaciones;
             this.setGenerales(objData.generales,formData.get("anio"));
         },
         /** Los valores de la vigencia de la preliquidación; save() no deja guardar con los de otra. */
@@ -164,6 +173,7 @@ const App = Vue.createApp({
                 }
                 this.objFactores = objData.factores;
                 this.objNormas = objData.normas;
+                this.objPrestaciones = objData.prestaciones;
                 if(objData.aviso){
                     Swal.fire("Atención!",objData.aviso,"warning");
                 }
@@ -175,6 +185,8 @@ const App = Vue.createApp({
                 this.selectVigencia = data.vigencia;
                 this.txtEstado = data.estado;
                 this.txtPrenomina = data.prenomina;
+            }else if(objData.actualizar){
+                Swal.fire("Atención!",objData.msg,"warning");
             }else{
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/preliquidacion/ver/'+objData.consecutivo;
             }
@@ -467,6 +479,26 @@ const App = Vue.createApp({
             }
             this.arrVariablesPago[app.indexOtros].detalle = arrDetPago;
         },
+        /** La cuenta de hoy; en una liquidada o anulada, la que se guardó. */
+        calculoDe:function(data){
+            return this.objPrestaciones[this.arrVariablesPago[this.indexOtros].codigo]?.[data.codigo]
+                ?? {valor:data.valor_calculado ?? null,cuenta:data.calculo ?? "",aviso:"",dias:0};
+        },
+        isOtroValor:function(data){
+            const calculo = this.calculoDe(data);
+            return calculo.valor !== null && Math.abs(calculo.valor-Number(data.valor_otros)) >= 1;
+        },
+        /** Pone el valor calculado y sus días en los pagos recién agregados. */
+        ponerCalculados:function(arrNuevos){
+            arrNuevos.forEach(e=>{
+                const calculo = this.calculoDe(e);
+                e.motivo = "";
+                if(!calculo.valor)return;
+                e.dias = calculo.dias;
+                e.valor_otros_formateado = this.formatMoney(calculo.valor);
+            });
+            this.updateValores();
+        },
         changeTipoPago(){
             this.tipoPago = this.selectTipoPago;
             const indexPago = this.arrVariablesPago.findIndex(function(e){return e.codigo == app.tipoPago});
@@ -477,6 +509,7 @@ const App = Vue.createApp({
             if(this.tipoPago != ""){
                 const arrPago = this.arrVariablesPago[app.indexOtros];
                 const arrDetPago =  this.arrVariablesPago[app.indexOtros].detalle;
+                const intAntes = arrDetPago.length;
                 if(arrDetPago.length > 0){
                     const arrFilter = this.arrContratos.filter(function(e){return e.is_checked});
                     for (let i = 0; i < arrFilter.length; i++) {
@@ -647,6 +680,9 @@ const App = Vue.createApp({
 
                 }
                 this.arrVariablesPago[app.indexOtros].detalle = arrDetPago;
+                if(this.objNormaPrestacion){
+                    this.ponerCalculados(this.arrVariablesPago[app.indexOtros].detalle.slice(intAntes));
+                }
             }
             this.isModalContrato = false;
         },

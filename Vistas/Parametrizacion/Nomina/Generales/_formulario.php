@@ -19,7 +19,12 @@ $grupos = [
         'transporte' => ['Auxilio de transporte', false], 'base_transporte' => ['Tope para auxilio de transporte', false],
         'alimentacion' => ['Subsidio de alimentación', false], 'base_alimentacion' => ['Tope para subsidio de alimentación', false],
     ],
+    'Bonificación por servicios' => [
+        'tope_bonificacion' => ['Tope mensual', false], 'bonificacion_menor' => ['Porcentaje hasta el tope', false], 'bonificacion_mayor' => ['Porcentaje si pasa del tope', false],
+    ],
 ];
+// Los tres valores de la bonificación salen de la misma norma: el botón va en el primero.
+$normas = ['tope_bonificacion' => 'bonificacion_servicios'];
 $terceros = ['arl' => 'ARL', 'ccf' => 'Caja de compensación', 'icbf' => 'ICBF', 'sena' => 'SENA', 'esap' => 'ESAP', 'inst' => 'Institutos técnicos'];
 ?>
             <div class="paneles-formulario">
@@ -48,7 +53,7 @@ $terceros = ['arl' => 'ARL', 'ccf' => 'Caja de compensación', 'icbf' => 'ICBF',
 <?php } else { ?>
                                 <span class="form-label"><?= $nombre ?></span>
 <?php } ?>
-                                <norma-consulta :norma="objOpciones.normas?.<?= $campo ?>" :vigencia="objForm.vigencia"></norma-consulta>
+                                <norma-consulta :norma="objOpciones.normas?.<?= $normas[$campo] ?? $campo ?>" :vigencia="objForm.vigencia"></norma-consulta>
                             </div>
 <?php if ($editable && $campo === 'horas_mensuales') { ?>
                             <input type="text" id="horas_mensuales" class="text-right" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="De 1 a <?= VariablesGenerales::MAXIMO_HORAS ?>" :value="objForm.horas_mensuales" @input="escribirEntero($event, 'horas_mensuales')">
@@ -59,7 +64,7 @@ $terceros = ['arl' => 'ARL', 'ccf' => 'Caja de compensación', 'icbf' => 'ICBF',
                             <?= $errorDe($campo) ?>
 
 <?php } else { ?>
-                            <strong class="text-right"><?= $campo === 'horas_mensuales' ? '' : '$' ?>{{ objForm.<?= $campo ?> }}</strong>
+                            <strong class="text-right"><?= $campo === 'horas_mensuales' || isset(VariablesGenerales::PORCENTAJES[$campo]) ? '' : '$' ?>{{ objForm.<?= $campo ?> }}<?= isset(VariablesGenerales::PORCENTAJES[$campo]) ? ' %' : '' ?></strong>
 <?php } ?>
                         </div>
 <?php } ?>

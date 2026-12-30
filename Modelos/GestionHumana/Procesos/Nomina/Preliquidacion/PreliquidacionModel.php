@@ -28,8 +28,8 @@
             $this->delete("DELETE FROM hum_novedadextras WHERE cab_id = $this->intConsecutivo");
 
             $sql="INSERT INTO hum_novedadespagos(codigo, tipo, descripcion,idfun,documento,valorb,dias,valord,pse,
-            psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap,estado,dias_vacaciones,dias_incapacidad,dias_laborados)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap,estado,dias_vacaciones,dias_incapacidad,dias_laborados,valor_calculado,calculo,motivo)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
             $sqlExtra="INSERT INTO hum_novedadextras(cab_id, contrato_id, ord_diurna,ord_nocturna,dom_diurna,dom_nocturna,rec_nocturna,
             rec_dom_diurna,rec_dom_nocturna,salario,total_extra,total_recargo,total,
@@ -74,6 +74,9 @@
                                 $det['dias_vacaciones'],
                                 $det['dias_incapacidad'],
                                 $det['dias_laborados'],
+                                $det['valor_calculado'],
+                                $det['calculo'],
+                                $det['motivo'],
                             ]
                         );
                     }else if($d['codigo'] == "02"){
@@ -128,6 +131,9 @@
                                 0,
                                 0,
                                 0,
+                                null,
+                                "",
+                                "",
                             ]
                         );
                     }else{
@@ -159,6 +165,9 @@
                                 $det['dias_vacaciones'],
                                 $det['dias_incapacidad'],
                                 $det['dias_laborados'],
+                                $det['valor_calculado'],
+                                $det['calculo'],
+                                $det['motivo'],
                             ]
                         );
                     }
@@ -199,7 +208,7 @@
             $request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT tipo,idfun,documento,valorb,dias,valord,pse,psr,ppe,ppr,parl,pccf,picbf,
-                psena,pitec,pesap,dias_vacaciones,dias_incapacidad,dias_laborados
+                psena,pitec,pesap,dias_vacaciones,dias_incapacidad,dias_laborados,valor_calculado,calculo,motivo
                 FROM hum_novedadespagos WHERE codigo = $this->intConsecutivo";
                 $sqlExtra = "SELECT * FROM hum_novedadextras WHERE cab_id = $this->intConsecutivo";
                 $request['novedad_pago'] = $this->select_all($sql);
