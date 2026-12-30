@@ -126,6 +126,20 @@ final class ReporteContratosQueryTest extends TestCase
         $this->assertSame(['16', '160'], array_column($opciones['dependencia'], 'codigo'));
     }
 
+    /**
+     * Cada entidad tiene `terceros` con la collation que traía. Compararla con un CAST
+     * fallaba ("Illegal mix of collations"): la pantalla quedaba sin listas ni fechas
+     * y Generar respondía "La fecha inicial no es válida.".
+     */
+    public function test_lee_con_cualquier_collation_de_los_terceros(): void
+    {
+        $this->db->statement('ALTER TABLE terceros CONVERT TO CHARACTER SET utf8mb3 COLLATE utf8mb3_spanish2_ci');
+
+        $this->assertSame([['codigo' => '123', 'nombre' => 'JUAN PEREZ']], (new ReporteContratosQuery($this->db))->opciones()['supervisor']);
+        $contrato = $this->reporte()->contratos[1];
+        $this->assertSame(['JUAN PEREZ', 'JUAN PEREZ'], [$contrato->principal->contratista, $contrato->supervisor()->nombreSupervisor]);
+    }
+
     public function test_un_pago_parcial_sale_por_lo_que_pago(): void
     {
         $this->pagoParcial($this->db, 20, 10, 0.4);

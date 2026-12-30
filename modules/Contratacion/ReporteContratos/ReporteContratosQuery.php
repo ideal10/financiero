@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Contratacion\ReporteContratos;
 
 use Modules\Tesoreria\Egreso\PagosSql;
-use Modules\Tesoreria\Tercero\TerceroRecord;
+use Modules\Tesoreria\Tercero\TerceroNames;
 use Illuminate\Database\Connection;
 use Modules\Contratacion\RegistroContrato\TipoContrato;
 use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRpQuery;
@@ -40,10 +40,10 @@ final readonly class ReporteContratosQuery
     public function opciones(): array
     {
         $porNombre = static fn (array $casos): array => array_map(static fn (string $nombre): array => ['codigo' => $nombre, 'nombre' => $nombre], array_column($casos, 'value'));
-        $supervisores = $this->db->table('ccp_registro_contrato as cab')->leftJoin('terceros as t', 't.cedulanit', '=', $this->db->raw('CAST(cab.supervisor AS CHAR)'))
-            ->where('cab.estado', '!=', 'N')->where('cab.supervisor', '!=', 0)->distinct()
-            ->selectRaw('cab.supervisor AS codigo, '.TerceroRecord::nameSql('t').' AS nombre')->get()
-            ->map(static fn (object $fila): array => ['codigo' => (string) $fila->codigo, 'nombre' => LineaRubro::texto((string) $fila->nombre)])
+        $documentos = $this->db->table('ccp_registro_contrato')->where('estado', '!=', 'N')->where('supervisor', '!=', 0)->distinct()->pluck('supervisor');
+        $nombres = TerceroNames::of($this->db, $documentos);
+        $supervisores = $documentos
+            ->map(static fn (int|string $documento): array => ['codigo' => (string) $documento, 'nombre' => LineaRubro::texto($nombres[(string) $documento] ?? '')])
             ->sortBy('nombre')->values()->all();
 
         return [
@@ -137,41 +137,39 @@ final readonly class ReporteContratosQuery
         $modalidades = $this->modalidades();
         $fecha = static fn (?string $valor): string => $valor === null || str_starts_with($valor, '0000') ? '' : $valor;
 
-        return $this->db->table('ccp_registro_contrato as cab')
-            ->leftJoin('terceros as t', 't.cedulanit', '=', 'cab.tercero')
-            ->leftJoin('terceros as s', 's.cedulanit', '=', $this->db->raw('CAST(cab.supervisor AS CHAR)'))
-            ->where('cab.estado', '!=', 'N')->where('cab.fecha', '<=', $corte)
-            ->select('cab.*')->selectRaw(TerceroRecord::nameSql('t').' AS contratista, '.TerceroRecord::nameSql('s').' AS nombre_supervisor')
-            ->get()->unique('id')->map(static function (object $fila) use ($principales, $modalidades, $fecha): RegistroLeido {
-                $modalidad = $modalidades[$fila->vigencia.'|'.$fila->cdp] ?? ['codigo' => '', 'nombre' => ''];
+        $filas = $this->db->table('ccp_registro_contrato')->where('estado', '!=', 'N')->where('fecha', '<=', $corte)->get();
+        $nombres = TerceroNames::of($this->db, [...$filas->pluck('tercero'), ...$filas->pluck('supervisor')]);
 
-                return new RegistroLeido(
-                    (int) $fila->id,
-                    (string) $fila->vigencia,
-                    (string) $fila->codigo,
-                    trim((string) $fila->contrato),
-                    (string) $fila->fecha,
-                    (string) $fila->cdp,
-                    trim((string) $fila->tercero),
-                    LineaRubro::texto((string) $fila->contratista),
-                    LineaRubro::texto((string) $fila->objeto),
-                    round((float) $fila->valor, 2),
-                    $fecha($fila->fecha_inicio),
-                    $fecha($fila->fecha_terminacion),
-                    trim((string) $fila->plazo),
-                    (int) $fila->plazo_dias,
-                    (int) $fila->tipo_contrato,
-                    (int) $fila->tipo_documento,
-                    (bool) $fila->es_adicion,
-                    (bool) $fila->es_reserva,
-                    (int) $fila->supervisor === 0 ? '' : (string) $fila->supervisor,
-                    LineaRubro::texto((string) $fila->nombre_supervisor),
-                    trim((string) $fila->secop_codigo),
-                    $modalidad['codigo'],
-                    $modalidad['nombre'],
-                    (int) ($principales[$fila->id] ?? 0),
-                );
-            })->values()->all();
+        return $filas->map(static function (object $fila) use ($principales, $modalidades, $nombres, $fecha): RegistroLeido {
+            $modalidad = $modalidades[$fila->vigencia.'|'.$fila->cdp] ?? ['codigo' => '', 'nombre' => ''];
+
+            return new RegistroLeido(
+                (int) $fila->id,
+                (string) $fila->vigencia,
+                (string) $fila->codigo,
+                trim((string) $fila->contrato),
+                (string) $fila->fecha,
+                (string) $fila->cdp,
+                trim((string) $fila->tercero),
+                LineaRubro::texto($nombres[trim((string) $fila->tercero)] ?? ''),
+                LineaRubro::texto((string) $fila->objeto),
+                round((float) $fila->valor, 2),
+                $fecha($fila->fecha_inicio),
+                $fecha($fila->fecha_terminacion),
+                trim((string) $fila->plazo),
+                (int) $fila->plazo_dias,
+                (int) $fila->tipo_contrato,
+                (int) $fila->tipo_documento,
+                (bool) $fila->es_adicion,
+                (bool) $fila->es_reserva,
+                (int) $fila->supervisor === 0 ? '' : (string) $fila->supervisor,
+                LineaRubro::texto($nombres[(string) $fila->supervisor] ?? ''),
+                trim((string) $fila->secop_codigo),
+                $modalidad['codigo'],
+                $modalidad['nombre'],
+                (int) ($principales[$fila->id] ?? 0),
+            );
+        })->values()->all();
     }
 
     /**
