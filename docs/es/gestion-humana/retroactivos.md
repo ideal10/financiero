@@ -43,7 +43,7 @@ muestra cuáles hay en el año, y lo repite antes de guardar, pero no los descue
   preliquidación.
 - No calcula retención en la fuente.
 - Usa el salario del cargo que la persona tiene hoy. Si ascendió después de esa nómina, su
-  diferencia sale de más: corríjalo pagando ese caso en una preliquidación.
+  diferencia sale de más, y la pantalla no permite sacar a una sola persona del pago.
 - El piso de un salario mínimo de las incapacidades no se vuelve a revisar.
 
 ## Diferencias con lo anterior
