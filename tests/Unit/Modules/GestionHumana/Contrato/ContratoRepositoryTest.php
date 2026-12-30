@@ -39,6 +39,14 @@ final class ContratoRepositoryTest extends TestCase
         $this->assertSame('eleccion_popular', $this->throwawayConnection()->table('hum_contratos')->where('id', 1)->value('tipo_vinculacion'));
     }
 
+    public function test_sabe_si_falta_la_migracion(): void
+    {
+        $this->assertTrue($this->contratos->actualizada());
+
+        $this->throwawayConnection()->statement('ALTER TABLE hum_contratos DROP COLUMN tipo_vinculacion');
+        $this->assertFalse($this->contratos->actualizada());
+    }
+
     public function test_un_rechazo_no_cambia_el_contrato(): void
     {
         foreach ([[2, 'empleado_publico'], [1, 'otro'], [99, 'aprendiz']] as [$id, $tipo]) {

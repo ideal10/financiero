@@ -108,6 +108,7 @@ class ContratosLaboralesController extends Controller
 
     public function initialData()
     {
+        $this->exigirActualizacion();
         if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
             $arrResponse = [
                 "unidades" => $this->model->selectUnidades(),
@@ -123,6 +124,7 @@ class ContratosLaboralesController extends Controller
 
     public function save()
     {
+        $this->exigirActualizacion();
         if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
             if ($_POST) {
                 $contratos = new ContratoRepository(Database::connection());
@@ -295,6 +297,7 @@ class ContratosLaboralesController extends Controller
 
     public function getEdit()
     {
+        $this->exigirActualizacion();
         if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
@@ -376,6 +379,7 @@ class ContratosLaboralesController extends Controller
 
     public function getSearch()
     {
+        $this->exigirActualizacion();
         if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
             if ($_POST) {
                 $intPaginas = intval($_POST['paginas']);
@@ -410,6 +414,7 @@ class ContratosLaboralesController extends Controller
     /** Cambia el tipo de vinculación desde la búsqueda. POST consecutivo y tipo_vinculacion. */
     public function saveVinculacion()
     {
+        $this->exigirActualizacion();
         if (checkPermiso("u", "gestion-humana/procesos/contratos/menu") && $_POST) {
             $contratos = new ContratoRepository(Database::connection());
             $intId = intval($_POST['consecutivo'] ?? 0);
@@ -424,6 +429,14 @@ class ContratosLaboralesController extends Controller
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    /** Sin la columna nueva no se puede leer ni guardar un contrato: se dice qué hacer en vez de fallar. */
+    private function exigirActualizacion(): void
+    {
+        if (!(new ContratoRepository(Database::connection()))->actualizada()) {
+            die(json_encode(["status" => false,"actualizar" => true,"msg" => "Hay una actualización pendiente. Cierre la sesión y vuelva a entrar para terminarla."], JSON_UNESCAPED_UNICODE));
+        }
     }
 
     /** El filtro de la búsqueda: "sin" son los activos por definir; vacío, todos. */

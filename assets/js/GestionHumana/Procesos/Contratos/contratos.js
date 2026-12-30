@@ -156,7 +156,8 @@ const App = Vue.createApp({
         getData: async function(){
             this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/initialData");
-            const objData = await response.json();
+            const objData = await this.leer(response);
+            if(!objData) return;
 
             this.arrBancos = objData.bancos;
             this.arrCentros = objData.centros;
@@ -198,7 +199,8 @@ const App = Vue.createApp({
             formData.append("codigo",codigo);
             this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/getEdit",{method:"POST",body:formData});
-            const objData = await response.json();
+            const objData = await this.leer(response);
+            if(!objData) return;
             if(objData.status){
                 const data = objData.data;
                 this.arrCentros = objData.centros;
@@ -313,7 +315,8 @@ const App = Vue.createApp({
             formData.append("buscar",strBuscar);
             this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/getSearch",{method:"POST",body:formData});
-            const objData = await response.json();
+            const objData = await this.leer(response);
+            if(!objData) return;
             this.isLoading = false;
             this.arrData = objData.data;
             this.intInicioPagina  = objData.start_page;
@@ -362,6 +365,15 @@ const App = Vue.createApp({
             this.getBotones();
         },
 
+        // La respuesta del servidor, o null si no se puede usar: ya le avisó al usuario.
+        leer:async function(response){
+            const objData = await response.json().catch(()=>({ actualizar:true, msg:"No se pudo cargar la información. Inténtelo de nuevo." }));
+            if(!objData.actualizar) return objData;
+            this.isLoading = false;
+            Swal.fire("Atención",objData.msg,"warning");
+            return null;
+        },
+
         setVinculaciones:function(objData){
             this.arrVinculaciones = objData.vinculaciones;
             this.objNormas = objData.normas;
@@ -391,7 +403,11 @@ const App = Vue.createApp({
             formData.append("tipo_vinculacion",select.value);
             this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/saveVinculacion",{method:"POST",body:formData});
-            const objData = await response.json();
+            const objData = await this.leer(response);
+            if(!objData){
+                select.value = contrato.tipo_vinculacion;
+                return;
+            }
             this.isLoading = false;
             if(objData.status){
                 contrato.tipo_vinculacion = select.value;
@@ -537,7 +553,8 @@ const App = Vue.createApp({
                     formData.append("pension",app.txtParaPensionFuncionario);
                     app.isLoading = true;
                     const response = await fetch(base_url+"/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/save",{method:"POST",body:formData});
-                    const objData = await response.json();
+                    const objData = await app.leer(response);
+                    if(!objData) return;
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");

@@ -36,6 +36,15 @@ final class ContratoRepository
     }
 
     /**
+     * Si la base ya tiene la columna del tipo de vinculación. La agrega una migración que
+     * corre al abrir la página de ingreso: a quien ya había entrado le falta.
+     */
+    public function actualizada(): bool
+    {
+        return $this->db->getSchemaBuilder()->hasColumn('hum_contratos', 'tipo_vinculacion');
+    }
+
+    /**
      * @return int cuántos contratos activos o renovados siguen por definir
      */
     public function porDefinir(): int
