@@ -11,20 +11,18 @@ use Modules\Contabilidad\CatalogoCuentas\NivelesCuenta;
 use Modules\Contabilidad\CatalogoCuentas\InvalidNivelesCuenta;
 use App\Audit\AuditContext;
 use App\Database;
+use App\Stylebook\Toolbar;
 
 /**
  * Contabilidad > Herramientas > Nivel de cuentas: the levels of the NICSP
  * chart (`nivelesctasing`), the digits each one adds to the account codes.
- * Replaces cont-nivelcuentas.php, which now forwards here; the logic lives
- * in Modules\Contabilidad\CatalogoCuentas. This controller only reads the request
- * and answers.
+ * The logic lives in Modules\Contabilidad\CatalogoCuentas. This controller only
+ * reads the request and answers.
  */
 class NivelCuentasController extends Controller
 {
     /** The menu option the screen hangs from, which carries its permissions. */
     private const string OPTION = 'contabilidad/herramientas/nivel-cuentas';
-
-    private const string PAGE_URL = '/contabilidad/herramientas/nivel-cuentas';
 
     public function __construct()
     {
@@ -43,31 +41,26 @@ class NivelCuentasController extends Controller
     {
         $this->requirePermission('r');
 
-        $data['botones'] = [
-            'guardar' => ['mostrar' => checkPermiso('w', self::OPTION), 'funcion' => 'save()'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::PAGE_URL],
-        ];
-        $data['titulo_pagina'] = 'Nivel de cuentas';
-        $data['nombre_tipo_pagina'] = '';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Herramientas/nivel_cuentas.js';
-        $this->view->getView($this, 'Contabilidad/Herramientas/NivelCuentas/editar', $data, true);
+        $canSave = (bool) checkPermiso('w', self::OPTION);
+        $toolbar = (new Toolbar(URL.'/contabilidad/herramientas/'))
+            ->action('save', $canSave)
+            ->windows(URL.'/cont-principal');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $canSave ? 'Editar Nivel de Cuentas' : 'Ver Nivel de Cuentas',
+            'js' => 'Contabilidad/Herramientas/nivel_cuentas.js',
+            'acciones' => $toolbar->toArray(),
+        ], true);
     }
 
     /**
-     * The stored levels and whether the user may change them.
+     * The stored levels.
      */
     public function getDatos(): void
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond([
-            'status' => true,
-            'niveles' => $this->storedLevels(),
-            'puede_guardar' => checkPermiso('w', self::OPTION),
-        ]);
+        $this->respond(['status' => true, 'niveles' => $this->storedLevels()]);
     }
 
     /**

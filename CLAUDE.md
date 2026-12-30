@@ -160,7 +160,7 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
 ## Look of the views
 
 **Screens on the Ideal 10 stylebook** (Presupuesto > Solicitud de CDP, Contabilidad >
-Comprobantes, Radicar destino de compra, the three Cierres, Balance de prueba, and the menus of
+Comprobantes, Radicar destino de compra, the three Cierres, Balance de prueba, Nivel de cuentas, and the menus of
 Auxiliares and Estado de comprobantes with all their screens) follow
 [docs/stylebook.md](docs/stylebook.md) and nothing of this section: they are
 written from the start on the library and never load `css/style.css`, the button
