@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Audit\AuditContext;
 use App\Console\EntityDatabase;
-use App\Query;
+use App\Identity\Legacy\LegacyUserDirectory;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Console\Command;
@@ -130,8 +130,8 @@ final class InventarioMigrarCommand extends Command
     private function user(mysqli $connection): array
     {
         $document = trim((string) $this->option('usuario'));
-        $row = $document === '' ? null : (Query::select($connection, 'SELECT id_usu FROM usuarios WHERE cc_usu = ?', [$document])[0] ?? null);
+        $user = $document === '' ? null : (new LegacyUserDirectory($connection))->byDocument($document);
 
-        return ['id' => (int) ($row['id_usu'] ?? throw new InvalidInventario('Diga con --usuario el documento de un usuario de la entidad.')), 'document' => $document];
+        return ['id' => $user->localId ?? throw new InvalidInventario('Diga con --usuario el documento de un usuario de la entidad.'), 'document' => $document];
     }
 }
