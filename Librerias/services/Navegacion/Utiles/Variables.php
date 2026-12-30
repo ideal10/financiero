@@ -857,6 +857,14 @@
 						"estado"=>1,
 						"ruta"=>"gestion-humana/reportes/reporte-variables-pago/reporte",
 					],
+					[
+						"llave"=>"opciones.diferenciasAportes.1",
+						"nombre"=>"Diferencias en Aportes",
+						"comando"=>"",
+						"orden"=>8,
+						"estado"=>1,
+						"ruta"=>"gestion-humana/reportes/diferencias-aportes",
+					],
 				]
 			],
 		]

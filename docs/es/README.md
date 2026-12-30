@@ -122,7 +122,8 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 [nivel-salarial.md](gestion-humana/nivel-salarial.md),
 [periodos.md](gestion-humana/periodos.md),
 [normas.md](gestion-humana/normas.md),
-[liquidacion.md](gestion-humana/liquidacion.md).
+[liquidacion.md](gestion-humana/liquidacion.md),
+[diferencias-aportes.md](gestion-humana/diferencias-aportes.md).
 
 ### Informes
 
