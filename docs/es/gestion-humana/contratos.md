@@ -1,7 +1,7 @@
 # Contratos laborales
 
-Gestión Humana > Procesos > Contratos > Contratos laborales. Buscar está en el
-[stylebook](../stylebook.md); Crear y Ver siguen en su código anterior.
+Gestión Humana > Procesos > Contratos > Contratos laborales, en el
+[stylebook](../stylebook.md).
 
 ## Buscar
 
@@ -27,6 +27,46 @@ Diferencias con la pantalla anterior:
 - Salen de la pantalla Renovación automática, que ningún proceso usa, y las letras del
   presupuesto (Vinculación, Salarios, Otros pagos y Parafiscales), que están en Ver. El periodo
   de pago pasa al Excel.
+
+## Crear
+
+Por pasos. Se puede ir y volver; el último muestra todo antes de guardar.
+
+1. **Cargo y persona.** Al escoger el cargo se propone a quien lo ocupa. Debajo salen la dependencia,
+   el nivel y el salario del año.
+2. **Vinculación y pago.** La cuenta se escoge entre las que la persona tiene en Terceros; si solo
+   tiene una, queda puesta.
+3. **Presupuesto.** La sección es de la unidad y el centro de costo, de la sección. Con salarios de
+   Funcionamiento lo demás también lo es, y Gastos de comercialización es para todo o para nada. El
+   proyecto y la fuente se piden solo si los salarios son de Inversión. La forma de pago se propone
+   al 100 % con la misma unidad, sección y centro; si se reparte, debe sumar 100 %.
+4. **Seguridad social.** Los porcentajes salen de los parámetros de nómina y se pueden cambiar; la
+   pensión de un pensionado se propone en 0. Una entidad sin fecha de afiliación queda con la de
+   ingreso.
+5. **Documento.** Solo si la vinculación tiene contrato de trabajo (trabajador oficial y aprendiz):
+   jornada, obligaciones, cláusulas y el contrato firmado, un PDF de hasta 10 MB que se puede
+   adjuntar después.
+6. **Revisar y guardar.**
+
+Se guarda completo o no se guarda nada. Una persona no puede tener dos contratos vigentes en el
+mismo cargo; si el anterior está terminado, sí se le puede crear otro.
+
+## Ver y editar
+
+Las mismas partes, en pestañas, más el certificado. Se corrige todo, menos la **persona** y el
+**cargo**. Un contrato terminado solo se consulta, igual que para quien no tiene permiso de editar.
+
+- En uno renovado, el tipo, las fechas, el periodo, la cuenta y el documento son los de su última
+  renovación; allí se guardan. La cuenta se escribe también en el contrato.
+- Si la cuenta guardada ya no está en Terceros, se conserva y lo dice.
+- El presupuesto y la seguridad social agregan un renglón solo si cambiaron: el anterior queda.
+- **Exportar PDF** sale solo si hay contrato de trabajo con su documento guardado. Muestra lo
+  guardado; si hay cambios sin guardar, pregunta. Lo firman el representante legal y el trabajador.
+- El firmado de un contrato y el de una renovación con el mismo número ya no se mezclan.
+
+El texto propuesto del documento es el de la versión anterior y cita el Código Sustantivo del
+Trabajo. A un trabajador oficial lo rigen otras normas (Decreto 1083 de 2015): la entidad debe
+revisarlo y cambiarlo.
 
 ## Tipo de vinculación
 
@@ -81,8 +121,6 @@ cargo no basta. En Buscar:
   que sí se quita: al aprobar la nómina define la cuenta del sueldo.
 - Renovar un contrato (Novedades de contratos) conserva la vinculación y sigue la misma tabla.
   Un contrato por definir se renueva como antes.
-- El tipo y la terminación de un contrato renovado son los de la renovación: en Ver no se cambian.
-- **Descargar contrato** avisa que no hay contrato si la vinculación no lo tiene.
 - Por ahora no cambia ningún cálculo de la nómina.
 - Si la base no tiene todavía la columna (se agrega al abrir la página de ingreso), Crear,
   Buscar y Ver piden cerrar la sesión y volver a entrar. No se guarda nada a medias.
@@ -115,9 +153,15 @@ Gestión Humana > Procesos > Contratos > Novedades de contratos, novedad **Retir
   nómina, que usa la misma búsqueda.
 - Un contrato fijo podía durar tres años, contados solo por el año. Ahora son dos, con la fecha
   completa, y lo revisa el servidor.
-- El tipo de contrato y la fecha de terminación se pueden corregir en Ver; antes eran de solo
-  lectura.
-- Crear y editar dejan detalle en Auditoría.
+- El tipo, las fechas y la terminación se pueden corregir en Ver; antes eran de solo lectura.
+- No se podía volver a contratar a una persona en el mismo cargo aunque su contrato estuviera
+  terminado.
+- Si el guardado fallaba a la mitad, quedaba un contrato sin presupuesto o sin seguridad social.
+- El PDF se armaba con lo que enviaba el navegador; ahora, con lo guardado.
+- La forma de pago podía sumar menos de 100 %.
+- Un terminado se podía editar.
+- Salen los requisitos del cargo: ningún cargo los tenía asignados. Siguen en la pantalla de cargos.
+- Crear y editar dejan detalle en Auditoría, en Administración como las demás opciones.
 
 ## Dónde vive el código
 
@@ -131,7 +175,14 @@ Gestión Humana > Procesos > Contratos > Novedades de contratos, novedad **Retir
   `contratos-laborales/{busqueda,excel,vinculacion}`.
 - `hum_contratos.tipo_vinculacion`: vacío es por definir. La crea
   `2026_12_30_000160_add_tipo_vinculacion_hum_contratos`.
-- `app/Http/Controllers/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaboralesController.php`
-  y `assets/js/GestionHumana/Procesos/Contratos/contratos.js` (Vue 3, Crear y Ver), `_vinculacion.php` (los campos comunes de Crear y Ver) y `Vistas/GestionHumana/Procesos/Contratos/ContratosLaborales/`.
+- Crear y Ver, en la misma carpeta: `ContratoForm` (lo que se envía, con `PresupuestoContrato`,
+  `SeguridadSocial` y `DocumentoTrabajo`), `ContratoRecorder` (lo guarda en una transacción),
+  `ContratoReader` (lo lee), `CatalogoContrato` (las listas y las búsquedas), `ArchivoContrato` (el
+  firmado) y `ContratoImpreso` con `ContratoPdf`.
+- `app/Http/Controllers/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaboralesController.php`,
+  con `POST contratos-laborales/{opciones,datos,guardar,terceros,cargos,cuentas,proyectos,fuentes}` y
+  `GET contratos-laborales/pdf/{id}`.
+- `assets/js/GestionHumana/Procesos/Contratos/ContratosLaborales/`: `crear.js`, `ver.js`, `contrato.js`
+  (los datos, lo que se propone y lo que falta) y `formulario/`, con una parte por archivo.
 - Pruebas: `tests/Unit/Modules/GestionHumana/Contrato/`. Las pantallas se revisaron en el
   navegador con una copia de los datos.

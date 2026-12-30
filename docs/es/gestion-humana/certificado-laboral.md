@@ -30,7 +30,7 @@ numeral 7.
 
 ## Cuándo no se expide
 
-- El tipo de vinculación está por definir.
+- El tipo de vinculación está por definir. El de un contrato terminado se completa desde Buscar.
 - Es un pensionado: no tiene un cargo que certificar.
 - El contrato está terminado y no tiene fecha de retiro. Se escribe en Novedades de contratos.
 - La fecha de ingreso es futura, o el contrato no tiene cargo o tercero.
@@ -56,7 +56,7 @@ numeral 7.
 - `app/Http/Controllers/GestionHumana/Procesos/Contratos/CertificadoLaboralController.php`, con
   `GET certificado-laboral/datos/{contrato}`, `POST certificado-laboral/expedir` y
   `GET certificado-laboral/pdf/{numero}`, bajo `gestion-humana/procesos/contratos/`.
-- `assets/js/GestionHumana/Procesos/Contratos/certificado_laboral.js`.
+- `assets/js/GestionHumana/Procesos/Contratos/ContratosLaborales/formulario/certificado.js`.
 - `2026_12_30_000174_create_hum_certificados_laborales`: la tabla, el documento en Firmas pdf y
   las normas.
 - Pruebas: `tests/Unit/Modules/GestionHumana/Certificado/`. La pantalla y el PDF se revisaron en el

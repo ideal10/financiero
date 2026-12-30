@@ -5,7 +5,7 @@
 export { page, can } from "./page.js";
 export { mountScreen } from "./screen.js";
 export { dateRange } from "./dates.js";
-export { openDocument, server } from "./server.js";
+export { openDocument, read, server } from "./server.js";
 export { PAGE_SIZES, useSearch } from "./search.js";
 export { PagedLookup } from "./paged_lookup.js";
 export { useRowBlocks } from "./row_blocks.js";

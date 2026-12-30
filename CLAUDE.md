@@ -183,7 +183,7 @@ conciliación, the menu of Reflejar documentos (not its screens), and the menus 
 Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales with all
 their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
 Solicitudes and Aprobar solicitudes); Parametrización > Nómina (its eight options);
-Gestión Humana > Contratos laborales (Buscar). Add each new one here.
+Gestión Humana > Contratos laborales. Add each new one here.
 
 ### Screens still on the old style
 

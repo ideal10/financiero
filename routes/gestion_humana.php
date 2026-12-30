@@ -34,7 +34,15 @@ Route::any('gestion-humana/procesos/contratos/contratos-laborales/buscar', [Cont
 Route::post('gestion-humana/procesos/contratos/contratos-laborales/busqueda', [ContratosLaboralesController::class, 'busqueda']);
 Route::post('gestion-humana/procesos/contratos/contratos-laborales/excel', [ContratosLaboralesController::class, 'excel']);
 Route::post('gestion-humana/procesos/contratos/contratos-laborales/vinculacion', [ContratosLaboralesController::class, 'vinculacion']);
-Route::any('gestion-humana/procesos/contratos/contratos-laborales/pdf', [ContratosLaboralesController::class, 'pdf']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/opciones', [ContratosLaboralesController::class, 'opciones']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/datos', [ContratosLaboralesController::class, 'datos']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/guardar', [ContratosLaboralesController::class, 'guardar']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/terceros', [ContratosLaboralesController::class, 'terceros']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/cargos', [ContratosLaboralesController::class, 'cargos']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/cuentas', [ContratosLaboralesController::class, 'cuentas']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/proyectos', [ContratosLaboralesController::class, 'proyectos']);
+Route::post('gestion-humana/procesos/contratos/contratos-laborales/fuentes', [ContratosLaboralesController::class, 'fuentes']);
+Route::get('gestion-humana/procesos/contratos/contratos-laborales/pdf/{id}', [ContratosLaboralesController::class, 'pdf'])->whereNumber('id');
 
 Route::get('gestion-humana/procesos/contratos/certificado-laboral/datos/{contrato}', [CertificadoLaboralController::class, 'datos'])->whereNumber('contrato');
 Route::post('gestion-humana/procesos/contratos/certificado-laboral/expedir', [CertificadoLaboralController::class, 'expedir']);

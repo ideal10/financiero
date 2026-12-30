@@ -68,6 +68,7 @@ outside Vue. **It does not grow**: what a screen lacks goes to the library.
 | `page`, `can` | What the server printed, and whether an action is allowed |
 | `server(path)` | `post(route, data)`, always answering `{status, msg, …}`, and `urlOf(route)`. The loading shows by itself |
 | `openDocument` | A PDF or an Excel in another tab |
+| `read` | JSON of a route, by GET: `await read("path")` |
 | `useSearch` | The standard search of Buscar, for `<ui-search-page>`; `start` gives the filters that begin with a value, such as the year of the user |
 | `useToolbar` | Leaves in the toolbar only what can be done now with the open document |
 | `PagedLookup` | A `<ui-lookup>` whose rows the server gives in pages |

@@ -68,6 +68,7 @@ dibujan fuera de Vue. **No crece**: lo que le falte a una pantalla va a la libre
 | `page`, `can` | Lo que escribió el servidor, y si una acción está permitida |
 | `server(ruta)` | `post(ruta, datos)`, que siempre responde `{status, msg, …}`, y `urlOf(ruta)`. El cargando sale solo |
 | `openDocument` | Un PDF o un Excel en otra pestaña |
+| `read` | El JSON de una ruta, por GET: `await read("ruta")` |
 | `useSearch` | La búsqueda estándar de Buscar, para `<ui-search-page>`; `start` da los filtros que empiezan con un valor, como la vigencia del usuario |
 | `useToolbar` | Dejar en la barra solo lo que se puede hacer ahora con el documento abierto |
 | `PagedLookup` | Un `<ui-lookup>` cuyas filas da el servidor por páginas |
