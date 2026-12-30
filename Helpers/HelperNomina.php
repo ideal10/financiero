@@ -152,12 +152,9 @@
 
                     $arrRev = $con->select($sqlRev);
 
-                    $request[$i]['fecha_inicial'] = $arrRev['fecha_inicial'];
-                    $request[$i]['fecha_final'] = $arrRev['fecha_final'];
-                    $request[$i]['salario'] = $arrRev['salario'];
-                    $request[$i]['nombre_cargo'] = $arrRev['nombre_cargo'];
-                    $request[$i]['nombre_periodo'] = $arrRev['nombre_periodo'];
-                    $request[$i]['tipo'] = $arrRev['tipo'];
+                    foreach (['fecha_inicial','fecha_final','salario','nombre_cargo','nombre_periodo','tipo','dias'] as $campo) {
+                        $contrato[$campo] = $arrRev[$campo] ?? $contrato[$campo];
+                    }
 
                 }
 
