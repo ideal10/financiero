@@ -29,7 +29,8 @@ nuevas: hay que darlos en los roles. Registrar una novedad pide el permiso de cr
   recorre de principio a fin. Lo previsto (la terminación según el plazo) va aparte.
 - **Cadena**: del proyecto al contrato y sus adiciones, sus RP, obligaciones y egresos.
   Un clic en un documento deja solo su cadena. El proyecto se une a cada registro cuyo
-  CDP paga, no a todos.
+  CDP paga, no a todos. Si hay adiciones, las líneas del contrato y las de cada adición van
+  de un color distinto, el de la marca de su recuadro; en gris, lo que comparten varios.
 - **Ejecución**: valor, comprometido, ejecutado y pagado, y cómo se acumulan en el tiempo.
 - **Plan de desarrollo**: plan, sector, programa, proyecto (BPIN), indicador, metas y
   fuentes, con lo que el contrato aporta a cada uno. Un contrato de funcionamiento no
@@ -104,7 +105,7 @@ y sus datos no se tocaron.** Código UNSPSC sigue en Parametrización > Contrata
 | Rutas | `routes/contratacion.php` |
 | Pantallas | `assets/js/Contratacion/` |
 | Tabla | `contratacion_novedades` (migración `…000181`); las opciones se retiran en `…000182` |
-| Pruebas | `tests/Unit/Modules/Contratacion/Seguimiento/`, `tests/Unit/Stylebook/PantallasContratacionTest.php` |
+| Pruebas | `tests/Unit/Modules/Contratacion/Seguimiento/`, `tests/Unit/Stylebook/PantallasContratacionTest.php`, `tests/js/colores_cadena.test.mjs` |
 
 Las migraciones corren al iniciar sesión. Sin la tabla se puede consultar todo, pero no
 registrar novedades.
