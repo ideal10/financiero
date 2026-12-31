@@ -1,6 +1,7 @@
 1	acti-recuperacionpdf.php
 11	adm-backups.php
 2	adm-restore.php
+1	assets/js/Informes/Contabilidad/Exogena/menu.js
 1	ccp-buscacdppdfpr.php
 1	ccp-buscacdppdfr.php
 10	ccp-informescgr.php
