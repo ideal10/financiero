@@ -66,7 +66,6 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `hum-reporteCostosGlobalexcel.php`
 - [x] `hum-reportegdesexcel.php`
 - [x] `hum-reportenominaexcel2.php`
-- [x] `Vistas/GestionHumana/Procesos/Nomina/Descuentos/descuentos-plantilla.php`
 - [x] `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/pagos-excel.php`
 - [x] `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/planilla-excel.php`
 - [x] `Vistas/GestionHumana/Reportes/reporte-descuentos-globalizado-excel.php`

@@ -2,388 +2,303 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Descuentos;
 
+use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
-use DateTime;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use App\Stylebook\Toolbar;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\GestionHumana\Descuento\AvisoDescuento;
+use Modules\GestionHumana\Descuento\CargaDescuentos;
+use Modules\GestionHumana\Descuento\CatalogoDescuento;
+use Modules\GestionHumana\Descuento\DescuentoEncontrado;
+use Modules\GestionHumana\Descuento\DescuentoFinder;
+use Modules\GestionHumana\Descuento\DescuentoForm;
+use Modules\GestionHumana\Descuento\DescuentoReader;
+use Modules\GestionHumana\Descuento\DescuentoRecorder;
+use Modules\GestionHumana\Descuento\DescuentoSearch;
+use Modules\GestionHumana\Descuento\DescuentosSpreadsheet;
 use Modules\GestionHumana\Descuento\InvalidDescuento;
 use Modules\GestionHumana\Descuento\LimiteLibranza;
+use Modules\GestionHumana\Descuento\PlantillaDescuentosSpreadsheet;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\NormaRepository;
-use Modules\GestionHumana\Novedad\NovedadNomina;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Reader\Exception as ReaderException;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use Throwable;
 
+/**
+ * Descuentos de nómina (docs/es/gestion-humana/descuentos.md). Permisos del menú de nómina:
+ * r para buscar y ver, w para crear y cargar, u para editar, d para activar e inactivar.
+ */
 class DescuentosController extends Controller
 {
+    /** La opción del menú, con sus permisos. */
+    private const string OPCION = 'gestion-humana/procesos/nomina/menu';
+
+    private const string MODULO = URL.'/principal/modulo/gestion-humana';
+
+    private const string BUSCAR = 'descuentos/buscar';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:gestion-humana/procesos/nomina/menu');
+        $this->middleware('menu:'.self::OPCION);
         if (!isset($_SESSION['login'])) {
             header("location: ".URL);
             die();
         }
     }
 
-    public function buscar()
+    public function buscar(): void
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/gestion-humana/procesos/nomina/descuentos/crear"],
-                "cargar" => ["mostrar" => checkPermiso("w"),"funcion" => "isModal=true","nombre" => "Cargar descuentos"],
-                "ventana" => ["mostrar" => true,"url" => URL."/hum-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/descuentos/buscar"],
-                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/menu"],
-            ];
-            $data['titulo_pagina'] = "Descuentos de nómina";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "hum";
-            $data['vue'] = 1;
-            $data['js'] = "/GestionHumana/Procesos/Nomina/descuentos.js";
-            $this->view->getView($this, "descuentos-buscar", $data);
-        } else {
+        $this->pagina('r', 'buscar', 'Buscar descuentos de nómina', $this->barra()
+            ->link('new', 'descuentos/crear', checkPermiso("w", self::OPCION))
+            ->custom('cargar', 'Cargar desde Excel', 'upload', checkPermiso("w", self::OPCION))
+            ->action('excel')
+            ->windows(self::MODULO)
+            ->link('back', 'menu'), [
+                'estados' => DescuentoEncontrado::ESTADOS,
+                'avisos' => AvisoDescuento::nombres(),
+                'variables' => (new CatalogoDescuento(Database::connection()))->nombres(),
+                'cambiaEstado' => (bool) checkPermiso("d", self::OPCION),
+                'plantilla' => URL.'/gestion-humana/procesos/nomina/descuentos/plantilla',
+            ]);
+    }
+
+    public function crear(): void
+    {
+        $this->pagina('w', 'crear', 'Crear descuento de nómina', $this->barra()
+            ->action('save')
+            ->link('search', self::BUSCAR)
+            ->windows(self::MODULO)
+            ->link('back', self::BUSCAR));
+    }
+
+    /** Un número que no existe vuelve a Buscar. */
+    public function ver(string $id = ''): void
+    {
+        if (!(new DescuentoReader(Database::connection()))->existe((int) $id)) {
+            header("location: ".URL."/gestion-humana/procesos/nomina/descuentos/buscar");
+            die();
+        }
+        $editable = (bool) checkPermiso("u", self::OPCION);
+        $cambiaEstado = (bool) checkPermiso("d", self::OPCION);
+        $this->pagina('r', 'ver', ($editable ? 'Editar' : 'Ver').' descuento de nómina', $this->barra()
+            ->link('new', 'descuentos/crear', checkPermiso("w", self::OPCION))
+            ->action('save', $editable)
+            ->custom('inactivar', 'Inactivar', 'power', $cambiaEstado)
+            ->custom('activar', 'Activar', 'power', $cambiaEstado)
+            ->link('search', self::BUSCAR)
+            ->windows(self::MODULO)
+            ->link('back', self::BUSCAR.'?documento='.(int) $id), ['id' => (int) $id]);
+    }
+
+    /** La plantilla de Excel para cargar. */
+    public function plantilla(): void
+    {
+        if (!checkPermiso("w", self::OPCION)) {
             header("location: ".URL);
             die();
         }
+        $this->descargar((new PlantillaDescuentosSpreadsheet((new CatalogoDescuento(Database::connection()))->listas($this->ahora())))->build(), PlantillaDescuentosSpreadsheet::FILE_NAME);
     }
 
-    public function crear()
+    /** POST los filtros: la página de descuentos que encuentran. */
+    public function busqueda(): never
     {
-        if (checkPermiso("w", "gestion-humana/procesos/nomina/menu")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/descuentos/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/hum-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/descuentos/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/descuentos/buscar"],
-            ];
-            $data['titulo_pagina'] = "Descuentos de nómina";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "hum";
-            $data['vue'] = 1;
-            $data['js'] = "/GestionHumana/Procesos/Nomina/descuentos.js";
-            $this->view->getView($this, "descuentos-crear", $data);
-        } else {
+        $this->exigirPermiso("r");
+        $busqueda = (new DescuentoFinder(Database::connection()))->buscar(DescuentoSearch::fromInput($_POST), $this->ahora());
+        $this->responder([
+            "status" => true,
+            "data" => array_map(static fn (DescuentoEncontrado $descuento): array => $descuento->fila(), $busqueda['descuentos']),
+            "total" => $busqueda['total'],
+            "paginas" => $busqueda['paginas'],
+            "estados" => $busqueda['estados'],
+            "avisos" => $busqueda['avisos'],
+        ]);
+    }
+
+    /** POST los filtros: el Excel de todos los que encuentran. */
+    public function excel(): never
+    {
+        $this->exigirPermiso("r");
+        $db = Database::connection();
+        $search = DescuentoSearch::fromInput([...$_POST, 'por_pagina' => '']);
+        $this->descargar((new DescuentosSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            $search->label((new CatalogoDescuento($db))->nombres()[$search->variable] ?? ''),
+            (new DescuentoFinder($db))->buscar($search, $this->ahora())['descuentos'],
+            $this->ahora()->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build(), DescuentosSpreadsheet::FILE_NAME);
+    }
+
+    /** POST: lo que se puede escoger. */
+    public function opciones(): never
+    {
+        $this->exigirPermiso("r");
+        $db = Database::connection();
+        $this->responder(["status" => true,"opciones" => (new CatalogoDescuento($db))->listas($this->ahora()) + [
+            "normas" => (new NormaRepository($db))->catalogo(ConceptoNorma::Descuentos),
+        ]]);
+    }
+
+    /** POST id: el descuento guardado, con sus vecinos. */
+    public function datos(): never
+    {
+        $this->exigirPermiso("r");
+        $descuentos = new DescuentoReader(Database::connection());
+        $descuento = $descuentos->leer($this->entero('id'));
+        if ($descuento === null) {
+            $this->responder(["status" => false,"msg" => "El descuento no existe."]);
+        }
+        $this->responder(["status" => true,"descuento" => $descuento,"vecinos" => $descuentos->vecinos($descuento['id'])]);
+    }
+
+    /** POST id, contrato, modo, variable y cuotas (JSON): cuánto cabe en cada mes. */
+    public function cupo(): never
+    {
+        $this->exigirPermiso("r");
+        $limite = new LimiteLibranza(Database::connection());
+        $this->responder([
+            "status" => true,
+            "clase" => $limite->clase($this->texto('modo'), $this->texto('variable'))->value,
+            "meses" => $limite->meses($this->entero('contrato'), array_values(array_filter((array) json_decode($this->texto('cuotas'), true), is_array(...))), $this->entero('id')),
+        ]);
+    }
+
+    /** POST id (0, uno nuevo) y datos (JSON, lo de DescuentoForm). */
+    public function guardar(): never
+    {
+        $id = $this->entero('id');
+        $this->exigirPermiso($id === 0 ? "w" : "u");
+        $this->intentar(function () use ($id): array {
+            $form = DescuentoForm::fromInput((array) json_decode($this->texto('datos'), true));
+            $recorder = new DescuentoRecorder(Database::connection());
+            if ($id === 0) {
+                $nuevo = $recorder->crear($form, $this->auditoria());
+
+                return ["msg" => "Descuento $nuevo creado.","id" => $nuevo];
+            }
+
+            return ["msg" => $recorder->editar($id, $form, $this->auditoria()) ? "Descuento actualizado." : "No había cambios para guardar.","id" => $id];
+        });
+    }
+
+    /** POST id y activo (1 o 0). */
+    public function estado(): never
+    {
+        $this->exigirPermiso("d");
+        $this->intentar(function (): array {
+            $activar = $this->texto('activo') === '1';
+            (new DescuentoRecorder(Database::connection()))->cambiarEstado($this->entero('id'), $activar, $this->auditoria());
+
+            return ["msg" => 'Descuento '.$this->entero('id').($activar ? ' activado.' : ' inactivado.')];
+        });
+    }
+
+    /** POST archivo: el Excel hecho con la plantilla. */
+    public function cargar(): never
+    {
+        $this->exigirPermiso("w");
+        $this->intentar(function (): array {
+            $archivo = $_FILES['archivo'] ?? [];
+            if (($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                throw new InvalidDescuento('No se recibió el archivo.', 'archivo');
+            }
+            try {
+                $libro = IOFactory::load($archivo['tmp_name'], 0, [IOFactory::READER_XLSX, IOFactory::READER_XLS]);
+            } catch (ReaderException) {
+                throw new InvalidDescuento('El archivo no es de Excel o está dañado.', 'archivo');
+            }
+
+            return (new CargaDescuentos(Database::connection()))->cargar($libro, $this->ahora(), $this->auditoria());
+        });
+    }
+
+    /** @param  callable(): array<string, mixed>  $accion  lo que se responde si sale bien */
+    private function intentar(callable $accion): never
+    {
+        try {
+            $respuesta = ["status" => true] + $accion();
+        } catch (InvalidDescuento $e) {
+            $respuesta = ["status" => false,"msg" => $e->getMessage(),"campo" => $e->campo];
+        } catch (Throwable $e) {
+            error_log('Descuentos de nómina: '.$e->getMessage().' en '.$e->getFile().':'.$e->getLine());
+            $respuesta = ["status" => false,"msg" => "Ha ocurrido un error y no se guardó nada. Inténtelo de nuevo."];
+        }
+        $this->responder($respuesta);
+    }
+
+    private function descargar(Spreadsheet $libro, string $nombre): never
+    {
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.$nombre.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($libro, 'Xlsx')->save('php://output');
+        die();
+    }
+
+    private function exigirPermiso(string $permiso): void
+    {
+        if (!checkPermiso($permiso, self::OPCION)) {
+            $this->responder(["status" => false,"msg" => "No tiene permiso para esta acción."]);
+        }
+    }
+
+    private function responder(array $respuesta): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        die(json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+
+    private function ahora(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
+    }
+
+    private function barra(): Toolbar
+    {
+        return new Toolbar(URL.'/gestion-humana/procesos/nomina/');
+    }
+
+    /** @param  array<string, mixed>  $pantalla */
+    private function pagina(string $permiso, string $script, string $titulo, Toolbar $barra, array $pantalla = []): void
+    {
+        if (!checkPermiso($permiso, self::OPCION)) {
             header("location: ".URL);
             die();
         }
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => $titulo,
+            'js' => "GestionHumana/Procesos/Nomina/Descuentos/$script.js",
+            'acciones' => $barra->toArray(),
+            'menu_option' => self::OPCION,
+            'pantalla' => $pantalla + ['titulo' => $titulo],
+        ], true);
     }
 
-    public function ver(string $id = '')
+    private function entero(string $campo): int
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
-            $intId = $id;
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w", "gestion-humana/procesos/nomina/menu"),"url" => URL."/gestion-humana/procesos/nomina/descuentos/crear"],
-                "guardar" => ["mostrar" => checkPermiso("u", "gestion-humana/procesos/nomina/menu"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/descuentos/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/hum-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/descuentos/ver/$intId"],
-                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/descuentos/buscar"],
-            ];
-            $data['consecutivo'] = $intId;
-            $data['titulo_pagina'] = "Descuentos de nómina";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "hum";
-            $data['vue'] = 1;
-            $data['js'] = "/GestionHumana/Procesos/Nomina/descuentos.js";
-            $this->view->getView($this, "descuentos-ver", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        return (int) $this->texto($campo);
     }
 
-    public function plantilla()
+    private function texto(string $campo): string
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
-            $data['titulo_pagina'] = "PLANTILLA DESCUENTOS DE NÓMINA";
-            $data['modulo'] = "GESTIÓN HUMANA";
-            $data['nombre_archivo'] = "plantilla_descuentos_nomina_".random_int(0, mt_getrandmax()) * 1000;
-            $this->view->getView($this, "descuentos-plantilla", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        return is_scalar($_POST[$campo] ?? null) ? trim((string) $_POST[$campo]) : '';
     }
 
-    public function getData()
+    private function auditoria(): AuditContext
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
-            $arrResponse = [
-                "variables_pago" => $this->model->selectVariablesPago(),
-                "variables_ret" => $this->model->selectVariablesRetenciones(),
-                "variables_ssf" => $this->model->selectVariablesSsf(),
-                "contratos" => $this->model->selectContratos(),
-                "normas" => $this->normas(),
-            ];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-    }
+        $opcion = $_SESSION['opciones_permisos'][self::OPCION] ?? [];
 
-    /**
-     * Cuánto cabe cada mes de las cuotas (docs/es/gestion-humana/descuentos.md).
-     *
-     * POST codigo (contrato), consecutivo, modo_pago, variable_retencion y data (cuotas en JSON).
-     */
-    public function cupo()
-    {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
-            $limite = new LimiteLibranza(Database::connection());
-            $arrCuotas = json_decode($_POST['data'] ?? '', true);
-            echo json_encode([
-                "status" => true,
-                "clase" => $limite->clase((string) ($_POST['modo_pago'] ?? ''), (string) ($_POST['variable_retencion'] ?? ''))->value,
-                "meses" => $limite->meses(intval($_POST['codigo'] ?? 0), is_array($arrCuotas) ? $arrCuotas : [], intval($_POST['consecutivo'] ?? 0)),
-            ], JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function save()
-    {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
-            $arrData = json_decode($_POST['data'], true);
-            if (empty($_POST['codigo']) || empty($_POST['cuotas']) || empty($_POST['valor']) || empty($arrData)
-            || empty($_POST['descripcion']) || empty($_POST['modo_pago']) || empty($_POST['variable_retencion'])) {
-                $arrResponse = ["status" => false,"msg" => "Error de datos"];
-            } else {
-                $strFecha = strClean($_POST['fecha']);
-                $strTercero = strClean($_POST['tercero']);
-                $intContrato = intval($_POST['codigo']);
-                $intValorDeuda = floatval($_POST['valor']);
-                $intCuotas = intval($_POST['cuotas']);
-                $intConsecutivo = intval($_POST['consecutivo']);
-                $strDescripcion = replaceChar(strClean($_POST['descripcion']));
-                $strModoPago = strClean($_POST['modo_pago']);
-                $strVariableRetencion = strClean($_POST['variable_retencion']);
-
-                try {
-                    $limite = new LimiteLibranza(Database::connection());
-                    $limite->exigir($intContrato, $limite->clase($strModoPago, $strVariableRetencion), $arrData, $intConsecutivo);
-                } catch (InvalidDescuento $error) {
-                    echo json_encode(["status" => false,"msg" => $error->getMessage()], JSON_UNESCAPED_UNICODE);
-                    die();
-                }
-
-                $opcion = "";
-                $request = 0;
-                $arrAntes = $intConsecutivo == 0 ? null : NovedadNomina::Descuento->foto(Database::connection(), $intConsecutivo);
-                if ($intConsecutivo == 0) {
-                    if (checkPermiso("w")) {
-                        $opcion = 1;
-
-                        $request = $this->model->insertData(
-                            $strDescripcion,
-                            $strFecha,
-                            $intContrato,
-                            $intValorDeuda,
-                            $intCuotas,
-                            $strModoPago,
-                            $strVariableRetencion,
-                            $strTercero
-                        );
-                        $id = $request;
-                    }
-                } else {
-                    if (checkPermiso("u")) {
-                        $opcion = 2;
-                        $id = $intConsecutivo;
-                        $request = $this->model->updateData(
-                            $intConsecutivo,
-                            $strDescripcion,
-                            $strFecha,
-                            $intContrato,
-                            $intValorDeuda,
-                            $intCuotas,
-                            $strModoPago,
-                            $strVariableRetencion,
-                            $strTercero
-                        );
-                    }
-                }
-                if ($request !== "existe" && $request > 0) {
-                    $this->model->insertDet($id, $arrData);
-                    if ($opcion == 1) {
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "crear", $request, "Descuentos de nomina", "hum_funciones", $this->detalle($id));
-                        $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
-                    } else {
-                        insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "editar", $intConsecutivo, "Descuentos de nomina", "hum_funciones", $this->detalle($id, $arrAntes));
-                        $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                    }
-                } elseif ($request == "existe") {
-                    $arrResponse = ["status" => false,"msg" => "El contrato ya tiene este descuento asignado, debe pagarlo por completo o desactivarlo para crear uno nuevo."];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
-                }
-            }
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function getEdit()
-    {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
-            $intId = intval($_POST['codigo']);
-            $request = $this->model->selectEdit($intId);
-            if (empty($request)) {
-                $arrResponse = ["status" => false,"consecutivo" => searchConsec("humretenempleados ", "id") - 1];
-            } else {
-                $arrResponse = [
-                "status" => true,
-                "data" => $request,
-                "variables_pago" => $this->model->selectVariablesPago(),
-                "variables_ret" => $this->model->selectVariablesRetenciones(),
-                "variables_ssf" => $this->model->selectVariablesSsf(),
-                "contratos" => $this->model->selectContratos(),
-                "normas" => $this->normas(),
-                "consecutivos" => getConsecutivos("humretenempleados", "id")];
-            }
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function getSearch()
-    {
-        if (!empty($_SESSION)) {
-            $strFechaInicial = strClean($_POST['fecha_inicial']);
-            $strFechaFinal = strClean($_POST['fecha_final']);
-            $strDocumento = strClean($_POST['documento']);
-            $intPaginas = intval($_POST['paginas']);
-            $intPaginaNow = intval($_POST['pagina']);
-            $intContrato = strClean($_POST['contrato']);
-            $strDescripcion = strClean($_POST['descripcion']);
-            $request = $this->model->selectSearch($intPaginas, $intPaginaNow, $strFechaInicial, $strFechaFinal, $strDocumento, $intContrato, $strDescripcion);
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function changeData()
-    {
-        if (checkPermiso("d", "gestion-humana/procesos/nomina/menu")) {
-            $id = intval($_POST['id']);
-            $idContrato = intval($_POST['contrato']);
-            $idRetencion = strClean($_POST['retencion']);
-            $estado = $_POST['estado'];
-            if ($estado === "S") {
-                try {
-                    (new LimiteLibranza(Database::connection()))->exigirReactivacion($id);
-                } catch (InvalidDescuento $error) {
-                    echo json_encode(["status" => false,"msg" => $error->getMessage()], JSON_UNESCAPED_UNICODE);
-                    die();
-                }
-            }
-            $arrAntes = NovedadNomina::Descuento->foto(Database::connection(), $id);
-            $request = $this->model->updateStatus($id, $idContrato, $idRetencion, $estado);
-            if ($request != 1) {
-                $arrResponse = ["status" => false,"msg" => "Error"];
-            } else {
-                insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "editar", $id, "Descuentos de nomina", "hum_funciones", $this->detalle($id, $arrAntes));
-                $arrResponse = ["status" => true];
-            }
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function upload()
-    {
-        if (checkPermiso("w", "gestion-humana/procesos/nomina/menu")) {
-            $arrContratos = $this->model->selectContratos();
-            $tmpfname = $_FILES['file']['tmp_name'];
-            $excelReader = IOFactory::createReaderForFile($tmpfname);
-            $excelObj = $excelReader->load($tmpfname);
-            $sheet = $excelObj->getSheet(0);
-            $lastRow = $sheet->getHighestRow();
-            $errores = [];
-            $limite = new LimiteLibranza(Database::connection());
-            $objFecha = new DateTime();
-
-            for ($i = 4; $i <= $lastRow ; $i++) {
-                $intContrato = intval($sheet->getCell("A$i")->getValue());
-                $intValorDeuda = doubleval($sheet->getCell("B$i")->getValue());
-                $intCuotas = intval($sheet->getCell("C$i")->getValue());
-                $strModoPago = strtoupper(replaceChar(strClean($sheet->getCell("D$i")->getValue())));
-                $strVariableRetencion = replaceChar(strClean($sheet->getCell("E$i")->getValue()));
-                $variablePago = replaceChar(strClean($sheet->getCell("F$i")->getValue()));
-                $strDescripcion = strtoupper(replaceChar(strClean($sheet->getCell("G$i")->getValue())));
-                if ($intContrato == 0 || $intValorDeuda == 0.0 || $intCuotas == 0 || $strModoPago == "" || $strVariableRetencion == "" || $variablePago == "" || $strDescripcion == "") {
-                    array_push($errores, [
-                        "fila" => $i,
-                        "contrato" => $intContrato ?: "",
-                        "valor" => $intValorDeuda ?: "",
-                        "cuotas" => $intCuotas ?: "",
-                        "modo_pago" => $strModoPago,
-                        "retencion" => $strVariableRetencion,
-                        "tipo_pago" => $variablePago,
-                        "descripcion" => $strDescripcion,
-                    ]);
-                } else {
-                    $arrCuotas = [];
-                    $strFecha = $objFecha->format("Y-m-d");
-                    $strTercero = array_first(is_array($arrContratos) ? array_filter($arrContratos, fn ($e) => $intContrato == $e['codigo']) : [])['tercero'] ?? '';
-                    if ($strTercero === '') {
-                        array_push($errores, ["fila" => $i,"motivo" => "el contrato {$intContrato} no existe o está terminado."]);
-                        continue;
-                    }
-                    $intValorCuota = round($intValorDeuda / $intCuotas);
-                    for ($j = 0; $j < $intCuotas ; $j++) {
-                        $mes = clone $objFecha;
-                        $mes->modify("last day of +$j month");
-                        array_push($arrCuotas, [
-                            "tipo_pago" => $variablePago,
-                            "cuota" => $j + 1,
-                            "valor" => $intValorCuota,
-                            "mes" => $mes->format("Y-m"),
-                            "estado" => "S"
-                        ]);
-                    }
-                    try {
-                        $limite->exigir($intContrato, $limite->clase($strModoPago, $strVariableRetencion), $arrCuotas);
-                    } catch (InvalidDescuento $error) {
-                        array_push($errores, ["fila" => $i,"motivo" => $error->getMessage()]);
-                        continue;
-                    }
-                    $request = $this->model->insertData(
-                        $strDescripcion,
-                        $strFecha,
-                        $intContrato,
-                        $intValorDeuda,
-                        $intCuotas,
-                        $strModoPago,
-                        $strVariableRetencion,
-                        $strTercero
-                    );
-                    $this->model->insertDet($request, $arrCuotas);
-                    insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "crear", $request, "Descuentos de nomina", "hum_funciones", $this->detalle($request));
-                }
-            }
-            if (!empty($errores)) {
-                $arrResponse = ["status" => false,"msg" => "Algunos descuentos no se han podido cargar.","errores" => $errores];
-            } else {
-                $arrResponse = ["status" => true,"msg" => "Descuentos cargados correctamente."];
-            }
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    private function normas(): array
-    {
-        return (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::Descuentos);
-    }
-
-    /** Lo que va en el detalle de la auditoría. */
-    private function detalle(int $intId, ?array $arrAntes = null): array
-    {
-        return json_decode(NovedadNomina::Descuento->auditar(Database::connection(), $intId, $arrAntes)->toJson(), true);
+        return new AuditContext((int) ($opcion['modulo'] ?? 0), (int) ($opcion['id_opcion'] ?? 0), (int) ($_SESSION['id'] ?? 0), (string) getRealIP(), $this->ahora()->format('Y-m-d H:i:s'));
     }
 }

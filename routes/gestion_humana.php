@@ -64,6 +64,14 @@ Route::any('gestion-humana/procesos/nomina/descuentos/buscar', [DescuentosContro
 Route::any('gestion-humana/procesos/nomina/descuentos/crear', [DescuentosController::class, 'crear']);
 Route::any('gestion-humana/procesos/nomina/descuentos/ver/{id?}', [DescuentosController::class, 'ver']);
 Route::any('gestion-humana/procesos/nomina/descuentos/plantilla', [DescuentosController::class, 'plantilla']);
+Route::post('gestion-humana/procesos/nomina/descuentos/busqueda', [DescuentosController::class, 'busqueda']);
+Route::post('gestion-humana/procesos/nomina/descuentos/excel', [DescuentosController::class, 'excel']);
+Route::post('gestion-humana/procesos/nomina/descuentos/opciones', [DescuentosController::class, 'opciones']);
+Route::post('gestion-humana/procesos/nomina/descuentos/datos', [DescuentosController::class, 'datos']);
+Route::post('gestion-humana/procesos/nomina/descuentos/cupo', [DescuentosController::class, 'cupo']);
+Route::post('gestion-humana/procesos/nomina/descuentos/guardar', [DescuentosController::class, 'guardar']);
+Route::post('gestion-humana/procesos/nomina/descuentos/estado', [DescuentosController::class, 'estado']);
+Route::post('gestion-humana/procesos/nomina/descuentos/cargar', [DescuentosController::class, 'cargar']);
 //Vacaciones
 Route::any('gestion-humana/procesos/nomina/vacaciones/buscar', [VacacionesController::class, 'buscar']);
 Route::any('gestion-humana/procesos/nomina/vacaciones/crear', [VacacionesController::class, 'crear']);
