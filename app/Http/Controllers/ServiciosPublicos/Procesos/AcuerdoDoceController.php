@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ServiciosPublicos\Procesos;
 
+use App\Http\LoginRequired;
 use App\Http\Controllers\Controller;
 
 class AcuerdoDoceController extends Controller
@@ -13,10 +14,7 @@ class AcuerdoDoceController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: " . URL);
-            die();
-        }
+        LoginRequired::check();
         $raw = file_get_contents('php://input');
         $this->request = json_decode($raw, true);
     }

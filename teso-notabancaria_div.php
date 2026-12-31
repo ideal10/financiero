@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+?>
 
  <form name="form2" method="post" action=""> 
  

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\LoginRequired;
 use TCPDF;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -18,10 +19,7 @@ class TransLiquidacionTramiteExportController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        LoginRequired::check();
     }
     public function exportPdf()
     {

@@ -1,4 +1,7 @@
-<?php //IDEAL10 06/12/19 DD
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//IDEAL10 06/12/19 DD
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 

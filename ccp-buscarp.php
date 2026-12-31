@@ -1,4 +1,7 @@
-<?php //V 1001 20/12/16 Modificado implementacion de Reversion e ingresar al ver con doble clic
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//V 1001 20/12/16 Modificado implementacion de Reversion e ingresar al ver con doble clic
 ?>
 <?php
 require "comun.inc";

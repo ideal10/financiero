@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../vendor/autoload.php';
+App\Http\LoginRequired::check();
 /**
  * RETIRED: the backend of the CDP-from-request screen
  * (ccp-solicitudcdp.php), whose actions now live in CdpSolicitudController

@@ -1,4 +1,7 @@
-<?php 
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+
 	require"comun.inc";
 	require"funciones.inc";
 	if (session_status() === PHP_SESSION_NONE) { session_start(); }

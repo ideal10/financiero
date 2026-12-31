@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../vendor/autoload.php';
+App\Http\LoginRequired::check();
 /**
  * Switch case para seleccionar el proceso el llamado al controlador pertinente
  * Se evalua el valor obtenido de $_POST

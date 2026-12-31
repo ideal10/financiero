@@ -1,4 +1,7 @@
-<?php //IDEAL10 04/01/20 DD
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//IDEAL10 04/01/20 DD
 
 /**
  * Vista Control de activos para el traslado del activo físico

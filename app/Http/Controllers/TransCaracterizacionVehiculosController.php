@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\LoginRequired;
+
 class TransCaracterizacionVehiculosController extends Controller
 {
     private $arrOpciones = [
@@ -24,6 +26,7 @@ class TransCaracterizacionVehiculosController extends Controller
             session_start();
         }
         parent::__construct();
+        LoginRequired::check();
     }
     //Vistas
     public function buscarServicio()

@@ -1,4 +1,7 @@
-<?php //IDEAL10 28/12/2019 DD
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//IDEAL10 28/12/2019 DD
 
 /**
  * Vista Control de activos para defición de parametros estandar

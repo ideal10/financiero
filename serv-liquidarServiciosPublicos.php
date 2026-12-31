@@ -1,4 +1,7 @@
-<?php require_once __DIR__.'/vendor/autoload.php'; ?>
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+require_once __DIR__.'/vendor/autoload.php'; ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 

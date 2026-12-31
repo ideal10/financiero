@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__.'/../vendor/autoload.php';
+App\Http\LoginRequired::check();
+?>
 
 <!DOCTYPE html>
 <html class="bg-blue-1000" lang="en" data-theme="ideal">

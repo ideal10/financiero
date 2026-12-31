@@ -1,4 +1,7 @@
-<?php //IDEAL10 10/12/19 DD
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//IDEAL10 10/12/19 DD
 header("Cache-control: private");
 header("Content-Type: text/html;charset=utf8");
 date_default_timezone_set("America/Bogota");

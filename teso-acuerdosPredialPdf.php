@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 
 use App\Identity\Identity;
 
@@ -7,7 +9,9 @@ use App\Identity\Identity;
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+	    session_start();
+	}
 	class MYPDF extends TCPDF
 	{
 		public function Header()

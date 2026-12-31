@@ -1,4 +1,7 @@
-<?php //V 1000 12/12/16 ?> 
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//V 1000 12/12/16 ?> 
 <?php
 header("content-disposition: attachment;filename=nominaliquidacion.xls");
 header("Content-Type: application/vnd.ms-excel");

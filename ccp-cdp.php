@@ -1,10 +1,14 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 header('Content-Type: text/html; charset=ISO-8859-1');
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_bd();
 $linkbd_v7 = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');

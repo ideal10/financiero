@@ -1,4 +1,7 @@
-<?php //IDEAL10 30/01/2020 DD
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//IDEAL10 30/01/2020 DD
 
 /**
  * Vista Tesoreria para buscar notas bancarias

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../../vendor/autoload.php';
+App\Http\LoginRequired::check();
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/informePqr_model.php';
     header('Content-Type: application/json');

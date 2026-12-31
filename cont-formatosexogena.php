@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -8,7 +10,9 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Almacen\Recursos;
 
+use App\Http\LoginRequired;
 use App\Http\Controllers\Controller;
 
 class UnidadController extends Controller
@@ -12,10 +13,7 @@ class UnidadController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        LoginRequired::check();
     }
 
     /* Vistas */

@@ -1,4 +1,7 @@
-<?php //V 1000 12/12/16 ?> 
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//V 1000 12/12/16 ?> 
 <!doctype html>
 <?php
 if (session_status() === PHP_SESSION_NONE) {

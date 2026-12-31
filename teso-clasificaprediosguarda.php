@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 /**
  * RETIRED - predial retirement (gen-1 -> AMS).
  * Superseded by AMS Predial > Estatutos prediales (ams-treasury/property_tax/settings/statutes).

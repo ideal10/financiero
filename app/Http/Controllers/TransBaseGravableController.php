@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\LoginRequired;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -13,10 +14,7 @@ class TransBaseGravableController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        LoginRequired::check();
     }
     public function base()
     {

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 
 require_once 'Controllers/TesoRetencionesController.php';
 require_once 'Controllers/TesoRetencionesDetController.php';

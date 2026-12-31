@@ -1,4 +1,7 @@
-<?php //V 1000 12/12/16 ?>
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//V 1000 12/12/16 ?>
 <?php  
 #incluimos el fichero con las rutas y los include de las clases necesarias 
 include 'tcpdf/config/lang/eng.php';

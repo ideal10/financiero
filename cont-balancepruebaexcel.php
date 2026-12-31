@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 header("content-disposition: attachment;filename=balanceprueba.xls");
 header("Content-Type: application/vnd.ms-excel");
 header("Expires: 0");

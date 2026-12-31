@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../vendor/autoload.php';
+App\Http\LoginRequired::check();
 /**
  * RETIRED: the endpoint of the legacy Trazabilidad documentos radicados stock
  * de almacén and Trazabilidad entradas almacén pages

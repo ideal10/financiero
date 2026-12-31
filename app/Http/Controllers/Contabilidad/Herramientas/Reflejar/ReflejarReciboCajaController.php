@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 
+use App\Http\LoginRequired;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -41,10 +42,7 @@ class ReflejarReciboCajaController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header('location: '.URL);
-            die();
-        }
+        LoginRequired::check();
     }
 
     /**

@@ -1,4 +1,7 @@
-<?php //V 1001 20/12/16 Modificado implementacion de Reversion
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//V 1001 20/12/16 Modificado implementacion de Reversion
 ?>
 <?php //V 1000 12/12/16 
 ?>
@@ -6,7 +9,9 @@
 
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6

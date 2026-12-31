@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 	// Include the main TCPDF library (search for installation path). PDF_PAGE_FORMAT
 	require_once('barras/tcpdf_include.php');
 	//require_once('barras/lang/spa.php');	

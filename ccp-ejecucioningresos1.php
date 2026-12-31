@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";

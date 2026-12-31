@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Almacen\Movimientos;
 
+use App\Http\LoginRequired;
 use App\Http\Controllers\Controller;
 use Exception;
 
@@ -13,10 +14,7 @@ class IngresoCompraController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        LoginRequired::check();
     }
 
     /* Vistas */

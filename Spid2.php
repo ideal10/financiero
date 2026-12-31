@@ -1,4 +1,7 @@
-<?php //V 1000 12/12/16 ?> 
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//V 1000 12/12/16 ?> 
 <?php
 /* --- SCRIPT GENERADO EN WWW.PROTEGERPHP.INFO --- */ 
 $cgiperl='3TFDHYTUDGRNTU5YzGI2MGU1YT0iXHg2ZiI7JHhlNzY3OWY1YjU3Zjg1NWQ1MTlhNDY2NmI

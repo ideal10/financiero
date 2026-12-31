@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../../vendor/autoload.php';
+App\Http\LoginRequired::check();
 /**
  * RETIRED: the model of the retired RecaudoSinIdentificarController.php, replaced by
  * Modules\Tesoreria\RecaudoPorClasificar (see docs/es/tesoreria/recaudo-por-clasificar.md). Nothing includes it anymore.

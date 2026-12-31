@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 require('comun.inc');
 require_once("tcpdf/tcpdf_include.php");
 if (session_status() === PHP_SESSION_NONE) {

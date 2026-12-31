@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 	date_default_timezone_set("America/Bogota");
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');

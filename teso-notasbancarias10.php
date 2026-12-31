@@ -1,4 +1,7 @@
-<?php //IDEAL10 19/01/20 DD
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//IDEAL10 19/01/20 DD
 
 /**
  * Vista notas bancarias Tesoreria

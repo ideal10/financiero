@@ -1,4 +1,7 @@
-<?php //V 1000 22/02/2021 
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//V 1000 22/02/2021 
 ?>
 <?php
 header("Cache-control: no-cache, no-store, must-revalidate");

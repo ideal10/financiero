@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../vendor/autoload.php';
+App\Http\LoginRequired::check();
 /**
  * RETIRED: the backend of the RP básico screen (ccp-rpbasico.php), whose
  * actions now live in RpBasicoController

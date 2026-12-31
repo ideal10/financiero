@@ -1,4 +1,7 @@
-<?php //V 1000 12/12/16 ?> 
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//V 1000 12/12/16 ?> 
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>

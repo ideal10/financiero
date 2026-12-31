@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Tesoreria\Pagos\GestionCajaMenor;
 
+use App\Http\LoginRequired;
 use App\Http\Controllers\Controller;
 
 class GestionCajaMenorController extends Controller
@@ -12,10 +13,7 @@ class GestionCajaMenorController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: " . URL);
-            die();
-        }
+        LoginRequired::check();
     }
 
 

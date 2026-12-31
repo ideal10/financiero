@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\LoginRequired;
+
 class TesoImprimirLegalizacionesController extends Controller
 {
     public function __construct()
@@ -10,10 +12,7 @@ class TesoImprimirLegalizacionesController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        LoginRequired::check();
     }
 
     /* Vistas */

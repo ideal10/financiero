@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -7,7 +9,9 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 

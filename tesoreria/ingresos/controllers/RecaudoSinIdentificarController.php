@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../../vendor/autoload.php';
+App\Http\LoginRequired::check();
 /**
  * RETIRED: the backend of an unfinished Vue search that nothing linked to,
  * replaced by Modules\Tesoreria\RecaudoPorClasificar (see docs/es/tesoreria/recaudo-por-clasificar.md). It built its SQL from the

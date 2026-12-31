@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 
+use App\Http\LoginRequired;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
@@ -47,10 +48,7 @@ class ReflejarPagoTercerosController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header('location: '.URL);
-            die();
-        }
+        LoginRequired::check();
     }
 
     public function buscar(): void

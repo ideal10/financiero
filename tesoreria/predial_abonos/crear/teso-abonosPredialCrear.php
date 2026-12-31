@@ -1,10 +1,14 @@
 <?php
+require_once __DIR__.'/../../../vendor/autoload.php';
+App\Http\LoginRequired::check();
     /* ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL); */
 
     date_default_timezone_set("America/Bogota");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     require '../../../Librerias/vendor/autoload.php';
     require_once '../../../vendor/autoload.php';
     require '../../../comun.inc';

@@ -1,8 +1,12 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+	    session_start();
+	}
 	$objPHPExcel = new PHPExcel();
 
 	//----Propiedades----

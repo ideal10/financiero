@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 	/** IDEAL10 28/12/2019 DD
  	 * PDF - Soporte de traslado
 	 */

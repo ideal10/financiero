@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\LoginRequired;
+
 class TransLiquidacionTramiteController extends Controller
 {
     public function __construct()
@@ -10,6 +12,7 @@ class TransLiquidacionTramiteController extends Controller
             session_start();
         }
         parent::__construct();
+        LoginRequired::check();
     }
     //Vistas
     public function buscar()

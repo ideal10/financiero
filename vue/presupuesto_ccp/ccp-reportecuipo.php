@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../vendor/autoload.php';
+App\Http\LoginRequired::check();
 	require '../../comun.inc';
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");

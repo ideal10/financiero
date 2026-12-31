@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 
 use Modules\Contabilidad\CentroCostoRepository;
 use Modules\Contabilidad\BalancePrueba\BalancePruebaPdf;

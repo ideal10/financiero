@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../vendor/autoload.php';
+App\Http\LoginRequired::check();
     $URL = !empty($URL_BBDD) ?  '../../../comun.inc' :  '../../comun.inc';
     require_once "$URL";
 

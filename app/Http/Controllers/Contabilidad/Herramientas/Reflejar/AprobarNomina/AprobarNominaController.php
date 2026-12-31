@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar\AprobarNomina;
 
+use App\Http\LoginRequired;
 use App\Http\Controllers\Controller;
 use AprobarModel;
 use HelperVarios;
@@ -15,10 +16,7 @@ class AprobarNominaController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        LoginRequired::check();
         $this->con = new AprobarModel();
     }
 

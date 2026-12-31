@@ -1,7 +1,12 @@
-<?php  
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+	    session_start();
+	}
 	$linkbd=conectar_bd();  
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----

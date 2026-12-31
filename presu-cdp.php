@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 header('Content-Type: text/html; charset=ISO-8859-1');
 require "comun.inc";
 require "funciones.inc";

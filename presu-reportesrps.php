@@ -1,4 +1,7 @@
-<?php //IDEAL10 02/01/2020
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//IDEAL10 02/01/2020
 
 /**
  * Vista Presupuesto para consultar reportes RPS con saldo

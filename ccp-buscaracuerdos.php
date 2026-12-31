@@ -1,4 +1,7 @@
-<?php //IDEAL10 13/12/19 DD
+<?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
+//IDEAL10 13/12/19 DD
 require 'comun.inc';
 require 'funciones.inc';
 if (session_status() === PHP_SESSION_NONE) {

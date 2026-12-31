@@ -90,6 +90,21 @@ Pages that stay in the root as thin views (they read the request, call
 `modules/` classes, render HTML) are fine; they are the legacy pattern only if
 they grow logic.
 
+## Who may open a page
+
+Every address asks for a login; the session always holds the entity, so
+`empty($_SESSION)` proves nothing.
+
+- **A page opened by its own address** skips the router, so its first line is
+  `App\Http\LoginRequired::check()`, after the autoload. Without a user, a page
+  goes to the login and a script gets a 401.
+- **A controller** declares its menu option (`$this->middleware('menu:…')`),
+  which also loads its permissions, or calls `LoginRequired::check()`.
+
+`LoginRequiredTest` and `ControllersAskForLoginTest` fail when one does not; the
+few open addresses are listed there. This is only the login: what the user may
+do is still the menu option or `checkPermisoLegacy()`.
+
 ## Routing
 
 financiero runs a small Laravel-style application around the standalone

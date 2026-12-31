@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\LoginRequired;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -36,7 +37,7 @@ final class MenuOption
     public function handle(Request $request, Closure $next, string $option): Response
     {
         if (empty($_SESSION['login']) && ! isset($_SESSION['opciones_permisos'])) {
-            return self::opensPage($request)
+            return LoginRequired::opensPage(['REQUEST_METHOD' => $request->getMethod(), 'HTTP_SEC_FETCH_DEST' => $request->headers->get('Sec-Fetch-Dest')])
                 ? new RedirectResponse(URL)
                 : new JsonResponse(['status' => false, 'msg' => self::SESSION_ENDED], 401, [], JSON_UNESCAPED_UNICODE);
         }
@@ -46,17 +47,5 @@ final class MenuOption
         }
 
         return $next($request);
-    }
-
-    /**
-     * Whether the browser is opening a page (a link, or a form sent to a new
-     * window for a PDF) and not a script asking for data. Browsers without
-     * the header are told apart by the method.
-     */
-    private static function opensPage(Request $request): bool
-    {
-        $destination = $request->headers->get('Sec-Fetch-Dest');
-
-        return $destination === null ? $request->isMethod('GET') : $destination !== 'empty';
     }
 }

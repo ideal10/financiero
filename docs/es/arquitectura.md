@@ -90,6 +90,22 @@ Las páginas que se quedan en la raíz como vistas delgadas (leen la petición, 
 clases de `modules/`, muestran HTML) están bien; son el patrón legacy solo si les
 crece lógica.
 
+## Quién puede abrir una página
+
+Toda dirección pide login; la sesión siempre tiene la entidad, así que
+`empty($_SESSION)` no prueba nada.
+
+- **Una página que se abre por su propia dirección** no pasa por el router, así
+  que su primera línea es `App\Http\LoginRequired::check()`, después del
+  autoload. Sin usuario, una página va al login y un script recibe un 401.
+- **Un controlador** declara su opción de menú (`$this->middleware('menu:…')`),
+  que además carga sus permisos, o llama a `LoginRequired::check()`.
+
+`LoginRequiredTest` y `ControllersAskForLoginTest` fallan si alguno no lo hace;
+las pocas direcciones abiertas están en esas pruebas. Esto es solo el login: lo
+que el usuario puede hacer lo sigue diciendo la opción de menú o
+`checkPermisoLegacy()`.
+
 ## Enrutamiento
 
 financiero corre una aplicación pequeña al estilo Laravel sobre los componentes

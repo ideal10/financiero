@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Parametrizacion\Mipg;
 
+use App\Http\LoginRequired;
 use App\Http\Controllers\Controller;
 
 class CaracterizacionTiposController extends Controller
@@ -12,10 +13,7 @@ class CaracterizacionTiposController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        LoginRequired::check();
     }
     public function crear()
     {

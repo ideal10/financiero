@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../../vendor/autoload.php';
+App\Http\LoginRequired::check();
 /**
  * RETIRED: nothing calls this anymore. cont-conciliacionNuevo.php forwards to
  * contabilidad/procesos/conciliacion-bancaria

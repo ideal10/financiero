@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\LoginRequired;
+
 /*
     //CONTROLADORES
 
@@ -32,10 +34,7 @@ class ModuloPlantillaController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header("location: ".URL);
-            die();
-        }
+        LoginRequired::check();
     }
     /*
     //VISTAS

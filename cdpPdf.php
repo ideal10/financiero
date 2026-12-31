@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+App\Http\LoginRequired::check();
 
 use Modules\Presupuesto\Cdp\CertificadoCdpPdf;
 use Modules\Presupuesto\Cdp\CertificadoCdpRepository;
