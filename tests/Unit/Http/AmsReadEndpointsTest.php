@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Http;
+
+use mysqli;
+use PHPUnit\Framework\TestCase;
+use Tests\Unit\ThrowawayDatabase;
+
+/**
+ * The reads AMS makes on api/*.php that no module test serves: what each one
+ * answers, which the bridge contract leaves as it was.
+ */
+final class AmsReadEndpointsTest extends TestCase
+{
+    use ServesApiScripts, ThrowawayDatabase;
+
+    public function test_a_cash_receipt_backs_a_clearance_only_while_it_is_an_active_revenue_receipt(): void
+    {
+        $this->serveTables([
+            'CREATE TABLE tesoreciboscaja (id_recibos INT NOT NULL, tipo VARCHAR(10) NOT NULL, estado VARCHAR(1) NOT NULL)',
+            "INSERT INTO tesoreciboscaja VALUES (1, '3', 'S'), (2, '3', 'N'), (3, '1', 'S')",
+        ]);
+
+        $this->assertSame([200, ['valid' => true]], $this->call('cash-receipt?receipt=1'));
+        $this->assertSame([200, ['valid' => false]], $this->call('cash-receipt?receipt=2'));
+        $this->assertSame([200, ['valid' => false]], $this->call('cash-receipt?receipt=3'));
+        $this->assertSame(422, $this->call('cash-receipt?receipt=x')[0]);
+    }
+
+    public function test_the_bank_accounts_are_the_active_ones(): void
+    {
+        $this->serveTables([
+            'CREATE TABLE tesobancosctas (cuenta VARCHAR(20), ncuentaban VARCHAR(30), tipo VARCHAR(20), tercero VARCHAR(20), estado VARCHAR(1))',
+            'CREATE TABLE terceros (cedulanit VARCHAR(20), razonsocial VARCHAR(100))',
+            'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20))',
+            "INSERT INTO tesobancosctas VALUES ('111005', '001', 'Ahorros', '800', 'S'), ('111006', '002', 'Corriente', '800', 'N')",
+            "INSERT INTO terceros VALUES ('800', 'BANCO DE PRUEBA')",
+            "INSERT INTO cuentasnicsp VALUES ('111005'), ('111006')",
+        ]);
+
+        $this->assertSame(
+            [200, ['accounts' => [['account' => '111005', 'number' => '001', 'bank_name' => 'BANCO DE PRUEBA', 'type' => 'Ahorros']]]],
+            $this->call('treasury-bank-accounts'),
+        );
+    }
+
+    public function test_the_barcode_configuration_and_the_treasury_parameters(): void
+    {
+        $this->serveTables([
+            'CREATE TABLE codigosbarras (codigo VARCHAR(20), codini VARCHAR(20), estado VARCHAR(1), tipo VARCHAR(2))',
+            "INSERT INTO codigosbarras VALUES ('415', '770', 'S', '01')",
+            'CREATE TABLE configbasica (art_predial VARCHAR(50), art_notificacion VARCHAR(50), estado VARCHAR(1))',
+            "INSERT INTO configbasica VALUES ('Art. 1', 'Art. 2', 'S')",
+            'CREATE TABLE tesoparametros (nombreteso VARCHAR(100), tmindustria DOUBLE, estado VARCHAR(1))',
+            "INSERT INTO tesoparametros VALUES ('ANA', 3, 'S')",
+            'CREATE TABLE firmaspdf_det (funcionario VARCHAR(100), titulo VARCHAR(100), idfirmas INT, estado VARCHAR(1), orden INT)',
+            "INSERT INTO firmaspdf_det VALUES ('LUIS', 'Tesorero', 8, 'S', 1)",
+        ]);
+
+        $this->assertSame([200, ['codigo' => '415', 'codini' => '770']], $this->call('barcode-configuration'));
+        $this->assertSame([200, [
+            'art_predial' => 'Art. 1',
+            'art_notificacion' => 'Art. 2',
+            'treasurer_name' => 'ANA',
+            'clearance_certificate_signer_name' => 'LUIS',
+            'clearance_certificate_signer_title' => 'Tesorero',
+            'ica_minimum_wage_floor' => 3,
+        ]], $this->call('treasury-parameters'));
+    }
+
+    public function test_the_pending_other_collections_of_a_taxpayer(): void
+    {
+        $this->serveTables([
+            'CREATE TABLE tesorecaudos (id_recaudo INT, fecha DATE, vigencia INT, tercero VARCHAR(20), valortotal DOUBLE, concepto VARCHAR(100), estado VARCHAR(1))',
+            "INSERT INTO tesorecaudos VALUES (7, '2026-01-02', 2026, '900', 1500, 'MULTA', 'S'), (8, '2026-01-02', 2026, '900', 10, 'PAGADA', 'P')",
+        ]);
+
+        $this->assertSame(
+            [200, ['collections' => [['id_recaudo' => 7, 'tercero' => '900', 'date' => '2026-01-02', 'year' => 2026, 'concept' => 'MULTA', 'total' => 1500]]]],
+            $this->call('other-collections-pending?tercero=900'),
+        );
+        $this->assertSame(422, $this->call('other-collections-pending')[0]);
+        $this->assertSame(422, $this->call('other-collections-pending?id_recaudo=x')[0]);
+    }
+
+    public function test_the_next_installment_of_an_agreement(): void
+    {
+        $this->serveTables([
+            'CREATE TABLE tesoacuerdopredial (idacuerdo INT, codcatastral VARCHAR(30), tercero VARCHAR(20), cuotas INT, valor_pago DOUBLE, estado VARCHAR(1))',
+            'CREATE TABLE tesoabono (idacuerdo INT, valortotal DOUBLE, tipomovimiento VARCHAR(3), estado VARCHAR(1))',
+            'CREATE TABLE tesoacuerdopredial_pagos (idacuerdo INT, cuota INT, valor_pago DOUBLE, fecha_pago DATE, estado VARCHAR(1))',
+            "INSERT INTO tesoacuerdopredial VALUES (3, '01020003', '900', 2, 200, 'S')",
+            "INSERT INTO tesoabono VALUES (3, 40, '201', 'S')",
+            "INSERT INTO tesoacuerdopredial_pagos VALUES (3, 1, 100, '2026-02-01', 'S'), (3, 2, 100, '2026-03-01', 'S')",
+        ]);
+
+        $this->assertSame([200, ['installments' => [[
+            'idacuerdo' => 3, 'tercero' => '900', 'codcatastral' => '01020003', 'installment' => 1, 'installments' => 2,
+            'amount' => 60, 'due_date' => '2026-02-01', 'agreement_total' => 200, 'paid_to_date' => 40,
+        ]]]], $this->call('property-tax-agreement-installments?idacuerdo=3'));
+        $this->assertSame(422, $this->call('property-tax-agreement-installments')[0]);
+    }
+
+    public function test_the_open_ica_liquidations(): void
+    {
+        $this->serveTables([
+            'CREATE TABLE tesoindustria (id_industria INT, ageliquidado VARCHAR(4), fecha DATE, tercero VARCHAR(20), valortotal DOUBLE, estado VARCHAR(1), ncuotas INT, pagos INT, tipo_mov VARCHAR(3))',
+            'CREATE TABLE tesoindustria_det (id_industria INT, industria DOUBLE, estado VARCHAR(1))',
+            'CREATE TABLE tesoparametros (desindustria VARCHAR(1), desavisos VARCHAR(1), desbomberil VARCHAR(1))',
+            "INSERT INTO tesoindustria VALUES (50, '2025', '2025-03-01', '900', 900, 'S', 3, 0, '201')",
+            "INSERT INTO tesoindustria_det VALUES (50, 900, 'S')",
+        ]);
+
+        [$status, $body] = $this->call('ica-pending-liquidations?tercero=900');
+
+        $this->assertSame([200, ['liquidations']], [$status, array_keys($body)]);
+        $this->assertSame(
+            ['id_industria' => 50, 'tercero' => '900', 'fiscal_year' => '2025', 'issued_at' => '2025-03-01', 'installment' => 1, 'installments' => 3, 'amount' => 300, 'total' => 900],
+            array_diff_key($body['liquidations'][0], ['components' => null]),
+        );
+        $this->assertSame(422, $this->call('ica-pending-liquidations')[0]);
+    }
+
+    public function test_health_answers_that_the_bridge_is_up(): void
+    {
+        $this->serveTables([]);
+
+        [$status, $body] = $this->call('health');
+
+        $this->assertSame([200, 'ok'], [$status, $body['status']]);
+        $this->assertNotFalse(strtotime($body['time']));
+        $this->assertSame(401, $this->call('health', token: null)[0]);
+        $this->assertSame(403, $this->call('health', token: 'wrong')[0]);
+    }
+
+    /**
+     * @param  list<string>  $statements
+     */
+    private function serveTables(array $statements): mysqli
+    {
+        $con = $this->throwawayDatabase();
+        foreach ($statements as $sql) {
+            $con->query($sql);
+        }
+        $this->serveScripts();
+
+        return $con;
+    }
+}
