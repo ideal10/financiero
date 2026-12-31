@@ -54,7 +54,6 @@ App\Http\LoginRequired::check();
     }
 
     if ($action == "eliminaActas") {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
 
         $tipoMov = $consecutivo = "";
 

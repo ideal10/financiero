@@ -7,7 +7,6 @@ namespace Modules\Contabilidad\TrazabilidadAlmacen;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
-use Modules\Almacen\Inventario\EntradasPorRp;
 
 /**
  * Builds Trazabilidad entradas almacén with the queries of the legacy
@@ -24,9 +23,6 @@ use Modules\Almacen\Inventario\EntradasPorRp;
  *    by `consvigencia` = the filing's id) with the name of its purchase
  *    destination (`almdestinocompra`).
  *
- * After them come the purchases of the perpetual inventory in the period, not
- * counting the reversed ones, each with the budget lines of its own RP.
- *
  * The legacy quirks are kept; each has its own test (see
  * docs/es/contabilidad/trazabilidad-almacen.md): no status filter on the entries, the
  * filings or the lines; every purchase destination is listed, not only
@@ -36,9 +32,6 @@ use Modules\Almacen\Inventario\EntradasPorRp;
  */
 final readonly class TrazaEntradaAlmacenCalculator
 {
-    /** The register type of a purchase (`tiporeg`). */
-    private const string PURCHASE = '01';
-
     public function __construct(private Connection $db)
     {
     }
@@ -74,20 +67,14 @@ final readonly class TrazaEntradaAlmacenCalculator
             array_push($destinationsByNumber[$number], ...$this->destinations($rp, $criteria, $names));
         }
 
-        $purchases = [];
-        foreach ($this->rows((new EntradasPorRp($this->db))->entre($criteria->dateFrom, $criteria->dateTo)) as $purchase) {
-            $rp = $purchase['rp'] === null ? null : (string) $purchase['rp'];
-            $purchases[] = new TrazaEntradaAlmacen((string) $purchase['numero'], self::PURCHASE, (string) $purchase['fecha'], (float) $purchase['costo'], $rp, $this->destinations($rp, $criteria, $names));
-        }
-
-        return [...array_map(fn (array $entry): TrazaEntradaAlmacen => new TrazaEntradaAlmacen(
+        return array_map(fn (array $entry): TrazaEntradaAlmacen => new TrazaEntradaAlmacen(
             $entry['number'],
             $entry['register_type'],
             $entry['date'],
             $entry['amount'],
             $entry['rp'],
             $destinationsByNumber[$entry['number']],
-        ), $entries), ...$purchases];
+        ), $entries);
     }
 
     /**

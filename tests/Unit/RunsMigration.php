@@ -26,6 +26,12 @@ trait RunsMigration
             }
 
             /** @param list<mixed> $values */
+            public function select_all(string $sql, array $values): array
+            {
+                return $this->db->execute_query($sql, $values)->fetch_all(MYSQLI_ASSOC);
+            }
+
+            /** @param list<mixed> $values */
             public function update(string $sql, array $values): void
             {
                 $this->db->execute_query($sql, $values);

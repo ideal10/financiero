@@ -133,7 +133,6 @@ App\Http\LoginRequired::check();
     }
 
     if ($action == "guardar") {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
 
         $id = $codArticulo = $fechaCompra = $dependencia = $responsable = "";
         $cantidad = $valorUnitario = $valorTotal = 0;

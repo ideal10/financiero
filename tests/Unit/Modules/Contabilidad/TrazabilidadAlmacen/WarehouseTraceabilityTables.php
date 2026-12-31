@@ -25,18 +25,6 @@ trait WarehouseTraceabilityTables
     }
 
     /**
-     * Purchases of the perpetual inventory: 1 (RP 10, 50 pesos), 2 (RP 10,
-     * reversed by 3) and 4 (no RP, 5 pesos), all in March 2026.
-     */
-    private function perpetualPurchases(mysqli $con): void
-    {
-        $con->query('CREATE TABLE inventario_documentos (id INT PRIMARY KEY, tipo VARCHAR(30), numero INT, fecha DATE, rp INT, rp_vigencia SMALLINT, reversa_id INT)');
-        $con->query('CREATE TABLE inventario_lineas (documento_id INT, costo DECIMAL(18,2))');
-        $con->query("INSERT INTO inventario_documentos VALUES (1, 'compra', 1, '2026-03-20', 10, 2026, NULL), (2, 'compra', 2, '2026-03-21', 10, 2026, NULL), (3, 'compra', 3, '2026-03-22', 10, 2026, 2), (4, 'compra', 4, '2026-03-23', NULL, NULL, NULL)");
-        $con->query('INSERT INTO inventario_lineas VALUES (1, 30), (1, 20), (2, 7), (3, 7), (4, 5)');
-    }
-
-    /**
      * A purchase destination filing of an RP; its budget lines link to it by
      * their `consvigencia`, which holds the filing's id.
      *

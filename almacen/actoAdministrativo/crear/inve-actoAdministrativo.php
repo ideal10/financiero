@@ -109,7 +109,6 @@ App\Http\LoginRequired::check();
     }
 
     if ($action == "guardar") {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
 
         $tipoMov = $consecutivo = $fecha = $motivo = $ciudad = $lugar = $tercero = $nomTercero = $descripcion = $usuario = "";
         $total = 0;

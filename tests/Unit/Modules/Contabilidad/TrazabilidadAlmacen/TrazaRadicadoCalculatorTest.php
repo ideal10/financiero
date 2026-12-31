@@ -127,19 +127,6 @@ final class TrazaRadicadoCalculatorTest extends TestCase
         $this->assertSame([['8', '2026-03-05', 200.0]], $this->documents($traces[1]->paymentOrders));
     }
 
-    public function test_the_purchases_of_the_perpetual_inventory_follow_the_old_entries(): void
-    {
-        $con = $this->database();
-        $this->filing($con, 1, 10, '2026-03-02', [['2101', 1000]]);
-        $this->warehouseEntry($con, 11, '2026-03-10', '10', total: 100);
-        $this->perpetualPurchases($con);
-
-        $trace = $this->calculate($con)[0];
-
-        $this->assertSame([['11', '2026-03-10', 100.0], ['1', '2026-03-20', 50.0]], $this->documents($trace->warehouseEntries));
-        $this->assertSame(150.0, $trace->warehouseEntriesTotal);
-    }
-
     public function test_an_entity_without_warehouse_tables_lists_no_entries(): void
     {
         $con = $this->database();

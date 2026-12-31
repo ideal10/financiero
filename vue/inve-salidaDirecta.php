@@ -389,7 +389,6 @@ App\Http\LoginRequired::check();
     }
 
     if ($action == 'guardar') {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
 
        
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
@@ -552,7 +551,6 @@ App\Http\LoginRequired::check();
     }
 
     if ($action == "guardarRev") {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
 
         $fecha = $consecutivo = $documento = "";
         $total = 0;

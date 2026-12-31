@@ -3430,7 +3430,6 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		//********** GUARDAR EL COMPROBANTE ***********
 		if ($_POST['oculto'] == '2') {
-			\Modules\Almacen\Inventario\Corte::detenerEscritura();
 			echo '<script>document.form2.oculto.value=0</script>';
 			$nfecha = cambiar_fecha($_POST['fecha']);
 			$sq = "select max(bodega2) from almginventario";

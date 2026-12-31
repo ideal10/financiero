@@ -104,7 +104,6 @@ class GrupoInventarioController extends Controller
 
     public function save()
     {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         $formGrupo = $this->request['form_grupo'];
         $errores = validator()->validate([
             "codigo" => "required; codigo",
@@ -141,7 +140,6 @@ class GrupoInventarioController extends Controller
 
     public function update()
     {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         $formGrupo = $this->request['form_grupo'];
         $errores = validator()->validate([
             "codigo" => "required; codigo",
@@ -159,7 +157,6 @@ class GrupoInventarioController extends Controller
 
     public function cambioEstado()
     {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         $codigo = (int) $this->request['codigo'];
         $estado = (string) $this->request['estado'];
         $request = $this->model->updateCambioEstado($codigo, $estado);

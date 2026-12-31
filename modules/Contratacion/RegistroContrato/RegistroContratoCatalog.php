@@ -8,7 +8,6 @@ use Modules\Tesoreria\Tercero\TerceroNames;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
-use Modules\Almacen\Inventario\Corte;
 
 /**
  * What the contract registration screens pick from: the contract type
@@ -241,7 +240,7 @@ final readonly class RegistroContratoCatalog
      */
     public function articles(string $text = '', string $unspsc = '', ?int $perPage = 25, int $page = 1): array
     {
-        $query = $this->articleTable()->where('a.estado', 'S');
+        $query = $this->db->table('almarticulos as a')->where('a.estado', 'S');
         if ($text !== '') {
             $query->where(fn (Builder $where) => $where->whereRaw('CONCAT(a.grupoinven, a.codigo) LIKE ?', [$text.'%'])->orWhere('a.nombre', 'like', '%'.$text.'%'));
         }
@@ -276,7 +275,7 @@ final readonly class RegistroContratoCatalog
      */
     public function allArticles(): array
     {
-        return $this->articleTable()
+        return $this->db->table('almarticulos as a')
             ->select('a.nombre')
             ->selectRaw('CONCAT(a.grupoinven, a.codigo) AS code')
             ->selectSub($this->principalUnit(), 'unidad')
@@ -294,7 +293,7 @@ final readonly class RegistroContratoCatalog
      */
     public function article(string $code): ?array
     {
-        $row = $this->articleTable()
+        $row = $this->db->table('almarticulos as a')
             ->select('a.nombre')
             ->selectSub($this->principalUnit(), 'unidad')
             ->whereRaw('CONCAT(a.grupoinven, a.codigo) = ?', [$code])
@@ -361,33 +360,10 @@ final readonly class RegistroContratoCatalog
     }
 
     /**
-     * The warehouse's articles as `a`: those of the perpetual inventory, with
-     * the columns of the old table, once the entity has moved to it.
-     */
-    private function articleTable(): Builder
-    {
-        return $this->usesPerpetualInventory()
-            ? $this->db->query()->fromSub(
-                $this->db->table('inventario_articulos')->selectRaw("SUBSTRING(codigo, 5) AS codigo, LEFT(codigo, 4) AS grupoinven, nombre, unspsc AS codunspsc, IF(activo = 1, 'S', 'N') AS estado"),
-                'a',
-            )
-            : $this->db->table('almarticulos as a');
-    }
-
-    private function usesPerpetualInventory(): bool
-    {
-        return (new Corte($this->db))->fecha() !== null;
-    }
-
-    /**
      * The article's principal unit (the first one when none is principal).
      */
     private function principalUnit(): Builder
     {
-        if ($this->usesPerpetualInventory()) {
-            return $this->db->table('inventario_articulos as d')->select('d.unidad')->whereRaw('d.codigo = CONCAT(a.grupoinven, a.codigo)')->limit(1);
-        }
-
         return $this->db->table('almarticulos_det as d')
             ->select('d.unidad')
             ->whereRaw('d.articulo = CONCAT(a.grupoinven, a.codigo)')

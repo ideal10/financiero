@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Almacen\Inventario;
 
 use Modules\Almacen\Inventario\Control;
-use Modules\Almacen\Inventario\Corte;
 use Modules\Almacen\Inventario\DocumentoBorrador;
 use Modules\Almacen\Inventario\EntradasPorRp;
 use Modules\Almacen\Inventario\EntregasActivos;
@@ -15,9 +14,9 @@ use Modules\Almacen\Inventario\TipoMovimiento;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Lo que cambia para la entidad con el corte, y lo que leen los demás módulos.
+ * Las compras por RP y las entregas a activos fijos.
  */
-final class CorteTest extends TestCase
+final class LecturasInventarioTest extends TestCase
 {
     use TablasInventario;
 
@@ -26,37 +25,12 @@ final class CorteTest extends TestCase
         $this->inventario();
     }
 
-    public function test_el_menu_solo_cambia_despues_del_corte(): void
-    {
-        $this->con->query('CREATE TABLE niveles (id_nivel INT PRIMARY KEY, llave VARCHAR(100), estado INT)');
-        $this->con->query("INSERT INTO niveles VALUES (30, 'menus.inventario.1', 0), (31, 'menus.inventario.2', 0)");
-        $this->con->query("UPDATE opciones SET menu_principal = 9, niv_opcion = 9, estado = (llave LIKE 'opciones.legacy.%')");
-        $corte = new Corte($this->throwawayConnection());
-        $menu = fn (): array => $this->con->query('SELECT llave, estado, menu_principal FROM opciones ORDER BY id_opcion')->fetch_all();
-        $antes = $menu();
-
-        $corte->ajustarMenu();
-        $this->assertSame([null, $antes], [$corte->fecha(), $menu()]);
-
-        $this->corte();
-        $corte->ajustarMenu();
-        $this->assertSame('2026-01-01', $corte->fecha());
-        $this->assertEquals([
-            ['opciones.legacy.212', 1, 31], ['opciones.legacy.197', 0, 9], ['opciones.legacy.224', 1, 31],
-            ['opciones.inventario.1', 1, 9], ['opciones.inventario.4', 1, 9], ['opciones.inventario.6', 1, 9],
-        ], $menu());
-        $this->assertSame('2', (string) $this->valor('SELECT SUM(estado) FROM niveles'));
-    }
-
-    public function test_una_entidad_sin_las_tablas_sigue_como_antes(): void
+    public function test_una_entidad_sin_las_tablas_no_tiene_nada_que_leer(): void
     {
         $this->con->query('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (['inventario_corte', 'inventario_documentos'] as $tabla) {
-            $this->con->query("DROP TABLE {$tabla}");
-        }
+        $this->con->query('DROP TABLE inventario_documentos');
         $db = $this->throwawayConnection();
 
-        $this->assertNull((new Corte($db))->fecha());
         $this->assertSame([], (new EntregasActivos($db))->hasta('2026-01-31'));
         $this->assertSame(0.0, (new EntradasPorRp($db))->total(7));
     }
@@ -104,10 +78,5 @@ final class CorteTest extends TestCase
     private function compra(int $articulo, int $costo, int $rp): int
     {
         return $this->recorder()->registrar(new DocumentoBorrador(TipoMovimiento::Compra, Control::Contable, '2026-01-10', 1, 'Prueba', [new LineaBorrador($articulo, 10_000, $costo * 100, '', null, '01', '240101001')], null, '123', null, 'ACTA 1', $rp, 2026))->id;
-    }
-
-    private function corte(): void
-    {
-        $this->con->query("INSERT INTO inventario_corte VALUES (1, '2026-01-01', 7, '2026-01-01 08:00:00')");
     }
 }

@@ -131,7 +131,6 @@ App\Http\LoginRequired::check();
     }
 
     if ($_POST["action"] == "eliminar") {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         $id = (int) $_POST["id"];
        
         $sql = "DELETE FROM alm_extra_contable WHERE id = $id";

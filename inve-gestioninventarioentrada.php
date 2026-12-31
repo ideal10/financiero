@@ -4232,7 +4232,6 @@ date_default_timezone_set("America/Bogota");
 
 //********** GUARDAR EL COMPROBANTE ***********
 if ($_POST['oculto'] == "2") {
-	\Modules\Almacen\Inventario\Corte::detenerEscritura();
 	echo '<script>document.form2.oculto.value=0</script>';
 	//ID tabla
 	$codinv = $_POST['numero'];

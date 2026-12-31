@@ -1,13 +1,17 @@
-# Inventario permanente y Kardex
+# Inventario permanente y Kardex (desactivado)
 
-Almacén > Inventario permanente: Entradas, Salidas, Traslados, Artículos, Kardex
-por artículo y Existencias. Parametrización > Almacén: Bodegas y Grupos del
-inventario permanente.
+> **Desactivado desde el 2026-12-31.** No tiene menú, rutas ni migraciones: Almacén
+> trabaja con sus pantallas y tablas de siempre (`almginventario`,
+> `almarticulos`…), y los demás módulos leen solo esas. El código queda guardado
+> con sus pruebas. Las entidades que alcanzaron a crear las tablas `inventario_*`
+> las conservan, sin uso.
+>
+> Para retomarlo hacen falta las tablas (`tests/Unit/Modules/Almacen/Inventario/esquema.php`),
+> las rutas, el menú y pasar los saldos de antes. Todo eso estaba en los commits
+> `0a0c8382f8` y `6c232ea9f2`.
 
-Reemplaza las pantallas de almacén de antes (`inve-*`, registros no contables),
-entidad por entidad: cada una sigue con las suyas hasta su **corte**, cuando se
-migran los saldos. Bodegas y Grupos se ven antes, para escoger el método de cada
-grupo; lo demás aparece en el menú con el corte.
+Entradas, salidas, traslados, artículos, Kardex por artículo y existencias, con
+bodegas y grupos propios.
 
 ## Las reglas, y de dónde salen
 
@@ -61,7 +65,7 @@ traslado no hace comprobante.
 
 | Parte | Archivo |
 |---|---|
-| Tablas `inventario_*` | `Database/Migraciones/2026_12_30_000145_create_inventario.php` |
+| Tablas `inventario_*` | `tests/Unit/Modules/Almacen/Inventario/esquema.php` |
 | Registrar y reversar (el único que escribe el Kardex) | `modules/Almacen/Inventario/InventarioRecorder.php` |
 | Los métodos de valoración | `modules/Almacen/Inventario/Costeo/` |
 | El comprobante | `modules/Almacen/Inventario/ComprobanteInventario.php` |
@@ -69,8 +73,7 @@ traslado no hace comprobante.
 | Buscar y Ver | `DocumentoSearch.php`, `DocumentoRepository.php` |
 | Kardex y Existencias | `KardexReport.php` |
 | PDF y Excel | `ExportacionInventario.php` |
-| Lo que leen otros módulos | `EntradasPorRp.php`, `EntregasActivos.php` |
-| El corte y la migración | `Corte.php`, `Migracion/`, `app/Console/Commands/InventarioMigrarCommand.php` |
+| Compras por RP y entregas a activos | `EntradasPorRp.php`, `EntregasActivos.php` |
 | Pantallas | `app/Http/Controllers/Almacen/Inventario/`, `assets/js/Almacen/Inventario/` |
 
 `InventarioRecorder` usa mysqli porque el comprobante se escribe con
@@ -85,56 +88,14 @@ una fecha se leen, no se recalculan.
 Lleva una tarjeta en blanco, RECIBE, para firmar a mano. No está en el catálogo
 "Firmas pdf".
 
-## La migración
-
-De las tablas de antes a las nuevas, con un comando, en una sola transacción:
-
-```
-php artisan inventario:migrar <base> --fecha=2026-12-31 --usuario=<documento> --dry-run --report=saldos.csv
-php artisan inventario:migrar <base> --fecha=2026-12-31 --usuario=<documento>
-php artisan inventario:migrar <base> --verify
-```
-
-1. Alguien inicia sesión en la entidad: se crean las tablas y las opciones.
-2. `--dry-run` no escribe: dice qué pasaría, los avisos y lo que impide migrar
-   (saldos negativos, artículos o bodegas que no existen, movimientos después del
-   corte). `--solo-catalogos` crea bodegas, grupos y artículos, para escoger el
-   método de los grupos; si no se escoge, promedio.
-3. Sin opciones, crea lo que falte y un **saldo inicial** por bodega y control (en
-   varios documentos si pasa de 500 artículos), sin comprobante, porque ese valor ya
-   está en contabilidad. No se reversa.
-4. `--verify` compara otra vez con las tablas de antes, justo después de migrar.
-
-Las tablas de antes no cambian. Lo que no cuadre con la bodega se corrige después.
-
-- Un número de salida repetido se cuenta una vez, y el estado `R` no basta para
-  descontar un documento: se cuenta su reversión.
-- Un artículo sin unidad pasa como `Por definir`: esa se puede corregir aunque el
-  artículo ya se haya movido.
-- Es devolutivo lo que alguna vez se entregó a activos fijos. Conviene revisarlo.
-- Cada rol recibe en las opciones nuevas los permisos que tenía en la de antes que
-  hacía lo mismo (`Corte::PERMISOS`).
-
-### Después del corte
-
-| Parte | Qué cambia |
-|---|---|
-| Menú | Aparece Inventario permanente. Gestión inventario, Registros no contables, Informe movimientos, los dos Kardex y Saldo inventario pasan a **Inventario anterior**. Se ocultan Artículos, Actos administrativos, Inventario extracontable, Grupos, Tipo de movimiento y Bodegas de antes. Se aplica al iniciar sesión |
-| Pantallas de antes | Solo consultan: guardar y anular responden que se use el inventario permanente (`Corte::detenerEscritura()`) |
-| Orden de activación | Ofrece las entregas de antes sin activar y las nuevas |
-| Registro de contrato y Certificado de servicio | Toman los artículos del inventario permanente |
-| Trazabilidad de almacén y Reflejar egreso | Suman las compras de antes y las nuevas |
-
-Los reflejar de entradas y salidas (`cont-*-reflejar.php`) siguen para los
-documentos de antes; los nuevos ya nacen con su comprobante.
-
 ## Falta
 
 - Toma física, con sus sobrantes y faltantes, y deterioro.
 
 ## Pruebas
 
-`tests/Unit/Modules/Almacen/Inventario/` y
-`tests/Unit/Navigation/InventarioMenuTest.php`. Los controladores se ejecutaron
-contra una base desechable (entrada, salida, traslado, reversión, comprobantes, PDF
-y Excel); las pantallas faltan por revisar en el navegador.
+`tests/Unit/Modules/Almacen/Inventario/`, y
+`tests/Unit/Navigation/InventarioMenuTest.php`, que comprueba que nada lo abra.
+Los controladores se ejecutaron contra una base desechable (entrada, salida,
+traslado, reversión, comprobantes, PDF y Excel); las pantallas nunca se
+revisaron en el navegador.

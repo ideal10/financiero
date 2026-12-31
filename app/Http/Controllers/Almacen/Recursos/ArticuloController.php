@@ -125,7 +125,6 @@ class ArticuloController extends Controller
 
     public function save()
     {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         $dataArticulo = $this->request['articulo'];
         $errores = validator()->validate([
             "unspsc" => "required|numeric; codigo UNSPSC",
@@ -160,7 +159,6 @@ class ArticuloController extends Controller
 
     public function update()
     {
-        \Modules\Almacen\Inventario\Corte::detenerEscritura();
         $dataArticulo = $this->request['articulo'];
         $errores = validator()->validate([
             "unspsc" => "required|numeric; codigo UNSPSC",

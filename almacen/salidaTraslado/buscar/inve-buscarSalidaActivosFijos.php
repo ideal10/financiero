@@ -115,7 +115,6 @@ App\Http\LoginRequired::check();
         if($_POST['action'] == "searchData"){
             $obj->searchData();
         } else if ($_POST['action'] == 'anulaEntrada') {
-            \Modules\Almacen\Inventario\Corte::detenerEscritura();
             $obj->anularEntradaCompra();
         }
     }

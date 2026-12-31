@@ -152,7 +152,6 @@ if (!checkPermisoLegacy("w", "inve-buscabodegas.php")) {
 		<input type="hidden" name="oculto" id="oculto" value="1">
 		<?php
 		if ($_POST['oculto'] == "2") {
-			\Modules\Almacen\Inventario\Corte::detenerEscritura();
 			$sqlr = "INSERT INTO almbodegas (id_cc,nombre,estado)VALUES ('$_POST[codigo]','$_POST[nombre]', '$_POST[estado]')";
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";

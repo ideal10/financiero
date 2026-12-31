@@ -18,7 +18,7 @@ use mysqli;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
- * Las tablas del inventario, como las crea su migración, y las que usan sus
+ * Las tablas del inventario, las de esquema.php, y las que usan sus
  * comprobantes, con las columnas de producción:
  * - bodegas 1 (01) y 2 (02); grupos por método: 1 promedio, 2 PEPS y 3
  *   identificación específica, los tres con el concepto 23 (151490001);
@@ -36,25 +36,17 @@ trait TablasInventario
     {
         $con = $this->throwawayDatabase();
         $con->query("SET SESSION sql_mode = ''");
-        $migracion = (string) file_get_contents(dirname(__DIR__, 5).'/Database/Migraciones/2026_12_30_000145_create_inventario.php');
-        preg_match_all("/'(inventario_\w+)' => \"(.+?)\",\n/s", $migracion, $tablas, PREG_SET_ORDER);
-        foreach ($tablas as [, $tabla, $columnas]) {
-            $con->query("CREATE TABLE {$tabla} (".stripslashes($columnas).') ENGINE=InnoDB DEFAULT CHARSET=latin1');
+        foreach (require __DIR__.'/esquema.php' as $tabla => $columnas) {
+            $con->query("CREATE TABLE {$tabla} ({$columnas}) ENGINE=InnoDB DEFAULT CHARSET=latin1");
         }
         $this->createConceptAccountsTable($con);
         $this->createVoucherTables($con);
         foreach ([
-            // Migración 146.
-            'ALTER TABLE inventario_documentos ADD COLUMN rp INT NULL AFTER soporte, ADD COLUMN rp_vigencia SMALLINT NULL AFTER rp',
-            'CREATE TABLE inventario_corte (id TINYINT NOT NULL DEFAULT 1 PRIMARY KEY, fecha DATE NOT NULL, usuario_id INT NOT NULL, creado_en DATETIME NOT NULL)',
             'CREATE TABLE ccpetrp (vigencia VARCHAR(4), consvigencia SMALLINT, estado VARCHAR(1), tercero VARCHAR(30), tipo_mov VARCHAR(3), detalle VARCHAR(800))',
             'CREATE TABLE ccpetdc_detalle (idrp INT, vigencia VARCHAR(4), destino_compra VARCHAR(2), valor DOUBLE)',
             'CREATE TABLE almginventario (codigo INT AUTO_INCREMENT PRIMARY KEY, fecha DATE, tipomov INT, tiporeg VARCHAR(2), codmov VARCHAR(6), valortotal DOUBLE, estado VARCHAR(1), consec DOUBLE, vigenciadoc SMALLINT)',
             'CREATE TABLE acticrearact (codigo INT, origen VARCHAR(5), documento VARCHAR(4), valor DOUBLE, estado VARCHAR(1))',
             'CREATE TABLE alm_salida_activos_cab (consecutivo INT, estado VARCHAR(1))',
-            "CREATE TABLE opciones (id_opcion INT AUTO_INCREMENT PRIMARY KEY, llave VARCHAR(100), estado INT DEFAULT 1, menu_principal INT DEFAULT 0, niv_opcion INT DEFAULT 0, orden INT DEFAULT 0)",
-            'CREATE TABLE rol_priv (id_rolpriv INT AUTO_INCREMENT PRIMARY KEY, id_rol INT NOT NULL, id_opcion INT NOT NULL, est_rolpriv VARCHAR(1) NOT NULL, usuario_id INT NOT NULL, r TINYINT, w TINYINT, u TINYINT, d TINYINT)',
-            "INSERT INTO opciones (llave) VALUES ('opciones.legacy.212'), ('opciones.legacy.197'), ('opciones.legacy.224'), ('opciones.inventario.1'), ('opciones.inventario.4'), ('opciones.inventario.6')",
             "CREATE TABLE auditoria (id BIGINT AUTO_INCREMENT PRIMARY KEY, modulo_id INT NOT NULL, opcion_id INT NOT NULL, usuario_id INT NOT NULL, accion ENUM('crear','editar','anular','eliminar','reversar') NULL, ip VARCHAR(100) NOT NULL, nombre_funcion VARCHAR(300) NULL, fecha DATETIME NOT NULL, consecutivo TEXT NOT NULL, detalle TEXT NOT NULL)",
             'CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50))',
             'CREATE TABLE configbasica (nit VARCHAR(20), estado VARCHAR(1))',

@@ -206,13 +206,6 @@ App\Http\LoginRequired::check();
             }
         }
 
-        foreach ((new \Modules\Almacen\Inventario\EntregasActivos(\App\Database::connection()))->hasta((string) $fecha) as $entrega) {
-            $valorDisponible = $entrega['costo'] - (float) buscaValores2($documentos, $entrega['numero']);
-            if ($valorDisponible > 0) {
-                array_push($registros, [$entrega['numero'], $entrega['descripcion'], $entrega['fecha'], $valorDisponible]);
-            }
-        }
-
         $out['registros'] = $registros;
     }
 

@@ -411,7 +411,6 @@ date_default_timezone_set("America/Bogota");
 		</div>
 		<?php
 		if ($_POST['oculto'] == '2') {
-			\Modules\Almacen\Inventario\Corte::detenerEscritura();
 			$sqlr = "UPDATE almginventario SET tercero = '" . $_POST['doctercero'] . "' WHERE tipomov='" . $_GET['mov'] . "' AND tiporeg='" . $_GET['ent'] . "' AND consec = '" . $_POST['numero'] . "'";
 			mysqli_query($linkbd, $sqlr);
 			for ($xy = 0; $xy < count((array) $_POST['iddetalle']); $xy++) {

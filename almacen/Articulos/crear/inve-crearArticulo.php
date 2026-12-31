@@ -14,7 +14,6 @@ App\Http\LoginRequired::check();
         }elseif($_POST['action'] == 'search'){
             $obj->search($_POST['option'],$_POST['search']);
         }elseif($_POST['action']=="save"){
-            \Modules\Almacen\Inventario\Corte::detenerEscritura();
             $obj->save(
                 $_POST['cod_articulo'],
                 $_POST['nombre'],

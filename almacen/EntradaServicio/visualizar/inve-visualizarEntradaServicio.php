@@ -119,14 +119,11 @@ App\Http\LoginRequired::check();
         $out['articulos'] = $articulos;
     }
 
-    // Después del corte del almacén, los artículos son los del inventario permanente.
-    $tablaArticulos = (new \Modules\Almacen\Inventario\Corte(\App\Database::connection()))->fecha() === null ? 'almarticulos' : "(SELECT SUBSTRING(codigo, 5) AS codigo, nombre, unspsc AS codunspsc, LEFT(codigo, 4) AS grupoinven, IF(activo = 1, 'S', 'N') AS estado FROM inventario_articulos) articulos";
-
     if ($action == 'articulos') {
         
         $articulos = [];
 
-        $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM $tablaArticulos WHERE estado = 'S' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo";
+        $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo";
         $resArt = mysqli_query($linkbd, $sqlArt);
         while ($rowArt = $resArt instanceof \mysqli_result ? mysqli_fetch_row($resArt) : null) {
             
@@ -153,7 +150,7 @@ App\Http\LoginRequired::check();
         $keywordArt = $_POST['keywordArt'];
         $articulos = [];
 
-        $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM $tablaArticulos WHERE estado = 'S' AND concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$keywordArt%' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
+        $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' AND concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$keywordArt%' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
         $resArt = mysqli_query($linkbd, $sqlArt);
         while ($rowArt = $resArt instanceof \mysqli_result ? mysqli_fetch_row($resArt) : null) {
             

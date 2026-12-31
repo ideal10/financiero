@@ -103,12 +103,6 @@ no revisaban permisos.
    (`consvigencia` = id del radicado) con el nombre de su destino de compra en
    `almdestinocompra`.
 
-En las dos, después de las entradas de `almginventario` van las compras del
-[inventario permanente](../almacen/inventario.md) (`EntradasPorRp`), sin las
-reversadas: en radicados, las del RP y la vigencia; en entradas, las del periodo,
-como tipo `01`. Su numeración es propia, así que puede repetir la de una de antes;
-cada una lista solo los rubros de su RP.
-
 ## Errores de la lógica legacy que se conservaron
 
 1. **Radicados con el mismo RP repiten las órdenes y entradas.** El RP no

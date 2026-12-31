@@ -54,8 +54,8 @@ modificar documentos cada usuario).
 el plan anual de adquisiciones), [solicitudes-paa.md](almacen/solicitudes-paa.md)
 (solicitar y aprobar sus certificados y modificaciones) y
 [cargue-paa.md](almacen/cargue-paa.md) (su cargue
-masivo), e [inventario.md](almacen/inventario.md) (inventario permanente:
-entradas, salidas, traslados, Kardex y existencias).
+masivo), e [inventario.md](almacen/inventario.md) (inventario
+permanente, desactivado por ahora).
 
 ### Contabilidad: comprobantes
 
