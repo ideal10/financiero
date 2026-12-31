@@ -65,6 +65,6 @@ final class PagoHorasTest extends TestCase
 
     public function test_la_pantalla_recibe_un_factor_por_clase(): void
     {
-        $this->assertSame(['ordinaria_diurna' => 1.25, 'ordinaria_nocturna' => 1.75, 'dominical_diurna' => 2.0, 'dominical_nocturna' => 2.5, 'recargo_nocturno' => 0.35, 'recargo_dominical_diurno' => 2.0, 'recargo_dominical_nocturno' => 2.35], TipoHora::factores());
+        $this->assertSame(['ordinaria_diurna' => 1.25, 'ordinaria_nocturna' => 1.75, 'dominical_diurna' => 2.0, 'dominical_nocturna' => 2.5, 'recargo_nocturno' => 0.35, 'recargo_dominical_diurno' => 2.0, 'recargo_dominical_nocturno' => 2.35], array_combine(array_column(TipoHora::cases(), 'value'), array_map(static fn (TipoHora $tipo): float => $tipo->factor(), TipoHora::cases())));
     }
 }

@@ -39,7 +39,7 @@ final class CalculadoraPrimaServicios
             return ResultadoPrestacion::noSeDebe("La de {$mes->anio} ya está en la preliquidación {$pago->preliquidacion}, de {$pago->mes->nombre()}.");
         }
 
-        $salario = $contrato->salarios[$mes->anio] ?? 0.0;
+        $salario = $contrato->salario($corte);
         $desde = new Mes($mes->anio - 1, 7);
         $hasta = Mes::de($corte);
         $bonificacion = $contrato->pagado(Prestacion::BonificacionServicios, $desde, $hasta);

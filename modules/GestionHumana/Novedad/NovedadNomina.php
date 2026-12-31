@@ -9,8 +9,8 @@ use App\Audit\AuditSnapshot;
 use Illuminate\Database\Connection;
 
 /**
- * Las novedades de nómina que todavía guardan los modelos antiguos, para que su
- * auditoría diga qué se guardó o qué cambió.
+ * Las novedades de nómina y sus tablas, para que su auditoría diga qué se guardó o qué
+ * cambió.
  */
 enum NovedadNomina
 {

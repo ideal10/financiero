@@ -36,6 +36,19 @@ enum TipoHora: string
         };
     }
 
+    public function nombre(): string
+    {
+        return match ($this) {
+            self::ExtraDiurna => 'Extra diurna',
+            self::ExtraNocturna => 'Extra nocturna',
+            self::ExtraDominicalDiurna => 'Extra dominical diurna',
+            self::ExtraDominicalNocturna => 'Extra dominical nocturna',
+            self::RecargoNocturno => 'Recargo nocturno',
+            self::RecargoDominicalDiurno => 'Dominical diurno',
+            self::RecargoDominicalNocturno => 'Dominical nocturno',
+        };
+    }
+
     public function esRecargo(): bool
     {
         return match ($this) {
@@ -56,15 +69,5 @@ enum TipoHora: string
             self::RecargoDominicalDiurno => 'rec_dom_diurna',
             self::RecargoDominicalNocturno => 'rec_dom_nocturna',
         };
-    }
-
-    /**
-     * Para la pantalla, que muestra el valor mientras se escriben las horas.
-     *
-     * @return array<string, float>
-     */
-    public static function factores(): array
-    {
-        return array_combine(array_column(self::cases(), 'value'), array_map(static fn (self $tipo): float => $tipo->factor(), self::cases()));
     }
 }

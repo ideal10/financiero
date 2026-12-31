@@ -96,15 +96,15 @@ anterior, en enero y febrero.
   pasa sus topes), gastos de representación, el promedio de horas extras y recargos de los
   últimos doce meses y la doceava parte de las primas de servicios, vacaciones y Navidad y de la
   bonificación por servicios.
-- Usa el último sueldo. Si cambió en los tres últimos meses, la norma pide el promedio: hay
-  que escribirlo, con motivo.
+- Usa el último sueldo. Si cambió en los tres últimos meses, por ejemplo por un ascenso, usa el
+  promedio de los últimos doce, o desde el ingreso si es menos (Decreto 1160 de 1947, art. 6), y lo dice.
 - Si el contrato dice que las cesantías se pagan cada mes, no calcula.
 
 ## Retiro
 
 Con la **fecha de retiro** de [Contratos laborales](contratos.md#retirar), la persona sigue saliendo
-en Preliquidación hasta doce meses después, con esa fecha debajo de su nombre. "Seleccionar
-todos" no la incluye: se escoge a mano. Desde el mes del retiro cada variable propone la parte
+en Preliquidación hasta doce meses después, con esa fecha debajo de su nombre. Pasado el mes del
+retiro está en "Los demás". Desde el mes del retiro cada variable propone la parte
 de sus días, con meses de 30:
 
 | Variable | Cuenta desde |
@@ -122,16 +122,10 @@ de sus días, con meses de 30:
 
 ## Si cambia una novedad
 
-La preliquidación vuelve a leer las novedades al abrirla, al escoger el tipo de pago, al
-agregar contratos y al volver a su pestaña del navegador. Si cambiaron las vacaciones o una
-incapacidad, corrige los pagos ya agregados y dice cuáles; hay que presionar **Guardar**.
-
-- Una prestación solo cambia si tenía el valor calculado. La que se escribió a mano o tiene
-  motivo no se toca.
-- El sueldo y los auxilios solo cambian si son otros los días de vacaciones o incapacidad.
-- Una liquidada o anulada no cambia.
-- En un mes de 31 días ya no se resta un día más al agregar un contrato con vacaciones: solo
-  pasaba en Ver, y ningún pago guardado se hizo así. Los días tampoco bajan de cero.
+Al abrir una preliquidación sin pagar, y al volver a su pestaña del navegador, se calcula otra vez
+([cómo](preliquidacion.md#si-algo-cambia-después-de-guardar)). Una prestación solo cambia si tenía el valor
+calculado: la que se escribió a mano o tiene motivo no se toca. Si ya no se puede calcular, conserva
+el valor que tenía.
 
 ## Al guardar
 
@@ -148,7 +142,6 @@ incapacidad, corrige los pagos ya agregados y dice cuáles; hay que presionar **
 - Las cesantías retroactivas, de quien se vinculó antes del 31 de diciembre de 1996 y no se cambió de
   régimen: el contrato no dice quién las tiene y propone las anualizadas.
 - Los viáticos de más de 180 días no se suman a las cesantías.
-- El sueldo del mes del retiro: los días trabajados se escriben a mano.
 - No quita la prima de vacaciones a quien se retira por destitución o abandono del cargo.
 - Los retroactivos de vacaciones se escriben a mano, con motivo.
 - No descuenta licencias no remuneradas ni suspensiones.
@@ -213,7 +206,7 @@ Las cesantías del 31 de diciembre no tienen con qué compararse: ninguna está 
   suma la base), `Doceavas` (la parte de lo pagado en el año), `DiasTrabajados`,
   `PrestacionesPreliquidacion` (lee los datos y revisa lo que se guarda), `Prestacion`
   (las variables que se calculan) y sus valores.
-- Pantalla: la de [Preliquidación](preliquidacion.md); la columna está en `_prestacion.php`.
+- Pantalla: la de [Preliquidación](preliquidacion.md).
 - Migraciones: `2026_12_30_000162_add_calculo_prestaciones`,
   `2026_12_30_000163_insert_hum_normas_prestaciones`,
   `2026_12_30_000167_insert_hum_normas_navidad`,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Prestacion;
 
+use DateTimeImmutable;
 use Modules\GestionHumana\Vacacion\Modalidad;
 use Modules\GestionHumana\Vacacion\Vacacion;
 use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
@@ -62,7 +63,8 @@ final class CalculadoraVacaciones
             return ResultadoPrestacion::noSeDebe('Son menos de '.Vacacion::DIAS_POR_ANIOS[1].' días: se toman como el resto de unas vacaciones interrumpidas, que ya la pagaron. Si no, escriba el valor y el motivo.'.$fechas);
         }
 
-        $salario = $contrato->salarios[$mes->anio] ?? 0.0;
+        // El del día en que empieza el descanso (art. 17), en el año de esta nómina.
+        $salario = $contrato->salario(max(new DateTimeImmutable("{$mes->anio}-01-01"), min($vacacion->desde, $mes->ultimoDia())));
         if ($prestacion === Prestacion::BonificacionRecreacion) {
             $dias = (int) ($variables->valores['dias_recreacion'] ?? 0) * $vacacion->anios();
 

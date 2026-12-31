@@ -9,7 +9,7 @@ use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
 
 /**
  * Las cesantías anualizadas de un empleado público y sus intereses (Decreto 1045 de 1978,
- * art. 45; Ley 50 de 1990, art. 99): un mes de salario por el año civil, o la parte de los
+ * art. 45; Decreto 1160 de 1947, art. 6; Ley 50 de 1990, art. 99): un mes de salario por el año civil, o la parte de los
  * días trabajados, y el 12 % anual sobre ese valor. Reglas:
  * docs/es/gestion-humana/prestaciones.md.
  */
@@ -34,7 +34,7 @@ final class CalculadoraCesantias
             return ResultadoPrestacion::manual($manual);
         }
         if ($mes->mes > 2 && $mes->mes < 12) {
-            return ResultadoPrestacion::noSeDebe("Se liquidan el 31/12/{$mes->anio}. Si la persona se retira antes, registre la fecha en Novedades de contratos.");
+            return ResultadoPrestacion::noSeDebe("Se liquidan el 31/12/{$mes->anio}. Si la persona se retira antes, registre el retiro en su contrato.");
         }
 
         $anio = $mes->mes === 12 ? $mes->anio : $mes->anio - 1;
@@ -68,16 +68,18 @@ final class CalculadoraCesantias
      */
     public static function liquidar(Prestacion $prestacion, ContratoPrestacion $contrato, DateTimeImmutable $corte, Mes $hasta, VariablesGenerales $variables, string $nota = ''): ResultadoPrestacion
     {
-        $salario = $contrato->salarios[(int) $corte->format('Y')] ?? 0.0;
+        $salario = $contrato->salario($corte);
+        $promedio = $contrato->promedio($corte, $variables);
         $doceavas = Doceavas::de($contrato, $corte, $hasta, self::DOCEAVAS);
-        $factores = Factores::de($salario, $variables, [
+        $otros = [
             'gastos de representación' => $contrato->gastosRepresentacion($hasta),
             'promedio de horas extras y recargos' => $contrato->promedioHoras($hasta),
-        ] + $doceavas->factores());
+        ] + $doceavas->factores();
+        $factores = $promedio === null ? Factores::de($salario, $variables, $otros) : Factores::enPromedio($promedio, $otros);
         $dias = DiasTrabajados::entre($contrato->ingreso, new DateTimeImmutable($corte->format('Y').'-01-01'), $corte);
         $valor = round($factores->total() * $dias / DiasTrabajados::ANIO);
         $parte = $dias < DiasTrabajados::ANIO ? ", por {$dias} de ".DiasTrabajados::ANIO.' días' : '';
-        $aviso = trim($doceavas->aviso($salario).' '.$nota);
+        $aviso = trim(($promedio === null ? '' : 'El salario cambió en los tres últimos meses: se toma el promedio del último año. ').$doceavas->aviso($salario).' '.$nota);
 
         return $prestacion === Prestacion::InteresesCesantias
             ? ResultadoPrestacion::calculado($valor * self::INTERES * $dias / DiasTrabajados::ANIO, $dias, 'El 12 % al año de las cesantías, '.Pesos::escribir($valor)."{$parte}.", $aviso)

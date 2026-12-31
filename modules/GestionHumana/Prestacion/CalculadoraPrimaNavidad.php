@@ -40,7 +40,7 @@ final class CalculadoraPrimaNavidad
         if ($dias <= 0) {
             return ResultadoPrestacion::noSeDebe("Ingresó el {$contrato->ingreso->format('d/m/Y')}, después de {$mes->nombre()}.");
         }
-        $salario = $contrato->salarios[$mes->anio] ?? 0.0;
+        $salario = $contrato->salario($noviembre->ultimoDia());
         $doceavas = Doceavas::de($contrato, $noviembre->ultimoDia(), $noviembre, self::DOCEAVAS);
         $factores = Factores::de($salario, $variables, ['gastos de representación' => $contrato->gastosRepresentacion($noviembre)] + $doceavas->factores());
 

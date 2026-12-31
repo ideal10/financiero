@@ -185,7 +185,7 @@ Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales wit
 their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
 Solicitudes and Aprobar solicitudes); Parametrización > Nómina (its eight options);
 Gestión Humana > Contratos laborales, the menu of Nómina (not all its screens) and
-Nómina > Descuentos, Vacaciones and Incapacidades. Add each new one here.
+Nómina > Descuentos, Vacaciones, Incapacidades and Preliquidación. Add each new one here.
 
 ### Screens still on the old style
 
@@ -201,7 +201,7 @@ classes of `css/style.css` (sections "Formularios de las pantallas nuevas" and
 |---|---|
 | Create / view in panels | `Vistas/Mipg/Procesos/AtencionCiudadano/{crear,ver}.php` |
 | Form in guided steps | `Vistas/Presupuesto/Procesos/RegistroContrato/_formulario.php` |
-| Several tables, in tabs | `Vistas/GestionHumana/Procesos/Nomina/Preliquidacion/preliquidacion-ver.php` |
+| Several tables, in tabs | `Vistas/Tesoreria/Ica/retenciones-ver.php` |
 | Search (the standard, see [below](#search-screens)) | `Vistas/Tesoreria/Recaudos/RecaudoIngresosInternos/buscar.php` |
 | Search or report with foldable filters | `Vistas/Presupuesto/Reportes/Otros/saldos-rp.php` |
 | Panel contents (summary, editable lines, badges) | `Vistas/Presupuesto/Procesos/Cdp/ver.php` (its look, not its scroll) |

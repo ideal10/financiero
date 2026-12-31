@@ -60,7 +60,7 @@ export const VentanaRenovar = {
                 <ui-select v-model="form.periodo" label="Periodo de pago" required :options="periodos" :error="errores.periodo" />
                 <ui-select v-model="form.cuenta" label="Cuenta bancaria" required :options="contrato.opcionesCuenta" :error="errores.cuenta" />
             </ui-form-grid>
-            <ui-alert v-if="isFutura" tone="warning">Empieza después de hoy, pero la nómina toma estas fechas desde que las guarde. Si le falta pagar un mes anterior, hágalo primero.</ui-alert>
+            <ui-alert v-if="isFutura" tone="warning">Empieza después de hoy. Preliquidación la cuenta desde su fecha, pero Pago de empleados la toma desde que la guarde. Si le falta pagar un mes anterior, hágalo primero.</ui-alert>
             <template #footer>
                 <ui-button label="Cancelar" @click="$emit('update:modelValue', false)" />
                 <ui-button variant="primary" icon="save" label="Renovar" :loading="isGuardando" @click="enviar" />

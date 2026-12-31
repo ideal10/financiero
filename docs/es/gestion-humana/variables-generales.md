@@ -55,15 +55,14 @@ Siempre el de lo que se calcula, nunca el último creado:
 
 | Proceso | Año |
 |---|---|
-| Preliquidación | El escogido en "Año" |
+| Preliquidación | El del mes que se paga |
 | Retenciones, Liquidación, Retroactivos y Planilla | El de la preliquidación |
 | Incapacidades | El de cada día: una puede pasar de diciembre a enero |
 
 - El fondo de solidaridad y la retención toman de ahí el salario mínimo y la UVT.
 - Si ese año no tiene variables generales, no se calcula: la pantalla dice cuál falta
   crear. Una preliquidación guardada se puede abrir, pero no guardar.
-- Si en Preliquidación se cambia el año, hay que presionar **Preparar** y generar otra
-  vez los pagos antes de guardar.
+- Si en Preliquidación se cambia el mes, los pagos se calculan otra vez.
 
 Hasta diciembre de 2026, Liquidación, Retenciones, Retroactivos e Incapacidades usaban
 las del último año creado, y Preliquidación las del año del calendario: crear 2027
@@ -84,11 +83,10 @@ El valor de una hora es el salario dividido entre ellas; con él se pagan las ex
 recargos. Cada preliquidación guarda las suyas (`hum_novedadespagos_cab.horas_mensuales`):
 
 - Una nueva usa las de su año. Una guardada conserva las suyas, aunque después cambien
-  las del año, también al editarla o al presionar **Preparar**. Para usar las nuevas se
+  las del año, también al editarla. Para usar las nuevas se
   crea otra. Si se le cambia el año, usa las del nuevo.
 - Horas extras muestra con cuántas se calculó.
-- No se guarda si la pantalla calculó con otras horas, por ejemplo porque alguien las
-  cambió mientras tanto. Tampoco si el año no las tiene.
+- No se guarda si el año no las tiene.
 
 La regla está en `Modules\GestionHumana\Preliquidacion\HorasPreliquidacion`.
 

@@ -98,6 +98,15 @@ Route::post('gestion-humana/procesos/nomina/incapacidades/estado', [Incapacidade
 Route::any('gestion-humana/procesos/nomina/preliquidacion/buscar', [PreliquidacionController::class, 'buscar']);
 Route::any('gestion-humana/procesos/nomina/preliquidacion/crear', [PreliquidacionController::class, 'crear']);
 Route::any('gestion-humana/procesos/nomina/preliquidacion/ver/{id?}', [PreliquidacionController::class, 'ver']);
+Route::post('gestion-humana/procesos/nomina/preliquidacion/busqueda', [PreliquidacionController::class, 'busqueda']);
+Route::post('gestion-humana/procesos/nomina/preliquidacion/excel', [PreliquidacionController::class, 'excel']);
+Route::post('gestion-humana/procesos/nomina/preliquidacion/opciones', [PreliquidacionController::class, 'opciones']);
+Route::post('gestion-humana/procesos/nomina/preliquidacion/contratos', [PreliquidacionController::class, 'contratos']);
+Route::post('gestion-humana/procesos/nomina/preliquidacion/datos', [PreliquidacionController::class, 'datos']);
+Route::post('gestion-humana/procesos/nomina/preliquidacion/calcular', [PreliquidacionController::class, 'calcular']);
+Route::post('gestion-humana/procesos/nomina/preliquidacion/guardar', [PreliquidacionController::class, 'guardar']);
+Route::post('gestion-humana/procesos/nomina/preliquidacion/estado', [PreliquidacionController::class, 'estado']);
+Route::post('gestion-humana/procesos/nomina/preliquidacion/eliminar', [PreliquidacionController::class, 'eliminar']);
 //Retenciones
 Route::any('gestion-humana/procesos/nomina/retenciones/buscar', [RetencionesController::class, 'buscar']);
 Route::any('gestion-humana/procesos/nomina/retenciones/crear', [RetencionesController::class, 'crear']);

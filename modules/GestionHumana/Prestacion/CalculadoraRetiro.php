@@ -63,7 +63,7 @@ final class CalculadoraRetiro
         $desde = self::comienzo($prestacion, $contrato, $retiro);
         $dias = DiasTrabajados::entre($contrato->ingreso, $desde, $retiro);
         if ($prestacion === Prestacion::BonificacionServicios) {
-            $anual = CalculadoraBonificacion::anual($contrato, $mes, $generales);
+            $anual = CalculadoraBonificacion::anual($contrato, $retiro, $generales);
             if (is_string($anual)) {
                 return ResultadoPrestacion::manual($anual);
             }
@@ -73,7 +73,7 @@ final class CalculadoraRetiro
             if ($diasRecreacion === 0) {
                 return ResultadoPrestacion::manual("No se calcula: faltan los días de la bonificación de recreación en las variables generales de {$mes->anio}.");
             }
-            $salario = $contrato->salarios[$mes->anio] ?? 0.0;
+            $salario = $contrato->salario($retiro);
             [$completa, $cuenta, $aviso] = [$salario / self::DIAS_MES * $diasRecreacion, "{$diasRecreacion} días de sueldo de ".Pesos::escribir($salario), ''];
         } else {
             [$completa, $cuenta, $aviso] = self::remuneracion($prestacion, $contrato, $retiro, $antes, $generales);
@@ -99,7 +99,7 @@ final class CalculadoraRetiro
             Prestacion::PrimaNavidad => CalculadoraPrimaNavidad::DOCEAVAS,
             default => [Prestacion::PrimaServicios, Prestacion::BonificacionServicios],
         });
-        $salario = $contrato->salarios[(int) $retiro->format('Y')] ?? 0.0;
+        $salario = $contrato->salario($retiro);
         // En la prima de servicios solo son factor para gobernadores y alcaldes.
         $conGastos = $prestacion !== Prestacion::PrimaServicios || $contrato->vinculacion === TipoVinculacion::EleccionPopular;
         $factores = Factores::de($salario, $variables, ['gastos de representación' => $conGastos ? $contrato->gastosRepresentacion($antes) : 0.0] + $doceavas->factores());

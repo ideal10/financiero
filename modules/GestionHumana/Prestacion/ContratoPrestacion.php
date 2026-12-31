@@ -6,7 +6,9 @@ namespace Modules\GestionHumana\Prestacion;
 
 use DateTimeImmutable;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
+use Modules\GestionHumana\Novedad\DiaNomina;
 use Modules\GestionHumana\Vacacion\Vacacion;
+use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
 
 /** Lo que hay que saber de un contrato para calcular sus prestaciones. */
 final readonly class ContratoPrestacion
@@ -18,11 +20,12 @@ final readonly class ContratoPrestacion
     public const string HORAS = '02';
 
     /**
-     * @param  array<int, float>  $salarios  la asignación básica por año
+     * @param  array<int, float>  $salarios  la asignación básica por año, en el cargo que tiene
      * @param  list<PagoAnterior>  $pagos  del más antiguo al más reciente, sin los de la preliquidación que se calcula
      * @param  list<Vacacion>  $vacaciones  las activas, de la que empieza primero a la última
      * @param  DateTimeImmutable|null  $retiro  el último día que trabajó, si se retiró o ya se sabe cuándo se retira
      * @param  bool  $cesantiasMensuales  si el contrato dice que se pagan cada mes
+     * @param  list<array{hasta: string, salarios: array<int, float>}>  $anteriores  la de los cargos que tuvo antes, con su último día (Y-m-d)
      */
     public function __construct(
         public TipoVinculacion $vinculacion,
@@ -32,7 +35,49 @@ final readonly class ContratoPrestacion
         public array $vacaciones = [],
         public ?DateTimeImmutable $retiro = null,
         public bool $cesantiasMensuales = false,
+        private array $anteriores = [],
     ) {
+    }
+
+    /** La asignación básica de ese día; 0 si no se sabe. */
+    public function salario(DateTimeImmutable $fecha): float
+    {
+        $dia = $fecha->format('Y-m-d');
+        $anterior = array_find($this->anteriores, static fn (array $cargo): bool => $dia <= $cargo['hasta']);
+
+        return ($anterior['salarios'] ?? $this->salarios)[(int) $fecha->format('Y')] ?? 0.0;
+    }
+
+    /**
+     * Lo que recibió cada mes, en promedio, en el año que termina ese día o desde que ingresó, si el
+     * salario cambió en los tres últimos meses (Decreto 1160 de 1947, art. 6). null si no cambió.
+     *
+     * @return array{sueldo: float, transporte: float, alimentacion: float}|null
+     */
+    public function promedio(DateTimeImmutable $corte, VariablesGenerales $variables): ?array
+    {
+        $trimestre = $corte->modify('+1 day')->modify('-3 months');
+        $desde = max($this->ingreso, $corte->modify('+1 day')->modify('-12 months'));
+        $dias = 0;
+        $suma = ['sueldo' => 0.0, 'transporte' => 0.0, 'alimentacion' => 0.0];
+        $cambio = false;
+        $actual = $this->salario($corte);
+        for ($dia = $desde; $dia <= $corte; $dia = $dia->modify('+1 day')) {
+            $salario = $this->salario($dia);
+            if ($salario <= 0) {
+                return null;
+            }
+            // El cambio cuenta desde el primer día con el salario nuevo.
+            $cambio = $cambio || ($salario !== $actual && $dia->modify('+1 day') >= $trimestre);
+            $vale = DiaNomina::vale($dia);
+            $dias += $vale;
+            $suma['sueldo'] += $salario * $vale;
+            foreach (['transporte', 'alimentacion'] as $auxilio) {
+                $suma[$auxilio] += $salario <= $variables->valores["base_$auxilio"] ? $variables->valores[$auxilio] * $vale : 0.0;
+            }
+        }
+
+        return $cambio && $dias > 0 ? array_map(static fn (float $valor): float => $valor / $dias, $suma) : null;
     }
 
     /** El día en que cumple años de servicio ese año; quien ingresó un 29 de febrero, el 28 si no es bisiesto. */

@@ -42,13 +42,13 @@ final readonly class ContratoNomina
     }
 
     /**
-     * El del nivel de ese cargo en el año de la fecha.
+     * El del nivel del cargo con el que se paga ese día, en el año de la fecha.
      *
      * @return float 0 si el contrato no existe o su cargo no tiene salario
      */
     public function salario(int $contrato, string $fecha): float
     {
-        return (float) $this->db->table('planaccargos as c')->where('c.codcargo', $this->cargo($contrato, $fecha))
+        return (float) $this->db->table('planaccargos as c')->where('c.codcargo', (new CargosContrato($this->cargos($contrato)))->pagado($fecha) ?? $this->cargo($contrato, $fecha))
             ->selectRaw(NivelSalarialRepository::valorSql((int) substr($fecha, 0, 4), 'c.clasificacion').' AS salario')->value('salario');
     }
 

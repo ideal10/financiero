@@ -6,6 +6,7 @@ namespace Modules\GestionHumana\Prestacion;
 
 use DateTimeImmutable;
 use Illuminate\Database\Connection;
+use Modules\GestionHumana\Contrato\CargoRepository;
 use Modules\GestionHumana\Contrato\RetiroRepository;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
 use Modules\GestionHumana\NivelSalarial\NivelSalarialRepository;
@@ -23,6 +24,9 @@ final readonly class PrestacionesPreliquidacion
     /** Lo que cabe en la columna. */
     private const int MAXIMO_MOTIVO = 250;
 
+    /** Después de cualquier cambio de cargo. */
+    private const string SIEMPRE = '9999-12-31';
+
     public function __construct(private Connection $db)
     {
     }
@@ -35,7 +39,7 @@ final readonly class PrestacionesPreliquidacion
     {
         $esquema = $this->db->getSchemaBuilder();
 
-        return $esquema->hasColumn('hum_novedadespagos', 'motivo') && $esquema->hasColumn(VariablesGeneralesRepository::TABLA, 'dias_recreacion') && $esquema->hasColumn('hum_vacaciones', 'modalidad') && $esquema->hasColumn('hum_contratos', 'tipo_vinculacion') && (new RetiroRepository($this->db))->actualizada();
+        return $esquema->hasColumn('hum_novedadespagos', 'motivo') && $esquema->hasColumn(VariablesGeneralesRepository::TABLA, 'dias_recreacion') && $esquema->hasColumn('hum_vacaciones', 'modalidad') && $esquema->hasColumn('hum_contratos', 'tipo_vinculacion') && $esquema->hasColumn('hum_novedadespagos', 'cargo_id') && $esquema->hasColumn(CargoRepository::TABLA, 'paga_diferencia') && (new RetiroRepository($this->db))->actualizada();
     }
 
     /**
@@ -74,42 +78,39 @@ final readonly class PrestacionesPreliquidacion
     }
 
     /**
-     * Pone en cada pago lo que calculó el servidor (valor_calculado, calculo) y el motivo si es
-     * otro valor. Un pago guardado que no cambió conserva los suyos: lo que vino después
-     * no obliga a explicarlo.
+     * Lo que calculó el servidor para cada pago y el motivo, si es otro valor. Un pago guardado
+     * que no cambió conserva los suyos: lo que vino después no obliga a explicarlo.
      *
-     * @param  list<array<string, mixed>>  $variables  lo que envía la pantalla: codigo y detalle
-     * @return list<array<string, mixed>>
+     * @param  list<array{variable: string, contrato: int, nombre: string, valor: float, motivo: string}>  $pagos
+     * @param  bool  $exigir  falso mientras se escribe: no pide el motivo, y la cuenta dice por qué algo no se calcula
+     * @return list<array{calculado: float|null, cuenta: string, motivo: string}>  en el mismo orden
      *
      * @throws InvalidPrestacion si falta un motivo
      * @throws SinVariablesGenerales
      */
-    public function revisar(array $variables, int $anio, int $mes, int $id = 0): array
+    public function revisar(array $pagos, int $anio, int $mes, int $id = 0, bool $exigir = true): array
     {
-        $calculos = $this->calcular($anio, $mes, $id);
+        $calculos = $pagos === [] ? [] : $this->calcular($anio, $mes, $id);
         $guardados = $this->guardados($anio, $mes, $id);
-        foreach ($variables as &$variable) {
-            foreach ($variable['detalle'] as &$pago) {
-                $calculo = $calculos[$variable['codigo']][(int) $pago['codigo']] ?? null;
-                $valor = (float) ($pago['valor_otros'] ?? 0);
-                $motivo = trim((string) ($pago['motivo'] ?? ''));
-                $guardado = $guardados[$variable['codigo'].'|'.(int) $pago['codigo']] ?? null;
-                if ($calculo !== null && $guardado !== null && abs($guardado->valord - $valor) < 1 && $motivo === (string) $guardado->motivo) {
-                    [$pago['valor_calculado'], $pago['calculo'], $pago['motivo']] = [$guardado->valor_calculado, $guardado->calculo, $motivo];
 
-                    continue;
-                }
-                $cambio = $calculo?->valor !== null && abs($calculo->valor - $valor) >= 1;
-                if ($cambio && ($motivo === '' || mb_strlen($motivo) > self::MAXIMO_MOTIVO)) {
-                    throw new InvalidPrestacion("{$pago['nombre']}: el valor calculado es ".Pesos::escribir($calculo->valor).'. Escriba por qué se paga otro, en '.self::MAXIMO_MOTIVO.' letras como máximo.');
-                }
-                [$pago['valor_calculado'], $pago['calculo'], $pago['motivo']] = [$calculo?->valor, $calculo?->valor === null ? '' : $calculo->cuenta, $cambio ? $motivo : ''];
+        return array_map(static function (array $pago) use ($calculos, $guardados, $exigir): array {
+            $calculo = $calculos[$pago['variable']][$pago['contrato']] ?? null;
+            $guardado = $guardados[$pago['variable'].'|'.$pago['contrato']] ?? null;
+            // El que se guardó con el valor calculado sigue al cálculo: si cambió una novedad, cambia.
+            $sigue = ! $exigir && $calculo?->valor !== null && ($guardado->valor_calculado ?? null) !== null && abs($guardado->valord - $guardado->valor_calculado) < 1;
+            if ($guardado !== null && ! $sigue && abs($guardado->valord - $pago['valor']) < 1 && $pago['motivo'] === (string) $guardado->motivo) {
+                return ['calculado' => $guardado->valor_calculado === null ? null : (float) $guardado->valor_calculado, 'cuenta' => (string) $guardado->calculo, 'motivo' => $pago['motivo']];
             }
-            unset($pago);
-        }
-        unset($variable);
+            if (! $exigir) {
+                return ['calculado' => $calculo?->valor, 'cuenta' => $calculo->cuenta ?? '', 'motivo' => $pago['motivo']];
+            }
+            $cambio = $calculo?->valor !== null && abs($calculo->valor - $pago['valor']) >= 1;
+            if ($cambio && ($pago['motivo'] === '' || mb_strlen($pago['motivo']) > self::MAXIMO_MOTIVO)) {
+                throw new InvalidPrestacion("{$pago['nombre']}: el valor calculado es ".Pesos::escribir($calculo->valor).'. Escriba por qué se paga otro, en '.self::MAXIMO_MOTIVO.' letras como máximo.');
+            }
 
-        return $variables;
+            return ['calculado' => $calculo?->valor, 'cuenta' => $calculo?->valor === null ? '' : $calculo->cuenta, 'motivo' => $cambio ? $pago['motivo'] : ''];
+        }, $pagos);
     }
 
     /**
@@ -149,9 +150,8 @@ final readonly class PrestacionesPreliquidacion
     }
 
     /**
-     * Los contratos sin terminar y los que se retiraron con fecha, con el cargo de la última
-     * renovación si se renovaron. El ingreso es el del contrato inicial: una renovación no
-     * interrumpe el año.
+     * Los contratos sin terminar y los que se retiraron con fecha, con el salario de cada cargo
+     * que han tenido. El ingreso es el del contrato inicial: una renovación no interrumpe el año.
      *
      * @return array<int, ContratoPrestacion>
      */
@@ -161,25 +161,28 @@ final readonly class PrestacionesPreliquidacion
         $retiros = (new RetiroRepository($this->db))->pagables($anio, $periodo->mes);
         // El modelo agrega un renglón en cada guardado: vale el último.
         $cesantias = $this->db->table('hum_contratos_seguridad')->orderBy('id')->pluck('cesantias', 'contrato_id');
-        $cargos = $this->db->table('hum_contratos_renovacion AS r')->join('hum_contratos_novedades AS n', 'n.id', '=', 'r.novedad_id')
-            ->orderBy('n.id')->orderBy('r.fecha_inicial')->pluck('r.cargo_id', 'n.contrato_id');
+        $cargos = (new CargoRepository($this->db))->todos();
         $salarios = $this->db->table('planaccargos AS c')->join(NivelSalarialRepository::TABLA.' AS s', 's.id_nivel', '=', 'c.clasificacion')
             ->select('c.codcargo')->selectRaw(NivelSalarialRepository::valorSql($anio).' AS actual, '.NivelSalarialRepository::valorSql($anio - 1).' AS anterior')
             ->get()->keyBy('codcargo');
+        $porAnio = static fn (?int $cargo): array => [$anio => (float) ($salarios[$cargo]->actual ?? 0), $anio - 1 => (float) ($salarios[$cargo]->anterior ?? 0)];
         $pagos = $this->pagos($anio, $id);
         $vacaciones = $this->vacaciones($anio);
 
         $contratos = [];
-        foreach ($this->db->table('hum_contratos')->where('estado', '!=', 'TERMINADO')->orWhereIn('id', array_keys($retiros))->get(['id', 'fecha_inicial', 'cargo_id', 'estado', 'tipo_vinculacion']) as $fila) {
-            $cargo = $fila->estado === 'ACTIVO' ? $fila->cargo_id : $cargos[$fila->id] ?? $fila->cargo_id;
+        foreach ($this->db->table('hum_contratos')->where('estado', '!=', 'TERMINADO')->orWhereIn('id', array_keys($retiros))->get(['id', 'tercero', 'fecha_inicial', 'cargo_id', 'tipo_vinculacion']) as $fila) {
+            $ingreso = substr((string) $fila->fecha_inicial, 0, 10);
+            $tramos = isset($cargos[(int) $fila->id]) ? $cargos[(int) $fila->id]->tramos($ingreso, self::SIEMPRE) : [];
+            $ultimo = array_pop($tramos)['cargo'] ?? (int) $fila->cargo_id;
             $contratos[(int) $fila->id] = new ContratoPrestacion(
                 TipoVinculacion::tryFrom((string) $fila->tipo_vinculacion) ?? TipoVinculacion::PorDefinir,
-                new DateTimeImmutable(substr((string) $fila->fecha_inicial, 0, 10)),
-                [$anio => (float) ($salarios[$cargo]->actual ?? 0), $anio - 1 => (float) ($salarios[$cargo]->anterior ?? 0)],
+                new DateTimeImmutable($ingreso),
+                $porAnio($ultimo),
                 $pagos[(int) $fila->id] ?? [],
-                $vacaciones[(int) $fila->id] ?? [],
+                $vacaciones[$fila->id.'|'.$fila->tercero] ?? [],
                 isset($retiros[$fila->id]) ? new DateTimeImmutable($retiros[$fila->id]) : null,
                 ($cesantias[$fila->id] ?? '') === 'M',
+                array_map(static fn (array $tramo): array => ['hasta' => $tramo['hasta'], 'salarios' => $porAnio($tramo['cargo'])], $tramos),
             );
         }
 
@@ -190,15 +193,15 @@ final readonly class PrestacionesPreliquidacion
      * Las vacaciones activas que se pueden pagar ese año, con las del anterior para saber si
      * disfrutó las del último año, y las que empiezan en el mes siguiente.
      *
-     * @return array<int, list<Vacacion>>  por contrato
+     * @return array<string, list<Vacacion>>  por "contrato|documento": las de 2025 guardaron un número de contrato que hoy es de otra persona
      */
     private function vacaciones(int $anio): array
     {
         $vacaciones = [];
         $filas = $this->db->table('hum_vacaciones')->where('estado', 'S')->whereBetween('fecha_ini', [($anio - 1).'-01-01', ($anio + 1).'-01-31'])
-            ->orderBy('fecha_ini')->orderBy('num_vaca')->get(['cod_fun', 'fecha_ini', 'fecha_fin', 'modalidad']);
+            ->orderBy('fecha_ini')->orderBy('num_vaca')->get(['cod_fun', 'doc_funcionario', 'fecha_ini', 'fecha_fin', 'modalidad']);
         foreach ($filas as $fila) {
-            $vacaciones[(int) $fila->cod_fun][] = Vacacion::fromRow($fila);
+            $vacaciones[(int) $fila->cod_fun.'|'.$fila->doc_funcionario][] = Vacacion::fromRow($fila);
         }
 
         return $vacaciones;

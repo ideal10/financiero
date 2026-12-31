@@ -24,8 +24,8 @@ final class PrestacionesPreliquidacionTest extends TestCase
         $valores = static fn (array $resultados): array => array_map(static fn (array $contratos): array => array_map(static fn ($resultado): ?float => $resultado->valor, $contratos), $resultados);
 
         $this->assertTrue($prestaciones->actualizada());
-        // El 1 la tiene en la 5; el 2 se renovó con el cargo 20; el 3 está por definir y el 4, terminado.
-        // Las vacaciones del 1 empiezan en junio; las del 2 están anuladas.
+        // El 1 la tiene en la 5; el 2 tiene el cargo 20; el 3 está por definir y el 4, terminado.
+        // Las vacaciones del 1 empiezan en junio; las del 2 están anuladas, y las otras son de quien tuvo antes ese número.
         $this->assertSame([
             '07' => [1 => 0.0, 2 => 1520000.0, 3 => null], '06' => [1 => 0.0, 2 => 0.0, 3 => null], '15' => [1 => 0.0, 2 => 0.0, 3 => null],
             '27' => [1 => 0.0, 2 => 0.0, 3 => null], '52' => [1 => 0.0, 2 => 0.0, 3 => null],
@@ -33,6 +33,15 @@ final class PrestacionesPreliquidacionTest extends TestCase
         ], $valores($prestaciones->calcular(2026, 5)));
         // Sin contar la suya. La 6, anulada, no cuenta.
         $this->assertSame(1060000.0, $prestaciones->calcular(2026, 5, 5)['07'][1]->valor);
+    }
+
+    /** El 2 ascendió después de cumplir el año: la bonificación es con el salario de ese día. */
+    public function test_usa_el_salario_del_dia_en_que_se_causa(): void
+    {
+        $con = $this->preliquidacionesDatabase();
+        $con->query("INSERT INTO hum_contratos_cargos VALUES (1, 2, 10, 'ingreso', '2024-03-01', '2026-03-31', NULL), (2, 2, 20, 'ascenso', '2026-04-01', NULL, NULL)");
+
+        $this->assertStringStartsWith('53 % de $2.000.000.', $this->prestaciones()->calcular(2026, 5)['07'][2]->cuenta);
     }
 
     /** El 4 está terminado: sale desde que tiene fecha de retiro, y se liquida cuando llega ese mes. */
@@ -59,7 +68,7 @@ final class PrestacionesPreliquidacionTest extends TestCase
         [$variable] = $this->prestaciones()->revisar($this->pago('07', 2, 1520000), 2026, 5);
         $this->assertSame([1520000.0, '38 % de $4.000.000. Cumplió otro año el 01/03/2026.', ''], $this->guardado($variable));
 
-        [$variable] = $this->prestaciones()->revisar($this->pago('07', 2, 1500000, ' Lo dice una sentencia '), 2026, 5);
+        [$variable] = $this->prestaciones()->revisar($this->pago('07', 2, 1500000, 'Lo dice una sentencia'), 2026, 5);
         $this->assertSame([1520000.0, '38 % de $4.000.000. Cumplió otro año el 01/03/2026.', 'Lo dice una sentencia'], $this->guardado($variable));
 
         $this->expectException(InvalidPrestacion::class);
@@ -104,7 +113,8 @@ final class PrestacionesPreliquidacionTest extends TestCase
     {
         $con = $this->variablesDatabase();
         $con->query('ALTER TABLE admfiscales DROP tope_bonificacion, DROP bonificacion_menor, DROP bonificacion_mayor');
-        $con->query('CREATE TABLE hum_novedadespagos (id INT)');
+        $con->query('CREATE TABLE hum_novedadespagos (id INT, cargo_id INT)');
+        $con->query('CREATE TABLE hum_contratos_cargos (paga_diferencia CHAR(1))');
         $con->query('CREATE TABLE hum_contratos (id INT, tipo_vinculacion VARCHAR(20))');
         $con->query('CREATE TABLE hum_contratos_novedades (fecha_retiro DATE)');
         $con->query("CREATE TABLE hum_vacaciones (num_vaca DOUBLE PRIMARY KEY, modalidad VARCHAR(12) NOT NULL DEFAULT 'disfrutadas')");
@@ -123,7 +133,8 @@ final class PrestacionesPreliquidacionTest extends TestCase
     {
         $con = $this->variablesDatabase();
         $con->query('ALTER TABLE admfiscales DROP dias_recreacion');
-        $con->query("CREATE TABLE hum_novedadespagos (id INT, motivo VARCHAR(250))");
+        $con->query("CREATE TABLE hum_novedadespagos (id INT, motivo VARCHAR(250), cargo_id INT)");
+        $con->query('CREATE TABLE hum_contratos_cargos (paga_diferencia CHAR(1))');
         $con->query('CREATE TABLE hum_contratos (id INT, tipo_vinculacion VARCHAR(20))');
         $con->query('CREATE TABLE hum_contratos_novedades (fecha_retiro DATE)');
         $con->query('CREATE TABLE hum_vacaciones (num_vaca INT)');
@@ -149,17 +160,16 @@ final class PrestacionesPreliquidacionTest extends TestCase
     {
         $con = $this->variablesDatabase();
         foreach ([
-            "CREATE TABLE hum_contratos (id INT PRIMARY KEY, fecha_inicial DATETIME, cargo_id INT, estado VARCHAR(20), tipo_vinculacion VARCHAR(20) NOT NULL DEFAULT '')",
-            "INSERT INTO hum_contratos VALUES (1, '2020-04-10', 10, 'ACTIVO', 'empleado_publico'), (2, '2024-03-01', 10, 'RENOVADO', 'empleado_publico'), (3, '2020-04-10', 10, 'ACTIVO', ''), (4, '2020-04-10', 10, 'TERMINADO', 'empleado_publico')",
-            "CREATE TABLE hum_vacaciones (num_vaca DOUBLE PRIMARY KEY, cod_fun DOUBLE, fecha_ini DATE, fecha_fin DATE, estado VARCHAR(2), modalidad VARCHAR(12) NOT NULL DEFAULT 'disfrutadas')",
-            "INSERT INTO hum_vacaciones (num_vaca, cod_fun, fecha_ini, fecha_fin, estado) VALUES (1, 1, '2026-06-09', '2026-07-01', 'S'), (2, 2, '2026-06-09', '2026-07-01', 'N')",
+            "CREATE TABLE hum_contratos (id INT PRIMARY KEY, tercero VARCHAR(20), fecha_inicial DATETIME, cargo_id INT, estado VARCHAR(20), tipo_vinculacion VARCHAR(20) NOT NULL DEFAULT '')",
+            "INSERT INTO hum_contratos VALUES (1, '10', '2020-04-10', 10, 'ACTIVO', 'empleado_publico'), (2, '20', '2024-03-01', 20, 'RENOVADO', 'empleado_publico'), (3, '30', '2020-04-10', 10, 'ACTIVO', ''), (4, '40', '2020-04-10', 10, 'TERMINADO', 'empleado_publico')",
+            "CREATE TABLE hum_vacaciones (num_vaca DOUBLE PRIMARY KEY, cod_fun DOUBLE, doc_funcionario VARCHAR(20), fecha_ini DATE, fecha_fin DATE, estado VARCHAR(2), modalidad VARCHAR(12) NOT NULL DEFAULT 'disfrutadas')",
+            "INSERT INTO hum_vacaciones (num_vaca, cod_fun, doc_funcionario, fecha_ini, fecha_fin, estado) VALUES (3, 2, '99', '2026-06-09', '2026-07-01', 'S'), (1, 1, '10', '2026-06-09', '2026-07-01', 'S'), (2, 2, '20', '2026-06-09', '2026-07-01', 'N')",
             'CREATE TABLE hum_contratos_novedades (id INT PRIMARY KEY, contrato_id INT, tipo INT NOT NULL DEFAULT 1, fecha_retiro DATE NULL)',
             'INSERT INTO hum_contratos_novedades (id, contrato_id) VALUES (1, 2), (2, 2)',
             'CREATE TABLE hum_contratos_seguridad (id INT PRIMARY KEY, contrato_id INT, cesantias VARCHAR(1))',
             "INSERT INTO hum_contratos_seguridad VALUES (1, 1, 'M'), (2, 1, 'A')",
             'CREATE TABLE hum_novedadextras (cab_id INT, contrato_id INT, total DOUBLE)',
-            'CREATE TABLE hum_contratos_renovacion (id INT PRIMARY KEY, novedad_id INT, fecha_inicial DATETIME, cargo_id INT)',
-            "INSERT INTO hum_contratos_renovacion VALUES (1, 1, '2025-03-01', 10), (2, 2, '2026-03-01', 20)",
+            'CREATE TABLE hum_contratos_cargos (id INT PRIMARY KEY, contrato_id INT, cargo_id INT, motivo VARCHAR(20), desde DATE, hasta DATE, paga_diferencia CHAR(1))',
             'CREATE TABLE planaccargos (codcargo INT PRIMARY KEY, clasificacion INT)',
             'INSERT INTO planaccargos VALUES (10, 1), (20, 2)',
             'CREATE TABLE humnivelsalarial (id_nivel INT PRIMARY KEY)',
@@ -168,7 +178,7 @@ final class PrestacionesPreliquidacionTest extends TestCase
             'INSERT INTO hum_nivel_salarial_valores VALUES (1, 2025, 1900000), (1, 2026, 2000000), (2, 2026, 4000000)',
             "CREATE TABLE hum_novedadespagos_cab (id DOUBLE PRIMARY KEY, mes VARCHAR(2), vigencia VARCHAR(4), estado ENUM('S','N','P'))",
             "INSERT INTO hum_novedadespagos_cab VALUES (5, '4', '2026', 'S'), (6, '4', '2026', 'N')",
-            "CREATE TABLE hum_novedadespagos (codigo DOUBLE, tipo VARCHAR(2), idfun DOUBLE, valord DOUBLE, valor_calculado DOUBLE NULL, calculo VARCHAR(400) NOT NULL DEFAULT '', motivo VARCHAR(250) NOT NULL DEFAULT '')",
+            "CREATE TABLE hum_novedadespagos (codigo DOUBLE, tipo VARCHAR(2), idfun DOUBLE, valord DOUBLE, cargo_id INT NULL, valor_calculado DOUBLE NULL, calculo VARCHAR(400) NOT NULL DEFAULT '', motivo VARCHAR(250) NOT NULL DEFAULT '')",
             "INSERT INTO hum_novedadespagos (codigo, tipo, idfun, valord) VALUES (5, '07', 1, 900), (6, '07', 1, 900), (6, '07', 2, 900)",
         ] as $sql) {
             $con->query($sql);
@@ -177,10 +187,10 @@ final class PrestacionesPreliquidacionTest extends TestCase
         return $con;
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return list<array{variable: string, contrato: int, nombre: string, valor: float, motivo: string}> */
     private function pago(string $variable, int $contrato, float $valor, string $motivo = ''): array
     {
-        return [['codigo' => $variable, 'detalle' => [['codigo' => $contrato, 'nombre' => 'ANA', 'valor_otros' => (string) $valor, 'motivo' => $motivo]]]];
+        return [['variable' => $variable, 'contrato' => $contrato, 'nombre' => 'ANA', 'valor' => $valor, 'motivo' => $motivo]];
     }
 
     /**
@@ -189,9 +199,7 @@ final class PrestacionesPreliquidacionTest extends TestCase
      */
     private function guardado(array $variable): array
     {
-        [$pago] = $variable['detalle'];
-
-        return [$pago['valor_calculado'], $pago['calculo'], $pago['motivo']];
+        return [$variable['calculado'], $variable['cuenta'], $variable['motivo']];
     }
 
     private function prestaciones(): PrestacionesPreliquidacion

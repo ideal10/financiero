@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Prestacion;
 
+use DateTimeImmutable;
 use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
 
 /**
@@ -42,7 +43,7 @@ final class CalculadoraBonificacion
             return ResultadoPrestacion::noSeDebe("La del año que cumplió el {$causacion->format('d/m/Y')} ya está en la preliquidación {$pago->preliquidacion}, de {$pago->mes->nombre()}.");
         }
 
-        $anual = self::anual($contrato, Mes::de($causacion), $variables[(int) $causacion->format('Y')] ?? null);
+        $anual = self::anual($contrato, $causacion, $variables[(int) $causacion->format('Y')] ?? null);
 
         return is_string($anual)
             ? ResultadoPrestacion::manual($anual)
@@ -50,18 +51,19 @@ final class CalculadoraBonificacion
     }
 
     /**
-     * La de un año completo, con el sueldo y los gastos de representación de ese mes.
+     * La de un año completo, con el sueldo de ese día y los gastos de representación de su mes.
      *
      * @return array{float, string}|string  el valor y su cuenta, o por qué no se puede calcular
      */
-    public static function anual(ContratoPrestacion $contrato, Mes $mes, ?VariablesGenerales $variables): array|string
+    public static function anual(ContratoPrestacion $contrato, DateTimeImmutable $fecha, ?VariablesGenerales $variables): array|string
     {
+        $mes = Mes::de($fecha);
         $valores = $variables?->valores;
         if (($valores['tope_bonificacion'] ?? 0.0) <= 0 || $valores['bonificacion_menor'] <= 0 || $valores['bonificacion_mayor'] <= 0) {
             return "No se calcula: faltan el tope o los porcentajes de la bonificación en las variables generales de {$mes->anio}.";
         }
 
-        $salario = $contrato->salarios[$mes->anio] ?? 0.0;
+        $salario = $contrato->salario($fecha);
         $gastos = $contrato->gastosRepresentacion($mes);
         $porcentaje = $valores[$salario + $gastos <= $valores['tope_bonificacion'] ? 'bonificacion_menor' : 'bonificacion_mayor'];
         $base = Pesos::escribir($salario).($gastos > 0 ? ' de sueldo y '.Pesos::escribir($gastos).' de gastos de representación' : '');

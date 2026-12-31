@@ -52,6 +52,13 @@ final readonly class CargoRepository
         return $this->db->table(self::TABLA.' AS h')->leftJoin('planaccargos AS c', 'c.codcargo', '=', 'h.cargo_id')->where('h.contrato_id', $contrato)->orderBy('h.id')->get(['h.*', 'c.nombrecargo AS cargo']);
     }
 
+    /** @return array<int, CargosContrato>  los de cada contrato; vacío si la base todavía no tiene el historial */
+    public function todos(): array
+    {
+        return ! $this->actualizada() ? [] : $this->db->table(self::TABLA)->orderBy('id')->get()->groupBy(static fn (object $fila): int => (int) $fila->contrato_id)
+            ->map(static fn (Collection $filas): CargosContrato => new CargosContrato(array_values($filas->all())))->all();
+    }
+
     /** El que tiene ahora. */
     public function actual(int $contrato): ?object
     {
@@ -69,7 +76,7 @@ final readonly class CargoRepository
     /**
      * Cierra el que tiene un día antes y agrega el nuevo.
      *
-     * @param  array{acto_numero: string, acto_fecha: string|null, novedad_id: int, linea_nomina: int, creado: string}  $registro
+     * @param  array{acto_numero: string, acto_fecha: string|null, novedad_id: int, linea_nomina: int, creado: string, paga_diferencia?: string}  $registro
      */
     public function cambiar(int $contrato, int $cargo, MotivoCargo $motivo, string $desde, array $registro): void
     {

@@ -54,12 +54,30 @@ final class CalculadoraCesantiasTest extends TestCase
     /** @return iterable<string, array{ContratoPrestacion, Mes, float|null, string}> */
     public static function sinValor(): iterable
     {
-        yield 'fuera del corte' => [self::contrato(), new Mes(2026, 3), 0.0, 'Se liquidan el 31/12/2026. Si la persona se retira antes, registre la fecha en Novedades de contratos.'];
+        yield 'fuera del corte' => [self::contrato(), new Mes(2026, 3), 0.0, 'Se liquidan el 31/12/2026. Si la persona se retira antes, registre el retiro en su contrato.'];
         yield 'ya se pagó' => [self::contrato([self::pago('27', 12, 5, 2026, 90)]), new Mes(2027, 2), 0.0, 'Lo de 2026 ya está en la preliquidación 90, de diciembre de 2026.'];
         yield 'ingresó después' => [self::contrato([], '2027-01-04'), new Mes(2027, 1), 0.0, 'Ingresó el 04/01/2027, después del 31/12/2026.'];
         yield 'sin las variables del año' => [self::contrato(), new Mes(2026, 1), null, 'No se calcula: faltan las variables generales de 2025.'];
         yield 'mensuales' => [self::contrato(mensuales: true), new Mes(2026, 12), null, 'No se calcula: el contrato dice que las cesantías se pagan cada mes.'];
         yield 'trabajador oficial' => [self::contrato(vinculacion: TipoVinculacion::TrabajadorOficial), new Mes(2026, 12), null, 'No se calcula: la de un trabajador oficial depende de su contrato y de la convención.'];
+    }
+
+    /**
+     * Ascendió en noviembre: diez meses a 2.900.000, con los auxilios que reciben los que no
+     * pasan sus topes, y dos a 6.000.000 (Decreto 1160 de 1947, art. 6).
+     */
+    public function test_si_el_salario_cambio_en_los_tres_ultimos_meses_toma_el_promedio_del_anio(): void
+    {
+        $ascenso = static fn (string $hasta): ContratoPrestacion => new ContratoPrestacion(TipoVinculacion::EmpleadoPublico, new DateTimeImmutable('2024-01-02'), [2026 => 6000000.0], anteriores: [['hasta' => $hasta, 'salarios' => [2026 => 2900000.0]]]);
+
+        $resultado = CalculadoraCesantias::calcular(Prestacion::Cesantias, $ascenso('2026-10-31'), new Mes(2026, 12), self::variables());
+        $this->assertSame(round((2900000 * 10 + 6000000 * 2 + (249095 + 105857) * 10) / 12), $resultado->valor);
+        $this->assertStringStartsWith('El salario cambió en los tres últimos meses: se toma el promedio del último año.', $resultado->aviso);
+        $this->assertStringContainsString('de sueldo en promedio', $resultado->cuenta);
+
+        // Desde el 1 de octubre está en los tres últimos meses; desde el 30 de septiembre, no.
+        $this->assertNotSame(6000000.0, $this->valor(Prestacion::Cesantias, $ascenso('2026-09-30'), new Mes(2026, 12))[0]);
+        $this->assertSame(6000000.0, $this->valor(Prestacion::Cesantias, $ascenso('2026-09-29'), new Mes(2026, 12))[0]);
     }
 
     /** @return array{float|null, int} */
