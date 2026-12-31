@@ -71,7 +71,7 @@ npm install && npm run build && npm test && npm run test:types
 Asked for by the user, so not to be undone:
 
 - A screen stays close to its original (separators, font sizes, order), with the new style.
-- A status is a colored box in its cell with 7.5 px around it; less only in `dense` tables.
+- A status is a colored box as large as its text, centered in its cell. It does not fill the cell.
 - The density `normal` is the default. There is no `comfortable`.
 - The text of the side menu looks as large as in Financiero's `main`, corrected for each font.
 - The side menu follows the one of Financiero's `main`, and the calendar the one Financiero and AMS have.
