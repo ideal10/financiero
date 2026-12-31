@@ -218,8 +218,15 @@ function ica_construir_asientos(mysqli $con, array $liq, array $c, string $cuent
 
     $lineas = [];
     $cobradoEnBanco = 0.0;
+    $conceptos = ica_conceptos_del_ingreso($con, $codigoIngreso);
 
-    foreach (ica_conceptos_del_ingreso($con, $codigoIngreso) as $concepto) {
+    foreach ($reglas as $concepto => [$valor]) {
+        if ($valor > 0 && ! in_array((string) $concepto, $conceptos, true)) {
+            throw new MissingAccounts("El ingreso ICA {$codigoIngreso} no tiene el concepto {$concepto} (tesoingresos_ica_det).", ["concepto {$concepto} del ingreso ICA {$codigoIngreso}"]);
+        }
+    }
+
+    foreach ($conceptos as $concepto) {
         if (! isset($reglas[$concepto])) {
             continue;
         }

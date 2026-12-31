@@ -216,11 +216,20 @@ final class AmsWriteEndpointsTest extends TestCase
 
         $this->assertAnswer(409, ['code' => 'data.installment_not_open', 'message' => 'La liquidación de ICA 50 va en la cuota 1, no en la 2.'], $pay(['installment' => 2]));
         $this->assertAnswer(409, ['code' => 'data.installment_not_open'], $pay(['id_industria' => 51]));
-        $this->assertAnswer(422, ['code' => 'data.amount_mismatch'], $pay(['amount' => 200]));
+        $this->assertAnswer(422, ['code' => 'data.amount_mismatch', 'message' => 'El valor pagado 298.99 no es el de la cuota 300.'], $pay(['amount' => 298.99]));
+
+        $this->seedConceptAccount($con, '04', '130508002', true);
+        $con->query("UPDATE conceptoscontables_det SET tipo = 'C' WHERE cuenta = '130508002'");
+        $this->assertAnswer(422, ['code' => 'data.amount_mismatch', 'message' => 'Los asientos (600) no concilian con el valor pagado (300) de la liquidación 50.'], $pay());
+        $con->query("DELETE FROM conceptoscontables_det WHERE cuenta = '130508002'");
 
         $con->query("UPDATE conceptoscontables_det SET estado = 'N' WHERE codigo = '04' AND tipo = 'C'");
         $this->assertAnswer(422, ['code' => 'config.accounts_missing', 'missing' => ['concepto 04']], $pay());
         $con->query("UPDATE conceptoscontables_det SET estado = 'S' WHERE codigo = '04' AND tipo = 'C'");
+
+        $con->query("UPDATE tesoingresos_ica_det SET concepto = '00'");
+        $this->assertAnswer(422, ['code' => 'config.accounts_missing', 'missing' => ['concepto 04 del ingreso ICA 04']], $pay());
+        $con->query("UPDATE tesoingresos_ica_det SET concepto = '04'");
 
         $con->query('ALTER TABLE tesoindustria_det ADD COLUMN retenciones DOUBLE NOT NULL DEFAULT 1000');
         $this->assertAnswer(
