@@ -92,7 +92,7 @@ mountScreen({
                 const rango = [cuenta && `desde la cuenta ${cuenta}`, cuenta2 && `hasta la ${cuenta2}`].filter(Boolean).join(" ");
                 return [cuantos(cantidad, "línea", "líneas"), rango, dateRange(fecha, fecha2)].filter(Boolean).join(" · ");
             }),
-            vacio: computed(() => (reporte.value ? "No hay movimientos en el periodo." : "Genere el auxiliar para ver los terceros.")),
+            vacio: computed(() => (reporte.value ? "No hay terceros con saldo o movimientos en el periodo." : "Genere el auxiliar para ver los terceros.")),
         };
     },
     template: `

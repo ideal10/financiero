@@ -14,8 +14,9 @@ use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
- * The calculator reproduces cont-auxiliarcuentatercero.php, quirks included;
- * each quirk has its own test so a later fix is a deliberate change.
+ * The calculator reproduces cont-auxiliarcuentatercero.php, quirks included,
+ * but for the third parties with only an opening balance, which it adds; each
+ * quirk has its own test so a later fix is a deliberate change.
  */
 final class AuxiliarCuentaTerceroCalculatorTest extends TestCase
 {
@@ -49,12 +50,46 @@ final class AuxiliarCuentaTerceroCalculatorTest extends TestCase
         $this->assertCount(3, $this->calculate(new AuxiliarCuentaTerceroCriteria('', '3', '2026-03-01', '2026-03-31'), $con)->lines);
     }
 
-    public function test_a_third_party_with_no_movements_in_the_period_does_not_show_even_with_an_opening_balance(): void
+    public function test_a_third_party_with_only_an_opening_balance_shows_after_the_others_and_counts_in_the_totals(): void
     {
         $con = $this->database();
-        $this->voucher($con, 5, 21, '2026-02-01', [[self::BANK, 70, 0, '01', '3003']]);
+        $this->voucher($con, 5, 21, '2026-02-01', [[self::BANK, 70, 0, '01', '0500'], [self::SUPPLIERS, 0, 40, '01', '3003']]);
+        $this->voucher($con, 5, 22, '2026-03-05', [[self::SUPPLIERS, 0, 1, '01', '9009']]);
 
-        $this->assertSame(['1001', '2002'], $this->thirdParties($this->calculate(new AuxiliarCuentaTerceroCriteria(self::BANK, self::BANK, '2026-03-01', '2026-03-31'), $con)));
+        $result = $this->calculate(new AuxiliarCuentaTerceroCriteria(self::BANK, self::SUPPLIERS, '2026-03-01', '2026-03-31'), $con);
+
+        $this->assertSame([self::BANK, self::BANK, self::BANK, self::SUPPLIERS, self::SUPPLIERS], array_map(fn (AuxiliarCuentaTerceroLine $line): string => $line->account, $result->lines));
+        $this->assertSame(['0500', '9009', '3003'], array_slice($this->thirdParties($result), 2));
+        $this->assertSame([self::BANK, 'BANCO UNO', '0500', '', 70.0, 0.0, 0.0, 70.0], $this->rows($result)[2]);
+        $this->assertSame([1330.0, 250.0, 101.0, 1479.0], [$result->totalOpeningBalance, $result->totalDebits, $result->totalCredits, $result->totalClosingBalance]);
+    }
+
+    public function test_an_account_stored_with_a_trailing_blank_keeps_its_place(): void
+    {
+        $con = $this->database();
+        $this->voucher($con, 5, 22, '2026-03-01', [[self::BANK.' ', 7, 0, '01', '3003']]);
+
+        $result = $this->calculate(new AuxiliarCuentaTerceroCriteria(self::BANK, self::BANK, '2026-03-01', '2026-03-31'), $con);
+
+        $this->assertSame(['3003', '1001', '2002'], $this->thirdParties($result));
+    }
+
+    public function test_a_third_party_with_only_the_years_opening_voucher_shows(): void
+    {
+        $con = $this->database();
+        $this->voucher($con, 102, 21, '2026-01-01', [[self::BANK, 80, 0, '01', '3003']]);
+
+        $result = $this->calculate(new AuxiliarCuentaTerceroCriteria(self::BANK, self::BANK, '2026-01-01', '2026-03-31', '3003'), $con);
+
+        $this->assertSame([80.0, 80.0], [$result->lines[0]->openingBalance, $result->totalClosingBalance]);
+    }
+
+    public function test_a_third_party_whose_prior_movements_cancel_out_does_not_show(): void
+    {
+        $con = $this->database();
+        $this->voucher($con, 5, 21, '2026-02-01', [[self::BANK, 0.1, 0, '01', '3003'], [self::BANK, 0.2, 0, '01', '3003'], [self::BANK, 0, 0.3, '01', '3003']]);
+
+        $this->assertSame([], $this->calculate(new AuxiliarCuentaTerceroCriteria(self::BANK, self::BANK, '2026-03-01', '2026-03-31', '3003'), $con)->lines);
     }
 
     public function test_the_period_leaves_out_types_7_and_100_to_104_counts_13_and_negatives_and_19_only_when_consolidated(): void
@@ -119,8 +154,8 @@ final class AuxiliarCuentaTerceroCalculatorTest extends TestCase
 
         $result = $this->calculate(new AuxiliarCuentaTerceroCriteria(self::BANK, self::BANK, '2026-03-01', '2026-03-31', '00'), $con);
 
-        $this->assertEqualsCanonicalizing(['1001', '2002'], $this->thirdParties($result));
-        $this->assertSame(['1001'], $this->thirdParties($this->calculate(new AuxiliarCuentaTerceroCriteria(self::BANK, self::BANK, '2026-03-01', '2026-03-31', '1001'), $con)));
+        $this->assertEqualsCanonicalizing(['1001', '2002', '10011'], $this->thirdParties($result));
+        $this->assertSame(['1001', '10011'], $this->thirdParties($this->calculate(new AuxiliarCuentaTerceroCriteria(self::BANK, self::BANK, '2026-03-01', '2026-03-31', '1001'), $con)));
         $this->assertSame(1300.0, $result->lines[array_search('1001', $this->thirdParties($result), true)]->openingBalance);
     }
 

@@ -8,12 +8,13 @@ prueba y el auxiliar por cuenta (ver `balance-prueba.md`).
 La regla de esta migración fue **no cambiar los números**. El cálculo nuevo usa
 las mismas consultas que la página legacy, rarezas incluidas. Las rarezas quedan
 listadas abajo para decidir con contabilidad cuáles corregir, y cada una tiene
-su propio test, así que corregirla es un cambio deliberado.
+su propio test, así que corregirla es un cambio deliberado. La primera corregida
+es la de los terceros que solo tienen saldo anterior (ver "Qué cambió").
 
 ## Qué hace
 
 Para un rango de cuentas muestra una línea por cada pareja cuenta–tercero con
-movimientos en el periodo: saldo anterior, débitos, créditos y nuevo saldo.
+saldo anterior o movimientos en el periodo: saldo anterior, débitos, créditos y nuevo saldo.
 Antes de las líneas de cada cuenta va una fila con la cuenta y su nombre.
 Al final van los totales de todas las líneas.
 El auxiliar llega completo del servidor, pero la tabla pinta las filas de 200
@@ -95,8 +96,10 @@ pantalla nueva. El permiso es el de esa opción (`w` en
 
 Lo calcula `Modules\Contabilidad\AuxiliarCuentaTercero\AuxiliarCuentaTerceroCalculator`.
 
-**Líneas.** Una por cuenta y tercero con movimientos en el periodo, en orden de
-cuenta. En el periodo:
+**Líneas.** Una por cuenta y tercero con movimientos en el periodo o con saldo
+anterior distinto de cero, en orden de cuenta. Los que solo tienen saldo anterior
+van al final de su cuenta, por documento, con débitos y créditos en cero. En el
+periodo:
 
 - no cuentan los tipos 7 y 100 a 104;
 - el 19 cuenta solo con **Consolidado**;
@@ -134,8 +137,8 @@ El resultado se redondea a centavos. El nuevo saldo es saldo anterior + débitos
    (100 a 104) o el auxiliar por cuenta (100 a 104) excluyen. Con los mismos
    filtros, este reporte puede no cuadrar con el auxiliar por cuenta ni con el
    balance.
-5. **Un tercero sin movimientos en el periodo no sale**, aunque tenga saldo.
-   Por eso el total de saldo anterior no es el saldo de la cuenta.
+5. **Corregida el 31 de diciembre de 2026:** un tercero con saldo y sin
+   movimientos en el periodo no salía (ver "Qué cambió").
 6. **No hay opciones de Cierre ni Sin reversión:** el cierre (13) y los
    documentos reversados siempre cuentan.
 7. **No se excluyen los centros de costo de otras entidades**
@@ -146,7 +149,8 @@ El resultado se redondea a centavos. El nuevo saldo es saldo anterior + débitos
 9. **El orden de las líneas dentro de una cuenta lo escoge la base de datos:**
    la consulta agrupa por cuenta y tercero pero ordena por fecha, y la fecha de
    cada grupo es una cualquiera de sus filas. Se usa la misma consulta, así que
-   sale en el mismo orden que en la página legacy.
+   sale en el mismo orden que en la página legacy, con los que solo tienen saldo
+   anterior al final.
 10. **Los totales suman todas las cuentas del rango**, aunque sean de
     naturaleza distinta.
 11. **CSV:** la cuarta columna se llama `CREDITO`, pero trae el nombre del
@@ -156,8 +160,14 @@ El resultado se redondea a centavos. El nuevo saldo es saldo anterior + débitos
 
 ## Qué cambió
 
-Los números son los mismos. Cambió lo siguiente:
+Los números de cada línea son los mismos. Cambió lo siguiente:
 
+- **Terceros con saldo y sin movimientos (31 de diciembre de 2026):** salen con
+  su saldo anterior y suman en los totales, en la pantalla y en las
+  exportaciones. La página legacy los omitía, y el nuevo saldo no era el de la
+  cuenta: en Cubarral, la 130521001 de 2026 daba 173.626 y no los 359.000 del
+  balance de prueba y del auxiliar por cuenta, porque faltaban 8 terceros con
+  saldos de años anteriores.
 - **Consultas:** son preparadas. La página legacy metía los filtros en el SQL
   tal cual, y una comilla en un campo rompía la consulta (o la alteraba).
 - **Cuentas:** se validan como números.
@@ -185,7 +195,8 @@ locales de cubarral, san_juan y santa_rosalia. Incluyó:
 - filtros de tercero parcial y exacto, centro de costo y Consolidado.
 
 Dio **igual en todos los casos**: líneas, orden, nombres, montos en pantalla y
-los valores que iban al PDF.
+los valores que iban al PDF. Fue antes de agregar los terceros que solo tienen
+saldo anterior.
 
 ## Dónde vive el código
 
