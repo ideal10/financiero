@@ -32,6 +32,29 @@ final readonly class ContratosQuery
     public function todos(string $corte): array
     {
         $contratos = (new ReporteContratosQuery($this->db))->reporte(new FiltrosReporteContratos(self::DESDE_SIEMPRE, $corte, clase: FiltrosReporteContratos::TODOS))->contratos;
+
+        return $this->conNovedades($contratos, $corte);
+    }
+
+    /**
+     * Los de un tercero, sin sus RP: sirven sus fechas y sus novedades, no su
+     * situación ni sus cifras.
+     *
+     * @return list<ContratoSeguido>
+     */
+    public function delTercero(string $documento, string $corte): array
+    {
+        $contratos = (new ReporteContratosQuery($this->db))->delTercero($documento, $corte);
+
+        return $contratos === [] ? [] : $this->conNovedades($contratos, $corte);
+    }
+
+    /**
+     * @param  list<ContratoReportado>  $contratos
+     * @return list<ContratoSeguido>
+     */
+    private function conNovedades(array $contratos, string $corte): array
+    {
         $novedades = $this->novedades();
 
         return array_map(static function (ContratoReportado $contrato) use ($novedades, $corte): ContratoSeguido {

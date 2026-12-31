@@ -31,7 +31,7 @@ require __DIR__.'/appearance.php';
     (function () {
         const data = document.currentScript.previousElementSibling;
         const { frame, folded } = FrameState.prepare(JSON.parse(data.textContent));
-        const { menu, setBadge } = StylebookFrame.mount(data.previousElementSibling, { frame, folded, onFold: FrameState.fold, readHelp: FrameState.readHelp });
+        const { menu, setBadge } = StylebookFrame.mount(data.previousElementSibling, { frame, folded, onFold: FrameState.fold, onCloseNotice: FrameState.closeNotice, readHelp: FrameState.readHelp });
         FrameState.attach(menu, setBadge);
     })();
 </script>

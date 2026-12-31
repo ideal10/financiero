@@ -137,7 +137,9 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 
 [seguimiento.md](contratacion/seguimiento.md) (el tablero, la hoja de vida de cada
 contrato con sus novedades, y los reportes de contratación),
-[reporte-contratos.md](contratacion/reporte-contratos.md).
+[reporte-contratos.md](contratacion/reporte-contratos.md),
+[aviso-contrato-ideal10.md](contratacion/aviso-contrato-ideal10.md) (el aviso de la barra
+superior cuando la entidad no tiene contrato activo con Ideal 10).
 
 ### Gestión Humana
 

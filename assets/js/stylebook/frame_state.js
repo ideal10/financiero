@@ -20,6 +20,8 @@
     const OPTIONS = "menuSidebarCurrentOption";
     /** {module, scroll} */
     const SCROLL = "menuSidebarState";
+    /** The key of the last notice the user closed. */
+    const CLOSED_NOTICE = "frameClosedNotice";
     const PAGES_KEPT = 50;
     /** The width up to which the library lays the menu over the page. */
     const NARROW = 900;
@@ -154,6 +156,9 @@
          */
         prepare(data) {
             frame = data;
+            if (frame.notice?.dismissible && read("localStorage", CLOSED_NOTICE) === frame.notice.key) {
+                frame = { ...frame, notice: null };
+            }
             if (!frame.menu) {
                 return { frame, folded: false };
             }
@@ -215,6 +220,13 @@
                 }
             } catch {
                 // As in write().
+            }
+        },
+
+        /** The user closed the notice of the bar: it stays closed until the server gives another key. */
+        closeNotice() {
+            if (frame.notice?.dismissible) {
+                write("localStorage", CLOSED_NOTICE, frame.notice.key);
             }
         },
 

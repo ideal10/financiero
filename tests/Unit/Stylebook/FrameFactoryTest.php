@@ -61,6 +61,42 @@ final class FrameFactoryTest extends TestCase
         $this->assertSame('Persona', $this->frame('x.php')['user']['name']);
     }
 
+    public function test_the_notice_of_the_contract_has_a_key_of_its_user_and_its_text(): void
+    {
+        $notice = ['tone' => 'info', 'message' => 'Vence mañana', 'title' => '', 'dismissible' => true];
+        $key = fn (string $user, string $message): string => $this->notice(static fn (): array => [...$notice, 'message' => $message], ['cedulausu' => $user])['key'] ?? '';
+
+        $this->assertSame($notice, array_diff_key($this->notice(static fn (): array => $notice) ?? [], ['key' => '']));
+        $this->assertSame($key('1', 'Vence mañana'), $key('1', 'Vence mañana'));
+        $this->assertCount(3, array_unique([$key('1', 'Vence mañana'), $key('2', 'Vence mañana'), $key('1', 'Vence hoy')]));
+    }
+
+    public function test_there_is_no_notice_for_ideal_10_nor_without_a_session_nor_when_it_cannot_be_read(): void
+    {
+        $notice = static fn (): array => ['tone' => 'danger', 'message' => 'Sin contrato', 'title' => '', 'dismissible' => false];
+        $this->assertNotNull($this->notice($notice));
+        $this->assertNull($this->notice(static fn (): ?array => null));
+        $this->assertNull($this->notice($notice, entity: ['nit' => '900633164-0'] + self::ENTITY));
+        $this->assertNull($this->notice($notice, ['usuario' => '']));
+
+        $log = ini_set('error_log', '/dev/null');
+        try {
+            $this->assertNull($this->notice(static fn (): array => throw new RuntimeException('down')));
+        } finally {
+            ini_set('error_log', (string) $log);
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $session
+     * @param  array<string, string>  $entity
+     * @return array<string, mixed>|null
+     */
+    private function notice(Closure $read, array $session = [], array $entity = self::ENTITY): ?array
+    {
+        return (new FrameFactory(static fn (): array => $entity, self::URL, $read))->make($session + ['usuario' => 'PERSONA'], '/financiero/x.php', self::URL.'/x.php', '')->toArray()['notice'];
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -71,7 +107,7 @@ final class FrameFactoryTest extends TestCase
             'niveles' => ['data' => [['r' => 1, 'nombre' => 'Procesos', 'opciones' => ['data' => [['r' => 1, 'nombre' => 'Comprobantes', 'ruta' => 'cont-comprobantes']]]]]],
         ]]];
 
-        return (new FrameFactory($entity ?? static fn (): array => self::ENTITY, self::URL))
+        return (new FrameFactory($entity ?? static fn (): array => self::ENTITY, self::URL, static fn (): ?array => null))
             ->make($session, '/financiero/'.strtok($page, '?'), self::URL.'/'.$page, 'escudo.jpg', $moduleCode, $declared, title: $title)
             ->toArray();
     }

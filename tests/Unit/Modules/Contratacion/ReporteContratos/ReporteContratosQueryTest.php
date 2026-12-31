@@ -133,6 +133,16 @@ final class ReporteContratosQueryTest extends TestCase
         $this->assertSame([], $query->movimientos([], '2025-12-31'));
     }
 
+    public function test_los_de_un_tercero_vienen_con_sus_adiciones_y_sin_sus_rp(): void
+    {
+        $query = new ReporteContratosQuery($this->db);
+        $contratos = array_column(array_map(static fn (ContratoReportado $uno): array => [$uno->principal->id, $uno], $query->delTercero('123', '2025-12-31')), 1, 0);
+
+        $this->assertEqualsCanonicalizing([1, 4], array_keys($contratos), 'Sin el anulado ni el de otro tercero.');
+        $this->assertSame(['2025-10-31', []], [$contratos[1]->terminacion(), $contratos[1]->rps]);
+        $this->assertSame([], $query->delTercero('900633164', '2025-12-31'));
+    }
+
     public function test_las_opciones(): void
     {
         $opciones = (new ReporteContratosQuery($this->db))->opciones();

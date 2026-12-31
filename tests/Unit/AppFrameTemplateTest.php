@@ -86,7 +86,7 @@ final class AppFrameTemplateTest extends TestCase
         $this->assertInOrder($html, [
             'document.documentElement.dataset', 'fonts/noto-sans-condensed.woff2"', 'dist/stylebook.frame.js?v=', 'assets/js/stylebook/frame_state.js?v=',
             '<ui-frame class="menu-sidebar"><a href="http://demo.test/financiero/principal/inicio">Inicio</a></ui-frame>', '<script type="application/json">',
-            'FrameState.prepare(', 'StylebookFrame.mount(', 'FrameState.attach(',
+            'FrameState.prepare(', 'StylebookFrame.mount(', 'onCloseNotice: FrameState.closeNotice', 'FrameState.attach(',
         ]);
         $this->assertDoesNotMatchRegularExpression('~<script[^>]*(defer|async|type="module")~', $html);
     }

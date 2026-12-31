@@ -31,7 +31,7 @@ const menu = (active = "") => {
 };
 
 /** Opens a page in the tab, as its scripts see it. */
-function open(tab, route, { from = "", active = "", module = 3, width = 1440, answer = null, bar = false } = {}) {
+function open(tab, route, { from = "", active = "", module = 3, width = 1440, answer = null, bar = false, notice = null } = {}) {
     const listeners = {};
     const window = {
         URL, innerWidth: width, history: { length: tab.pages }, location: { href: APP + route },
@@ -42,7 +42,7 @@ function open(tab, route, { from = "", active = "", module = 3, width = 1440, an
     const fetch = async (url) => { asked.push(url); return answer ?? Promise.reject(new Error("offline")); };
     vm.runInNewContext(SOURCE, { window, document: { referrer: from && APP + from }, fetch });
     const data = {
-        home: `${APP}principal/inicio`, module: { id: module, name: "Presupuesto" }, menu: bar ? null : menu(active), trail: active ? ["El del servidor"] : [],
+        home: `${APP}principal/inicio`, module: { id: module, name: "Presupuesto" }, menu: bar ? null : menu(active), trail: active ? ["El del servidor"] : [], notice,
         links: { help: `${APP}principal/ayuda`, helpData: `${APP}principal/ayuda-rapida?modulo=3` },
     };
     const { frame, folded } = window.FrameState.prepare(data);
@@ -234,6 +234,24 @@ test("the number of an option changes with its tooltip", () => {
     [1, 3, 120, 0].forEach((count) => state.badge(PREDIAL, count));
     state.badge("no/esta", 5);
     assert.deepEqual(calls, [[APP + PREDIAL, "1", "1 pendiente"], [APP + PREDIAL, "3", "3 pendientes"], [APP + PREDIAL, "99+", "120 pendientes"], [APP + PREDIAL, "", ""]]);
+});
+
+test("a notice that was closed stays closed in every tab until its key changes", () => {
+    const browser = tab();
+    const notice = { tone: "info", message: "Vence el 15", dismissible: true, key: "a" };
+    const first = open(browser, CDP, { notice });
+    assert.equal(first.frame.notice, notice);
+    first.state.closeNotice();
+    assert.equal(open(browser, BLOCKS, { notice }).frame.notice, null);
+    assert.equal(open(tab(browser.localStorage), "principal/inicio", { notice, bar: true }).frame.notice, null);
+    assert.equal(open(browser, CDP, { notice: { ...notice, key: "b" } }).frame.notice.key, "b");
+});
+
+test("a notice that cannot be closed always shows", () => {
+    const browser = tab();
+    const notice = { tone: "danger", message: "Sin contrato", dismissible: false, key: "a" };
+    open(browser, CDP, { notice }).state.closeNotice();
+    assert.equal(open(browser, CDP, { notice }).frame.notice, notice);
 });
 
 test("the help never fails", async () => {

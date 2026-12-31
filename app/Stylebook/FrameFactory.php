@@ -6,10 +6,15 @@ namespace App\Stylebook;
 
 use AMS\MenuModule;
 use App\AppVersion;
+use App\Database;
 use App\Navigation\OptionBadges;
 use App\Navigation\UserMenu;
 use App\Storage;
 use Closure;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\Contratacion\ContratoIdeal10\VigenciaContratoIdeal10;
+use Modules\Contratacion\Seguimiento\ContratosQuery;
 use Throwable;
 
 /**
@@ -23,8 +28,9 @@ final readonly class FrameFactory
     /**
      * @param  Closure(): (array{razonsocial?: string|null, nit?: string|null, sigla?: string|null}|false|null)  $entity  the first row of configbasica (ENTITY_QUERY), read with the connection each kind of page already has; one that fails leaves the page with its menu
      * @param  string  $url  the app root
+     * @param  (Closure(): (array{tone: string, message: string, title: string, details: string, dismissible: bool}|null))|null  $notice  the notice of the contract with Ideal 10; null reads it from the database of the entity
      */
-    public function __construct(private Closure $entity, private string $url)
+    public function __construct(private Closure $entity, private string $url, private ?Closure $notice = null)
     {
     }
 
@@ -51,18 +57,22 @@ final readonly class FrameFactory
         $module = MenuModule::resolve($session['navegacion'] ?? [], $session['opciones_permisos'] ?? [], $session['url_permisos'] ?? [], $session['permisos'] ?? null, $script, $address, $moduleCode)['module'] ?? [];
         $page = substr((string) parse_url($address, PHP_URL_PATH), strlen((string) parse_url($this->url, PHP_URL_PATH)));
 
+        $entity = $this->entity();
+        $isOpen = self::isOpen($session);
+
         return new Frame(
             url: $this->url,
             module: ['id' => isset($module['id']) ? (int) $module['id'] : null, 'name' => $title ?? (string) ($module['nombre'] ?? '')],
             menu: $hasMenu ? new ModuleMenu($module, $this->url, OptionBadges::forModule($module, (string) ($session['cedulausu'] ?? '')), $page, $declared) : null,
-            entity: [...$this->entity(), 'logo' => $logo],
-            user: ! self::isOpen($session) ? null : [
+            entity: [...$entity, 'logo' => $logo],
+            user: ! $isOpen ? null : [
                 'name' => (string) ($session['usuario'] ?? ''),
                 'role' => (string) ($session['perfil'] ?? ''),
                 'photo' => $this->photo((string) ($session['info']['foto'] ?? '')),
                 'since' => UserMenu::sessionStarted($session[UserMenu::SESSION_KEY] ?? null),
             ],
             version: AppVersion::label(),
+            notice: $isOpen && ! VigenciaContratoIdeal10::esIdeal10($entity['nit']) ? $this->notice((string) ($session['cedulausu'] ?? '')) : null,
         );
     }
 
@@ -92,6 +102,36 @@ final readonly class FrameFactory
         }
 
         return ['name' => (string) ($entity['razonsocial'] ?? ''), 'nit' => (string) ($entity['nit'] ?? ''), 'acronym' => (string) ($entity['sigla'] ?? '')];
+    }
+
+    /**
+     * None when it cannot be read: a failure must not say there is no contract.
+     * The message has the days left, so its key changes every day and one that
+     * was closed comes back the next.
+     *
+     * @return array{tone: string, message: string, title: string, details: string, dismissible: bool, key: string}|null
+     */
+    private function notice(string $userDocument): ?array
+    {
+        try {
+            $notice = ($this->notice ?? self::contractNotice(...))();
+        } catch (Throwable $e) {
+            error_log("Notice of the contract with Ideal 10 unavailable: {$e->getMessage()}");
+
+            return null;
+        }
+
+        return $notice === null ? null : [...$notice, 'key' => substr(hash('sha256', $userDocument.'|'.$notice['message']), 0, 16)];
+    }
+
+    /**
+     * @return array{tone: string, message: string, title: string, details: string, dismissible: bool}|null
+     */
+    private static function contractNotice(): ?array
+    {
+        $today = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d');
+
+        return (new VigenciaContratoIdeal10((new ContratosQuery(Database::connection()))->delTercero(VigenciaContratoIdeal10::NIT, $today), $today))->aviso();
     }
 
     /**

@@ -36,6 +36,7 @@ final class FrameTest extends TestCase
                 'helpData' => 'https://app.test/principal/ayuda-rapida?modulo=3',
             ],
             'version' => 'v1',
+            'notice' => null,
         ], $this->frame()->toArray());
     }
 

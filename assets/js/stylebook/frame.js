@@ -36,6 +36,7 @@ export const AppFrame = {
             actions, options, shell,
             isLoading: useLoading(),
             fold: FrameState.fold,
+            closeNotice: FrameState.closeNotice,
             readHelp: FrameState.readHelp,
             ...useFavorites(options),
             onAction(key) {
@@ -48,7 +49,7 @@ export const AppFrame = {
         };
     },
     template: `
-        <ui-app-frame ref="shell" :frame="frame" :folded="folded" :read-help="readHelp" @fold="fold">
+        <ui-app-frame ref="shell" :frame="frame" :folded="folded" :read-help="readHelp" @fold="fold" @close-notice="closeNotice">
             <template #toolbar>
                 <ui-toolbar :actions="actions" @action="onAction">
                     <template #end><ui-menu-search :items="options" starred :favorites="favorites" @favorite="toggleFavorite" /></template>

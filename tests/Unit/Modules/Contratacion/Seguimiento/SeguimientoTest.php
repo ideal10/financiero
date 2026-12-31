@@ -248,6 +248,19 @@ final class SeguimientoTest extends TestCase
         $this->assertStringStartsWith('%PDF', (new ExpedientePdf(new Issuer('MUNICIPIO', '800'), $this->expediente(1)))->render()->Output('', 'S'));
     }
 
+    public function test_los_de_un_tercero_traen_sus_novedades(): void
+    {
+        $this->registrar(1, ['tipo' => 'terminacion', 'fecha' => '2025-06-30']);
+        $terminaciones = [];
+        foreach ((new ContratosQuery($this->db))->delTercero('123', self::CORTE) as $seguido) {
+            $terminaciones[$seguido->contrato->principal->id] = $seguido->terminacion();
+        }
+        ksort($terminaciones);
+
+        $this->assertSame([1 => '2025-06-30', 4 => '2025-08-31'], $terminaciones);
+        $this->assertSame([], (new ContratosQuery($this->db))->delTercero('900633164', self::CORTE));
+    }
+
     public function test_sin_la_tabla_se_consulta_y_no_se_registra(): void
     {
         $this->db->statement('DROP TABLE contratacion_novedades');

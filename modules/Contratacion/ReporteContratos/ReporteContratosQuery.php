@@ -90,6 +90,20 @@ final readonly class ReporteContratosQuery
     }
 
     /**
+     * Los contratos de un tercero con sus adiciones, sin leer sus RP ni su
+     * modalidad: para saber sus fechas sin calcular la ejecución de todos.
+     *
+     * @return list<ContratoReportado>
+     */
+    public function delTercero(string $documento, string $corte): array
+    {
+        return array_map(
+            static fn (array $grupo): ContratoReportado => new ContratoReportado($grupo['principal'], $grupo['adiciones'], $grupo['repetidos'], [], $corte),
+            AgrupadorContratos::agrupar($this->registros($corte, $documento)),
+        );
+    }
+
+    /**
      * Las órdenes de pago y los egresos de unos RP hasta la fecha de corte,
      * sin anulados ni reversados, por fecha.
      *
@@ -135,15 +149,17 @@ final readonly class ReporteContratosQuery
      * Los registros no anulados hasta la fecha de corte. Los de antes de la
      * fecha inicial también, porque una adición puede ser de uno de ellos.
      *
+     * @param  string|null  $documento  solo los de ese tercero, sin su modalidad
      * @return list<RegistroLeido>
      */
-    private function registros(string $corte): array
+    private function registros(string $corte, ?string $documento = null): array
     {
         $principales = $this->db->table('ccp_registro_contrato_adiciones')->where('estado', 'S')->pluck('registro_id_principal', 'registro_id');
-        $modalidades = $this->modalidades();
+        $modalidades = $documento === null ? $this->modalidades() : [];
         $fecha = static fn (?string $valor): string => $valor === null || str_starts_with($valor, '0000') ? '' : $valor;
 
-        $filas = $this->db->table('ccp_registro_contrato')->where('estado', '!=', 'N')->where('fecha', '<=', $corte)->get();
+        $filas = $this->db->table('ccp_registro_contrato')->where('estado', '!=', 'N')->where('fecha', '<=', $corte)
+            ->when($documento !== null, static fn ($query) => $query->where('tercero', $documento))->get();
         $nombres = TerceroNames::of($this->db, [...$filas->pluck('tercero'), ...$filas->pluck('supervisor')]);
 
         return $filas->map(static function (object $fila) use ($principales, $modalidades, $nombres, $fecha): RegistroLeido {

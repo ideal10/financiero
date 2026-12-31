@@ -19,6 +19,7 @@ final readonly class Frame
      * @param  ModuleMenu|null  $menu  null on a page with only the bar
      * @param  array{name: string, nit: string, acronym: string, logo: string}  $entity
      * @param  array{name: string, role: string, photo: string, since: string|null}|null  $user  null when the session is closed
+     * @param  array{tone: string, message: string, title: string, details: string, dismissible: bool, key: string}|null  $notice  what everyone in the entity has to know, beside the help; the key tells one that was closed
      */
     public function __construct(
         private string $url,
@@ -27,6 +28,7 @@ final readonly class Frame
         private array $entity,
         private ?array $user,
         private ?string $version,
+        private ?array $notice = null,
     ) {
     }
 
@@ -58,6 +60,7 @@ final readonly class Frame
                 'helpData' => $this->module['id'] === null ? $help : $help.'?modulo='.$this->module['id'],
             ],
             'version' => $this->version ?? '',
+            'notice' => $this->notice,
         ];
     }
 
