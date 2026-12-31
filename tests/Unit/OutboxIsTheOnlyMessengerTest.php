@@ -21,13 +21,14 @@ final class OutboxIsTheOnlyMessengerTest extends TestCase
     private const array SKIPPED_DIRECTORIES = ['.git', 'vendor', 'node_modules', 'ams-dfu', 'ams', 'docs', 'storage', 'tests'];
 
     /** The payments of AMS\PropertyTax, and the clients that can send anything. */
-    private const string PAYMENTS = '/(->|::)\s*(recordPaymentReceipt|reversePaymentReceipt|reverseInvoicePayment|reverseInvoicePaymentIfRecorded|recordAgreementPayment|reverseAgreementPayment)\s*\(|new\s+\\\\?(AMS\\\\)?Client\s*\(|BridgeClient(\(\))?\)?->post\s*\(/';
+    private const string PAYMENTS = '/(->|::)\s*(recordPaymentReceipt|reversePaymentReceipt|reverseInvoicePayment|reverseInvoicePaymentIfRecorded|recordAgreementPayment|reverseAgreementPayment)\s*\(|new\s+\\\\?(AMS\\\\)?Client\s*\(|BridgeClient\b.*->\s*post\s*\(/s';
 
     /** What may, and why. */
     private const array ALLOWED = [
         'app/Http/Controllers/Administracion/Sistema/AmsBridgeController.php' => 'asks AMS whether it is there',
         'modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoAcuerdoService.php' => 'the agreement payments of the old screen, until they have their own outbox messages',
         'modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php' => 'the same',
+        'modules/Tesoreria/PuenteAms/SalidasSender.php' => 'delivers the outbox',
     ];
 
     public function test_only_the_outbox_tells_ams_of_a_payment(): void
@@ -52,7 +53,7 @@ final class OutboxIsTheOnlyMessengerTest extends TestCase
 
     public function test_it_recognizes_a_payment(): void
     {
-        foreach (['$ams->recordPaymentReceipt($amount)', '(new PropertyTax())->reverseInvoicePayment(1)', 'new \AMS\Client()', 'new Client()', '(new BridgeClient())->post($path)'] as $code) {
+        foreach (['$ams->recordPaymentReceipt($amount)', '(new PropertyTax())->reverseInvoicePayment(1)', 'new \AMS\Client()', 'new Client()', '(new BridgeClient())->post($path)', "use AMS\\BridgeClient;\n\$this->ams\n->post(\$path)"] as $code) {
             $this->assertMatchesRegularExpression(self::PAYMENTS, $code);
         }
         $this->assertDoesNotMatchRegularExpression(self::PAYMENTS, 'new PropertyTax()->getDocument(1); new BridgeClient(); new GuzzleClient()');

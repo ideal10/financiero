@@ -14,6 +14,9 @@ use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use Modules\Tesoreria\PuenteAms\SalidasRepository;
+use Modules\Tesoreria\PuenteAms\TipoSalida;
+use mysqli;
 use PHPUnit\Framework\Attributes\Before;
 use Psr\Http\Message\RequestInterface;
 
@@ -111,6 +114,15 @@ trait FakesAmsAnswers
     private function amsBody(int $call): array
     {
         return json_decode((string) $this->amsCalls[$call]['request']->getBody(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /** Leaves a message with that key in the outbox, so queueing another with it fails. */
+    private function takeMessageKey(mysqli $con, string $key): void
+    {
+        $messages = new SalidasRepository($con);
+        $messages->createTable();
+        $messages->queue(TipoSalida::PaymentReceipt, $key, 'invoice:0', [], '');
+        $con->query("UPDATE ams_salidas SET estado = 'enviado'");
     }
 
     /**

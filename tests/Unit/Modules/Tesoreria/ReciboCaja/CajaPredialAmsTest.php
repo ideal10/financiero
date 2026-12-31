@@ -189,6 +189,21 @@ final class CajaPredialAmsTest extends TestCase
         $this->collect($con, 1201, ['pago' => 'menor', 'recibido' => '269999.50']);
     }
 
+    /** AMS answered before the other cash desk's receipt reached it. */
+    public function test_opening_a_document_just_collected_does_not_open_its_copy(): void
+    {
+        $con = $this->database(501);
+        $this->amsWillAnswerDocument();
+        $this->debt($con)->open('1201');
+        $con->query("INSERT INTO tesoreciboscaja (id_recibos, id_recaudo, tipo, estado) VALUES (400, 1201, '1', 'S')");
+        $con->query("UPDATE tesoliquidapredial SET estado = 'P'");
+        $this->amsWillAnswerDocument();
+
+        $this->debt($con)->open('1201');
+
+        $this->assertSame([['P']], $this->rows($con, 'SELECT estado FROM tesoliquidapredial'));
+    }
+
     /** Both saw the debt; the second waits for the first and finds the document collected. */
     public function test_two_cash_desks_do_not_collect_the_same_document(): void
     {

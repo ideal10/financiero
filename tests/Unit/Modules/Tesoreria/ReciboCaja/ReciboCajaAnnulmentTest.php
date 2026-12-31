@@ -182,6 +182,25 @@ final class ReciboCajaAnnulmentTest extends TestCase
         $this->assertSame([], $this->amsPaths());
     }
 
+    /** A receipt is never annulled without its message: AMS would keep the document paid. */
+    public function test_a_receipt_whose_message_cannot_be_queued_is_not_annulled(): void
+    {
+        $con = $this->database();
+        $this->takeMessageKey($con, 'fin:receipt:10:0:reversal');
+
+        try {
+            $this->annulment($con)->annul(10, self::USER, $this->audit());
+            $this->fail('It was annulled without its message.');
+        } catch (\mysqli_sql_exception) {
+        }
+
+        $this->assertSame(['P', 'S', '1', '0'], [
+            $this->value($con, 'SELECT estado FROM tesoliquidapredial'), $this->value($con, 'SELECT estado FROM tesoreciboscaja WHERE id_recibos = 10'),
+            $this->value($con, 'SELECT estado FROM comprobante_cab WHERE numerotipo = 10'), $this->value($con, 'SELECT COUNT(*) FROM auditoria'),
+        ]);
+        $this->assertSame([], $this->amsPaths());
+    }
+
     public function test_an_annulled_receipt_is_refused_and_not_reversed_in_ams_again(): void
     {
         $con = $this->database();

@@ -359,6 +359,24 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreciboscaja WHERE tipo = 1'));
     }
 
+    /** A receipt is never saved without its message: AMS would charge the document again. */
+    public function test_a_property_tax_receipt_whose_message_cannot_be_queued_is_not_saved(): void
+    {
+        $con = $this->database();
+        $this->propertyTax($con);
+        $this->takeMessageKey($con, 'fin:receipt:8:0');
+
+        try {
+            $this->record($con, $this->receipt('1', '31'));
+            $this->fail('A receipt was saved without its message.');
+        } catch (\mysqli_sql_exception) {
+        }
+
+        $this->assertSame([], $this->amsPayments());
+        $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreciboscaja WHERE tipo = 1'));
+        $this->assertSame([['S']], $this->rows($con, 'SELECT estado FROM tesoliquidapredial'));
+    }
+
     public function test_an_industry_number_with_an_active_voucher_is_refused(): void
     {
         $con = $this->database();
