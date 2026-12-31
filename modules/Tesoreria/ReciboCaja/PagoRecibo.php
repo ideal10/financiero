@@ -89,7 +89,8 @@ final readonly class PagoRecibo
      * que entró el dinero y la del menor valor, en ese orden: parte la línea que
      * no cabe completa y conserva su centro de costo y su detalle.
      *
-     * Cada cuenta recibe lo suyo exacto. La última se lleva lo que quede: el
+     * Cada cuenta recibe lo suyo exacto, salvo las fracciones de centavo de sus
+     * líneas. La última se lleva lo que quede: el
      * comprobante de algunos recibos de predial difiere en unos pesos de lo
      * liquidado, y siempre ha ido en la misma línea.
      *

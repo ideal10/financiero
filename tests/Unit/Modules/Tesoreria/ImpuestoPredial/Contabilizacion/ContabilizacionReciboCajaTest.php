@@ -200,6 +200,18 @@ final class ContabilizacionReciboCajaTest extends TestCase
         );
     }
 
+    public function test_a_concept_without_its_income_account_leaves_the_entries_unbalanced(): void
+    {
+        $accounts = CubarralChart::ACCOUNTS;
+        $accounts['28'] = [['130507001', true, false]];
+
+        // The bank is debited what was paid, and nothing says why the receivable was.
+        $this->expectException(MissingAccounts::class);
+        $this->expectExceptionMessage('El asiento no cuadra: débitos 75.57 y créditos 47.89');
+
+        $this->build(CubarralChart::RURAL, [$this->year2018()], $accounts);
+    }
+
     public function test_a_concept_with_two_receivable_accounts_would_collect_the_money_twice(): void
     {
         $accounts = CubarralChart::ACCOUNTS;

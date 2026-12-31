@@ -93,7 +93,8 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
 
         $entries = null;
 
-        if ($years !== []) {
+        // A year with nothing to pay is settled by any payment, and alone it has nothing to book.
+        if (array_any($years, fn (array $year): bool => $year['total'] !== 0 || $year['property_incentive_discount'] !== 0)) {
             $entries = ContabilizacionReciboCaja::buildEntries(
                 $con,
                 (string) $input['cadastral_code'],

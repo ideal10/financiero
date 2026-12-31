@@ -140,6 +140,35 @@ final class ContractVouchersTest extends TestCase
         $this->assertSame([['270000', '270000']], $this->rows($con, "SELECT r.valor, SUM(d.valdebito) FROM tesoreciboscaja r JOIN comprobante_det d ON d.tipo_comp = 5 AND d.numerotipo = r.id_recibos AND d.cuenta = '".self::BANK."'"));
     }
 
+    public function test_an_agreement_payment_that_settles_only_a_year_with_nothing_to_pay_has_no_receipt(): void
+    {
+        $con = $this->serve();
+        $example = $this->example('agreement_payment_voucher');
+        $nothing = ['type' => 'property', 'gross_value' => '0', 'net_value' => '0', 'incentive_discount' => '0', 'interest' => '5000', 'interest_discount' => '5000', 'total' => '0'];
+
+        $this->assertAnswer(200, ['outcome' => 'booked', 'id_recibos' => []], $this->post($example, [
+            ...$example['request'],
+            'settled_assessments' => [['fiscal_year' => 2024, 'details' => [$nothing]]],
+            'agreement' => ['total' => '258000', 'paid_to_date' => '129000', 'settled_to_date' => '0', 'is_final' => false],
+        ]));
+
+        $this->assertSame([['34', '129000', '129000']], $this->rows($con, 'SELECT tipo_comp, total_debito, total_credito FROM comprobante_cab'));
+    }
+
+    public function test_a_write_off_concept_with_one_account_is_refused(): void
+    {
+        $con = $this->serve();
+        $example = $this->example('forgiveness_voucher');
+        $con->query("DELETE FROM conceptoscontables_det WHERE cuenta = '1101'");
+
+        $this->assertAnswer(
+            422,
+            ['code' => 'config.accounts_missing', 'message' => 'El asiento no cuadra: débitos 115000 y créditos 15000. Revise las cuentas de los conceptos contables.'],
+            $this->post($example, $example['request']),
+        );
+        $this->assertNothingIsWritten($con);
+    }
+
     public function test_an_ams_older_than_the_contract_is_read_as_before(): void
     {
         $con = $this->serve();
