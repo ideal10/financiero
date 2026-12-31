@@ -25,19 +25,10 @@ class CertificadoExogenaController extends Controller
         $this->requirePermission('r');
 
         $origin = OrigenCertificado::from($certificado);
-        $url = URL.self::BASE_URL.'/'.$origin->value;
-        $this->render('certificado', 'Certificado 220 (exógena '.$origin->formato().')', 'Reporte', 1, [
-            'js' => 'Informes/Contabilidad/exogena_tesoreria_certificado.js',
-            'certificado' => $origin->value,
+        $this->readingScreen('Certificado 220 (exógena '.$origin->formato().')', $origin->value, 'certificado.js', 'pdf', [
             'formato' => $origin->formato(),
             'exogenas' => $this->repository()->exogenas($origin),
             'hoy' => self::now()->format('Y-m-d'),
-            'botones' => [
-                'nuevo' => ['mostrar' => true, 'url' => $url],
-                'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
-                'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
-                'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'/documento-origen'],
-            ],
         ]);
     }
 

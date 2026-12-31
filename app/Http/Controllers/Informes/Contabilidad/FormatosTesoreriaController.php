@@ -29,8 +29,6 @@ class FormatosTesoreriaController extends Controller
 {
     use PantallaExogenaTesoreria;
 
-    private const string SOURCES_URL = '/informes/contabilidad/exogena-tesoreria/documento-origen';
-
     /**
      * GET idcta, filtro (optional): the document marked when coming back.
      */
@@ -38,30 +36,21 @@ class FormatosTesoreriaController extends Controller
     {
         $this->requirePermission('r');
 
-        $botones = $this->buttons($formato, 'buscar');
-        $botones['atras']['url'] = URL.self::SOURCES_URL;
-        $botones['csv'] = ['mostrar' => true, 'funcion' => 'exportarListado()'];
-        $this->page($formato, 'buscar', 'Buscar', 3, self::listState() + ['botones' => $botones]);
+        $this->searchScreen($formato, self::noun($formato), 'Formatos', ['formato' => $formato], self::SOURCES, ['csv']);
     }
 
     public function crear(string $formato): void
     {
         $this->requirePermission('w');
 
-        $botones = $this->buttons($formato, 'crear');
-        $botones['pdf'] = ['mostrar' => true, 'funcion' => 'pdf()'];
-        $botones['csv'] = ['mostrar' => true, 'funcion' => 'csv()'];
-        $this->page($formato, 'crear', 'Crear', 1, ['hoy' => self::now()->format('Y-m-d'), 'botones' => $botones]);
+        $this->createScreen($formato, self::noun($formato), 'Formatos', ['formato' => $formato, 'hoy' => self::now()->format('Y-m-d')], ['pdf', 'csv']);
     }
 
     public function ver(string $formato, string $id): void
     {
         $this->requirePermission('r');
 
-        $botones = $this->buttons($formato, 'ver', (string) (int) $id);
-        $botones['pdf'] = ['mostrar' => true, 'funcion' => 'pdf()'];
-        $botones['excel'] = ['mostrar' => true, 'funcion' => 'excel()'];
-        $this->page($formato, 'ver', 'Ver', 2, ['consecutivo' => (int) $id, 'editable' => $this->can('u'), 'botones' => $botones]);
+        $this->recordScreen($formato, self::noun($formato), 'Formatos', (int) $id, false, ['formato' => $formato], ['pdf', 'excel']);
     }
 
     public function getBusqueda(string $formato): void
@@ -282,15 +271,9 @@ class FormatosTesoreriaController extends Controller
         die();
     }
 
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function page(string $formato, string $page, string $pageName, int $pageType, array $data): void
+    private static function noun(string $formato): string
     {
-        $this->render('Formato/'.$page, FormatoExogena::from($formato)->title(), $pageName, $pageType, $data + [
-            'formato' => $formato,
-            'js' => 'Informes/Contabilidad/exogena_tesoreria_formatos.js',
-        ]);
+        return lcfirst(FormatoExogena::from($formato)->title());
     }
 
     private function recorder(): DocumentoRecorder

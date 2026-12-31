@@ -1,5 +1,5 @@
 /**
- * El Buscar de las cinco listas de Información Exógena. Trae toda la lista una vez y la filtra al
+ * El Buscar de las listas de Información Exógena y de Exógena Tesorería. Trae toda la lista una vez y la filtra al
  * escribir, con las reglas de las demás listas de parametrización (listado_parametrizacion.js).
  */
 import { alert, confirm, mountScreen, page, toast } from "../../../../stylebook/index.js";
@@ -22,19 +22,24 @@ const NOMBRES_SIN_REVISION = { "": "Todos", completa: "Activos", inactiva: "Inac
  * @param {string} [lista.ejemplo]  qué se escribe en el campo Buscar
  * @param {boolean} [lista.conRevision]  si el servidor dice qué está mal en cada una
  * @param {boolean} [lista.conEstado]  si se activan y se desactivan
+ * @param {(fila: object) => {label: string, tone: string}} [lista.estadoDe]  el estado de lo que no se activa ni se desactiva
+ * @param {(texto: string) => void} [lista.exportar]  el archivo de lo que se busca
  */
-export function montarBuscar({ api, el, icono, nota, columnas, clave = "id", ejemplo = "Código o nombre", conRevision = false, conEstado = true }) {
+export function montarBuscar({ api, el, icono, nota, columnas, clave = "id", ejemplo = "Código o nombre", conRevision = false, conEstado = true, estadoDe = null, exportar = null }) {
     mountScreen({
         mixins: [listadoParametrizacion(api.urlOf(""))],
         data: () => ({
             isLoading: false, titulo: page.screen.titulo, icono, nota, ejemplo,
-            columnas: [...columnas, ...(conRevision ? [COLUMNA_PARAMETRIZACION] : []), ...(conEstado ? [COLUMNA_ESTADO] : [])],
+            columnas: [...columnas, ...(conRevision ? [COLUMNA_PARAMETRIZACION] : []), ...(conEstado || estadoDe ? [COLUMNA_ESTADO] : [])], estadoDe,
         }),
         computed: {
             filas() {
                 return this.arrVisibles.map((fila) => ({ ...fila, clave: String(fila[clave]) }));
             },
             situaciones() {
+                if (!conEstado && !conRevision) {
+                    return [];
+                }
                 const cantidadDe = (codigo) => this.arrSituaciones.find((situacion) => situacion.codigo === codigo)?.cantidad ?? 0;
                 const nombres = conRevision ? Object.fromEntries(this.arrSituaciones.map(({ codigo, nombre }) => [codigo, nombre])) : NOMBRES_SIN_REVISION;
                 return Object.entries(nombres).map(([value, label]) => ({ value, label, count: this.isBuscado ? cantidadDe(value) : "…" }));
@@ -62,6 +67,10 @@ export function montarBuscar({ api, el, icono, nota, columnas, clave = "id", eje
             },
             mostrarMarcado() {
                 this.$nextTick(() => document.querySelector(".ui-table__row--selected")?.scrollIntoView({ block: "center" }));
+            },
+
+            exportar() {
+                exportar?.(this.strTexto);
             },
 
             async buscar() {
@@ -98,7 +107,7 @@ export function montarBuscar({ api, el, icono, nota, columnas, clave = "id", eje
             },
         },
         template: `
-            <app-frame>
+            <app-frame @action="exportar">
                 <ui-search-page :icon="icono" :title="titulo" :loading="isLoading" :statuses="situaciones" :status="strSituacion" :results-title="resultados" :columns="columnas" :rows="filas" row-key="clave"
                     :current="strMarcado" empty="No se encontraron registros." @search="buscar" @clear="limpiarFiltros" @status="elegirSituacion" @open="abrirFila($event.clave)">
                     <template #note><ui-alert tone="warning">{{ nota }} Abra uno con doble clic.</ui-alert></template>
@@ -111,7 +120,7 @@ export function montarBuscar({ api, el, icono, nota, columnas, clave = "id", eje
                         </div>
                         <span v-if="!row.anomalies.length" class="ui-secondary">Completa</span>
                     </template>
-                    <template #cell-active="{ row }"><ui-status-toggle :model-value="row.active" :disabled="!isEscritura" @update:model-value="cambiarEstado(row)" /></template>
+                    <template #cell-active="{ row }"><ui-status v-if="estadoDe" v-bind="estadoDe(row)" /><ui-status-toggle v-else :model-value="row.active" :disabled="!isEscritura" @update:model-value="cambiarEstado(row)" /></template>
                 </ui-search-page>
             </app-frame>`,
     });

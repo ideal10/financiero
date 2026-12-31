@@ -188,7 +188,8 @@ año, Bloqueo año and Vigencias usuarios); Parametrización > Nómina (its eigh
 Contabilidad (all its options);
 Gestión Humana > Contratos laborales; Contratación > Tablero, Seguimiento de contratos and
 Reportes; Informes > Información exógena, with its seven screens, Saldos y movimientos CHIP, with
-its eleven, and Informes Contraloría Departamental, with its three. Add each new one here.
+its eleven, Informes Contraloría Departamental, with its three, and Formatos exógena Tesorería,
+with all its screens. Add each new one here.
 
 ### Screens still on the old style
 

@@ -17,8 +17,9 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
  * - OPTION: the menu option's route;
  * - LEGACY_OPTION: its former path, for the databases whose menu has not been
  *   synchronized;
- * - BASE_URL: the index, from the root;
- * - VIEWS: the folder of its views under Vistas/, ending in "/".
+ * - BASE_URL: the index, from the root.
+ *
+ * How they are drawn: PantallaInformeStylebook.
  */
 trait PantallaInforme
 {
@@ -33,41 +34,6 @@ trait PantallaInforme
             header('location: '.URL);
             die();
         }
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function render(string $view, string $title, string $pageName, int $pageType, array $data): void
-    {
-        $data['botones'] += ['ventana' => ['mostrar' => true, 'url' => URL.'/info-principal.php']];
-        $this->view->getView($this, self::VIEWS.$view, $data + [
-            'titulo_pagina' => $title,
-            'nombre_tipo_pagina' => $pageName,
-            'tipo_pagina' => $pageType,
-            'modulo' => 'info',
-            'cargando' => true,
-            'vue' => true,
-        ], true);
-    }
-
-    /**
-     * The buttons of Buscar, Crear and Ver of a list under $path.
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    private function buttons(string $path, string $page, string $id = ''): array
-    {
-        $url = URL.self::BASE_URL."/{$path}/";
-        $shown = static fn (string $target): array => ['mostrar' => true, 'url' => $target];
-
-        return [
-            'nuevo' => ['mostrar' => $this->can('w'), 'url' => $url.'crear'],
-            'guardar' => ['mostrar' => $page === 'crear' || ($page === 'ver' && $this->can('u')), 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => $page !== 'buscar' && $this->can('r'), 'url' => $url.'buscar'],
-            'duplicar_ventana' => $shown($url.$page.($id === '' ? '' : '/'.rawurlencode($id))),
-            'atras' => $shown($page === 'buscar' ? URL.self::BASE_URL : $url.'buscar'.($id === '' ? '' : '?idcta='.rawurlencode($id))),
-        ];
     }
 
     /**

@@ -1,5 +1,5 @@
 /**
- * Lo que comparten las pantallas de Información Exógena: sus direcciones, el estado de un registro y
+ * Lo que comparten las pantallas de Información Exógena, y Exógena Tesorería en sus formularios: sus direcciones, el estado de un registro y
  * las respuestas del servidor como las esperan montarCrear() y montarVer().
  */
 import { server } from "../../../../stylebook/index.js";

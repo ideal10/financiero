@@ -4,7 +4,9 @@
  * - `parametro`, sus datos y reglas: api, el ("el periodo"), plural, icono, femenino, vacio(),
  *   desdeServidor(registro), paraServidor(form), faltantesDe(form) y conCero, si el 0 es un
  *   registro (el destino de compra 00) y no "ninguno";
- * - `Formulario` y, si lleva algo al lado, `Lateral`: componentes con propsFormulario.
+ * - `Formulario` y, si lleva algo al lado, `Lateral`: componentes con propsFormulario;
+ * - `acciones`, si su barra tiene más botones que los de siempre, por su clave:
+ *   {hacer: (pantalla) => …, isVisible?: (pantalla) => boolean}, con pantalla = {id, form, cambios}.
  *
  * Los datos vienen de los hijos de PantallaNominaController, que también da el título.
  */
@@ -31,10 +33,13 @@ export const propsFormulario = {
 
 const componentes = (Formulario, Lateral) => ({ Formulario, ...(Lateral ? { Lateral } : {}) });
 
+/** Qué botones propios se ven, para useToolbar(). */
+const visiblesDe = (acciones, pantalla) => Object.fromEntries(Object.entries(acciones).map(([clave, { isVisible }]) => [clave, isVisible ? isVisible(pantalla) : true]));
+
 /** Sin nada al lado, el formulario toma todo el ancho. */
 const lateral = (Lateral, atributos) => (Lateral ? `<template #aside><lateral ${atributos} /></template>` : "");
 
-export function montarCrear(parametro, { Formulario, Lateral = null, nota }) {
+export function montarCrear(parametro, { Formulario, Lateral = null, nota, acciones = {} }) {
     const atributos = ":form=\"form\" :opciones=\"opciones\" :errores=\"errores\" editable";
     const { api } = parametro;
 
@@ -45,7 +50,19 @@ export function montarCrear(parametro, { Formulario, Lateral = null, nota }) {
             const opciones = ref({});
             const cambios = reactive(useUnsavedChanges(() => form));
             const { errores, guardar } = useGuardar(form, parametro);
+            const pantalla = { id: "", form, cambios };
             cambios.markSaved();
+            if (Object.keys(acciones).length) {
+                useToolbar(() => visiblesDe(acciones, pantalla));
+            }
+
+            async function crear() {
+                const respuesta = await guardar("");
+                if (respuesta) {
+                    await alert({ title: respuesta.msg, tone: "success" });
+                    cambios.leaveTo(api.urlOf(`ver/${encodeURIComponent(respuesta.id)}`));
+                }
+            }
 
             onMounted(async () => {
                 const respuesta = await api.post("getDatosIniciales");
@@ -58,17 +75,11 @@ export function montarCrear(parametro, { Formulario, Lateral = null, nota }) {
 
             return {
                 form, opciones, cambios, errores, nota, titulo: page.screen.titulo, icono: parametro.icono,
-                async crear() {
-                    const respuesta = await guardar("");
-                    if (respuesta) {
-                        await alert({ title: respuesta.msg, tone: "success" });
-                        cambios.leaveTo(api.urlOf(`ver/${encodeURIComponent(respuesta.id)}`));
-                    }
-                },
+                hacer: (accion) => (acciones[accion] ? acciones[accion].hacer(pantalla) : crear()),
             };
         },
         template: `
-            <app-frame @action="crear">
+            <app-frame @action="hacer">
                 <ui-form-page :title="titulo" :icon="icono" :dirty="cambios.isDirty" :note="nota">
                     <formulario ${atributos} />
                     ${lateral(Lateral, atributos)}
@@ -84,7 +95,7 @@ export function montarCrear(parametro, { Formulario, Lateral = null, nota }) {
  *   datos, los de la tarjeta; etiqueta, el nombre del número entre las flechas, o null si solo hay un registro;
  *   estadoDe, el estado de lo que no se activa ni se inactiva
  */
-export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLectura, datos = () => [], etiqueta = "Código", estadoDe = null }) {
+export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLectura, datos = () => [], etiqueta = "Código", estadoDe = null, acciones = {} }) {
     const atributos = "v-if=\"registro\" :form=\"form\" :opciones=\"opciones\" :errores=\"errores\" :editable=\"isEditable\" :registro=\"registro\" :usos=\"usos\" :fijo=\"fijo\"";
     const { api, el, femenino } = parametro;
     const { id } = page.screen;
@@ -101,7 +112,8 @@ export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLec
             const cambios = reactive(useUnsavedChanges(() => form));
             const { errores, guardar } = useGuardar(form, parametro);
             const isActivo = computed(() => guardado.registro?.estado === "S");
-            useToolbar(() => ({ inactivar: isActivo.value, reactivar: guardado.registro?.estado === "N" }));
+            const pantalla = { id, form, cambios };
+            useToolbar(() => ({ ...visiblesDe(acciones, pantalla), inactivar: isActivo.value, reactivar: guardado.registro?.estado === "N" }));
 
             async function cargar() {
                 const respuesta = await api.post("getDatos", { id });
@@ -158,7 +170,12 @@ export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLec
                 estado: computed(() => (guardado.registro ? leerEstado(guardado.registro) : null)),
                 tarjeta: computed(() => (guardado.registro ? datos(guardado.registro, guardado.usos) : [])),
                 notaVisible: computed(() => error.value || (isEditable ? nota : notaLectura)),
-                hacer: (accion) => (accion === "save" ? editar() : cambiarEstado()),
+                hacer(accion) {
+                    if (acciones[accion]) {
+                        return acciones[accion].hacer(pantalla);
+                    }
+                    return accion === "save" ? editar() : cambiarEstado();
+                },
             };
         },
         template: `

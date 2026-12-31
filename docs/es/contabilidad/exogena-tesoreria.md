@@ -13,9 +13,10 @@ guarda datos.
 ## Índices
 
 - El principal enlaza a **Documento origen**.
-- **Documento origen** (`/documento-origen`) enlaza, en el orden anterior, a
+- **Documento origen** (`/documento-origen`) enlaza, en grupos y en el orden anterior, a
   Columnas 2276, los formatos 1001 parafiscales, 1001, 1009 y 2276, los formatos
-  1476 y 1481 y los dos certificados.
+  1476 y 1481 y los dos certificados. Un formato que se guarda abre en Crear, y en
+  Buscar para quien no puede crear.
 
 ### "Clasificación contable" no se migró
 
@@ -136,10 +137,9 @@ Reglas que se conservan:
 |---|---|
 | Dominio | `modules/Contabilidad/ExogenaTesoreria/` (`ContribuyenteReader`, `PlantillaAlcaldia`, `Formato1476/`, `Formato1481/`, `Certificado/`) |
 | Controladores | `app/Http/Controllers/Informes/Contabilidad/{ExogenaTesoreria,ImpuestosExogena,CertificadoExogena}Controller.php` |
-| Vistas | `Vistas/Informes/Contabilidad/ExogenaTesoreria/{menu,formato,certificado}.php` |
-| Vue | `assets/js/Informes/Contabilidad/exogena_tesoreria_{formato,certificado}.js` |
+| Pantallas | `assets/js/Informes/Contabilidad/ExogenaTesoreria/{menu,documento_origen,impuesto,certificado}.js`, en el stylebook; el informe es `assets/js/Informes/Contabilidad/comun/informe.js` |
 | Logo DIAN | `imagenes/logo-dian-220.png` |
-| Pruebas | `tests/Unit/Modules/Contabilidad/ExogenaTesoreria/` |
+| Pruebas | `tests/Unit/Modules/Contabilidad/ExogenaTesoreria/`, `tests/Unit/Stylebook/PantallasExogenaTesoreriaTest.php` |
 
 ## Rutas
 
@@ -149,7 +149,7 @@ Bajo `informes/contabilidad/exogena-tesoreria`:
 |---|---|---|
 | GET ``, GET `documento-origen` | | índices |
 | GET `formato-1476` · `formato-1481` | | pantalla |
-| POST `{formato}/datos` | `vigencia` | columnas y filas |
+| POST `{formato}/getReporte` | `vigencia` | columnas y filas |
 | POST `{formato}/excel` | `vigencia` | Excel |
 | GET `certificado-220` · `certificado-220-1001` | | pantalla |
 | POST `{certificado}/terceros` | `exogena` | terceros de la exógena |
@@ -169,6 +169,17 @@ Bajo `informes/contabilidad/exogena-tesoreria`:
 | `cont-certificadoIngresosRet220Pdf.php` | `{certificado}/pdf` |
 | `cont-menuclasifcontable.php` y sus páginas `cont-contexo*`, `cont-codigosint1001buscar.php`, `cont-exogenacolumnas.php`, `cont-generareporte*.php` | retiradas (ver arriba) |
 
+## Cambios al pasar al stylebook (2026-12-31)
+
+No cambian los cálculos, los permisos ni los archivos.
+
+- El Excel de los formatos aparece cuando hay informe y sale con la vigencia que
+  está en la tabla.
+- La dirección guarda la vigencia, así que el informe se puede volver a abrir.
+- Los valores se escriben con los separadores que escoge el usuario.
+- El PDF del certificado aparece solo con un tercero abierto.
+- `{formato}/datos` se llama ahora `{formato}/getReporte`.
+
 ## Cómo se comparó con las pantallas anteriores
 
 Sobre copias de cuatro bases:
@@ -185,3 +196,7 @@ de terceros del certificado muestra la razón social de las empresas (antes en
 blanco), una sola exógena se calcula a la vez (antes todas al abrir la página) y
 el detalle en pantalla del certificado no repite las casillas en blanco que
 llena el trabajador (van en el PDF).
+
+Las pantallas del stylebook se montaron fuera del navegador con los datos de
+Santa Rosalía; el 1476, con una respuesta simulada, porque necesita AMS. Falta
+revisarlas en el navegador.

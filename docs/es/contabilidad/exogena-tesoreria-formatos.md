@@ -10,10 +10,9 @@ y las columnas (códigos internos) del formato 2276.
 | Lógica de los formatos | `modules/Contabilidad/ExogenaTesoreria/Formato/` |
 | Lógica de las columnas 2276 | `modules/Contabilidad/ExogenaTesoreria/ColumnasNomina/` |
 | Controladores | `app/Http/Controllers/Informes/Contabilidad/{FormatosTesoreria,ColumnasNomina}Controller.php` |
-| Vistas | `Vistas/Informes/Contabilidad/ExogenaTesoreria/{Formato,ColumnasNomina}/` |
-| Vue | `assets/js/Informes/Contabilidad/exogena_tesoreria_{formatos,columnas}.js` |
+| Pantallas | `assets/js/Informes/Contabilidad/ExogenaTesoreria/{Formatos,Columnas}/`, en el stylebook; Buscar, Crear y Ver salen de `Exogena/comun/buscar.js` y `Parametrizacion/Nomina/comun/pantallas.js` |
 | Rutas | `routes/informes.php` |
-| Pruebas | `tests/Unit/Modules/Contabilidad/ExogenaTesoreria/` |
+| Pruebas | `tests/Unit/Modules/Contabilidad/ExogenaTesoreria/`, `tests/Unit/Stylebook/PantallasExogenaTesoreriaTest.php` |
 
 ## Direcciones
 
@@ -38,7 +37,7 @@ por el PDF y la lista del campo Código.
   documentos de Tesorería cambiaron.
 - **Ver**: quien puede actualizar cambia **solo los códigos**. El resto del documento
   y su estado no cambian.
-- **Exportar**: PDF y CSV en Crear; PDF y Excel en Ver; CSV del listado en Buscar.
+- **Exportar**: PDF y CSV en Crear, cuando hay líneas generadas; PDF y Excel en Ver; CSV del listado en Buscar.
 - No hay anulación: el vínculo "Anular" de las pantallas anteriores no hacía nada.
 - Cada guardado queda en la auditoría con el resumen por código (crear) o los códigos
   antes y después (editar).
@@ -123,7 +122,7 @@ migración no se deshace.
 
 ## Diferencias deliberadas
 
-- Guardar pide confirmación y permiso, va en una transacción y queda auditado.
+- Guardar pide permiso, va en una transacción y queda auditado.
 - Ver ya no borra ni vuelve a insertar el documento, ni reactiva uno anulado.
 - Ver del 1001 parafiscales lee las columnas por nombre (antes se veían corridas en
   las bases cuya tabla no tiene `id`).
@@ -134,8 +133,25 @@ migración no se deshace.
 - Columnas 2276: al quitar todas las variables la columna queda sin ninguna (antes
   conservaba las anteriores). Las acciones piden permiso y quedan auditadas.
 
+## Cambios al pasar al stylebook (2026-12-31)
+
+No cambian las líneas, lo que se guarda, los permisos ni los archivos.
+
+- Guardar ya no pide confirmación, como en las demás pantallas del stylebook. Salir
+  con cambios sin guardar sí avisa. Eliminar una columna 2276 sigue preguntando.
+- Lo que falta se señala en su campo.
+- El listado de los formatos se filtra al escribir, por número y concepto.
+- Las líneas se dibujan de a 200 al bajar; los totales y lo que se guarda son de
+  todas.
+- Los datos del documento en Ver van en la tarjeta, con las flechas al anterior y
+  al siguiente.
+
 ## Cómo se verificó
 
 Se compararon las pantallas anteriores y las nuevas sobre copias de cuatro bases:
 líneas generadas y CSV (2024 a 2026), todos los documentos guardados, sus libros
-Excel celda por celda, un PDF y el guardado de 2025, antes de las correcciones. No se probó en el navegador.
+Excel celda por celda, un PDF y el guardado de 2025, antes de las correcciones.
+
+Las pantallas del stylebook se montaron fuera del navegador con los datos de Santa
+Rosalía (hasta 2.083 líneas) y los guardados simulados. Falta revisarlas en el
+navegador.

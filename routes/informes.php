@@ -101,7 +101,7 @@ Route::get('informes/contabilidad/exogena-tesoreria', [ExogenaTesoreriaControlle
 Route::get('informes/contabilidad/exogena-tesoreria/documento-origen', [ExogenaTesoreriaController::class, 'documentoOrigen']);
 // {impuesto}, not {formato}: a route with the same URI as another replaces it.
 Route::get('informes/contabilidad/exogena-tesoreria/{impuesto}', [ImpuestosExogenaController::class, 'index'])->whereIn('impuesto', ['formato-1476', 'formato-1481']);
-Route::post('informes/contabilidad/exogena-tesoreria/{impuesto}/datos', [ImpuestosExogenaController::class, 'datos'])->whereIn('impuesto', ['formato-1476', 'formato-1481']);
+Route::post('informes/contabilidad/exogena-tesoreria/{impuesto}/getReporte', [ImpuestosExogenaController::class, 'getReporte'])->whereIn('impuesto', ['formato-1476', 'formato-1481']);
 Route::post('informes/contabilidad/exogena-tesoreria/{impuesto}/excel', [ImpuestosExogenaController::class, 'excel'])->whereIn('impuesto', ['formato-1476', 'formato-1481']);
 Route::get('informes/contabilidad/exogena-tesoreria/{certificado}', [CertificadoExogenaController::class, 'index'])->whereIn('certificado', ['certificado-220', 'certificado-220-1001']);
 Route::post('informes/contabilidad/exogena-tesoreria/{certificado}/terceros', [CertificadoExogenaController::class, 'terceros'])->whereIn('certificado', ['certificado-220', 'certificado-220-1001']);

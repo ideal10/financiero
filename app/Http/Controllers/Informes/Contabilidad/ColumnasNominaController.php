@@ -21,31 +21,25 @@ class ColumnasNominaController extends Controller
 
     private const string PATH = 'columnas-2276';
 
-    private const string SOURCES_URL = '/informes/contabilidad/exogena-tesoreria/documento-origen';
-
     public function buscar(): void
     {
         $this->requirePermission('r');
 
-        $botones = $this->buttons(self::PATH, 'buscar');
-        $botones['atras']['url'] = URL.self::SOURCES_URL;
-        $this->page('buscar', 'Buscar', 3, self::listState() + ['botones' => $botones]);
+        $this->searchScreen(self::PATH, 'columnas 2276', 'Columnas', back: self::SOURCES);
     }
 
     public function crear(): void
     {
         $this->requirePermission('w');
 
-        $this->page('crear', 'Crear', 1, ['botones' => $this->buttons(self::PATH, 'crear')]);
+        $this->createScreen(self::PATH, 'columna 2276', 'Columnas');
     }
 
     public function ver(string $id): void
     {
         $this->requirePermission('r');
 
-        $botones = $this->buttons(self::PATH, 'ver', (string) (int) $id);
-        $botones['eliminar'] = ['mostrar' => $this->can('d'), 'funcion' => 'eliminar()'];
-        $this->page('ver', 'Ver', 2, ['consecutivo' => (int) $id, 'editable' => $this->can('u'), 'botones' => $botones]);
+        $this->recordScreen(self::PATH, 'columna 2276', 'Columnas', (int) $id, true, isErasable: true);
     }
 
     public function getBusqueda(): void
@@ -136,16 +130,6 @@ class ColumnasNominaController extends Controller
 
             return ['msg' => 'Columna eliminada.'];
         });
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function page(string $page, string $pageName, int $pageType, array $data): void
-    {
-        $this->render('ColumnasNomina/'.$page, 'Columnas exógena 2276', $pageName, $pageType, $data + [
-            'js' => 'Informes/Contabilidad/exogena_tesoreria_columnas.js',
-        ]);
     }
 
     private function recorder(): ColumnaNominaRecorder

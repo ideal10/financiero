@@ -35,24 +35,13 @@ class ImpuestosExogenaController extends Controller
     {
         $this->requirePermission('r');
 
-        $url = URL.self::BASE_URL.'/'.$impuesto;
-        $this->render('formato', self::FORMATS[$impuesto]['title'], 'Reporte', 1, [
-            'js' => 'Informes/Contabilidad/exogena_tesoreria_formato.js',
-            'formato' => $impuesto,
-            'vigencias' => $this->reader()->vigencias(),
-            'botones' => [
-                'nuevo' => ['mostrar' => true, 'url' => $url],
-                'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
-                'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
-                'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'/documento-origen'],
-            ],
-        ]);
+        $this->readingScreen(self::FORMATS[$impuesto]['title'], $impuesto, 'impuesto.js', 'excel', ['vigencias' => $this->reader()->vigencias()]);
     }
 
     /**
      * POST vigencia.
      */
-    public function datos(string $impuesto): void
+    public function getReporte(string $impuesto): void
     {
         $this->requirePermission('r', json: true);
 
