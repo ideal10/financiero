@@ -56,6 +56,9 @@ final readonly class SalidasRepository
 
     private const int LONGEST_BACKOFF = 3600;
 
+    /** Bytes of a TEXT column. */
+    private const int LONGEST_ANSWER = 65535;
+
     /** The bodies are ASCII, so the table's charset does not matter. */
     private const int JSON = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES;
 
@@ -142,7 +145,9 @@ final readonly class SalidasRepository
      */
     public function settle(Salida $message, BridgeAnswer $answer): void
     {
-        $values = [$answer->code, mb_substr($answer->message, 0, 500), $answer->body === null ? null : json_encode($answer->body, self::JSON)];
+        $body = $answer->body === null ? null : json_encode($answer->body, self::JSON);
+        // An error page with its trace may not fit: cut, it would not be JSON any more.
+        $values = [$answer->code, mb_substr($answer->message, 0, 500), strlen((string) $body) > self::LONGEST_ANSWER ? null : $body];
         $where = " WHERE id = ? AND estado = 'enviando'";
 
         if ($answer->isDone()) {

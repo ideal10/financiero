@@ -13,9 +13,10 @@ use Psr\Http\Message\ResponseInterface;
  * bridge is set up and `data.*` needs staff.
  *
  * It is done only with a 2xx, `ok` and an outcome the message expects: a
- * redirect, a page or an empty answer is not one. An error without a code does
- * not come from an AMS that speaks the contract, so it is tried again too:
- * nothing may be taken for refused that nobody read.
+ * redirect, a page or an empty answer is not one. Otherwise its code says what
+ * happened, whatever the status is. An error without a code does not come from
+ * an AMS that speaks the contract, so it is tried again too: nothing may be
+ * taken for refused that nobody read.
  */
 final readonly class BridgeAnswer
 {
@@ -49,14 +50,13 @@ final readonly class BridgeAnswer
         $json = json_decode((string) $response->getBody(), true);
         $body = is_array($json) && ! array_is_list($json) ? $json : null;
         $message = is_string($body['message'] ?? null) ? trim($body['message']) : '';
-        $isSuccess = $status >= 200 && $status < 300;
 
-        if ($isSuccess && ($body['ok'] ?? null) === true && in_array($body['outcome'] ?? null, $outcomes, true)) {
+        if ($status >= 200 && $status < 300 && ($body['ok'] ?? null) === true && in_array($body['outcome'] ?? null, $outcomes, true)) {
             return new self($body['outcome'], null, $message, $body);
         }
 
         $code = $body['code'] ?? null;
-        if (! $isSuccess && is_string($code) && in_array(strstr($code, '.', true), self::KINDS, true)) {
+        if (is_string($code) && in_array(strstr($code, '.', true), self::KINDS, true)) {
             return new self(null, $code, $message !== '' ? $message : $code, $body, self::retryAfter($response));
         }
 

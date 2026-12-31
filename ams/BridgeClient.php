@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace AMS;
 
+use App\Http\AmsContract;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Calls AMS with the bridge contract (App\Http\AmsContract): its headers, a
- * time limit the caller sets, no redirects, and whatever comes back read as a
+ * Calls AMS with the bridge contract (AmsContract): its headers, a time limit
+ * the caller sets, no redirects, and whatever comes back read as a
  * BridgeAnswer. It never throws: a call that fails is an answer too.
  */
 final readonly class BridgeClient
 {
-    private const int CONTRACT = 1;
-
     /** Seconds to wait for the connection, less when the call has less. */
     private const float CONNECT_SECONDS = 3;
 
@@ -71,7 +70,7 @@ final readonly class BridgeClient
 
         try {
             return BridgeAnswer::read($this->http->request($method, $url, [
-                'headers' => [...$headers, 'Authorization' => "Bearer {$token}", 'Accept' => 'application/json', 'X-Bridge-Contract' => (string) self::CONTRACT],
+                'headers' => [...$headers, 'Authorization' => "Bearer {$token}", 'Accept' => 'application/json', 'X-Bridge-Contract' => (string) AmsContract::VERSION],
                 'allow_redirects' => false,
                 'http_errors' => false,
                 'connect_timeout' => min(self::CONNECT_SECONDS, $seconds),

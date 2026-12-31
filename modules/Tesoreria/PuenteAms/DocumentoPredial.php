@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\PuenteAms;
 
+use App\Http\AmsContract;
 use App\Http\AmsFailure;
 use App\Http\AmsRequest;
 use App\Money\Cents;
@@ -127,7 +128,7 @@ final readonly class DocumentoPredial
      */
     public static function fromAnswer(array $body): self
     {
-        $answer = new AmsRequest($body, contract: 1);
+        $answer = new AmsRequest($body, contract: AmsContract::VERSION);
         $answer->requireFields(['consecutive', 'document_type', 'state', 'cadastral_code', 'issued_at', 'concept', 'amount', 'years']);
         if (! in_array($body['document_type'], [self::INVOICE, self::AUTHORIZED_INVOICE], true)) {
             throw new InvalidPayloadException('document_type no es el de un documento de predial.');

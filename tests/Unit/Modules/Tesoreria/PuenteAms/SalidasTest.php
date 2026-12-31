@@ -124,6 +124,22 @@ final class SalidasTest extends TestCase
         $this->assertSame(['pending' => 0, 'failed' => 1, 'oldest_at' => null], (new SalidasRepository($con))->backlog());
     }
 
+    /** An error of AMS with its trace may be longer than the column: half of it is not JSON. */
+    public function test_an_answer_too_long_to_keep_is_not_cut(): void
+    {
+        $con = $this->outbox();
+        $this->receipt($con, 501);
+        $this->receipt($con, 502, 'invoice:1202');
+        $this->amsWillAnswer(500, ['message' => 'Server Error', 'trace' => str_repeat('x', 70000)]);
+        $this->amsWillAnswerAs('payment_receipt', 'recorded');
+
+        $this->assertSame(['sent' => 1, 'failed' => 0], $this->sender($con)->flush());
+
+        $this->assertRow($con, 501, 'pendiente', 1, 'temporary.internal', 30);
+        $this->assertSame(['AMS tuvo un error inesperado.', null], $con->query('SELECT mensaje, respuesta FROM ams_salidas WHERE id = 1')->fetch_row());
+        $this->assertRow($con, 502, 'enviado', 1);
+    }
+
     public function test_the_messages_of_a_document_keep_their_order(): void
     {
         $con = $this->outbox();
