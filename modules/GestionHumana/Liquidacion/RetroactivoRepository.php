@@ -18,20 +18,20 @@ final readonly class RetroactivoRepository
      * Lo pagado en los retroactivos activos de una preliquidación.
      *
      * @param  int|null  $antesDe  solo los anteriores a esa liquidación; null, todos
-     * @return array<int, array{salario: float, pagos: array<string, float>}>  por contrato: el salario al que llegó y lo pagado por variable
+     * @return array<int, array{salarios: list<float>, pagos: array<string, float>}>  por contrato: los salarios a los que llegó, uno por cargo, y lo pagado por variable
      */
     public function pagados(int $novedad, ?int $antesDe = null): array
     {
         $filas = $this->detalle()->where('h.novedad_id', $novedad)
             ->when($antesDe !== null, static fn (Builder $q): Builder => $q->where('h.id_nom', '<', $antesDe))
-            ->groupBy('d.idfuncionario', 'd.tipopago')
-            ->selectRaw('d.idfuncionario, d.tipopago, MAX(d.salbas) AS salario, SUM(d.devendias) AS valor')->get();
+            ->groupBy('d.idfuncionario', 'd.tipopago', 'd.salbas')->orderBy('d.salbas')
+            ->selectRaw('d.idfuncionario, d.tipopago, d.salbas AS salario, SUM(d.devendias) AS valor')->get();
 
         $contratos = [];
         foreach ($filas as $fila) {
-            $contrato = $contratos[(int) $fila->idfuncionario] ?? ['salario' => 0.0, 'pagos' => []];
-            $contrato['salario'] = max($contrato['salario'], (float) $fila->salario);
-            $contrato['pagos'][(string) $fila->tipopago] = (float) $fila->valor;
+            $contrato = $contratos[(int) $fila->idfuncionario] ?? ['salarios' => [], 'pagos' => []];
+            $contrato['salarios'] = array_values(array_unique([...$contrato['salarios'], (float) $fila->salario]));
+            $contrato['pagos'][(string) $fila->tipopago] = ($contrato['pagos'][(string) $fila->tipopago] ?? 0.0) + (float) $fila->valor;
             $contratos[(int) $fila->idfuncionario] = $contrato;
         }
 
@@ -39,16 +39,16 @@ final readonly class RetroactivoRepository
     }
 
     /**
-     * El salario con que se liquidó un retroactivo guardado: su planilla usa
-     * ese, aunque después haya cambiado.
+     * Los salarios con que se liquidó un retroactivo guardado: su planilla usa
+     * esos, aunque después hayan cambiado.
      *
-     * @return array<int, float>  por contrato
+     * @return array<int, list<float>>  por contrato, uno por cargo
      */
     public function salarios(int $liquidacion): array
     {
-        return $this->detalle()->where('h.id_nom', $liquidacion)->groupBy('d.idfuncionario')
-            ->selectRaw('d.idfuncionario, MAX(d.salbas) AS salario')->pluck('salario', 'idfuncionario')
-            ->map(static fn (mixed $salario): float => (float) $salario)->all();
+        return $this->detalle()->where('h.id_nom', $liquidacion)->orderBy('d.salbas')->get(['d.idfuncionario', 'd.salbas'])
+            ->groupBy(static fn (object $fila): int => (int) $fila->idfuncionario)
+            ->map(static fn ($filas): array => array_values(array_unique($filas->map(static fn (object $fila): float => (float) $fila->salbas)->all())))->all();
     }
 
     /**

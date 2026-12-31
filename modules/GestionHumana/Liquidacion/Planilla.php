@@ -25,7 +25,7 @@ final class Planilla
      * Junta los renglones de cada empleado, cada uno con su liquidación, para
      * calcular los aportes sobre todos.
      *
-     * @param  array<int, list<array<string, mixed>>>  $liquidaciones  por su id, lo de NovedadModel::selectNovedad()
+     * @param  array<int, list<array<string, mixed>>>  $liquidaciones  por su id, lo de PagosPreliquidacion::personas()
      * @return list<array<string, mixed>>  uno por empleado y mes
      */
     public static function unir(array $liquidaciones): array
@@ -52,21 +52,25 @@ final class Planilla
      * Los renglones y el total de cada empleado. La entidad paga lo que falta
      * después de lo que de verdad se le descontó, aunque se haya digitado. El
      * pago de las vacaciones no va: sus días están en la nómina del mes.
+     * Quien ascendió tiene dos sueldos en la misma liquidación: lo descontado en
+     * ambos se pide junto y se cuenta una vez.
      *
-     * @param  list<array<string, mixed>>  $renglones  de CalculosNovedadModel::getOrdenar(), con su liquidacion_id
-     * @param  callable(array<string, mixed>): array{salud: float, pension: float, fondo: float}  $pagado  lo guardado en el pago
+     * @param  list<array<string, mixed>>  $renglones  de CalculoLiquidacion::filas(), con su liquidacion_id
+     * @param  callable(array<string, mixed>): array{salud: float, pension: float, fondo: float}  $pagado  lo guardado en el pago con ese nombre
      * @return list<array<string, mixed>>
      */
     public static function filas(array $renglones, callable $pagado): array
     {
-        $empleados = [];
+        $empleados = $contados = [];
         foreach ($renglones as $renglon) {
             $documento = 'd'.$renglon['documento'];
             $empleados[$documento] ??= [];
             if ((string) $renglon['tipo_pago'] === RenglonNomina::VACACIONES) {
                 continue;
             }
-            $pago = $pagado($renglon);
+            $guardado = implode('|', [$renglon['liquidacion_id'], $documento, $renglon['tipo_pago'], $renglon['nombre']]);
+            $pago = isset($contados[$guardado]) ? ['salud' => 0.0, 'pension' => 0.0, 'fondo' => 0.0] : $pagado($renglon);
+            $contados[$guardado] = true;
             $renglon = [...$renglon, 'pagado_salud' => $pago['salud'], 'pagado_pension' => $pago['pension'], 'pagado_fondo' => $pago['fondo']];
             $clave = $renglon['tipo_pago'].'|'.$renglon['nombre'];
             if (isset($empleados[$documento][$clave])) {

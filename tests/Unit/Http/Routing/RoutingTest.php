@@ -130,6 +130,7 @@ final class RoutingTest extends TestCase
      * Controladores borrados con sus pantallas: todas sus URL llegan a la que las reemplazó.
      */
     private const array REPLACED = [
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Retroactivos\\RetroactivosController' => 'gestion-humana/procesos/nomina/pagos/crear?tipo=retroactivo',
         'App\\Http\\Controllers\\GestionHumana\\Procesos\\Contratos\\ContratosMenuController' => 'gestion-humana/procesos/contratos/contratos-laborales/buscar',
         'App\\Http\\Controllers\\GestionHumana\\Procesos\\Contratos\\ContratosNovedades\\ContratosNovedadesController' => 'gestion-humana/procesos/contratos/contratos-laborales/buscar',
         'App\\Http\\Controllers\\GestionHumana\\Procesos\\Contratos\\MotivosRetiro\\MotivosRetiroController' => 'gestion-humana/procesos/contratos/contratos-laborales/buscar',
@@ -141,6 +142,9 @@ final class RoutingTest extends TestCase
      * argumentos. Clase::método antes => Clase::método ahora.
      */
     private const array REWRITTEN = [
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Liquidacion\\LiquidacionController::buscar' => 'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Pagos\\PagosController::buscar',
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Liquidacion\\LiquidacionController::crear' => 'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Pagos\\PagosController::crear',
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Liquidacion\\LiquidacionController::ver' => 'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Pagos\\PagosController::ver',
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\RegistroPresupuestalController::crearnomina' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\RegistroPresupuestal\\RpNominaController::crear',
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\Cdp\\CdpNomina\\CdpNominaController::crear' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\Cdp\\CdpNominaController::crear',
         'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativoController::crear' => 'App\\Http\\Controllers\\Presupuesto\\Procesos\\ActoAdministrativo\\ActoAdministrativoController::crear',

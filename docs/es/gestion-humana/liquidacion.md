@@ -10,6 +10,21 @@ aportes de la entidad. Tablas `humnomina`, `humnomina_det`, `humnomina_det_desc`
 | Pagos | `/gestion-humana/procesos/nomina/pagos/{buscar,crear,ver/{id}}` | `r`, `w` para guardar |
 | Planilla | `/gestion-humana/procesos/nomina/planilla/{buscar,crear,ver/{id}}` | `r`, `w` para guardar |
 
+## El pago
+
+- **Crear.** Se escoge el tipo, **Nómina** o **Retroactivo** ([retroactivos.md](retroactivos.md)),
+  y la preliquidación. Quien tuvo dos cargos en el mes lleva un renglón por cada uno, y cada
+  contrato usa su presupuesto y sus aportes.
+- **Corregir.** Se pueden escribir la salud, la pensión y el fondo, hasta que el pago tenga
+  planilla o solicitud de CDP. Los descuentos y la retención vienen de sus pantallas.
+- **Anular.** Libera la preliquidación, la retención y los descuentos. No se puede con planilla o
+  solicitud activas, ni si la nómina ya tiene un retroactivo.
+- **Buscar.** Por número, preliquidación, planilla, solicitud, persona, mes, tipo y neto. Los estados
+  dicen el paso que falta: pendiente de solicitud de CDP, pendiente de aprobar, aprobado o anulado.
+- **PDF y Excel.** Los mismos del reporte de nómina. Firma quien esté en Firmas pdf para la
+  liquidación de nómina (`adm_firma` 21) en la fecha del pago. El Excel tiene dos hojas: cada pago
+  con sus aportes, y una fila por persona.
+
 Los botones **Norma** explican la base, la salud, la pensión, el fondo de solidaridad y el
 redondeo; en la planilla, también los riesgos y los parafiscales.
 
@@ -33,7 +48,8 @@ planilla.
   las vacaciones. En la planilla llevan el aporte completo y su parte del fondo.
 
 En la planilla el mismo pago en dos liquidaciones se suma, también en su base. Lo del
-empleado es lo que de verdad se le descontó en el pago, aunque se haya digitado. El pago de
+empleado es lo que de verdad se le descontó en el pago, aunque se haya digitado; a quien
+ascendió se le suma lo de sus dos sueldos. El pago de
 las vacaciones (variable 40) no aparece: sus días están en la nómina del mes.
 
 Un retroactivo tiene sus reglas en [retroactivos.md](retroactivos.md).
@@ -63,19 +79,28 @@ Un retroactivo tiene sus reglas en [retroactivos.md](retroactivos.md).
   que se corregían a mano.
 - En la incapacidad, la entidad pagaba el aporte completo además de lo del empleado.
 - No había tope.
-- La planilla dejaba la base y lo descontado de la primera liquidación.
+- La planilla dejaba la base y lo descontado de la primera liquidación. A quien ascendió le contaba
+  dos veces lo descontado en el primer sueldo y nada del segundo. Pasó en la planilla 135, de
+  junio de 2026: la entidad quedó con $49.100 de más en salud y $49.100 en pensión. No se cambió.
+- El segundo contrato del mes usaba la tarifa de riesgos y el presupuesto del primero.
+- Se guardaban descuentos que nunca se restaron del neto. Ahora solo se guardan los que se restan.
+- Buscar pedía el permiso de crear, y anular no dejaba detalle en Auditoría.
 - El servidor guardaba los totales que mandaba el navegador.
 - Lo ya liquidado no se recalcula.
 
 ## Dónde vive el código
 
-- `modules/GestionHumana/Liquidacion/`. `Modelos/…/Liquidacion/CalculosNovedadModel.php`
-  arma los renglones y llama al cálculo.
-- Controlador: `app/Http/Controllers/GestionHumana/Procesos/Nomina/Liquidacion/LiquidacionController.php`.
-- Vistas: `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/`. JS:
-  `assets/js/GestionHumana/Procesos/Nomina/liquidacion.js`.
+- `modules/GestionHumana/Liquidacion/`: `PagosPreliquidacion` lee los pagos, `RetroactivoPreliquidacion`
+  los deja en su diferencia y `CalculoLiquidacion` calcula. Los usan el pago, la retención y la planilla.
+- `modules/GestionHumana/Pago/`: `PropuestaPago` (lo que se va a pagar), `PagoRecorder` (guarda,
+  corrige, anula y audita), `PagoReader`, `PagoFinder` y `PagoSearch`, `PagoPdf` y los Excel.
+- Pago: `app/Http/Controllers/GestionHumana/Procesos/Nomina/Pagos/` y
+  `assets/js/GestionHumana/Procesos/Nomina/Pagos/`. POST `busqueda`, `excel`, `opciones`, `datos`,
+  `calcular`, `guardar`, `anular`, `pdf` y `detalle` en `gestion-humana/procesos/nomina/pagos/`.
+- Planilla, todavía en el estilo anterior: `…/Liquidacion/LiquidacionController.php`,
+  `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/planilla-*.php` y `liquidacion.js`.
 - Norma del redondeo: migración `2026_12_30_000153_insert_hum_normas_redondeo`.
-- Pruebas: `tests/Unit/Modules/GestionHumana/Liquidacion/`.
+- Pruebas: `tests/Unit/Modules/GestionHumana/{Liquidacion,Pago}/` y `tests/Unit/Stylebook/PagosTest.php`.
 
 ## Cómo se comprobó
 
@@ -85,3 +110,8 @@ renglones: el fondo en cuatro liquidaciones de abril (dos anuladas) de un mismo 
 planilla, la salud de la entidad coincide con lo pagado en 306 de 346 empleados y la
 pensión en 300. Varias diferencias en riesgos vienen de tarifas que se cambian a mano
 cada mes: la del contrato no es la que se paga.
+
+Al pasar el pago al stylebook se calcularon las 117 preliquidaciones con el código anterior y con el
+nuevo: iguales, salvo las diferencias de arriba. También los renglones de las 20 planillas. En el navegador, sobre una copia, se
+creó, corrigió, llevó a planilla y anuló un pago con un ascenso, y se revisaron el PDF, el Excel, un
+usuario de solo lectura y una pantalla de 390 px.

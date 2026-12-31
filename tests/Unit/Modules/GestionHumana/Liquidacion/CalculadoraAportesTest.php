@@ -147,7 +147,7 @@ final class CalculadoraAportesTest extends TestCase
         ));
     }
 
-    /** Un sueldo de treinta días que cotiza a todo, como lo entrega NovedadModel. */
+    /** Un sueldo de treinta días que cotiza a todo, como lo entrega PagosPreliquidacion. */
     private function pago(array $cambios): array
     {
         return [

@@ -27,7 +27,7 @@ trait TablasPreliquidacion
             "ALTER TABLE hum_contratos ADD tipo_vinculacion VARCHAR(20) NOT NULL DEFAULT 'empleado_publico', ADD fecha_final DATETIME NOT NULL DEFAULT '0000-00-00', ADD periodo INT NOT NULL DEFAULT 1",
             'CREATE TABLE humperiodos (id_periodo INT PRIMARY KEY, dias INT)',
             'INSERT INTO humperiodos VALUES (1, 30), (2, 15)',
-            'CREATE TABLE hum_contratos_renovacion (id INT AUTO_INCREMENT PRIMARY KEY, novedad_id INT, periodo INT, fecha_inicial DATETIME, fecha_final DATETIME)',
+            'CREATE TABLE hum_contratos_renovacion (id INT AUTO_INCREMENT PRIMARY KEY, novedad_id INT, tipo INT NOT NULL DEFAULT 1, periodo INT, fecha_inicial DATETIME, fecha_final DATETIME)',
             'CREATE TABLE hum_contratos_seguridad (id INT PRIMARY KEY, contrato_id INT, cesantias VARCHAR(1))',
             'CREATE TABLE humnivelsalarial (id_nivel INT PRIMARY KEY)',
             'INSERT INTO humnivelsalarial VALUES (1), (2)',

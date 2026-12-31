@@ -30,7 +30,7 @@ crear, muestra las cuatro: salud, pensión, ARL y parafiscales.
 ## Lo que se conserva
 
 - El cálculo de aportes busca los códigos fijos 25, 26, 28 y 30 a 33
-  (`HelperNomina::getParafiscales()`) y no mira el estado: uno nuevo se puede crear,
+  (`PagosPreliquidacion`) y no mira el estado: uno nuevo se puede crear,
   pero todavía no entra en la liquidación.
 
 ## Diferencias con la pantalla anterior

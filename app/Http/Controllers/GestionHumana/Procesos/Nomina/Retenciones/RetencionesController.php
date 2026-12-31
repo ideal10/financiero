@@ -6,8 +6,8 @@ use App\Database;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\NominaController;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use CalculosNovedadModel;
-use HelperVarios;
+use Modules\GestionHumana\Liquidacion\CalculoLiquidacion;
+use Modules\GestionHumana\Liquidacion\PagosPreliquidacion;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\NormaRepository;
 use Modules\GestionHumana\Retencion\FilaRetencion;
@@ -23,7 +23,6 @@ use Modules\GestionHumana\Retencion\RetencionReader;
 use Modules\GestionHumana\Retencion\RetencionRecorder;
 use Modules\GestionHumana\Retencion\RetencionSearch;
 use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository;
-use NovedadModel;
 
 /** La retención en la fuente de una preliquidación (docs/es/gestion-humana/retencion.md). */
 class RetencionesController extends NominaController
@@ -193,23 +192,21 @@ class RetencionesController extends NominaController
     }
 
     /**
-     * Los pagos y sus aportes los arman los modelos de Pago de empleados.
+     * Los pagos y sus aportes son los de Pago de empleados.
      *
      * @param  array<string, OpcionesRetencion>  $opciones  por 'd' y el documento
      * @return list<FilaRetencion>
      */
     private function liquidar(int $preliquidacion, array $opciones): array
     {
-        HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/NovedadModel");
-        HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/CalculosNovedadModel");
-        $pagos = (new NovedadModel())->selectNovedad($preliquidacion);
+        $db = Database::connection();
+        $pagos = (new PagosPreliquidacion($db))->personas($preliquidacion);
         if ($pagos === []) {
             throw new InvalidRetencion('La preliquidación no tiene pagos.', 'preliquidacion');
         }
-        $db = Database::connection();
         $liquidador = new LiquidadorRetencion(new PagosRepository($db), static fn (int $vigencia): float => (float) (new VariablesGeneralesRepository($db))->deVigencia($vigencia)->valores['uvt']);
 
-        return $liquidador->calcular((new CalculosNovedadModel())->getNovedadesCalculadas($pagos)['novedades'], (int) $pagos[0]['vigencia'], (int) $pagos[0]['mes'], $preliquidacion, $opciones);
+        return $liquidador->calcular((new CalculoLiquidacion($db))->de($pagos), $pagos[0]['vigencia'], $pagos[0]['mes'], $preliquidacion, $opciones);
     }
 
     /** @return list<array<string, mixed>> */

@@ -1,14 +1,15 @@
 # Retroactivos
 
-Gestión Humana > Nómina > Retroactivos. Paga la diferencia de una nómina que se liquidó
+Gestión Humana > Nómina > Pago de empleados, tipo de pago **Retroactivo**. Paga la diferencia de una nómina que se liquidó
 antes del aumento del año. Se hace una vez por cada nómina, con el salario nuevo ya
 registrado en Nivel salarial y los auxilios en Variables generales.
 
 ## Cómo se usa
 
-1. Escoja la nómina ya liquidada. Salen solo los empleados con diferencia.
-2. Revise los valores. Salud, pensión y fondo se pueden escribir, igual que en Pagos.
-3. Guarde. Se abre como una liquidación más, con "Retroactivos -" en la descripción: se
+1. En Pago de empleados, Nuevo, escoja **Retroactivo**. El enlace anterior abre esa misma pantalla.
+2. Escoja la nómina ya liquidada. Salen solo los empleados con diferencia.
+3. Revise los valores. Salud, pensión y fondo se pueden escribir, igual que en Pagos.
+4. Guarde. Se abre como una liquidación más, con "Retroactivos -" en la descripción: se
    busca, se corrige y se anula en Pagos, y sigue a solicitud de CDP, aprobación y planilla.
 
 El botón **Norma: Retroactivos** muestra los conceptos de Función Pública que lo explican.
@@ -26,6 +27,7 @@ El botón **Norma: Retroactivos** muestra los conceptos de Función Pública que
   hubo un retroactivo de esa nómina, el de ese: un segundo aumento paga solo lo que falta.
 - Cada auxilio tiene su tope, el de Variables generales. Quien lo pasa con el salario nuevo
   no recibe más, y no se le cobra lo que ya recibió.
+- El salario nuevo es el del cargo que la persona tenía en ese mes, aunque después haya ascendido.
 - Los aportes van sobre la diferencia. El fondo de solidaridad cuenta también la nómina
   original del mes.
 - Si no hay diferencia, no deja liquidar y lo dice.
@@ -42,8 +44,7 @@ muestra cuáles hay en el año, y lo repite antes de guardar, pero no los descue
 - Las vacaciones pagadas, sus primas y las bonificaciones se ajustan a mano, en una
   preliquidación.
 - No calcula retención en la fuente.
-- Usa el salario del cargo que la persona tiene hoy. Si ascendió después de esa nómina, su
-  diferencia sale de más, y la pantalla no permite sacar a una sola persona del pago.
+- La pantalla no permite sacar a una sola persona del pago.
 - El piso de un salario mínimo de las incapacidades no se vuelve a revisar.
 
 ## Diferencias con lo anterior
@@ -62,10 +63,8 @@ Nadie había usado esta pantalla: no hay liquidaciones de retroactivo guardadas.
 ## Dónde vive el código
 
 - `modules/GestionHumana/Liquidacion/Retroactivo.php` (cálculo) y `RetroactivoRepository.php`
-  (lo ya pagado). `Modelos/…/Liquidacion/NovedadModel.php` arma los renglones.
-- La vista y el script son los de Pagos: `Vistas/…/Liquidacion/pagos-crear.php` y
-  `assets/js/GestionHumana/Procesos/Nomina/liquidacion.js`.
-- Ruta: `gestion-humana/procesos/nomina/retroactivos`. Guarda con `LiquidacionController::save()`.
+  (lo ya pagado). `RetroactivoPreliquidacion` los aplica a los pagos de la nómina.
+- La pantalla, la ruta y el guardado son los de [Pago de empleados](liquidacion.md).
 - Normas: migración `2026_12_30_000170_insert_hum_normas_retroactivos`.
 - Pruebas: `RetroactivoTest` y `RetroactivoRepositoryTest`.
 

@@ -10,9 +10,6 @@ namespace Modules\GestionHumana\Liquidacion;
  */
 final class RenglonDescuento
 {
-    /** `novedad` de los renglones que agrega NovedadModel: los días de incapacidad y los de vacaciones. */
-    private const int INCAPACIDAD = 1;
-
     /**
      * El que recibe los descuentos. Sin sueldo en la nómina, se restan de la incapacidad; de los
      * días de vacaciones nunca, porque ya se pagaron.
@@ -22,7 +19,7 @@ final class RenglonDescuento
      */
     public static function deDescuentos(array $renglones, string $tipo): ?int
     {
-        return self::mayor($renglones, $tipo, null) ?? self::mayor($renglones, $tipo, self::INCAPACIDAD);
+        return self::mayor($renglones, $tipo, null) ?? self::mayor($renglones, $tipo, PagosPreliquidacion::INCAPACIDAD);
     }
 
     /**

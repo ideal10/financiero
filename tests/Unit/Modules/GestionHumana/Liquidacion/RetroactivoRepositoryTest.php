@@ -17,16 +17,16 @@ final class RetroactivoRepositoryTest extends TestCase
         $repositorio = $this->repositorio();
 
         $this->assertEquals([
-            5 => ['salario' => 2_200_000.0, 'pagos' => ['45' => 200_000.0, '51' => 49_095.0]],
-            6 => ['salario' => 3_000_000.0, 'pagos' => ['45' => 50_000.0]],
+            5 => ['salarios' => [2_100_000.0, 2_200_000.0], 'pagos' => ['45' => 200_000.0, '51' => 49_095.0]],
+            6 => ['salarios' => [3_000_000.0], 'pagos' => ['45' => 50_000.0]],
         ], $repositorio->pagados(1));
-        $this->assertEquals([5 => ['salario' => 2_100_000.0, 'pagos' => ['45' => 100_000.0, '51' => 49_095.0]]], $repositorio->pagados(1, 11));
+        $this->assertEquals([5 => ['salarios' => [2_100_000.0], 'pagos' => ['45' => 100_000.0, '51' => 49_095.0]]], $repositorio->pagados(1, 11));
         $this->assertSame([], $repositorio->pagados(2));
     }
 
     public function test_el_salario_de_un_retroactivo_guardado(): void
     {
-        $this->assertSame([5 => 2_100_000.0], $this->repositorio()->salarios(10));
+        $this->assertSame([5 => [2_100_000.0]], $this->repositorio()->salarios(10));
     }
 
     public function test_avisa_los_escritos_a_mano_del_anio(): void

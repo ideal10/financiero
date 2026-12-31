@@ -14,7 +14,7 @@ use Illuminate\Database\Connection;
 /**
  * Guarda la retención de una preliquidación y le cambia el estado, en una
  * transacción con su auditoría. La liquidación lee `valorretencion` y
- * `tipopago` de las activas (NovedadModel::selectNovedad()).
+ * `tipopago` de las activas (PagosPreliquidacion).
  */
 final readonly class RetencionRecorder
 {

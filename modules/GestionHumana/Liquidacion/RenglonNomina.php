@@ -38,7 +38,7 @@ final readonly class RenglonNomina
     }
 
     /**
-     * Desde un renglón de NovedadModel::selectNovedad().
+     * Desde un renglón de PagosPreliquidacion::personas().
      *
      * El sueldo y las vacaciones cotizan sobre el salario por los días; lo
      * demás, sobre lo pagado. Al aprendiz se le toma al menos el salario

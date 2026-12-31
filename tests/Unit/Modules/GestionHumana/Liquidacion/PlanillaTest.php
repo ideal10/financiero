@@ -39,6 +39,14 @@ final class PlanillaTest extends TestCase
         $this->assertEquals([8_175_262, 8_175_262, 200_000, 822_000], [$pago['valor_ibc'], $pago['valor_ibc_para'], $pago['valor_salud_empleado'], $pago['valor_salud_empresa']]);
     }
 
+    /** Antes tomaba dos veces lo descontado en el primer cargo, y la entidad pagaba la diferencia. */
+    public function test_lo_descontado_a_quien_ascendio_se_cuenta_una_vez(): void
+    {
+        [$pago] = Planilla::filas([$this->renglon(['dias' => 21]), $this->renglon(['dias' => 9])], $this->pagado(123_100, 123_100, 0));
+
+        $this->assertEquals([123_100, 898_900], [$pago['valor_salud_empleado'], $pago['valor_salud_empresa']]);
+    }
+
     public function test_el_pago_de_las_vacaciones_no_va_y_sus_dias_llevan_el_fondo(): void
     {
         $filas = Planilla::filas([$this->renglon(['tipo_pago' => '40']), $this->renglon(['nombre' => 'VACACIONES - SUELDO PERSONAL DE NOMINA', 'fondo_vacaciones' => 40_900])], $this->pagado(0, 0, 0));

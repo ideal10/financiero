@@ -12,33 +12,24 @@
             parent::__construct();
         }
         
-        public function insertLiquidacion(string $strFecha,int $intMes,int $intVigencia,int $intIdNovedad,string $strDescripcion,int $intRetroactivo,int $intTipo,$arrLiquidaciones){
+        /** Crea una planilla; el pago de empleados lo guarda Modules\GestionHumana\Pago\PagoRecorder. */
+        public function insertLiquidacion(string $strFecha,int $intMes,int $intVigencia,string $strDescripcion,$arrLiquidaciones){
             $this->strFecha = $strFecha;
             $this->intMes = $intMes;
             $this->intVigencia = $intVigencia;
-            $this->intIdNovedad = $intIdNovedad;
             $this->strDescripcion = $strDescripcion;
-            if($intRetroactivo){
-                $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion,retroactivo,tipo,cc) VALUES(?,?,?,?,?,?,?,?,?)";
-                $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion,1,$intTipo,'01']);
-            }else{
-                $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion,tipo,cc) VALUES(?,?,?,?,?,?,?,?)";
-                $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion,$intTipo,'01']);
-                $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE id = $this->intIdNovedad",[$request]);
-                $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
-            }
-            if($intTipo == 2){
-                foreach ($arrLiquidaciones as $det) {
-                    $sql = "INSERT INTO humnomina_planilla_det (id_planilla,id_nom) VALUES (?,?)";
-                    $this->insert($sql,[$request,$det['id']]);
-                }
+            $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion,tipo,cc) VALUES(?,?,?,?,?,?,?,?)";
+            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",0,$this->strDescripcion,2,'01']);
+            foreach ($arrLiquidaciones as $det) {
+                $sql = "INSERT INTO humnomina_planilla_det (id_planilla,id_nom) VALUES (?,?)";
+                $this->insert($sql,[$request,$det['id']]);
             }
             $sqlNom = "INSERT INTO hum_nom_cdp_rp (nomina, cdp, rp, codaprobado, vigencia, estado,solicitud) VALUES ( ?,?,?,?,?,?,?)";
             $this->insert($sqlNom,[$request,0,0,0,$this->intVigencia,"S",0]);
             return $request;
         }
 
-        public function insertLiquidacionDet(int $intConsecutivo,array $arrData,array $arrDescuentos,array $arrRetenciones,$intTipo){
+        public function insertLiquidacionDet(int $intConsecutivo,array $arrData){
             $this->intConsecutivo = $intConsecutivo;
             foreach ($arrData as $data) {
                 if($data['type']=="det" && $data['salario'] > 0){
@@ -55,29 +46,29 @@
                         $data['documento'],
                         $data['salario'],
                         $data['dias'],
-                        $intTipo == 1 ? $data['total'] : 0,
+                        0,
                         $data['valor_ibc'],
-                        $intTipo == 1 ? $data['valor_salud_empleado'] : 0,
-                        $intTipo == 2 ? $data['valor_salud_empresa'] : 0,
-                        $intTipo == 1 ? $data['valor_pension_empleado'] : 0,
-                        $intTipo == 2 ? $data['valor_pension_empresa'] : 0,
-                        $intTipo == 1 ? $data['valor_fondo'] : 0,
-                        $intTipo == 1 ? $data['valor_retencion'] : 0,
-                        $intTipo == 1 ? $data['valor_descuento'] : 0,
-                        $intTipo == 1 ? $data['valor_total_descuentos'] : 0,
+                        0,
+                        $data['valor_salud_empresa'],
+                        0,
+                        $data['valor_pension_empresa'],
+                        0,
+                        0,
+                        0,
+                        0,
                         $data['valor_neto'],
                         "S",
-                        $intTipo == 2 ? $data['valor_aporte_ccf'] : 0,
-                        $intTipo == 2 ? $data['valor_aporte_sena'] : 0,
-                        $intTipo == 2 ? $data['valor_aporte_icbf'] : 0,
-                        $intTipo == 2 ? $data['valor_aporte_inst'] : 0,
-                        $intTipo == 2 ? $data['valor_aporte_esap'] : 0,
+                        $data['valor_aporte_ccf'],
+                        $data['valor_aporte_sena'],
+                        $data['valor_aporte_icbf'],
+                        $data['valor_aporte_inst'],
+                        $data['valor_aporte_esap'],
                         $data['tipo_fondo'],
-                        $intTipo == 2 ? $data['valor_ibc_para'] : 0,
-                        $intTipo == 2 ? $data['valor_ibc_arl'] : 0,
-                        $intTipo == 2 ? $data['valor_arl'] : 0,
-                        $intTipo == 2 ? $data['valor_total_salud'] : 0,
-                        $intTipo == 2 ? $data['valor_total_pension'] : 0,
+                        $data['valor_ibc_para'],
+                        $data['valor_ibc_arl'],
+                        $data['valor_arl'],
+                        $data['valor_total_salud'],
+                        $data['valor_total_pension'],
                         $data['tipo_pago'],
                         $data['id'],
                         $data['nombre'],
@@ -96,8 +87,8 @@
                         $data['tercero_fondo'],
                         $data['seccion'],
                         $data['tipo_contrato'],
-                        $intTipo == 2 ? $data['valor_empleado'] : 0,
-                        $intTipo == 2 ? $data['resultado'] : 0,
+                        $data['valor_empleado'],
+                        $data['resultado'],
                         $data['valor_salud_empleado'],
                         $data['valor_pension_empleado'],
                         $data['valor_fondo'],
@@ -106,40 +97,9 @@
                     $this->insert($sql,$arrInsert);
                 }
             }
-            foreach ($arrDescuentos as $data) {
-                if($data['type']=="valor"){
-                    $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id,tipo_retencion,tipo_descuento,id_descuento) VALUES(?,?,?,?,?,?,?,?,?)";
-                    $dato = [
-                        $this->intConsecutivo,
-                        $data['documento'],
-                        $data['descripcion'],
-                        $data['valor'],
-                        $data['tipo_pago'],
-                        $data['contrato_id'],
-                        $data['tipo_retencion'],
-                        "DE",
-                        $data['id_descuento'],
-                    ];
-                    $this->insert($sql,$dato);
-                }
-            }
-            foreach ($arrRetenciones as $data) {
-                $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id,tipo_retencion,tipo_descuento) VALUES(?,?,?,?,?,?,?,?)";
-                $dato = [
-                    $this->intConsecutivo,
-                    $data['documento'],
-                    $data['descripcion'],
-                    $data['valor'],
-                    $data['tipo_pago'],
-                    $data['contrato_id'],
-                    $data['tipo_retencion'],
-                    "RE"
-                ];
-                $this->insert($sql,$dato);
-            }
         }
 
-        public function updateLiquidacionDet(int $intConsecutivo,array $arrData,$intTipo){
+        public function updateLiquidacionDet(int $intConsecutivo,array $arrData){
             $this->intConsecutivo = $intConsecutivo;
             $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
             foreach ($arrData as $data) {
@@ -160,27 +120,27 @@
                         $data['dias'],
                         $data['total'],
                         $data['valor_ibc'],
-                        $intTipo == 1 ? $data['valor_salud_empleado'] : 0,
-                        $intTipo == 2 ? $data['valor_salud_empresa'] : 0,
-                        $intTipo == 1 ? $data['valor_pension_empleado'] : 0,
-                        $intTipo == 2 ? $data['valor_pension_empresa'] : 0,
-                        $intTipo == 1 ? $data['valor_fondo'] : 0,
-                        $intTipo == 1 ? $data['valor_retencion'] : 0,
-                        $intTipo == 1 ? $data['valor_descuento'] : 0,
-                        $intTipo == 1 ? $data['valor_total_descuentos'] : 0,
+                        0,
+                        $data['valor_salud_empresa'],
+                        0,
+                        $data['valor_pension_empresa'],
+                        0,
+                        0,
+                        0,
+                        0,
                         $data['valor_neto'],
                         "S",
-                        $intTipo == 2 ? $data['valor_aporte_ccf'] : 0,
-                        $intTipo == 2 ? $data['valor_aporte_sena'] : 0,
-                        $intTipo == 2 ? $data['valor_aporte_icbf'] : 0,
-                        $intTipo == 2 ? $data['valor_aporte_inst'] : 0,
-                        $intTipo == 2 ? $data['valor_aporte_esap'] : 0,
+                        $data['valor_aporte_ccf'],
+                        $data['valor_aporte_sena'],
+                        $data['valor_aporte_icbf'],
+                        $data['valor_aporte_inst'],
+                        $data['valor_aporte_esap'],
                         $data['tipo_fondo'],
-                        $intTipo == 2 ? $data['valor_ibc_para'] : 0,
-                        $intTipo == 2 ? $data['valor_ibc_arl'] : 0,
-                        $intTipo == 2 ? $data['valor_arl'] : 0,
-                        $intTipo == 2 ? $data['valor_total_salud'] : 0,
-                        $intTipo == 2 ? $data['valor_total_pension'] : 0,
+                        $data['valor_ibc_para'],
+                        $data['valor_ibc_arl'],
+                        $data['valor_arl'],
+                        $data['valor_total_salud'],
+                        $data['valor_total_pension'],
                         $data['tipo_pago'],
                         $data['id'],
                         $data['nombre'],
@@ -199,24 +159,25 @@
                         $data['tercero_fondo'],
                         $data['seccion'],
                         $data['tipo_contrato'],
-                        $intTipo == 2 ? $data['valor_empleado'] : 0,
-                        $intTipo == 2 ? $data['resultado'] : 0,
-                        $intTipo == 2 ? $data['salud_empleado'] : $data['valor_salud_empleado'],
-                        $intTipo == 2 ? $data['pension_empleado'] : $data['valor_pension_empleado'],
-                        $intTipo == 2 ? $data['fondo_empleado'] : $data['valor_fondo'],
+                        $data['valor_empleado'],
+                        $data['resultado'],
+                        $data['salud_empleado'],
+                        $data['pension_empleado'],
+                        $data['fondo_empleado'],
                         $data['meta'],
                     ]);
                 }
             }
         }
 
-        public function updateLiquidacion(int $intConsecutivo,int $intModo,$intTipo){
+        /** Anula o elimina una planilla. */
+        public function updateLiquidacion(int $intConsecutivo,int $intModo){
             $this->intConsecutivo = $intConsecutivo;
             $vigencia = getVigenciaActual();
-            $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
+            $planilla = $this->select("SELECT id_nom FROM humnomina WHERE id_nom = $this->intConsecutivo AND tipo = 2");
             $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0 AND vigencia = $vigencia";
             $request = $this->select($sql);
-            if(empty($request)){
+            if(empty($request) && !empty($planilla)){
                 if($intModo){
                     $sql = "DELETE FROM humnomina WHERE id_nom = $this->intConsecutivo;";
                     $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
@@ -227,15 +188,8 @@
                     $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
                     $request = $this->update($sql,['N']);
                     $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
-                    if($intTipo == 2){
-                        $this->update("UPDATE humnomina_planilla_det SET estado = ? WHERE id_planilla = $this->intConsecutivo",['N']);
-                    }else{
-                        $this->update("UPDATE humnomina_planilla_det SET estado = ? WHERE id_nom = $this->intConsecutivo",['N']);
-                    }
+                    $this->update("UPDATE humnomina_planilla_det SET estado = ? WHERE id_planilla = $this->intConsecutivo",['N']);
                 }
-                $this->delete("DELETE FROM humnomina_det_desc WHERE id_nom = $this->intConsecutivo");
-                $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
-                $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
                 $return = $request;
             }else{
                 $return ="existe";
@@ -496,14 +450,6 @@
             return $arrData;
         }
 
-        public function selectPagoEmpleado($liquidacion,$tercero,$pago,$detalle){
-            $sql = "SELECT valor_salud_empleado,valor_pension_empleado,valor_fondo 
-            FROM humnomina_det 
-            WHERE cedulanit = '$tercero' AND id_nom = $liquidacion AND tipopago = '$pago'
-            AND detalle = '$detalle'";
-            $request = $this->select($sql);
-            return $request;
-        }
         
         public function ordenarLiquidacion($request){
             $arrLiquidacion = [];

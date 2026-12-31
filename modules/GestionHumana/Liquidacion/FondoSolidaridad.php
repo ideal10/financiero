@@ -12,7 +12,7 @@ final readonly class FondoSolidaridad
     {
     }
 
-    /** @param  iterable<array<string, mixed>>  $filas  de HelperNomina::getFondoSolidario() */
+    /** @param  iterable<array<string, mixed>>  $filas  con rangoinicial, en pesos, y porcentaje, en fracción */
     public static function fromRows(iterable $filas): self
     {
         $rangos = [];

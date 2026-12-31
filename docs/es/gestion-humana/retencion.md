@@ -84,12 +84,12 @@ Las nóminas ya liquidadas no cambian.
   `RetencionFinder`, `RetencionSearch` y `RetencionesSpreadsheet` (Buscar y su Excel).
 - `app/Http/Controllers/GestionHumana/Procesos/Nomina/Retenciones/RetencionesController.php`:
   POST `busqueda`, `excel`, `opciones`, `datos`, `calcular`, `guardar` y `estado` en
-  `gestion-humana/procesos/nomina/retenciones/`. Los pagos los arman los modelos de Pago de
-  empleados (`NovedadModel` y `CalculosNovedadModel`).
+  `gestion-humana/procesos/nomina/retenciones/`. Los pagos los arma el mismo cálculo de Pago
+  de empleados (`PagosPreliquidacion` y `CalculoLiquidacion`).
 - `assets/js/GestionHumana/Procesos/Nomina/Retenciones/`: `buscar`, `crear`, `ver`, y
   `formulario` y `retencion`, que comparten las dos últimas.
 - Tablas `hum_retencionesfun_cab` y `hum_retencionesfun`; migraciones `…000155` y
-  `…000156` (normas). `NovedadModel` lee las activas al liquidar.
+  `…000156` (normas). `PagosPreliquidacion` lee las activas al liquidar.
 
 ## Cómo se verificó
 

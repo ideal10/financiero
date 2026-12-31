@@ -25,8 +25,10 @@ final class NominaMenuTest extends TestCase
         $menu = $this->file('assets/js/GestionHumana/Procesos/Nomina/menu.js');
         $rutas = $this->file('routes/gestion_humana.php');
 
-        $this->assertSame(14, preg_match_all('#opcion\("([^"]+)"#', $menu, $opciones));
+        $this->assertSame(13, preg_match_all('#opcion\("([^"]+)"#', $menu, $opciones));
         $this->assertContains('aprobar/buscar', $opciones[1]);
+        // Es un tipo de pago de Pago de empleados.
+        $this->assertNotContains('retroactivos', $opciones[1]);
         foreach ($opciones[1] as $opcion) {
             if (str_starts_with($opcion, '/')) {
                 $this->assertFileExists(dirname(__DIR__, 3).$opcion.(str_ends_with($opcion, '.php') ? '' : '.php'));

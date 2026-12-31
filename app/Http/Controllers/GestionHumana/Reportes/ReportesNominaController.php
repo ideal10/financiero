@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\GestionHumana\Reportes;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\GestionHumana\Procesos\Nomina\NominaController;
+use App\Http\Controllers\GestionHumana\Procesos\Nomina\Pagos\DocumentoPago;
 use HelperVarios;
 use LiquidacionModel;
 
@@ -45,23 +47,20 @@ class ReportesNominaController extends Controller
     public function excel(string $id = '')
     {
         if (checkPermiso("r", "gestion-humana/reportes/reportes-nomina")) {
-            $intTipo = intval($_POST['tipo']);
             $intId = intval($id);
+            $documento = intval($_POST['tipo']) === 1 ? DocumentoPago::de($intId) : null;
+            if ($documento !== null) {
+                NominaController::descargar($documento->excel((new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota')))->format('d/m/Y H:i')), "liquidacion_$intId.xlsx");
+            }
 
             $request = $this->liquidacion->selectLiquidacion($intId);
             $liquidacion = $this->liquidacion->ordenarLiquidacion($request);
 
             $data['liquidacion'] = $liquidacion;
             $data['modulo'] = "GESTIÓN HUMANA";
-            if ($intTipo == 1) {
-                $data['titulo_pagina'] = "PAGO EMPLEADOS Y DESCUENTOS";
-                $data['nombre_archivo'] = "liquidacion_pago_empleados_descuentos_".random_int(0, mt_getrandmax()) * 1000;
-                $this->view->getView($this, "GestionHumana/Procesos/Nomina/Liquidacion/pagos-excel", $data, true);
-            } else {
-                $data['titulo_pagina'] = "PLANILLA";
-                $data['nombre_archivo'] = "liquidacion_planilla_".random_int(0, mt_getrandmax()) * 1000;
-                $this->view->getView($this, "GestionHumana/Procesos/Nomina/Liquidacion/planilla-excel", $data, true);
-            }
+            $data['titulo_pagina'] = "PLANILLA";
+            $data['nombre_archivo'] = "liquidacion_planilla_".random_int(0, mt_getrandmax()) * 1000;
+            $this->view->getView($this, "GestionHumana/Procesos/Nomina/Liquidacion/planilla-excel", $data, true);
         } else {
             header("location: ".URL);
             die();
@@ -71,8 +70,12 @@ class ReportesNominaController extends Controller
     public function pdf(string $id = '')
     {
         if (checkPermiso("r", "gestion-humana/reportes/reportes-nomina")) {
-            $intTipo = intval($_POST['tipo']);
             $intId = intval($id);
+            $documento = intval($_POST['tipo']) === 1 ? DocumentoPago::de($intId) : null;
+            if ($documento !== null) {
+                $documento->pdf((string) ($_SESSION['nickusu'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+                die();
+            }
 
             $request = $this->liquidacion->selectLiquidacion($intId);
             $liquidacion = $this->liquidacion->ordenarLiquidacion($request);
@@ -80,15 +83,9 @@ class ReportesNominaController extends Controller
             $data['liquidacion'] = $liquidacion;
             $data['modulo'] = "GESTIÓN HUMANA";
 
-            if ($intTipo == 1) {
-                $data['titulo_pagina'] = "PAGO EMPLEADOS Y DESCUENTOS";
-                $data['nombre_archivo'] = "liquidacion_pago_empleados_descuentos_".random_int(0, mt_getrandmax()) * 1000;
-                $this->view->getView($this, "GestionHumana/Procesos/Nomina/Liquidacion/pagos-pdf", $data, true);
-            } else {
-                $data['titulo_pagina'] = "PLANILLA";
-                $data['nombre_archivo'] = "liquidacion_planilla_".random_int(0, mt_getrandmax()) * 1000;
-                $this->view->getView($this, "GestionHumana/Procesos/Nomina/Liquidacion/planilla-pdf", $data, true);
-            }
+            $data['titulo_pagina'] = "PLANILLA";
+            $data['nombre_archivo'] = "liquidacion_planilla_".random_int(0, mt_getrandmax()) * 1000;
+            $this->view->getView($this, "GestionHumana/Procesos/Nomina/Liquidacion/planilla-pdf", $data, true);
         } else {
             header("location: ".URL);
             die();

@@ -8,6 +8,7 @@ use App\Stylebook\Toolbar;
 use DateTimeImmutable;
 use DateTimeZone;
 use Modules\GestionHumana\Descuento\InvalidDescuento;
+use Modules\GestionHumana\Liquidacion\InvalidLiquidacion;
 use Modules\GestionHumana\Novedad\InvalidNovedad;
 use Modules\GestionHumana\Preliquidacion\InvalidPreliquidacion;
 use Modules\GestionHumana\Retencion\InvalidRetencion;
@@ -69,7 +70,7 @@ abstract class NominaController extends Controller
     {
         try {
             $respuesta = ["status" => true] + $accion();
-        } catch (InvalidDescuento | InvalidNovedad | InvalidPreliquidacion | InvalidRetencion $e) {
+        } catch (InvalidDescuento | InvalidLiquidacion | InvalidNovedad | InvalidPreliquidacion | InvalidRetencion $e) {
             $respuesta = ["status" => false,"msg" => $e->getMessage(),"campo" => $e->campo];
         } catch (SinVariablesGenerales $e) {
             $respuesta = ["status" => false,"msg" => $e->getMessage(),"campo" => "mes"];
@@ -93,7 +94,8 @@ abstract class NominaController extends Controller
         die(json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
-    protected function descargar(Spreadsheet $libro, string $nombre): never
+    /** También la usa el Reporte de nómina. */
+    public static function descargar(Spreadsheet $libro, string $nombre): never
     {
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.$nombre.'"');

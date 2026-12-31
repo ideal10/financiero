@@ -119,8 +119,7 @@ una de 230 horas no cambió al pasar el año a 190.
 - `modules/GestionHumana/VariablesGenerales/`: `VariablesGenerales`,
   `VariablesGeneralesRepository`, `VariablesGeneralesRecorder`,
   `InvalidVariablesGenerales` y `SinVariablesGenerales`. Los procesos de nómina las
-  piden con `VariablesGeneralesRepository::deVigencia()`, casi siempre por medio de
-  `HelperNomina::getVariablesGenerales($vigencia)`.
+  piden con `VariablesGeneralesRepository::deVigencia()`.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/GeneralesController.php`; lo
   común con los parámetros de Planeación, en `../PantallaParametroController.php`.
 - Pantallas: `assets/js/Parametrizacion/Nomina/VariablesGenerales/` (`buscar.js`, `crear.js`,

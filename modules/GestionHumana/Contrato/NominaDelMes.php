@@ -39,7 +39,7 @@ final readonly class NominaDelMes
         $filas = $this->db->table('hum_contratos as c')->leftJoin('terceros as t', 't.cedulanit', '=', 'c.tercero')
             ->where(static fn ($query) => $query->where('c.estado', '<>', 'TERMINADO')->orWhereIn('c.id', [...array_keys($retiros), ...$incluir]))
             ->orderByDesc('c.id')->get(['c.id', 'c.tercero', 'c.cargo_id', 'c.estado', 'c.tipo_vinculacion', 'c.fecha_inicial', 'c.fecha_final', 'c.periodo', ...array_map(static fn (string $columna): string => "t.$columna", TerceroRecord::NAME_COLUMNS)]);
-        $condiciones = $this->condiciones($ultimo);
+        $condiciones = (new RenovacionRepository($this->db))->vigentes($ultimo);
         $cargos = (new CargoRepository($this->db))->todos();
         $salarios = $this->db->table('planaccargos as c')->select(['c.codcargo', 'c.nombrecargo'])->selectRaw(NivelSalarialRepository::valorSql($mes->anio, 'c.clasificacion').' AS salario')->get()->keyBy('codcargo');
         $periodos = $this->db->table('humperiodos')->pluck('dias', 'id_periodo');
@@ -166,24 +166,6 @@ final readonly class NominaDelMes
         }
 
         return $dias;
-    }
-
-    /**
-     * Las condiciones que rigen a esa fecha los contratos que se renovaron: una renovación
-     * registrada antes de tiempo espera a la suya.
-     *
-     * @return array<int, object>  por contrato, con `periodo` y `fecha_final`
-     */
-    private function condiciones(string $fecha): array
-    {
-        $condiciones = [];
-        $filas = $this->db->table('hum_contratos_renovacion as r')->join('hum_contratos_novedades as n', 'n.id', '=', 'r.novedad_id')
-            ->where('r.fecha_inicial', '<=', "$fecha 23:59:59")->orderBy('r.fecha_inicial')->orderBy('r.id')->get(['n.contrato_id', 'r.periodo', 'r.fecha_final']);
-        foreach ($filas as $fila) {
-            $condiciones[(int) $fila->contrato_id] = $fila;
-        }
-
-        return $condiciones;
     }
 
     /**

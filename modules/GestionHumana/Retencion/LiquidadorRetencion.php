@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\GestionHumana\Retencion;
 
 use Closure;
+use Modules\GestionHumana\Liquidacion\PagosPreliquidacion;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 
 /**
@@ -14,16 +15,13 @@ use Modules\GestionHumana\Norma\ConceptoNorma;
  */
 final readonly class LiquidadorRetencion
 {
-    /** El renglón de los días de vacaciones dentro de la nómina, en NovedadModel. */
-    private const int VACACIONES = 2;
-
     /** @param  Closure(int): float  $uvt  la de una vigencia */
     public function __construct(private PagosRepository $pagos, private Closure $uvt)
     {
     }
 
     /**
-     * @param  list<array<string, mixed>>  $empleados  'novedades' de CalculosNovedadModel::getNovedadesCalculadas()
+     * @param  list<array<string, mixed>>  $empleados  de CalculoLiquidacion::de()
      * @param  array<string, OpcionesRetencion>  $opciones  por 'd' y el documento
      * @return list<FilaRetencion>
      */
@@ -37,7 +35,7 @@ final readonly class LiquidadorRetencion
 
         $filas = [];
         foreach ($empleados as $empleado) {
-            $renglones = array_values(array_filter($empleado['novedades'], static fn (array $r): bool => (int) ($r['novedad'] ?? 0) !== self::VACACIONES));
+            $renglones = array_values(array_filter($empleado['novedades'], static fn (array $r): bool => (int) ($r['novedad'] ?? 0) !== PagosPreliquidacion::VACACIONES));
             if ($renglones === []) {
                 continue;
             }

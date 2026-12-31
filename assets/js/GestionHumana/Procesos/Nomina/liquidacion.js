@@ -35,27 +35,17 @@ var app = {
             searchCodigo:"",
             txtResultados:0,
             arrConsecutivos:[],
-            arrNovedades:[],
             arrLiquidacion:[],
-            arrDescuentos:[],
-            arrRetenciones:[],
             arrLiquidaciones:[],
-            arrNeto:[],
-            arrParafiscales:[],
             arrInfo:[],
             objNormas:{},
-            intRetroactivo:0,
-            arrAvisos:[],
-            objNovedad:{det:[]},
             txtEstado:"",
-            selectNovedad:"",
             selectLiquidaciones:[],
         }
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         this.intTipoPago = this.$refs.tipoPago.value;
-        this.intRetroactivo = this.$refs.retroactivo ? 1 : 0;
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
@@ -83,16 +73,11 @@ var app = {
                 this.txtEstado = objData.data.estado;
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
-                this.arrNeto = detalle.neto;
                 this.arrLiquidacion = detalle.liquidacion;
                 this.arrInfo = objData.data;
                 this.objNormas = objData.normas;
             }else{
-                if(this.intTipoPago == 1){
-                    window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.consecutivo;
-                }else{
-                    window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.consecutivo;
-                }
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.consecutivo;
             }
         },
 
@@ -128,24 +113,17 @@ var app = {
             const formData = new FormData();
             formData.append("action","get");
             formData.append("tipo",this.intTipoPago);
-            formData.append("retroactivo",this.intRetroactivo);
             this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getData",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
-            if(this.intTipoPago == 1){
-                this.arrNovedades = objData;
-            }else{
-                this.arrLiquidaciones = objData;
-            }
+            this.arrLiquidaciones = objData;
         },
 
         getSelectedNovedad:async function(){
-            if(this.selectNovedad !="" || this.filterLiquidaciones.length > 0){
+            if(this.filterLiquidaciones.length > 0){
                 const formData = new FormData();
                 formData.append("tipo",this.intTipoPago);
-                formData.append("codigo",this.selectNovedad);
-                formData.append("retroactivo",this.intRetroactivo);
                 formData.append("liquidaciones",JSON.stringify(this.filterLiquidaciones));
                 this.isLoading = true;
                 const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSelectNov",{method:"POST",body:formData});
@@ -153,23 +131,12 @@ var app = {
                 this.isLoading = false;
                 if(objData.status === false){
                     this.arrLiquidacion = [];
-                    this.arrDescuentos = [];
-                    this.arrParafiscales = [];
-                    this.arrRetenciones = [];
-                    this.arrNeto = [];
-                    this.arrAvisos = [];
-                    this.selectNovedad = "";
                     this.selectLiquidaciones = [];
                     Swal.fire("Atención!",objData.msg,"warning");
                     return false;
                 }
                 this.arrLiquidacion = objData.liquidacion;
                 this.objNormas = objData.normas;
-                this.arrAvisos = objData.avisos;
-                this.arrDescuentos = objData.descuentos;
-                this.arrParafiscales = objData.parafiscales;
-                this.arrRetenciones = objData.retenciones;
-                this.arrNeto = objData.neto;
             }
         },
 
@@ -203,13 +170,12 @@ var app = {
 
         save:async function(){
             const vueObject = this;
-            if(this.selectNovedad=="" && this.filterLiquidaciones.length == 0 && this.txtConsecutivo == 0){
-                Swal.fire("Atención!","Debe seleccionar la novedad a liquidar","warning");
+            if(this.filterLiquidaciones.length == 0 && this.txtConsecutivo == 0){
+                Swal.fire("Atención!","Debe seleccionar los pagos de la planilla","warning");
                 return false;
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
-                text:this.arrAvisos.join(" "),
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
@@ -220,13 +186,8 @@ var app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","save");
-                    formData.append("novedad",JSON.stringify(vueObject.arrNovedades.filter(function(e){return e.id == vueObject.selectNovedad})[0]));
                     formData.append("data",JSON.stringify(vueObject.arrLiquidacion));
-                    formData.append("descuentos",JSON.stringify(vueObject.arrDescuentos));
-                    formData.append("retenciones",JSON.stringify(vueObject.arrRetenciones));
                     formData.append("liquidaciones",JSON.stringify(vueObject.filterLiquidaciones));
-                    formData.append("tipo_pago",vueObject.intTipoPago);
-                    formData.append("retroactivo",vueObject.intRetroactivo);
                     formData.append("consecutivo",vueObject.txtConsecutivo);
                     formData.append("fecha",vueObject.txtFecha);
                     vueObject.isLoading = true;
@@ -237,11 +198,7 @@ var app = {
                         Swal.fire("Guardado",objData.msg,"success");
                         if(vueObject.txtConsecutivo == 0){
                             setTimeout(function(){
-                                if(vueObject.intTipoPago == 1){
-                                    window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.id;
-                                }else{
-                                    window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.id;
-                                }
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.id;
                             },1500);
                         }
                     }else{
@@ -292,11 +249,7 @@ var app = {
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            if(this.intTipoPago == 1){
-                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id;
-            }else{
-                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
-            }
+            window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
         },
 
         formatMoney:function(valor){
@@ -323,11 +276,7 @@ var app = {
         },
 
         viewEdit:function(id){
-            if(this.intTipoPago == 1){
-                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id;
-            }else{
-                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
-            }
+            window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
         },
 
         formatInputNumber(data,conFormato, sinFormato) {
@@ -337,36 +286,24 @@ var app = {
         },
 
         updateValores:function(data){
+            let saludEmpresa = parseFloat(data.valor_salud_empresa);
+            let saludEmpleado = data.salud_empleado ? parseFloat(data.salud_empleado) : parseFloat(data.valor_salud_empleado);
+            let pensionEmpresa = parseFloat(data.valor_pension_empresa);
+            let pensionEmpleado = data.pension_empleado ? parseFloat(data.pension_empleado) : parseFloat(data.valor_pension_empleado);
+            let fondo = data.fondo_empleado ? parseFloat(data.fondo_empleado) : parseFloat(data.valor_fondo);
+            let parafiscales =parseFloat(data.valor_arl)+saludEmpresa+pensionEmpresa
+            +parseFloat(data.valor_aporte_ccf)+parseFloat(data.valor_aporte_sena)+parseFloat(data.valor_aporte_icbf)+parseFloat(data.valor_aporte_inst)
+            +parseFloat(data.valor_aporte_esap);
             
-            let valor = parseFloat(data.total);
-            if(this.intTipoPago == 1){
-                let descuentos = parseFloat(data.valor_retencion)+parseFloat(data.valor_descuento);
-                let parafiscales =parseFloat(data.valor_salud_empleado)+parseFloat(data.valor_pension_empleado)+parseFloat(data.valor_fondo);
-                data.valor_neto = valor-(descuentos+parafiscales);
-                if(data.nombre.includes("VACACIONES - SUELDO PERSONAL DE NOMINA")){
-                    data.valor_neto = 0;
-                }
-                data.valor_total_descuentos = descuentos+parafiscales;
-            }else{
-                let saludEmpresa = parseFloat(data.valor_salud_empresa);
-                let saludEmpleado = data.salud_empleado ? parseFloat(data.salud_empleado) : parseFloat(data.valor_salud_empleado);
-                let pensionEmpresa = parseFloat(data.valor_pension_empresa);
-                let pensionEmpleado = data.pension_empleado ? parseFloat(data.pension_empleado) : parseFloat(data.valor_pension_empleado);
-                let fondo = data.fondo_empleado ? parseFloat(data.fondo_empleado) : parseFloat(data.valor_fondo);
-                let parafiscales =parseFloat(data.valor_arl)+saludEmpresa+pensionEmpresa
-                +parseFloat(data.valor_aporte_ccf)+parseFloat(data.valor_aporte_sena)+parseFloat(data.valor_aporte_icbf)+parseFloat(data.valor_aporte_inst)
-                +parseFloat(data.valor_aporte_esap);
-                
-                let salud = saludEmpresa+saludEmpleado;
-                let pension = pensionEmpresa+pensionEmpleado+fondo;
+            let salud = saludEmpresa+saludEmpleado;
+            let pension = pensionEmpresa+pensionEmpleado+fondo;
 
-                data.valor_empleado = pensionEmpleado+saludEmpleado+fondo;
-                data.valor_neto = parafiscales;
-                data.valor_total_descuentos = parafiscales;
-                data.valor_total_salud = salud;
-                data.valor_total_pension = pension;
-                data.resultado = pensionEmpleado+saludEmpleado+fondo+parafiscales;
-            }
+            data.valor_empleado = pensionEmpleado+saludEmpleado+fondo;
+            data.valor_neto = parafiscales;
+            data.valor_total_descuentos = parafiscales;
+            data.valor_total_salud = salud;
+            data.valor_total_pension = pension;
+            data.resultado = pensionEmpleado+saludEmpleado+fondo+parafiscales;
 
             let pagos = this.arrLiquidacion.filter(function(e){return e.type != 'total' && e.documento == data.documento}); 
             let totalSaludEmpleado = 0;
