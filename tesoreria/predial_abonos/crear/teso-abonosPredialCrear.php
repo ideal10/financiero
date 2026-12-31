@@ -238,6 +238,7 @@ App\Http\LoginRequired::check();
             }
             $isPagadoAms = false;
 
+            \Modules\Tesoreria\ReciboCaja\OrigenRecibo::ensureColumns($this->linkbd);
             $this->linkbd->begin_transaction();
             try {
                 $intConsecutivo = $this->selectConsecutivo()+1;

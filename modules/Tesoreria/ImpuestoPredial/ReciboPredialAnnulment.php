@@ -5,6 +5,7 @@ namespace Modules\Tesoreria\ImpuestoPredial;
 use AMS\ApiException;
 use AMS\PropertyTax;
 use App\Query;
+use Modules\Tesoreria\ReciboCaja\OrigenRecibo;
 use mysqli;
 
 /**
@@ -42,13 +43,13 @@ class ReciboPredialAnnulment
      */
     public function agreementOf(int $receiptId): ?int
     {
-        $result = mysqli_query(
+        $row = Query::select(
             $this->con,
-            "SELECT idacuerdo FROM tesoacuerdopredial WHERE FIND_IN_SET('$receiptId', recibo) > 0 LIMIT 1"
-        );
-        $row = $result ? mysqli_fetch_row($result) : null;
+            'SELECT idacuerdo FROM tesoacuerdopredial WHERE FIND_IN_SET(?, recibo) > 0 AND '.OrigenRecibo::IS_INFERRED.' LIMIT 1',
+            [(string) $receiptId, (string) $receiptId],
+        )[0] ?? null;
 
-        return $row ? (int) $row[0] : null;
+        return $row === null ? null : (int) $row['idacuerdo'];
     }
 
     /**

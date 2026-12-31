@@ -290,7 +290,7 @@ final class ReciboCajaRepository
     private function propertyTaxHeader(string $number, array $receipt): array
     {
         $header = self::emptyHeader();
-        $agreement = $this->first($this->db->table('tesoacuerdopredial')->select('idacuerdo')->whereRaw('FIND_IN_SET(?, recibo) != 0', [$number])->limit(1))['idacuerdo'] ?? null;
+        $agreement = $this->first($this->db->table('tesoacuerdopredial')->select('idacuerdo')->whereRaw('FIND_IN_SET(?, recibo) != 0', [$number])->whereRaw(OrigenRecibo::IS_INFERRED, [$number])->limit(1))['idacuerdo'] ?? null;
         if ($agreement !== null) {
             $header['agreement'] = true;
             $years = array_column($this->rows($this->db->table('tesoacuerdopredial_det')->select('vigencia')->where('idacuerdo', (string) $agreement)), 'vigencia');

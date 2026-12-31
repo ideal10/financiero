@@ -499,7 +499,6 @@ final class RegistroContableTest extends TestCase
     public function test_the_migration_creates_the_table_and_fills_it_from_the_previous_registries(): void
     {
         $con = $this->database();
-        $con->query('CREATE TABLE tesoreciboscaja (id_recibos INT, valor DOUBLE, fecha DATE)');
         $con->query("INSERT INTO tesoreciboscaja VALUES (7, 1000, '2026-01-10')");
         $registry = new RegistroContable($con, new AmsRequest([]));
         foreach ([
@@ -546,6 +545,7 @@ final class RegistroContableTest extends TestCase
     {
         $con = $this->throwawayDatabase();
         $this->createVoucherTables($con);
+        $con->query('CREATE TABLE tesoreciboscaja (id_recibos INT, valor DOUBLE, fecha DATE)');
 
         return $con;
     }

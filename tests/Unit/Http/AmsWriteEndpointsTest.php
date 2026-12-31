@@ -77,7 +77,7 @@ final class AmsWriteEndpointsTest extends TestCase
             [['111005', '1000', '0'], ['290503', '0', '1000']],
             $this->rows($con, "SELECT d.cuenta, SUM(d.valdebito), SUM(d.valcredito) FROM comprobante_cab c JOIN comprobante_det d ON d.tipo_comp = c.tipo_comp AND d.numerotipo = c.numerotipo WHERE c.tipo_comp = 34 AND c.estado = '1' GROUP BY d.cuenta ORDER BY d.cuenta"),
         );
-        $this->assertSame([['1', 'N'], ['2', 'S']], $this->rows($con, 'SELECT id_recibos, estado FROM tesoreciboscaja'));
+        $this->assertSame([['1', 'N', 'agreement_payment', '12'], ['2', 'S', 'agreement_payment', '12']], $this->rows($con, 'SELECT id_recibos, estado, origen_tipo, origen_id FROM tesoreciboscaja'));
 
         $this->assertAnswer(200, ['outcome' => 'reversed', 'replayed' => false, 'numerotipo' => 13], $this->call('agreement-payment-voucher-reversal', ['payment_consecutive' => 12, 'booking_cycle' => 1, 'user_document' => '1010']));
         $this->assertSame([['12', '0'], ['13', '0']], $this->rows($con, 'SELECT numerotipo, estado FROM comprobante_cab WHERE tipo_comp = 34 ORDER BY numerotipo'));

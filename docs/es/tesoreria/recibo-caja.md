@@ -238,6 +238,26 @@ muestra de nuevo. Cambiar la fecha desmarca la casilla. La respuesta queda en la
 auditoría, en "Aviso de la fecha", con el recibo y la fecha que se le mostraron;
 el usuario y la hora son los del registro.
 
+### Qué recaudó el recibo
+
+`id_recaudo` es solo un número: una factura de predial, un abono de un acuerdo y un
+recibo de pago de ICA pueden tener el mismo. Desde el 2026-12-31 el recibo dice qué
+recaudó en `origen_tipo` y `origen_id` (`OrigenRecibo`, migración `2026_12_31_000185`):
+
+| `origen_tipo` | Lo escribe | `origen_id` |
+|---|---|---|
+| `invoice`, `authorized_invoice` | la caja: factura o factura autorizada de predial | su número |
+| `ica_liquidation`, `other_collection` | la caja: declaración de ICA, otro recaudo | su número |
+| `electronic_payment` | AMS: pago electrónico de predial o de ICA | el id del pago |
+| `agreement_payment` | AMS o la pantalla de abonos | el número del abono |
+| `ica_slip` | AMS: recibo de pago de ICA | el id del recibo de pago |
+
+A los recibos anteriores se les puso cuando un registro lo prueba
+(`ams_registro_contable`, `tesoabono`). Los demás quedan vacíos y se deduce por el tipo
+y el número, como siempre. Con origen ya no se busca el recibo en
+`tesoacuerdopredial.recibo`, que hoy guarda el número de un estado de cuenta y podía
+coincidir con el de un recibo cualquiera.
+
 ### Al anular
 
 El botón sale solo si el recibo se puede anular; si no, la nota de Ver dice por
@@ -246,9 +266,10 @@ puede si:
 
 - ya está anulado o reversado;
 - su fecha está en un periodo cerrado para el usuario (`PeriodoCerrado`);
-- es de un abono a un acuerdo de pago (`tesoabono.recibo`, movimiento `201`). Su
-  `id_recaudo` es el número del abono, no el de una factura: AMS reversaría el
-  pago de otra. Se anula reversando el abono.
+- lo que recaudó se deshace en AMS (`OrigenRecibo::undoneInAms()`): un pago
+  electrónico, un recibo de pago de industria y comercio de AMS o un abono a un
+  acuerdo de pago, que se anula reversando el abono. Ver
+  [Qué recaudó el recibo](#qué-recaudó-el-recibo).
 
 En una transacción:
 
@@ -257,7 +278,7 @@ En una transacción:
    activo, sigue sin él;
 2. reabre lo que pagó: el espejo de predial o la cuota del acuerdo gen-1
    (`ReciboPredialAnnulment::reopenLocally()`), la declaración de ICA
-   (`tesoindustria.estado = 'S'`) o el otro recaudo (`tesorecaudos.estado = 'S'`);
+   (`tesoindustria.estado = 'S'`, y `pagos` baja una cuota) o el otro recaudo (`tesorecaudos.estado = 'S'`);
 3. marca el recibo `N` y escribe la auditoría;
 4. en predial, de último, pide a AMS reversar el pago
    (`DELETE /property-tax/invoices/{id_recaudo}/payment-receipt`). Un 404 deja
@@ -499,8 +520,8 @@ que tesorería y contabilidad decidan cuáles corregir.
 28. **Los ingresos y el cobro por recibo se recalculan con la vigencia del
     usuario**, no con la del recibo: un recibo de otro año puede mostrar
     otros códigos.
-29. **Con acuerdo de pago:** el acuerdo se encuentra por el número de recibo
-    en cualquier acuerdo; el nombre del contribuyente queda vacío; las
+29. **Con acuerdo de pago** (solo en los recibos sin origen): el acuerdo se
+    encuentra por el número de recibo en cualquier acuerdo; el nombre del contribuyente queda vacío; las
     líneas son las del acuerdo con el número de la liquidación del recibo.
 30. **Editar la nota la guarda con fecha `0000-00-00`** y con el valor del
     recibo.
@@ -515,8 +536,8 @@ que tesorería y contabilidad decidan cuáles corregir.
     ejecución de ingresos no cuenta las de un recibo anulado
     (`EjecucionIngresosQuery`).
 33. **ICA reabre todas las filas de la declaración**, también la de su
-    reversión (movimiento `401`), y **no devuelve la cuota** a
-    `tesoindustria.pagos`.
+    reversión (movimiento `401`). **Corregido:** la cuota no se devolvía a
+    `tesoindustria.pagos`, y el recibo siguiente cobraba la que seguía.
 34. Las líneas del recibo (`tesoreciboscaja_det`) no cambian.
 
 ## Qué cambió respecto a las páginas legacy

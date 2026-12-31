@@ -150,6 +150,12 @@ final readonly class DocumentoContable
         };
     }
 
+    /** Whether its booking may write cash receipts. */
+    public function booksReceipts(): bool
+    {
+        return in_array($this->previousTable, [RegistroAnterior::ELECTRONIC_PAYMENTS, RegistroAnterior::ICA_PAYMENTS, RegistroAnterior::AGREEMENT_PAYMENTS, RegistroAnterior::ICA_POSTINGS], true);
+    }
+
     /**
      * The type 34 voucher of an agreement payment. The bookings made before
      * they kept its number have the payment's.

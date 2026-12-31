@@ -31,11 +31,13 @@ use Throwable;
  */
 final readonly class ReciboCajaAnnulment
 {
-    /** Tipo de recibo => tabla y llave de lo que recauda. */
+    /**
+     * Tipo de recibo => tabla y llave de lo que recauda, y cómo se reabre: la
+     * declaración de industria y comercio recibe de vuelta la cuota.
+     */
     private const array SETTLEMENTS = [
-        '1' => ['tesoliquidapredial', 'idpredial'],
-        '2' => ['tesoindustria', 'id_industria'],
-        '3' => ['tesorecaudos', 'id_recaudo'],
+        '2' => ['tesoindustria', 'id_industria', "estado = 'S', pagos = GREATEST(pagos - 1, 0)"],
+        '3' => ['tesorecaudos', 'id_recaudo', "estado = 'S'"],
     ];
 
     public function __construct(
@@ -82,9 +84,9 @@ final readonly class ReciboCajaAnnulment
             $taxpayer = new ContribuyenteRecibo($this->connection);
             $thirdParty = $taxpayer->label($taxpayer->of($number));
             $this->propertyTax->reopenLocally($receipt);
-            if ($receipt[10] === '2' || $receipt[10] === '3') {
-                [$table, $key] = self::SETTLEMENTS[$receipt[10]];
-                Query::execute($this->connection, "UPDATE {$table} SET estado = 'S' WHERE {$key} = ?", [$receipt[4]]);
+            if (isset(self::SETTLEMENTS[$receipt[10]])) {
+                [$table, $key, $reopened] = self::SETTLEMENTS[$receipt[10]];
+                Query::execute($this->connection, "UPDATE {$table} SET {$reopened} WHERE {$key} = ?", [$receipt[4]]);
             }
             Query::execute($this->connection, "UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = ?", [(string) $number]);
             (new AuditLog($this->connection))->record(ReciboCajaAudit::annulled($audit, $number, $row, $thirdParty, $hasVoucher));
@@ -110,10 +112,20 @@ final readonly class ReciboCajaAnnulment
             $row === null => "El recibo {$number} no existe.",
             isset(ReciboCajaDetail::VOID_STATUSES[(string) $row['estado']]) => "El recibo {$number} ya está ".ReciboCajaDetail::VOID_STATUSES[(string) $row['estado']].'.',
             ! $this->closedPeriod->isOpenFor($user, (string) $row['fecha']) => "El recibo {$number} no se puede anular: su fecha está en un periodo cerrado.",
-            // Su liquidación es el número del abono, no una factura: AMS reversaría el pago de otra.
-            $this->propertyTax->isAgreementPayment($number) => "El recibo {$number} es de un abono a un acuerdo de pago de predial, que AMS administra: se anula reversando el abono.",
-            default => '',
+            default => $this->undoneInAms($number),
         };
+    }
+
+    /**
+     * Lo que recaudó lo deshace AMS: aquí solo quedaría anulado de un lado.
+     */
+    private function undoneInAms(int $number): string
+    {
+        $origin = OrigenRecibo::of($this->connection, $number)
+            ?? ($this->propertyTax->isAgreementPayment($number) ? new OrigenRecibo(OrigenRecibo::AGREEMENT_PAYMENT, '') : null);
+        $reason = $origin?->undoneInAms() ?? '';
+
+        return $reason === '' ? '' : "El recibo {$number} es {$reason}.";
     }
 
     /**

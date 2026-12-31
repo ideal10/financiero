@@ -12,6 +12,7 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\ParametrosContables;
+use Modules\Tesoreria\ReciboCaja\OrigenRecibo;
 use Exception;
 use mysqli;
 use Throwable;
@@ -95,6 +96,7 @@ class AbonoAcuerdoService
             throw new Exception('Configure the bridge account (cuentapuente) and the cash account (cuentacaja) in tesoparametros.');
         }
 
+        OrigenRecibo::ensureColumns($this->con);
         $settledYears = $payment['settled_years'] ?? [];
         $settledTotal = Cents::sum(array_column($settledYears, 'total'));
 
@@ -507,6 +509,7 @@ class AbonoAcuerdoService
         $stmt->bind_param('sissssss', $year, $paymentId, $collected, $account, $value, $concept, $user, $movementType);
         $stmt->execute();
         $receiptId = (int) $this->con->insert_id;
+        (new OrigenRecibo(OrigenRecibo::AGREEMENT_PAYMENT, (string) $paymentId))->save($this->con, $receiptId);
 
         $movement = self::PAYMENT_MOVEMENT;
         mysqli_query(

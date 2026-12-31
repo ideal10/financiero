@@ -104,8 +104,8 @@ namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Acuerdos {
             $this->assertSame(['254', 'S', '391921', 'banco', self::BANK], [$payment['cierre'], $payment['estado'], $payment['valortotal'], $payment['recaudado'], $payment['cuentabanco']]);
             $this->assertGreaterThan(0, (int) $payment['recibo']);
 
-            $receipt = $this->con->query("SELECT id_recaudo, valor, cuentabanco, tipo_mov FROM tesoreciboscaja WHERE id_recibos = {$payment['recibo']}")->fetch_row();
-            $this->assertSame(['254', '391921', self::BANK, '101'], $receipt);
+            $receipt = $this->con->query("SELECT id_recaudo, valor, cuentabanco, tipo_mov, origen_tipo, origen_id FROM tesoreciboscaja WHERE id_recibos = {$payment['recibo']}")->fetch_row();
+            $this->assertSame(['254', '391921', self::BANK, '101', 'agreement_payment', '254'], $receipt);
 
             // The receipt settles the fiscal year on the bridge account, by the shared rules.
             $this->assertSame(391921.0, $this->net('5 ' . $payment['recibo'], self::BRIDGE));

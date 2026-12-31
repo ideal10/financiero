@@ -104,6 +104,7 @@ final class ReciboCajaRecorder
             throw new InvalidReciboCaja("El recibo {$receipt->screenNumber} ya existe; se asignó el siguiente número, guarde de nuevo.");
         }
 
+        OrigenRecibo::ensureColumns($this->connection);
         $this->connection->begin_transaction();
         try {
             $number = $this->save($receipt, $userId, $userNick, $userName, $fee, $audit);
@@ -232,6 +233,7 @@ final class ReciboCajaRecorder
 
         $ledger->saveBudget($context);
         $this->savePayment($ledger, $payment, $number);
+        OrigenRecibo::ofDesk($receipt->type, $settlement->number)->save($this->connection, (int) $number);
         foreach ($lines as $line) {
             $ledger->insert("INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')", [$number, $line->code, $line->value]);
         }

@@ -37,9 +37,9 @@ final readonly class ContribuyenteRecibo
         $row = Query::select(
             $this->connection,
             'SELECT r.contribuyente, '.self::SQL.' AS documento,
-                    (SELECT a.tercero FROM tesoacuerdopredial AS a WHERE FIND_IN_SET(?, a.recibo) > 0 LIMIT 1) AS acuerdo
+                    (SELECT a.tercero FROM tesoacuerdopredial AS a WHERE FIND_IN_SET(?, a.recibo) > 0 AND '.OrigenRecibo::IS_INFERRED.' LIMIT 1) AS acuerdo
                FROM tesoreciboscaja AS r WHERE r.id_recibos = ?',
-            [(string) $number, (string) $number],
+            [(string) $number, (string) $number, (string) $number],
         )[0] ?? [];
 
         return (string) (($row['contribuyente'] ?? '') === '' ? $row['acuerdo'] ?? $row['documento'] ?? '' : $row['contribuyente']);

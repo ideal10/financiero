@@ -162,7 +162,7 @@ final class IcaTaxPostingEndpointTest extends TestCase
         ]);
 
         $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'tipo_comp' => 5, 'numerotipo' => 1]], $response);
-        $this->assertSame([['1', '7', '715000', 'S', '2']], $this->rows($con, 'SELECT id_recibos, id_recaudo, valor, estado, tipo FROM tesoreciboscaja'));
+        $this->assertSame([['1', '7', '715000', 'S', '2', 'ica_slip', 'S']], $this->rows($con, 'SELECT id_recibos, id_recaudo, valor, estado, tipo, origen_tipo, origen_id FROM tesoreciboscaja'));
         $this->assertSame([
             ['130508001', 0.0, 615000.0], ['111005', 615000.0, 0.0],
             ['130509001', 0.0, 100000.0], ['111005', 100000.0, 0.0],

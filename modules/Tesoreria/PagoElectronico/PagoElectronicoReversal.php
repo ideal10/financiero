@@ -11,6 +11,7 @@ use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
 use Modules\Tesoreria\PuenteAms\DocumentoContable;
 use Modules\Tesoreria\PuenteAms\RegistroContable;
+use Modules\Tesoreria\ReciboCaja\OrigenRecibo;
 use mysqli;
 
 /**
@@ -109,8 +110,8 @@ final readonly class PagoElectronicoReversal
     {
         return (int) (Query::select(
             $this->connection,
-            "SELECT COUNT(*) AS receipts FROM tesoreciboscaja WHERE tipo = '2' AND id_recaudo = ? AND estado = 'S'",
-            [$liquidation],
+            "SELECT COUNT(*) AS receipts FROM tesoreciboscaja WHERE tipo = '2' AND id_recaudo = ? AND estado = 'S' AND (origen_tipo IS NULL OR origen_tipo <> ?)",
+            [$liquidation, OrigenRecibo::ICA_SLIP],
         )[0]['receipts'] ?? 0);
     }
 }

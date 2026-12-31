@@ -102,7 +102,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
 
         $this->bookPropertyTax(1);
         $this->assertSame([200, ['ok' => true, 'nothing_to_reverse' => true]], $this->reverse(0, ['electronic_payment_id' => 'OTHER']));
-        $this->assertSame([['S']], $this->rows($con, 'SELECT estado FROM tesoreciboscaja'));
+        $this->assertSame([['S', 'electronic_payment', self::PAYMENT]], $this->rows($con, 'SELECT estado, origen_tipo, origen_id FROM tesoreciboscaja'));
     }
 
     public function test_a_booking_made_before_cycles_existed_is_reversed_and_booked_again(): void
@@ -236,7 +236,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
         $this->assertSame(['0', 'S'], $this->liquidation($con));
-        $this->assertSame([['N', '3']], $this->rows($con, 'SELECT estado, COUNT(*) FROM tesoreciboscaja GROUP BY estado'));
+        $this->assertSame([['N', 'electronic_payment', self::PAYMENT, '3']], $this->rows($con, 'SELECT estado, origen_tipo, origen_id, COUNT(*) FROM tesoreciboscaja GROUP BY estado, origen_tipo, origen_id'));
     }
 
     public function test_a_payment_whose_receipt_was_annulled_on_its_screen_is_over(): void

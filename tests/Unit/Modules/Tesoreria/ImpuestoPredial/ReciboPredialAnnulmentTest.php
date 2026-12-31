@@ -139,6 +139,7 @@ final class ReciboPredialAnnulmentTest extends TestCase
                     valor_pago DOUBLE, cuotas INT)',
                 "INSERT INTO tesoacuerdopredial VALUES (3, '690,700,710', 2, 200, 300, 3), (4, '7000', 0, 0, 100, 1)",
                 'CREATE TABLE tesoabono (recibo INT, tipomovimiento VARCHAR(3))',
+                'CREATE TABLE tesoreciboscaja (id_recibos INT, origen_tipo VARCHAR(30))',
                 'CREATE TABLE tesoliquidapredial (idpredial INT PRIMARY KEY, codigocatastral VARCHAR(30), estado CHAR(1))',
                 "INSERT INTO tesoliquidapredial VALUES (9001, 'C1', 'P'), (55, 'C9', 'P')",
                 'CREATE TABLE tesoliquidapredial_det (idpredial INT, vigliquidada INT)',

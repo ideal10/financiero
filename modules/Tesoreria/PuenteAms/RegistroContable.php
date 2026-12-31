@@ -11,6 +11,8 @@ use App\Money\Cents;
 use App\Query;
 use Closure;
 use Modules\Contabilidad\Comprobante\ComprobanteReader;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
+use Modules\Tesoreria\ReciboCaja\OrigenRecibo;
 use mysqli;
 use mysqli_sql_exception;
 use Throwable;
@@ -90,6 +92,7 @@ final readonly class RegistroContable
                 }
 
                 $reference = ($entry->write)();
+                $this->saveOrigin($document, $reference);
                 RegistroAnterior::of($this->connection, $document)?->save($document->cycle, $reference, $known['previously']);
                 $this->insert($document, ['llave' => $this->request->key, 'huella' => $hash, 'referencia' => self::json($reference), 'valor' => Cents::toString($entry->amount), 'fecha' => $entry->date]);
 
@@ -339,6 +342,23 @@ final readonly class RegistroContable
         Query::execute($this->connection, self::CREATE_TABLE);
         foreach ($documents as $document) {
             RegistroAnterior::of($this->connection, $document)?->createTable();
+            if ($document->booksReceipts()) {
+                OrigenRecibo::ensureColumns($this->connection);
+            }
+        }
+    }
+
+    /**
+     * The cash receipts of a booking say which document they are of.
+     *
+     * @param  array<string, mixed>  $reference
+     */
+    private function saveOrigin(DocumentoContable $document, array $reference): void
+    {
+        foreach ($document->vouchers($reference) as $voucher) {
+            if ($voucher->type === ContabilizacionReciboCaja::VOUCHER_TYPE) {
+                OrigenRecibo::ofAms($document)->save($this->connection, $voucher->number);
+            }
         }
     }
 

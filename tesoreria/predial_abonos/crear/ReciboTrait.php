@@ -14,6 +14,7 @@
             $this->query("INSERT INTO tesoreciboscaja (fecha,vigencia,id_recaudo,recaudado,cuentabanco, valor,estado,tipo,descripcion,usuario)
             VALUES(NOW(),'$anio','$id','$recaudado','$cuenta','$total','S',1,'$concepto','$user')");
             $idRecibo = mysqli_insert_id($con);
+            (new \Modules\Tesoreria\ReciboCaja\OrigenRecibo(\Modules\Tesoreria\ReciboCaja\OrigenRecibo::AGREEMENT_PAYMENT, (string) $idAbono))->save($con, (int) $idRecibo);
             $this->query("UPDATE tesoabono SET recibo = $idRecibo WHERE id_abono = $idAbono");
             $this->updatePrediosAvaluos($con,$arrAcuerdo);
             return $idRecibo;

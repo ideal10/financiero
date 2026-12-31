@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\PuenteAms;
 
+use App\Database\MissingColumns;
 use App\Query;
 use mysqli;
-use mysqli_sql_exception;
 
 /**
  * The row of a document in the registry its endpoint had before
@@ -29,8 +29,6 @@ final readonly class RegistroAnterior
     public const string SETTLEMENTS = 'ams_settlement_vouchers';
 
     public const string ICA_POSTINGS = 'ams_ica_tax_postings';
-
-    private const int DUPLICATE_COLUMN = 1060;
 
     /** Each table as it was created, but for the cycle columns. */
     private const array COLUMNS = [
@@ -70,18 +68,7 @@ final readonly class RegistroAnterior
     {
         Query::execute($this->connection, "CREATE TABLE IF NOT EXISTS {$this->table} (".self::COLUMNS[$this->table].')');
 
-        $existing = array_column(Query::select($this->connection, "SHOW COLUMNS FROM {$this->table}"), 'Field');
-        $columns = $this->hasOneRow() ? self::CYCLE_COLUMNS : array_diff_key(self::CYCLE_COLUMNS, ['booking_cycle' => true]);
-        foreach (array_diff_key($columns, array_flip($existing)) as $column => $type) {
-            try {
-                Query::execute($this->connection, "ALTER TABLE {$this->table} ADD COLUMN {$column} {$type}");
-            } catch (mysqli_sql_exception $e) {
-                // Another request added it meanwhile.
-                if ($e->getCode() !== self::DUPLICATE_COLUMN) {
-                    throw $e;
-                }
-            }
-        }
+        MissingColumns::add($this->connection, $this->table, $this->hasOneRow() ? self::CYCLE_COLUMNS : array_diff_key(self::CYCLE_COLUMNS, ['booking_cycle' => true]));
     }
 
     /**

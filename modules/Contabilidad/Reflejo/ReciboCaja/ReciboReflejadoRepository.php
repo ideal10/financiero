@@ -8,6 +8,7 @@ use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Tesoreria\ReciboCaja\ConceptoRecibo;
+use Modules\Tesoreria\ReciboCaja\OrigenRecibo;
 
 /**
  * Reads a cash receipt as cont-recibocaja-reflejar.php did when it was
@@ -195,7 +196,7 @@ final class ReciboReflejadoRepository
     private function propertyTax(int $number, array $state): array
     {
         $agreement = null;
-        foreach ($this->rows($this->db->table('tesoacuerdopredial')->selectRaw('FIND_IN_SET(?, recibo) AS position', [$number])->addSelect('idacuerdo')) as $row) {
+        foreach ($this->rows($this->db->table('tesoacuerdopredial')->selectRaw('FIND_IN_SET(?, recibo) AS position', [$number])->addSelect('idacuerdo')->whereRaw(OrigenRecibo::IS_INFERRED, [$number])) as $row) {
             if ((int) $row['position'] !== 0) {
                 $agreement = (string) $row['idacuerdo'];
                 break;

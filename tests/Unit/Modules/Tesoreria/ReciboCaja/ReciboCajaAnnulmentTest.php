@@ -10,6 +10,7 @@ use App\Audit\AuditContext;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment;
 use Modules\Tesoreria\ReciboCaja\InvalidReciboCaja;
+use Modules\Tesoreria\ReciboCaja\OrigenRecibo;
 use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
 use mysqli;
 use PHPUnit\Framework\TestCase;
@@ -97,6 +98,46 @@ final class ReciboCajaAnnulmentTest extends TestCase
 
         $this->annulment($con)->annul(11, self::USER, $this->audit());
         $this->assertSame('N', $this->value($con, 'SELECT estado FROM tesoreciboscaja WHERE id_recibos = 11'), 'Another receipt is annulled as before.');
+    }
+
+    /** What each receipt collected says who undoes it, whatever other document has its number. */
+    public function test_a_receipt_booked_for_ams_is_refused(): void
+    {
+        $con = $this->database();
+        foreach ([
+            [OrigenRecibo::ELECTRONIC_PAYMENT, 10, 'El recibo 10 es de un pago electrónico: se reversa en AMS.'],
+            [OrigenRecibo::AGREEMENT_PAYMENT, 10, 'El recibo 10 es de un abono a un acuerdo de pago de predial, que AMS administra: se anula reversando el abono.'],
+            [OrigenRecibo::ICA_SLIP, 11, 'El recibo 11 es de un recibo de pago de industria y comercio de AMS: se anula allá.'],
+        ] as [$type, $number, $message]) {
+            (new OrigenRecibo($type, '31'))->save($con, $number);
+            $this->assertRefused($con, $number, self::USER, $message);
+        }
+        $this->assertSame([], $this->reversed);
+        $this->assertSame('P,P', $this->value($con, 'SELECT CONCAT((SELECT estado FROM tesoliquidapredial WHERE idpredial = 31), \',\', (SELECT estado FROM tesoindustria WHERE id_industria = 50))'));
+    }
+
+    /** `tesoacuerdopredial.recibo` is an account statement's number, which a receipt may also have. */
+    public function test_an_agreement_with_the_number_of_a_receipt_that_says_what_it_collected_does_not_claim_it(): void
+    {
+        $con = $this->database();
+        $this->insert($con, 'tesoacuerdopredial', ['idacuerdo' => 5, 'recibo' => '10', 'cuotas' => 4, 'cuota_pagada' => 2, 'tercero' => '700']);
+        (new OrigenRecibo(OrigenRecibo::INVOICE, '31'))->save($con, 10);
+
+        $this->annulment($con)->annul(10, self::USER, $this->audit());
+
+        $this->assertSame('S', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
+        $this->assertSame('2', $this->value($con, 'SELECT cuota_pagada FROM tesoacuerdopredial'));
+        $this->assertStringContainsString('900 - ANA PEREZ', $this->value($con, 'SELECT detalle FROM auditoria'));
+    }
+
+    public function test_annulling_an_industry_receipt_gives_its_installment_back(): void
+    {
+        $con = $this->database();
+        $con->query('UPDATE tesoindustria SET ncuotas = 4, pagos = 4');
+
+        $this->annulment($con)->annul(11, self::USER, $this->audit());
+
+        $this->assertSame([['S', '3']], $this->rows($con, 'SELECT estado, pagos FROM tesoindustria'));
     }
 
     public function test_an_ams_failure_leaves_everything_as_it_was(): void
