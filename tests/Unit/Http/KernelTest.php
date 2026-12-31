@@ -64,6 +64,12 @@ final class KernelTest extends TestCase
         $this->assertSame(['id' => '0', 'tipo' => 'todos', 'greeting' => 'hola'], $this->json('demo/show/0/'), '0, capitals and a trailing slash match');
     }
 
+    public function test_a_redirected_route_goes_from_the_root_of_the_application(): void
+    {
+        $this->assertSame('http://app/gestion-humana/procesos/nomina/pagos/crear?tipo=retroactivo', $this->handle('gestion-humana/procesos/nomina/retroactivos')->headers->get('Location'));
+        $this->assertSame('http://app/principal/inicio', $this->handle('no/existe')->headers->get('Location'));
+    }
+
     public function test_a_validation_failure_answers_422_with_the_first_message(): void
     {
         $response = $this->handle('demo/store', 'POST', ['nombre' => 'demasiado largo']);
@@ -112,7 +118,7 @@ final class KernelTest extends TestCase
         $response = $this->handle('teso-principal');
 
         $this->assertSame(302, $response->getStatusCode());
-        $this->assertSame('principal/modulo/tesoreria', $response->headers->get('Location'));
+        $this->assertSame('http://app/principal/modulo/tesoreria', $response->headers->get('Location'));
     }
 
     public function test_route_and_url_helpers_use_the_application_url(): void

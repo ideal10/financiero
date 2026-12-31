@@ -80,13 +80,26 @@ final class Kernel
         $this->app->alias('request', Request::class);
 
         try {
-            return (new Pipeline($this->app))
+            return self::fromTheRoot((new Pipeline($this->app))
                 ->send($request)
                 ->through(self::MIDDLEWARE)
-                ->then(fn (Request $request) => $this->app->make(Router::class)->dispatch($request));
+                ->then(fn (Request $request) => $this->app->make(Router::class)->dispatch($request)));
         } catch (Throwable $e) {
             return $this->render($request, $e);
         }
+    }
+
+    /**
+     * Route::redirect() answers with the path as it is written in the routes, which the
+     * browser would resolve against the folder of the old URL.
+     */
+    private static function fromTheRoot(Response $response): Response
+    {
+        if ($response instanceof RedirectResponse && preg_match('#^(/|[a-z][a-z0-9+.-]*:)#i', $response->getTargetUrl()) === 0) {
+            $response->setTargetUrl(URL.'/'.$response->getTargetUrl());
+        }
+
+        return $response;
     }
 
     /**
