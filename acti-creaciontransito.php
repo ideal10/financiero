@@ -140,7 +140,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		function iratras() {
-			location.href = "acti-concecontables.php";
+			location.href = "parametrizacion/contabilidad/programacion-contable/menu";
 		}
 	</script>
 	<?php titlepag();
