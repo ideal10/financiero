@@ -1,20 +1,27 @@
 # Retención en la fuente de nómina
 
-Gestión Humana > Procesos > Nómina > Aplicar retenciones. Calcula la retención en
-la fuente de cada empleado de una preliquidación. La liquidación la descuenta.
+Gestión Humana > Procesos > Nómina > Retenciones. Calcula la retención en
+la fuente de cada empleado de una preliquidación. El [pago](liquidacion.md) la descuenta.
 
 ## Qué hace
 
-- **Crear**: se escoge una preliquidación sin liquidar y aparecen sus empleados
-  con la base, la retención calculada y la que se va a descontar, que se puede
-  cambiar. "Se descuenta de" es el pago del que sale.
-- **Ver la cuenta**: el botón "Ver" de cada empleado muestra la cuenta línea por
-  línea, cada una con su norma. Ahí se escoge el procedimiento y se escriben
-  dependientes, intereses de vivienda y medicina prepagada; cada cambio vuelve a
-  calcular solo a ese empleado.
-- **Ver**: se edita hasta que se liquide. Después solo se consulta, con la cuenta
-  que se guardó. Las anteriores a este cambio no la tienen.
-- **Buscar**: por fecha y número; activa o inactiva las que no se han liquidado.
+- **Crear**: se escoge una preliquidación activa, sin pago y sin retención, y salen sus
+  personas con la base, la retención calculada y la que se va a descontar, que se puede
+  escribir. "Usar la calculada" vuelve a la del sistema. "Se descuenta de" es el pago del
+  que sale.
+- **La cuenta**: el botón "Ver" de cada persona la muestra línea por línea, con su norma. Ahí
+  se escogen el procedimiento, los dependientes, los intereses de vivienda y la medicina
+  prepagada, y se calcula otra vez al cambiarlos.
+- **Lo escogido la última vez**: al crear se propone lo de la última retención activa de esa
+  persona en el mismo año, y se dice de cuál se tomó.
+- **Ver**: se edita hasta que se haga el pago. Si después de guardarla cambió la
+  preliquidación, dice qué cambió y propone los valores de hoy; se guardan solo al oprimir
+  Guardar. La retención que era la calculada sigue al cálculo; la que se escribió se conserva.
+  La pagada y la anulada se ven como se guardaron.
+- **Anular y activar**: si no está en una liquidación. Para activarla, la preliquidación
+  también debe estar activa, sin pago y sin otra retención.
+- **Buscar**: por número, preliquidación, liquidación, persona, descripción, mes, valor, fecha
+  y estado, con Excel. Los estados son Pendiente de pago, En liquidación y Anulada.
 
 ## Cómo se calcula
 
@@ -43,6 +50,17 @@ la fuente de cada empleado de una preliquidación. La liquidación la descuenta.
 
 ## Diferencias con la versión anterior
 
+De la pantalla en el stylebook:
+
+- Anular y activar pide el permiso de cambiar estado; antes, el de editar.
+- Se podía activar la de una preliquidación ya liquidada o anulada.
+- Antes no se proponía lo escogido en el mes anterior ni se avisaba que la nómina cambió.
+- Quien tiene dos renglones de sueldo en el mes, por un cambio de cargo, tenía la retención y
+  los descuentos **dos veces** en el pago. Ahora, una sola, del renglón mayor
+  (`RenglonDescuento`).
+
+Del cálculo:
+
 - Usaba siempre un porcentaje fijo recalculado en el momento. Ahora se escoge el
   procedimiento, y por defecto es el 1.
 - Restaba libranzas y embargos, y restaba dos veces las deducciones.
@@ -59,19 +77,24 @@ Las nóminas ya liquidadas no cambian.
 
 ## Dónde está el código
 
-- `modules/GestionHumana/Retencion/`: `CalculadoraRetencion` (la tabla y los
-  topes), `LiquidadorRetencion` (junta los pagos y arma los pasos),
-  `PagosRepository`, `SemestreRetencion` y `RetencionRecorder` (guarda y audita).
+- `modules/GestionHumana/Retencion/`: `CalculadoraRetencion` (la tabla y los topes),
+  `LiquidadorRetencion` (junta los pagos y arma los pasos), `PagosRepository`,
+  `SemestreRetencion`, `RetencionReader` (lo guardado y lo que se propone),
+  `RetencionActual` (lo de hoy frente a lo guardado), `RetencionRecorder` (guarda y audita) y
+  `RetencionFinder`, `RetencionSearch` y `RetencionesSpreadsheet` (Buscar y su Excel).
 - `app/Http/Controllers/GestionHumana/Procesos/Nomina/Retenciones/RetencionesController.php`:
-  `getData`, `getCalculo`, `getEdit`, `getSearch`, `save` y `changeData`.
-- `Vistas/GestionHumana/Procesos/Nomina/Retenciones/` y
-  `assets/js/GestionHumana/Procesos/Nomina/retencion.js` (`retenciones.js` es Buscar).
+  POST `busqueda`, `excel`, `opciones`, `datos`, `calcular`, `guardar` y `estado` en
+  `gestion-humana/procesos/nomina/retenciones/`. Los pagos los arman los modelos de Pago de
+  empleados (`NovedadModel` y `CalculosNovedadModel`).
+- `assets/js/GestionHumana/Procesos/Nomina/Retenciones/`: `buscar`, `crear`, `ver`, y
+  `formulario` y `retencion`, que comparten las dos últimas.
 - Tablas `hum_retencionesfun_cab` y `hum_retencionesfun`; migraciones `…000155` y
   `…000156` (normas). `NovedadModel` lee las activas al liquidar.
 
 ## Cómo se verificó
 
-Pruebas en `tests/Unit/Modules/GestionHumana/Retencion/`. En una copia de la base
-se reabrieron cuatro preliquidaciones de 2026: se calcularon, se crearon y
-editaron retenciones, se cambiaron de estado y se revisaron Crear y Ver en el
-navegador. Falta que contabilidad compare tres casos calculados a mano.
+Pruebas en `tests/Unit/Modules/GestionHumana/Retencion/` y `Liquidacion/RenglonDescuentoTest`.
+En una copia de la base: crear, editar, un valor mayor que el pago, un cambio de la
+preliquidación mientras se editaba, anular, activar, una pagada, el Excel, un usuario de solo
+lectura y 390 px. El arreglo del doble descuento da igual en los 673 pagos guardados.
+Falta que contabilidad compare tres casos calculados a mano.

@@ -61,7 +61,7 @@ final class RetencionRecorderTest extends TestCase
     public static function rechazos(): array
     {
         return [
-            'lo que vio ya no es lo que se calcula' => [['vista' => 499], 'cambiaron desde que los abrió'],
+            'lo que vio ya no es lo que se calcula' => [['vista' => 499], 'cambió desde que la abrió'],
             'más de lo que recibe' => [['retencion' => 10_001], 'mayor que lo que recibe'],
             'negativa' => [['retencion' => -1], 'número de cero en adelante'],
             'un pago que no tiene' => [['tipo' => '40'], 'Escoja de qué pago'],
@@ -87,6 +87,17 @@ final class RetencionRecorderTest extends TestCase
 
         $this->expectExceptionMessage('ya está en una liquidación');
         $this->recorder()->cambiarEstado($id, false, $this->contexto());
+    }
+
+    public function test_no_se_activa_la_de_una_preliquidacion_ya_liquidada(): void
+    {
+        $id = $this->guardar();
+        $this->recorder()->cambiarEstado($id, false, $this->contexto());
+        $this->assertStringContainsString('Activa → Anulada', $this->auditoria());
+        $this->throwawayConnection()->table('hum_novedadespagos_cab')->where('id', 9)->update(['prenomina' => 5]);
+
+        $this->expectExceptionMessage('La preliquidación 9 ya se liquidó');
+        $this->recorder()->cambiarEstado($id, true, $this->contexto());
     }
 
     private function guardar(float $retencion = 500, int $id = 0, int $vista = 500, string $tipo = '01', int $novedad = 9, string $fecha = '2026-05-20'): int

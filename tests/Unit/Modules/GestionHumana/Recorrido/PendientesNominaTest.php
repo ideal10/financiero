@@ -18,8 +18,8 @@ final class PendientesNominaTest extends TestCase
         $db = $this->pantallaDatabase();
         foreach ([
             // La 2 ya tiene retención; la 3, pago; la 4 está anulada.
-            'CREATE TABLE hum_novedadespagos_cab (id INT PRIMARY KEY, prenomina INT, estado VARCHAR(1))',
-            "INSERT INTO hum_novedadespagos_cab VALUES (1, 0, 'S'), (2, 0, 'S'), (3, 30, 'S'), (4, 0, 'N')",
+            'CREATE TABLE hum_novedadespagos_cab (id INT PRIMARY KEY, mes VARCHAR(2) DEFAULT "1", vigencia VARCHAR(4) DEFAULT "2026", descripcion VARCHAR(200), prenomina INT, estado VARCHAR(1))',
+            "INSERT INTO hum_novedadespagos_cab (id, prenomina, estado) VALUES (1, 0, 'S'), (2, 0, 'S'), (3, 30, 'S'), (4, 0, 'N')",
             'CREATE TABLE hum_retencionesfun_cab (id INT PRIMARY KEY, novedad_id INT, estado VARCHAR(1))',
             "INSERT INTO hum_retencionesfun_cab VALUES (1, 2, 'S'), (2, 1, 'N')",
             "ALTER TABLE humnomina ADD tipo TINYINT NOT NULL DEFAULT 1, ADD descripcion VARCHAR(50) NOT NULL DEFAULT ''",

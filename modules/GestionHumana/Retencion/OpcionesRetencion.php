@@ -12,7 +12,7 @@ final readonly class OpcionesRetencion
     }
 
     /**
-     * @param  array<string, mixed>  $entrada  procedimiento, dependiente ('S' o 'N'), vivienda y medicina
+     * @param  array<string, mixed>  $entrada  procedimiento, dependientes (bool), vivienda y medicina
      *
      * @throws InvalidRetencion
      */
@@ -21,11 +21,17 @@ final readonly class OpcionesRetencion
         return new self(
             (int) ($entrada['procedimiento'] ?? 1) === 2 ? 2 : 1,
             new Deducciones(
-                ($entrada['dependiente'] ?? 'N') === 'S',
+                (bool) ($entrada['dependientes'] ?? false),
                 self::valor($entrada['vivienda'] ?? 0, "Los intereses de vivienda de {$empleado}"),
                 self::valor($entrada['medicina'] ?? 0, "La medicina prepagada de {$empleado}"),
             ),
         );
+    }
+
+    /** Si es lo que se usa cuando nadie ha escogido nada. */
+    public function porDefecto(): bool
+    {
+        return $this->procedimiento === 1 && ! $this->deducciones->dependientes && $this->deducciones->vivienda <= 0 && $this->deducciones->medicina <= 0;
     }
 
     /** @throws InvalidRetencion si no es un número de cero en adelante */

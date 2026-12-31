@@ -9,6 +9,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\GestionHumana\Aprobacion\AprobacionRepository;
 use Modules\GestionHumana\Descuento\DescuentoFinder;
+use Modules\GestionHumana\Retencion\RetencionReader;
 
 /**
  * Cuántos documentos esperan cada paso del menú de nómina. Cada cuenta es la de la lista
@@ -27,7 +28,7 @@ final readonly class PendientesNomina
     {
         return [
             'descuentos' => array_sum((new DescuentoFinder($this->db))->avisos($hoy)),
-            'retenciones' => $this->sinPago()->whereNotExists(static fn (Builder $query) => $query->selectRaw('1')->from('hum_retencionesfun_cab as r')->whereColumn('r.novedad_id', 'p.id')->where('r.estado', 'S'))->count(),
+            'retenciones' => count((new RetencionReader($this->db))->pendientes()),
             'pagos' => $this->sinPago()->count(),
             'planilla' => $this->sinPlanilla(),
             'solicitud' => $this->sinSolicitud(),

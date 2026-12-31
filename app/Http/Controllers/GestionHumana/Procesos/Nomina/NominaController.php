@@ -10,6 +10,7 @@ use DateTimeZone;
 use Modules\GestionHumana\Descuento\InvalidDescuento;
 use Modules\GestionHumana\Novedad\InvalidNovedad;
 use Modules\GestionHumana\Preliquidacion\InvalidPreliquidacion;
+use Modules\GestionHumana\Retencion\InvalidRetencion;
 use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -68,7 +69,7 @@ abstract class NominaController extends Controller
     {
         try {
             $respuesta = ["status" => true] + $accion();
-        } catch (InvalidDescuento | InvalidNovedad | InvalidPreliquidacion $e) {
+        } catch (InvalidDescuento | InvalidNovedad | InvalidPreliquidacion | InvalidRetencion $e) {
             $respuesta = ["status" => false,"msg" => $e->getMessage(),"campo" => $e->campo];
         } catch (SinVariablesGenerales $e) {
             $respuesta = ["status" => false,"msg" => $e->getMessage(),"campo" => "mes"];

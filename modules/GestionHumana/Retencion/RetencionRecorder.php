@@ -44,15 +44,12 @@ final readonly class RetencionRecorder
     {
         $partes = explode('-', $fecha);
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $fecha) !== 1 || ! checkdate((int) $partes[1], (int) $partes[2], (int) $partes[0])) {
-            throw new InvalidRetencion('Escriba la fecha de la retención.');
+            throw new InvalidRetencion('Escriba la fecha.', 'fecha');
         }
         $detalle = $this->detalle($filas, $entradas);
 
         return $this->db->transaction(function () use ($id, $novedad, $fecha, $tipoRetencion, $detalle, $auditoria): int {
-            $preliquidacion = $this->db->table('hum_novedadespagos_cab')->where('id', $novedad)->lockForUpdate()->first();
-            if ($preliquidacion === null || $preliquidacion->estado !== 'S' || (int) $preliquidacion->prenomina !== 0) {
-                throw new InvalidRetencion('La preliquidación ya se liquidó o se anuló. Actualice la página.');
-            }
+            $preliquidacion = $this->sinLiquidar($novedad);
             $this->sinOtraActiva($novedad, $id);
 
             $total = array_sum(array_column($detalle, 'valorretencion'));
@@ -96,22 +93,37 @@ final readonly class RetencionRecorder
     {
         $this->db->transaction(function () use ($id, $activa, $auditoria): void {
             $retencion = $this->db->table(self::CABECERA)->where('id', $id)->lockForUpdate()->first();
-            if ($retencion === null || (int) $retencion->id_nom > 0) {
+            if ($retencion === null) {
+                throw new InvalidRetencion("La retención {$id} no existe.");
+            }
+            if ((int) $retencion->id_nom > 0) {
                 throw new InvalidRetencion('No se puede cambiar: ya está en una liquidación.');
             }
             if (($retencion->estado === 'S') === $activa) {
-                throw new InvalidRetencion('La retención ya está '.($activa ? 'activa.' : 'inactiva.'));
+                throw new InvalidRetencion('La retención ya estaba '.($activa ? 'activa.' : 'anulada.'));
             }
             if ($activa) {
+                $this->sinLiquidar((int) $retencion->novedad_id);
                 $this->sinOtraActiva((int) $retencion->novedad_id, $id);
             }
             $this->db->table(self::CABECERA)->where('id', $id)->update(['estado' => $activa ? 'S' : 'N']);
             $this->auditar($auditoria, $activa ? AuditAction::Edit : AuditAction::Annul, $id, AuditDetail::changes(
                 ['Preliquidación' => (string) $retencion->novedad_id, 'Total retenido' => AuditDetail::amount((float) $retencion->total)],
-                ['Estado' => $activa ? 'Inactiva' : 'Activa'],
-                ['Estado' => $activa ? 'Activa' : 'Inactiva'],
+                ['Estado' => $activa ? 'Anulada' : 'Activa'],
+                ['Estado' => $activa ? 'Activa' : 'Anulada'],
             ));
         });
+    }
+
+    /** La preliquidación, si todavía se le puede restar una retención. */
+    private function sinLiquidar(int $novedad): object
+    {
+        $preliquidacion = $this->db->table('hum_novedadespagos_cab')->where('id', $novedad)->lockForUpdate()->first();
+        if ($preliquidacion === null || $preliquidacion->estado !== 'S' || (int) $preliquidacion->prenomina !== 0) {
+            throw new InvalidRetencion("La preliquidación {$novedad} ya se liquidó o se anuló.", 'preliquidacion');
+        }
+
+        return $preliquidacion;
     }
 
     /** Con dos activas la liquidación descontaría las dos. */
@@ -119,7 +131,7 @@ final readonly class RetencionRecorder
     {
         $otra = $this->db->table(self::CABECERA)->where('novedad_id', $novedad)->where('estado', 'S')->where('id', '<>', $id)->value('id');
         if ($otra !== null) {
-            throw new InvalidRetencion("La preliquidación ya tiene la retención {$otra}. Edítela, o inactívela para hacer otra.");
+            throw new InvalidRetencion("La preliquidación ya tiene la retención {$otra}. Edítela, o anúlela para hacer otra.", 'preliquidacion');
         }
     }
 
@@ -127,7 +139,7 @@ final readonly class RetencionRecorder
     {
         $retencion = $this->db->table(self::CABECERA)->where('id', $id)->lockForUpdate()->first();
         if ($retencion === null || $retencion->estado !== 'S' || (int) $retencion->id_nom > 0) {
-            throw new InvalidRetencion('No se puede modificar: está inactiva o ya se liquidó.');
+            throw new InvalidRetencion('No se puede modificar: está anulada o ya se liquidó.');
         }
 
         return $retencion;
@@ -148,15 +160,15 @@ final readonly class RetencionRecorder
         foreach ($filas as $fila) {
             $entrada = $digitadas['d'.$fila->documento] ?? null;
             if ($entrada === null || (int) ($entrada['calculada'] ?? -1) !== $fila->calculada || count($digitadas) !== count($filas)) {
-                throw new InvalidRetencion('Los datos de la nómina cambiaron desde que los abrió. Vuelva a escoger la preliquidación y revise los valores.');
+                throw new InvalidRetencion('La nómina cambió desde que la abrió y se calculó otra vez. Revise los valores y guarde de nuevo.');
             }
             $valor = round(OpcionesRetencion::valor($entrada['retencion'] ?? '', "La retención de {$fila->nombre}"));
             $tipo = (string) ($entrada['tipo_pago'] ?? '');
             if ($valor > $fila->recibido) {
-                throw new InvalidRetencion("La retención de {$fila->nombre} es mayor que lo que recibe en esta preliquidación.");
+                throw new InvalidRetencion("La retención de {$fila->nombre} es mayor que lo que recibe en esta preliquidación.", 'filas');
             }
             if ($valor > 0 && ! in_array($tipo, array_column($fila->variables, 'codigo'), true)) {
-                throw new InvalidRetencion("Escoja de qué pago se le descuenta la retención a {$fila->nombre}.");
+                throw new InvalidRetencion("Escoja de qué pago se le descuenta la retención a {$fila->nombre}.", 'filas');
             }
             $deducciones = $fila->opciones->deducciones;
             $detalle[] = [

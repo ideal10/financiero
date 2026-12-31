@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Retenciones;
 
-use App\Audit\AuditContext;
 use App\Database;
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\GestionHumana\Procesos\Nomina\NominaController;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use CalculosNovedadModel;
-use HelperNomina;
 use HelperVarios;
 use Modules\GestionHumana\Norma\ConceptoNorma;
 use Modules\GestionHumana\Norma\NormaRepository;
@@ -15,294 +15,206 @@ use Modules\GestionHumana\Retencion\InvalidRetencion;
 use Modules\GestionHumana\Retencion\LiquidadorRetencion;
 use Modules\GestionHumana\Retencion\OpcionesRetencion;
 use Modules\GestionHumana\Retencion\PagosRepository;
+use Modules\GestionHumana\Retencion\RetencionActual;
+use Modules\GestionHumana\Retencion\RetencionEncontrada;
+use Modules\GestionHumana\Retencion\RetencionesSpreadsheet;
+use Modules\GestionHumana\Retencion\RetencionFinder;
+use Modules\GestionHumana\Retencion\RetencionReader;
 use Modules\GestionHumana\Retencion\RetencionRecorder;
-use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
+use Modules\GestionHumana\Retencion\RetencionSearch;
+use Modules\GestionHumana\VariablesGenerales\VariablesGeneralesRepository;
 use NovedadModel;
 
-HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/NovedadModel");
-HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/CalculosNovedadModel");
-/**
- * Gestión Humana > Procesos > Nómina > Aplicar retenciones: la retención en la
- * fuente de una preliquidación. El cálculo y el guardado están en
- * Modules\GestionHumana\Retencion (ver docs/es/gestion-humana/retencion.md).
- */
-class RetencionesController extends Controller
+/** La retención en la fuente de una preliquidación (docs/es/gestion-humana/retencion.md). */
+class RetencionesController extends NominaController
 {
-    private const string OPTION = 'gestion-humana/procesos/nomina/menu';
-
-    private $novedad;
-    private $calculo;
-    public function __construct()
+    public function buscar(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-        parent::__construct();
-        $this->middleware('menu:gestion-humana/procesos/nomina/menu');
-        if (!isset($_SESSION['login'])) {
-            header("location: ".URL);
+        $this->pagina('r', 'Retenciones/buscar', 'Buscar retención', $this->barra()
+            ->link('new', 'retenciones/crear', checkPermiso("w", self::OPCION))
+            ->action('excel')
+            ->windows(self::MODULO)
+            ->link('back', 'menu'), ['estados' => RetencionEncontrada::ESTADOS]);
+    }
+
+    public function crear(): void
+    {
+        $this->pagina('w', 'Retenciones/crear', 'Crear retención', $this->barra()
+            ->action('save')
+            ->link('search', 'retenciones/buscar')
+            ->windows(self::MODULO)
+            ->link('back', 'retenciones/buscar'));
+    }
+
+    /** Un número que no existe vuelve a Buscar. */
+    public function ver(string $id = ''): void
+    {
+        if (!(new RetencionReader(Database::connection()))->existe((int) $id)) {
+            header("location: ".URL."/gestion-humana/procesos/nomina/retenciones/buscar");
             die();
         }
-
-        $this->novedad = new NovedadModel();
-        $this->calculo = new CalculosNovedadModel();
+        $editable = (bool) checkPermiso("u", self::OPCION);
+        $cambiaEstado = (bool) checkPermiso("d", self::OPCION);
+        $this->pagina('r', 'Retenciones/ver', ($editable ? 'Editar' : 'Ver').' retención', $this->barra()
+            ->link('new', 'retenciones/crear', checkPermiso("w", self::OPCION))
+            ->action('save', $editable)
+            ->custom('anular', 'Anular', 'power', $cambiaEstado)
+            ->custom('activar', 'Activar', 'power', $cambiaEstado)
+            ->link('search', 'retenciones/buscar')
+            ->windows(self::MODULO)
+            ->link('back', 'retenciones/buscar?documento='.(int) $id), ['id' => (int) $id]);
     }
 
-    public function buscar()
+    /** POST los filtros: la página de las que encuentran. */
+    public function busqueda(): never
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/gestion-humana/procesos/nomina/retenciones/crear"],
-                "ventana" => ["mostrar" => true,"url" => URL."/hum-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/retenciones/buscar"],
-                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/menu"],
-            ];
-            $data['titulo_pagina'] = "Retenciones";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['modulo'] = "hum";
-            $data['js'] = "/GestionHumana/Procesos/Nomina/retenciones.js";
-            $this->view->getView($this, "retenciones-buscar", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->exigirPermiso("r");
+        $busqueda = (new RetencionFinder(Database::connection()))->buscar(RetencionSearch::fromInput($_POST));
+        $this->responder([
+            "status" => true,
+            "data" => array_map(static fn (RetencionEncontrada $una): array => $una->fila(), $busqueda['retenciones']),
+            "total" => $busqueda['total'],
+            "paginas" => $busqueda['paginas'],
+            "estados" => $busqueda['estados'],
+        ]);
     }
 
-    public function crear()
+    /** POST los filtros: el Excel de todas las que encuentran. */
+    public function excel(): never
     {
-        if (checkPermiso("w", "gestion-humana/procesos/nomina/menu")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/retenciones/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/hum-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/retenciones/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/retenciones/buscar"],
-            ];
-            $data['vue'] = true;
-            $data['titulo_pagina'] = "Retención en la fuente";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['modulo'] = "hum";
-            $data['editable'] = true;
-            $data['js'] = "/GestionHumana/Procesos/Nomina/retencion.js";
-            $this->view->getView($this, "retenciones-crear", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->exigirPermiso("r");
+        $search = RetencionSearch::fromInput([...$_POST, 'por_pagina' => '']);
+        $excel = new RetencionesSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            $search,
+            (new RetencionFinder(Database::connection()))->buscar($search)['retenciones'],
+            $this->ahora()->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        );
+        $this->descargar($excel->build(), RetencionesSpreadsheet::ARCHIVO);
     }
 
-    public function ver(string $id = '')
+    /** POST: las preliquidaciones que faltan y las normas del cálculo. */
+    public function opciones(): never
     {
-        if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
-            $intId = intval($id);
-            $data['editable'] = checkPermiso("u", self::OPTION) && $this->isEditable($this->model->selectRetencionEdit($intId));
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/gestion-humana/procesos/nomina/retenciones/crear"],
-                "guardar" => ["mostrar" => $data['editable'],"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/retenciones/buscar"],
-                "ventana" => ["mostrar" => true,"url" => URL."/hum-principal"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/retenciones/ver/$intId"],
-                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/nomina/retenciones/buscar"],
-            ];
-            $data['vue'] = true;
-            $data['consecutivo'] = $intId;
-            $data['titulo_pagina'] = "Retención en la fuente";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['modulo'] = "hum";
-            $data['js'] = "/GestionHumana/Procesos/Nomina/retencion.js";
-            $this->view->getView($this, "retenciones-ver", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->exigirPermiso("r");
+        $this->intentar(static fn (): array => [
+            "preliquidaciones" => (new RetencionReader(Database::connection()))->pendientes(),
+            "normas" => (new NormaRepository(Database::connection()))->catalogo(
+                ConceptoNorma::RetencionPagos,
+                ConceptoNorma::RetencionProcedimiento,
+                ConceptoNorma::RetencionDeducciones,
+                ConceptoNorma::RetencionExenta,
+                ConceptoNorma::RetencionTope,
+                ConceptoNorma::RetencionTarifa,
+            ),
+        ]);
     }
 
-    /** Las preliquidaciones sin liquidar y las normas del cálculo. */
-    public function getData()
+    /** POST id: la guardada, con sus vecinas. */
+    public function datos(): never
     {
-        if (checkPermiso("r", self::OPTION)) {
-            $this->responder(["status" => true,"novedades" => $this->novedad->selectNovedades(),"normas" => $this->getNormas()]);
-        }
-        die();
-    }
+        $this->exigirPermiso("r");
+        $this->intentar(function (): array {
+            $retenciones = new RetencionReader(Database::connection());
 
-    /** POST codigo (la preliquidación) y opciones: de cada empleado, lo que lee OpcionesRetencion::fromInput(). */
-    public function getCalculo()
-    {
-        if (checkPermiso("r", self::OPTION)) {
-            $this->intentar(fn (): array => ["data" => array_map(
-                fn (FilaRetencion $fila): array => $fila->toArray(),
-                $this->calcular(intval($_POST['codigo'] ?? 0), $this->getEntradas('opciones')),
-            )]);
-        }
-        die();
+            return ["retencion" => $retenciones->leer($this->entero('id'), $this->calculadas(...)),"vecinos" => $retenciones->vecinos($this->entero('id'))];
+        });
     }
 
     /**
-     * POST consecutivo (0 para crear), novedad, fecha y data: de cada empleado,
-     * sus opciones, la calculada que vio, la retención y de qué pago se descuenta.
+     * POST preliquidacion y filas (JSON): la cuenta de cada persona. Sin filas propone lo que se
+     * escogió la última vez; con ellas conserva lo escogido y lo escrito.
      */
-    public function save()
+    public function calcular(): never
     {
-        $intId = intval($_POST['consecutivo'] ?? 0);
-        if (checkPermiso($intId > 0 ? "u" : "w", self::OPTION)) {
-            $this->intentar(function () use ($intId): array {
-                $strTipo = $this->model->selectCodigoRetencion();
-                if ($strTipo == "") {
-                    throw new InvalidRetencion('No existe la retención para nómina. Escójala en Parametrización > Nómina > Parámetros.');
-                }
-                $intNovedad = intval($_POST['novedad'] ?? 0);
-                $arrEntradas = $this->getEntradas('data');
-                $id = (new RetencionRecorder(Database::connection()))->guardar($intId, $intNovedad, (string) ($_POST['fecha'] ?? ''), $strTipo, $this->calcular($intNovedad, $arrEntradas), $arrEntradas, $this->audit());
+        $this->exigirPermiso("r");
+        $this->intentar(function (): array {
+            $escritas = $this->filasEscritas();
 
-                return ["msg" => "Datos guardados correctamente.","id" => $id];
-            });
-        }
-        die();
+            return ["filas" => $escritas === []
+                ? $this->propuestas($this->entero('preliquidacion'))
+                : RetencionActual::de($this->calculadas($this->entero('preliquidacion'), $escritas), $escritas)['filas']];
+        });
+    }
+
+    /** POST id (0, una nueva), preliquidacion, fecha y filas (JSON). */
+    public function guardar(): never
+    {
+        $id = $this->entero('id');
+        $this->exigirPermiso($id === 0 ? "w" : "u");
+        $this->intentar(function () use ($id): array {
+            $db = Database::connection();
+            $escritas = $this->filasEscritas();
+            $preliquidacion = $this->entero('preliquidacion');
+            $id = (new RetencionRecorder($db))->guardar($id, $preliquidacion, $this->texto('fecha'), (new RetencionReader($db))->tipo(), $this->calculadas($preliquidacion, $escritas), $escritas, $this->auditoria());
+
+            return ["msg" => "Se guardó la retención $id.","id" => $id];
+        });
+    }
+
+    /** POST id y activo (1 o 0). */
+    public function estado(): never
+    {
+        $this->exigirPermiso("d");
+        $this->intentar(function (): array {
+            $activar = $this->texto('activo') === '1';
+            (new RetencionRecorder(Database::connection()))->cambiarEstado($this->entero('id'), $activar, $this->auditoria());
+
+            return ["msg" => $activar ? 'Se activó.' : 'Se anuló.'];
+        });
+    }
+
+    /** @return list<array<string, mixed>>  con `propuesta`, la retención de la que se tomó lo escogido */
+    private function propuestas(int $preliquidacion): array
+    {
+        $db = Database::connection();
+        $vigencia = (int) $db->table('hum_novedadespagos_cab')->where('id', $preliquidacion)->value('vigencia');
+        $ultimas = (new RetencionReader($db))->ultimasOpciones($vigencia);
+
+        return array_map(
+            static fn (FilaRetencion $fila): array => $fila->toArray() + ['propuesta' => $ultimas['d'.$fila->documento]['retencion'] ?? null],
+            $this->liquidar($preliquidacion, array_map(static fn (array $una): OpcionesRetencion => $una['opciones'], $ultimas)),
+        );
     }
 
     /**
-     * Una retención guardada. Si se puede editar, con la cuenta de hoy; si no,
-     * con la que se guardó.
-     */
-    public function getEdit()
-    {
-        if (checkPermiso("r", self::OPTION)) {
-            $intId = intval($_POST['codigo'] ?? 0);
-            $arrRetencion = $this->model->selectRetencionEdit($intId);
-            if (empty($arrRetencion)) {
-                $this->responder(["status" => false,"consecutivo" => searchConsec("hum_retencionesfun_cab ", "id") - 1]);
-                die();
-            }
-            $this->intentar(function () use ($arrRetencion): array {
-                $arrGuardadas = $arrRetencion['detalle'];
-                $isEditable = checkPermiso("u", self::OPTION) && $this->isEditable($arrRetencion);
-                unset($arrRetencion['detalle']);
-
-                return ["data" => $arrRetencion + [
-                    "editable" => $isEditable,
-                    "filas" => $isEditable ? $this->unir($this->calcular(intval($arrRetencion['novedad_id']), $arrGuardadas), $arrGuardadas) : $arrGuardadas,
-                ],"normas" => $this->getNormas(),"consecutivos" => getConsecutivos("hum_retencionesfun_cab", "id")];
-            });
-        }
-        die();
-    }
-
-    public function getSearch()
-    {
-        if (checkPermiso("r", self::OPTION)) {
-            $this->responder($this->model->selectRetencionesSearch((string) $_POST['fecha_inicial'], (string) $_POST['fecha_final'], trim((string) $_POST['codigo'])));
-        }
-        die();
-    }
-
-    /** POST id y estado (S activa, N inactiva). */
-    public function changeData()
-    {
-        if (checkPermiso("u", self::OPTION)) {
-            $this->intentar(function (): array {
-                (new RetencionRecorder(Database::connection()))->cambiarEstado(intval($_POST['id'] ?? 0), ($_POST['estado'] ?? '') === 'S', $this->audit());
-
-                return [];
-            });
-        }
-        die();
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $arrEntradas
+     * @param  list<array<string, mixed>>  $escritas  de cada persona, lo que lee OpcionesRetencion::fromInput()
      * @return list<FilaRetencion>
      */
-    private function calcular(int $intNovedad, array $arrEntradas): array
+    private function calculadas(int $preliquidacion, array $escritas): array
     {
-        $arrNovedades = $this->novedad->selectNovedad($intNovedad);
-        if (empty($arrNovedades)) {
-            throw new InvalidRetencion('La preliquidación no tiene pagos.');
+        $opciones = [];
+        foreach ($escritas as $fila) {
+            $opciones['d'.($fila['documento'] ?? '')] = OpcionesRetencion::fromInput($fila, (string) ($fila['nombre'] ?? $fila['documento'] ?? ''));
         }
-        $arrOpciones = [];
-        foreach ($arrEntradas as $entrada) {
-            $arrOpciones['d'.($entrada['documento'] ?? '')] = OpcionesRetencion::fromInput($entrada, (string) ($entrada['nombre'] ?? $entrada['documento'] ?? ''));
-        }
-        $liquidador = new LiquidadorRetencion(new PagosRepository(Database::connection()), fn (int $intVigencia): float => (float) HelperNomina::getVariablesGenerales($intVigencia)['uvt']);
 
-        return $liquidador->calcular($this->calculo->getNovedadesCalculadas($arrNovedades)['novedades'], intval($arrNovedades[0]['vigencia']), intval($arrNovedades[0]['mes']), $intNovedad, $arrOpciones);
+        return $this->liquidar($preliquidacion, $opciones);
     }
 
     /**
-     * La cuenta de hoy con la retención y el pago que se guardaron.
+     * Los pagos y sus aportes los arman los modelos de Pago de empleados.
      *
-     * @param  list<FilaRetencion>  $filas
-     * @param  list<array<string, mixed>>  $arrGuardadas
-     * @return list<array<string, mixed>>
+     * @param  array<string, OpcionesRetencion>  $opciones  por 'd' y el documento
+     * @return list<FilaRetencion>
      */
-    private function unir(array $filas, array $arrGuardadas): array
+    private function liquidar(int $preliquidacion, array $opciones): array
     {
-        $arrPorDocumento = array_column($arrGuardadas, null, 'documento');
+        HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/NovedadModel");
+        HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/CalculosNovedadModel");
+        $pagos = (new NovedadModel())->selectNovedad($preliquidacion);
+        if ($pagos === []) {
+            throw new InvalidRetencion('La preliquidación no tiene pagos.', 'preliquidacion');
+        }
+        $db = Database::connection();
+        $liquidador = new LiquidadorRetencion(new PagosRepository($db), static fn (int $vigencia): float => (float) (new VariablesGeneralesRepository($db))->deVigencia($vigencia)->valores['uvt']);
 
-        return array_map(static function (FilaRetencion $fila) use ($arrPorDocumento): array {
-            $guardada = $arrPorDocumento[$fila->documento] ?? null;
-
-            return $fila->toArray() + ($guardada === null ? [] : ['retencion' => (float) $guardada['retencion'], 'tipo_pago' => $guardada['tipo_pago']]);
-        }, $filas);
-    }
-
-    private function isEditable($arrRetencion): bool
-    {
-        return ! empty($arrRetencion) && $arrRetencion['estado'] === 'S' && intval($arrRetencion['id_nom']) === 0;
+        return $liquidador->calcular((new CalculosNovedadModel())->getNovedadesCalculadas($pagos)['novedades'], (int) $pagos[0]['vigencia'], (int) $pagos[0]['mes'], $preliquidacion, $opciones);
     }
 
     /** @return list<array<string, mixed>> */
-    private function getEntradas(string $strCampo): array
+    private function filasEscritas(): array
     {
-        $arrEntradas = json_decode((string) ($_POST[$strCampo] ?? ''), true);
-
-        return is_array($arrEntradas) ? array_values(array_filter($arrEntradas, is_array(...))) : [];
-    }
-
-    private function getNormas(): array
-    {
-        return (new NormaRepository(Database::connection()))->catalogo(
-            ConceptoNorma::RetencionPagos,
-            ConceptoNorma::RetencionProcedimiento,
-            ConceptoNorma::RetencionDeducciones,
-            ConceptoNorma::RetencionExenta,
-            ConceptoNorma::RetencionTope,
-            ConceptoNorma::RetencionTarifa,
-        );
-    }
-
-    /** @param  \Closure(): array<string, mixed>  $accion */
-    private function intentar(\Closure $accion): void
-    {
-        try {
-            $arrResponse = ["status" => true] + $accion();
-        } catch (InvalidRetencion|SinVariablesGenerales $error) {
-            $arrResponse = ["status" => false,"msg" => $error->getMessage()];
-        } catch (\Throwable $error) {
-            error_log((string) $error);
-            $arrResponse = ["status" => false,"msg" => "No se pudo completar. Intente de nuevo."];
-        }
-        $this->responder($arrResponse);
-    }
-
-    private function responder(array $arrResponse): void
-    {
-        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-    }
-
-    private function audit(): AuditContext
-    {
-        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
-
-        return new AuditContext(
-            (int) ($option['modulo'] ?? 0),
-            (int) ($option['id_opcion'] ?? 0),
-            (int) ($_SESSION['id'] ?? 0),
-            (string) getRealIP(),
-            (new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
-        );
+        return array_values(array_filter((array) json_decode($this->texto('filas'), true), is_array(...)));
     }
 }

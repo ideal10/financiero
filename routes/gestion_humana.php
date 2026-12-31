@@ -111,6 +111,13 @@ Route::post('gestion-humana/procesos/nomina/preliquidacion/eliminar', [Preliquid
 Route::any('gestion-humana/procesos/nomina/retenciones/buscar', [RetencionesController::class, 'buscar']);
 Route::any('gestion-humana/procesos/nomina/retenciones/crear', [RetencionesController::class, 'crear']);
 Route::any('gestion-humana/procesos/nomina/retenciones/ver/{id?}', [RetencionesController::class, 'ver']);
+Route::post('gestion-humana/procesos/nomina/retenciones/busqueda', [RetencionesController::class, 'busqueda']);
+Route::post('gestion-humana/procesos/nomina/retenciones/excel', [RetencionesController::class, 'excel']);
+Route::post('gestion-humana/procesos/nomina/retenciones/opciones', [RetencionesController::class, 'opciones']);
+Route::post('gestion-humana/procesos/nomina/retenciones/datos', [RetencionesController::class, 'datos']);
+Route::post('gestion-humana/procesos/nomina/retenciones/calcular', [RetencionesController::class, 'calcular']);
+Route::post('gestion-humana/procesos/nomina/retenciones/guardar', [RetencionesController::class, 'guardar']);
+Route::post('gestion-humana/procesos/nomina/retenciones/estado', [RetencionesController::class, 'estado']);
 //Pagos
 Route::any('gestion-humana/procesos/nomina/pagos/buscar', [LiquidacionController::class, 'buscar']);
 Route::any('gestion-humana/procesos/nomina/pagos/crear', [LiquidacionController::class, 'crear']);

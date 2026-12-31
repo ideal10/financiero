@@ -42,7 +42,7 @@ Junto a cada cuota sin pagar del sueldo (tipo de pago 01) se ve cuánto cabe ese
 - El básico es el del nivel salarial del cargo que tiene ese mes. Si faltan los parámetros del
   año, usa los del último que haya.
 - La retención es una estimación: procedimiento 1, solo con el básico y sin deducciones. La
-  definitiva se calcula en [Aplicar retenciones](retencion.md).
+  definitiva se calcula en [Retenciones](retencion.md).
 - Los otros descuentos son los activos o pagados del empleado en ese mes, embargos incluidos.
 
 ## Qué se exige

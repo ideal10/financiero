@@ -26,7 +26,7 @@ const GRUPOS = [
         titulo: "2. Liquidación",
         opciones: [
             opcion("preliquidacion/buscar", "Preliquidación", "calculator", "Los días y los valores que gana cada persona."),
-            opcion("retenciones/buscar", "Aplicar retenciones", "chart", "La retención en la fuente, si alguien la tiene.", cuantos(pendientes.retenciones, "preliquidación sin retención", "preliquidaciones sin retención")),
+            opcion("retenciones/buscar", "Retenciones", "chart", "La retención en la fuente, si alguien la tiene.", cuantos(pendientes.retenciones, "preliquidación sin retención", "preliquidaciones sin retención")),
             opcion("pagos/buscar", "Pago de empleados y descuentos", "money", "Lo que recibe cada persona, con sus aportes y descuentos.", cuantos(pendientes.pagos, "preliquidación por pagar", "preliquidaciones por pagar")),
             opcion("planilla/buscar", "Planilla", "list", "Los aportes a seguridad social y parafiscales.", cuantos(pendientes.planilla, "liquidación con sueldo sin planilla", "liquidaciones con sueldo sin planilla")),
         ],

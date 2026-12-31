@@ -26,21 +26,23 @@ final readonly class FilaRetencion
     ) {
     }
 
-    /** @return array<string, mixed> como la lee assets/js/GestionHumana/Procesos/Nomina/retencion.js */
+    /** @return array<string, mixed> como la lee assets/js/GestionHumana/Procesos/Nomina/Retenciones/. Propone retener lo calculado, del primer pago */
     public function toArray(): array
     {
         return [
             'documento' => $this->documento,
             'nombre' => $this->nombre,
-            'id' => $this->contrato,
+            'contrato' => $this->contrato,
             'recibido' => $this->recibido,
             'variables' => $this->variables,
             'procedimiento' => $this->opciones->procedimiento,
-            'dependiente' => $this->opciones->deducciones->dependientes ? 'S' : 'N',
+            'dependientes' => $this->opciones->deducciones->dependientes,
             'vivienda' => $this->opciones->deducciones->vivienda,
             'medicina' => $this->opciones->deducciones->medicina,
             'base' => $this->base,
             'calculada' => $this->calculada,
+            'retencion' => $this->calculada,
+            'tipo_pago' => $this->variables[0]['codigo'] ?? '',
             'pasos' => $this->pasos,
             'aviso' => $this->aviso,
         ];
