@@ -276,6 +276,27 @@ final class RegistroContableTest extends TestCase
         $this->assertSame([], $this->rows($con, self::PREVIOUS));
     }
 
+    public function test_the_reversal_of_a_payment_waits_for_an_ica_installment_being_booked(): void
+    {
+        $con = $this->database();
+        $other = $this->secondConnection();
+        $other->query('SET SESSION innodb_lock_wait_timeout = 1');
+
+        $answer = (new RegistroContable($con, $this->request('key-0')))->book(DocumentoContable::icaElectronicPayment('P1', 50, 1, 0), function () use ($con, $other): AsientoContable {
+            try {
+                $this->reverse($other, 0);
+                $this->fail('It left its mark without seeing the installment.');
+            } catch (mysqli_sql_exception $e) {
+                $this->assertSame(1205, $e->getCode(), $e->getMessage());
+            }
+
+            return $this->receipt($con, 7);
+        });
+
+        $this->assertBooked(false, 7, $answer);
+        $this->assertCount(1, (new RegistroContable($other, new AmsRequest([])))->icaInstallmentsOf($this->payment(0)));
+    }
+
     public function test_a_repeated_number_that_is_not_the_document_is_an_error(): void
     {
         $con = $this->database();
