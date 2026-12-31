@@ -40,8 +40,12 @@ tipo 401 mal escrito).
   y el comprobante debe cuadrar.
 - **Periodos cerrados:** con `user_document`, la fecha debe estar abierta para
   ese usuario; sin él, para al menos un usuario activo.
-- **422 `{"error"}`** cuando no se puede contabilizar (campo faltante, concepto
-  sin cuentas, totales que no cuadran, periodo cerrado). Nada queda escrito.
+- **422** cuando no se puede contabilizar, con el código del sobre del puente
+  ([arquitectura.md](arquitectura.md#endpoints-json-para-ams-api)): campo
+  faltante (`data.payload_invalid`), concepto sin cuentas
+  (`config.accounts_missing`), totales que no cuadran
+  (`data.amount_mismatch`), periodo cerrado (`data.period_closed`). Nada queda
+  escrito. Una anulación responde `reversed` o `nothing_to_reverse`.
 
 Código: `modules/Tesoreria/IndustriaComercio/ContabilizacionIca.php`. Pruebas:
 `tests/Unit/Modules/Tesoreria/IndustriaComercio/IcaTaxPostingEndpointTest.php`.

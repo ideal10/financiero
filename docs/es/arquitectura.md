@@ -186,13 +186,60 @@ forma. Sus cuerpos siguen siendo legacy.
 
 ## Endpoints JSON para AMS (`api/`)
 
-Un script por endpoint: carga `vendor/autoload.php` y `comun.inc`, apaga
-`display_errors` para que los avisos legacy no dañen el cuerpo, llama
-`ams_require_inbound_token()`, valida la entrada (422 si es mala), llama clases de
-`modules/` y responde con `App\Http\JsonResponse::send()`. Los endpoints que escriben
-comprobantes exigen `user_document`, salvo los de pagos electrónicos (ver [comprobantes.md](contabilidad/comprobantes.md)).
+Un script por endpoint. Carga `vendor/autoload.php` y entrega un closure a
+`App\Http\AmsEndpoint::get()` o `::post()`; el closure recibe un `AmsRequest`
+(cuerpo o query, la conexión del inquilino) y devuelve un `AmsAnswer`. El script
+solo tiene lo propio de su endpoint: validar la entrada, llamar clases de
+`modules/` y decir qué pasó. Los endpoints que escriben comprobantes exigen
+`user_document`, salvo los de pagos electrónicos (ver [comprobantes.md](contabilidad/comprobantes.md)).
 Impuesto predial e integración con AMS: [impuesto-predial.md](impuesto-predial.md),
 [modulos-ams.md](modulos-ams.md).
+
+`AmsEndpoint` hace lo demás, en este orden: oculta del cuerpo los errores de
+PHP, resuelve el inquilino, revisa el token y el método, lee la solicitud,
+ejecuta el closure con `mysqli_report(ERROR | STRICT)`, convierte en respuesta
+lo que haya lanzado, deshace la transacción que quede abierta y registra el
+mensaje con su `X-Correlation-Id`.
+
+### La respuesta
+
+Es la versión 1 del contrato del puente (`App\Http\AmsContract`); sus archivos
+de ejemplo están en `tests/Fixtures/AmsBridge/v1/`, los mismos que tiene AMS.
+
+```json
+{"ok": true, "outcome": "booked", "code": null, "retryable": false, "message": "Contabilizado."}
+{"ok": false, "outcome": null, "code": "data.period_closed", "retryable": false, "message": "…", "error": "…"}
+```
+
+Las llaves que AMS leía antes del contrato (`id_recibos`, `numerotipo`,
+`already_processed`, `already_reversed`, `error`…) siguen junto a estas.
+`message` se le muestra al funcionario: en español, nunca SQL ni el texto de una
+excepción. Las consultas anteriores al contrato (terceros, procesos,
+pendientes…) conservan su cuerpo cuando salen bien y solo llevan el sobre cuando
+fallan.
+
+El prefijo de `code` dice qué hace AMS con él:
+
+| Código | Estado | Cuándo |
+|---|---|---|
+| `config.token_missing` / `config.token_invalid` | 401 / 403 | el bearer no es el de la entidad |
+| `config.tenant_unknown` / `config.endpoint_missing` | 404 | no hay inquilino para el host, no hay script para la ruta (`index.php`) |
+| `config.accounts_missing` | 422 | `MissingAccounts`: falta un concepto o una cuenta, nombrados en `missing` |
+| `data.payload_invalid` | 422 | falta un campo o está mal, o una regla rechaza la escritura |
+| `data.amount_mismatch` | 422 | `AmountMismatch`: las partes no suman |
+| `data.payer_missing` / `data.user_missing` | 422 | el predio sin propietario; el funcionario no existe |
+| `data.period_closed` | 422 | `ClosedPeriod`, lanzada por `WriteGuard` |
+| `data.document_missing` | 404 | lo que AMS nombra no está |
+| `data.booking_reversed` | 409 | un registro ya reversado no contabiliza nada |
+| `data.installment_not_open` | 409 | la cuota de ICA no es la que toca |
+| `data.conflict` | 409 | el tercero o el proceso no está como AMS lo leyó |
+| `temporary.internal` | 500 | cualquier otra cosa; el texto queda solo en el log |
+| `temporary.database_unavailable` | 503 | no se llega a la base de datos |
+
+`GET api/health.php` responde `contract`, `capabilities`, `database`,
+`accounts.missing`, `period.open_today` (abierto para al menos un usuario) y
+`outbox`. Ahí las cuentas faltantes solo avisan, y una base caída sigue siendo
+un 200 con `database: false`.
 
 ## Tenencia y conexiones
 
@@ -209,7 +256,10 @@ ajustes que son de cada inquilino y no de la instalación, leídos con
 `Tenancy::setting()`:
 
 - **Tokens del puente AMS.** `ams_token` (financiero -> AMS, `ams_service_token()`)
-  y `ams_inbound_token` (AMS -> financiero, `ams_require_inbound_token()`).
+  y `ams_inbound_token` (AMS -> financiero, `ams_inbound_token_refusal()`).
+  El token entrante reemplazado se sigue aceptando 24 horas
+  (`ams_inbound_token_previous`, `_until` en UTC, escritos por
+  `App\TenantAmsTokens`; las columnas se crean con `php central-migrate`).
   Mientras la columna del inquilino esté vacía, y siempre con la tenencia
   apagada, se usan `AMS_TOKEN` / `AMS_INBOUND_TOKEN` del `.env` de la
   instalación, como antes. `AMS_SCHEME`, `AMS_HOST` y `AMS_PORT` siguen en `.env`,

@@ -176,13 +176,59 @@ imports), so `composer lint` keeps them in shape. Their bodies stay legacy.
 
 ## JSON endpoints for AMS (`api/`)
 
-One script per endpoint: load `vendor/autoload.php` and `comun.inc`, silence
-`display_errors` so legacy notices cannot corrupt the body, call
-`ams_require_inbound_token()`, validate input (422 on bad input), call
-`modules/` classes, answer with `App\Http\JsonResponse::send()`. Endpoints that
-write vouchers require `user_document`, but for electronic payments (see [es/contabilidad/comprobantes.md](es/contabilidad/comprobantes.md)).
+One script per endpoint. It loads `vendor/autoload.php` and hands a closure to
+`App\Http\AmsEndpoint::get()` or `::post()`; the closure gets an `AmsRequest`
+(body or query, the tenant's connection) and returns an `AmsAnswer`. The script
+holds only what its endpoint does: validate the input, call `modules/` classes,
+say what happened. Endpoints that write vouchers require `user_document`, but
+for electronic payments (see [es/contabilidad/comprobantes.md](es/contabilidad/comprobantes.md)).
 Property tax and AMS integration: [property-tax.md](property-tax.md),
 [ams-modules.md](ams-modules.md).
+
+`AmsEndpoint` does the rest, in this order: hides PHP errors from the body,
+resolves the tenant, checks the token and the method, reads the request, runs
+the closure with `mysqli_report(ERROR | STRICT)`, turns whatever it threw into
+an answer, rolls back a transaction left open and logs the message with its
+`X-Correlation-Id`.
+
+### The answer
+
+This is version 1 of the bridge contract (`App\Http\AmsContract`); its example
+files are in `tests/Fixtures/AmsBridge/v1/`, the same ones AMS has.
+
+```json
+{"ok": true, "outcome": "booked", "code": null, "retryable": false, "message": "Contabilizado."}
+{"ok": false, "outcome": null, "code": "data.period_closed", "retryable": false, "message": "…", "error": "…"}
+```
+
+The keys AMS read before the contract (`id_recibos`, `numerotipo`,
+`already_processed`, `already_reversed`, `error`…) stay beside these. `message`
+is shown to staff: Spanish, never SQL or an exception's text. The reads older
+than the contract (terceros, processes, pending lookups…) keep their body on
+success and take the envelope only when they fail.
+
+The prefix of `code` says what AMS does with it:
+
+| Code | Status | When |
+|---|---|---|
+| `config.token_missing` / `config.token_invalid` | 401 / 403 | the bearer is not the entity's |
+| `config.tenant_unknown` / `config.endpoint_missing` | 404 | no tenant for the host, no script for the path (`index.php`) |
+| `config.accounts_missing` | 422 | `MissingAccounts`: a concept or account is not set up, named in `missing` |
+| `data.payload_invalid` | 422 | a missing or wrong field, or a rule that refuses the write |
+| `data.amount_mismatch` | 422 | `AmountMismatch`: the parts do not add up |
+| `data.payer_missing` / `data.user_missing` | 422 | no property owner; no such user |
+| `data.period_closed` | 422 | `ClosedPeriod`, thrown by `WriteGuard` |
+| `data.document_missing` | 404 | what AMS names is not there |
+| `data.booking_reversed` | 409 | a booking already reversed books nothing |
+| `data.installment_not_open` | 409 | the ICA installment is not the one due |
+| `data.conflict` | 409 | the third party or process is not as AMS read it |
+| `temporary.internal` | 500 | anything else; the text goes only to the log |
+| `temporary.database_unavailable` | 503 | the database cannot be reached |
+
+`GET api/health.php` answers `contract`, `capabilities`, `database`,
+`accounts.missing`, `period.open_today` (open for at least one user) and
+`outbox`. Missing accounts only warn there, and an unreachable database is
+still a 200 with `database: false`.
 
 ## Tenancy and connections
 
@@ -199,7 +245,10 @@ that are per tenant rather than per installation, read through
 `Tenancy::setting()`:
 
 - **AMS bridge tokens.** `ams_token` (financiero -> AMS, `ams_service_token()`)
-  and `ams_inbound_token` (AMS -> financiero, `ams_require_inbound_token()`).
+  and `ams_inbound_token` (AMS -> financiero, `ams_inbound_token_refusal()`).
+  A replaced inbound token is accepted for 24 hours more
+  (`ams_inbound_token_previous`, `_until` in UTC, written by
+  `App\TenantAmsTokens`; run `php central-migrate` for the columns).
   While a tenant's column is empty, and always with tenancy off, the
   installation's `AMS_TOKEN` / `AMS_INBOUND_TOKEN` from `.env` are used, as
   before. `AMS_SCHEME`, `AMS_HOST` and `AMS_PORT` stay in `.env`, shared by

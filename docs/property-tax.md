@@ -146,7 +146,8 @@ the bridge account, cash account and environmental-surcharge setting from
 
 ### Endpoints AMS calls (`api/`)
 
-All require the inbound bearer token (`ams_require_inbound_token()`).
+All require the inbound bearer token and answer in the bridge envelope
+(`App\Http\AmsEndpoint`, see [architecture.md](architecture.md#json-endpoints-for-ams-api)).
 
 Every voucher is written through `Modules\Contabilidad\Comprobante\ComprobanteStore`, so it
 must balance, its type and number must be free among active vouchers, and its
@@ -179,7 +180,7 @@ least one active user with a lock date (`WriteGuard::forAnyUser()`).
 | `barcode-configuration.php` | none (retired) | Barcode prefix and code (`codigosbarras` tipo 01); AMS now keeps them in its document settings | — |
 | `cash-receipt.php` | `ClearanceCertificateController` | Reads a cash receipt | — |
 | `treasury-bank-accounts.php` | `AgreementPaymentController` | Active bank accounts | — |
-| `health.php` | AMS admin bridge check | Liveness | — |
+| `health.php` | AMS admin bridge check | Contract, capabilities, missing accounts, open period | — |
 
 The mirror payload names each year's amounts after the AMS detail types
 (`property`, `fire_department`, `environmental` and their interest); the old
@@ -193,7 +194,8 @@ keeps the latest one per payment:
 - booking an active booking answers `already_processed` and, for a higher
   cycle, takes that cycle;
 - booking a reversed one books again only for a higher cycle; otherwise it
-  answers `already_reversed`, so a late replay never books;
+  answers 409 `data.booking_reversed` (with `already_reversed`), so a late
+  replay never books;
 - reversing cycle N undoes the active booking of cycle N or lower, never of a
   higher one. It answers `reversed`, `already_reversed` or
   `nothing_to_reverse`, or 422 with the reason when it is refused.

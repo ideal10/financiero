@@ -154,7 +154,8 @@ de caja y el parámetro de sobretasa ambiental.
 
 ### Endpoints que llama AMS (`api/`)
 
-Todos exigen el token de entrada (`ams_require_inbound_token()`).
+Todos exigen el token de entrada y responden en el sobre del puente
+(`App\Http\AmsEndpoint`, ver [arquitectura.md](arquitectura.md#endpoints-json-para-ams-api)).
 
 | Endpoint | Quién llama en AMS | Qué hace | Escribe |
 |---|---|---|---|
@@ -171,7 +172,7 @@ Todos exigen el token de entrada (`ams_require_inbound_token()`).
 | `barcode-configuration.php` | nadie (retirado) | Prefijo y código de barras (`codigosbarras` tipo 01); AMS ahora los guarda en sus parámetros de documentos | — |
 | `cash-receipt.php` | `ClearanceCertificateController` | Lee un recibo de caja | — |
 | `treasury-bank-accounts.php` | `AgreementPaymentController` | Cuentas bancarias activas | — |
-| `health.php` | verificación del puente en AMS | Disponibilidad | — |
+| `health.php` | verificación del puente en AMS | Contrato, capacidades, cuentas faltantes, periodo abierto | — |
 
 La solicitud del espejo nombra los valores de cada vigencia como los tipos de
 detalle de AMS (`property`, `fire_department`, `environmental` y sus intereses);
@@ -185,7 +186,8 @@ guarda el último de cada pago:
 - contabilizar un pago vigente responde `already_processed` y, si el ciclo es
   mayor, el registro toma ese ciclo;
 - contabilizar uno reversado solo crea otro recibo con un ciclo mayor; si no,
-  responde `already_reversed`, así un reenvío tardío nunca contabiliza;
+  responde 409 `data.booking_reversed` (con `already_reversed`), así un reenvío
+  tardío nunca contabiliza;
 - reversar el ciclo N deshace lo vigente de ese ciclo o de uno menor, nunca de
   uno mayor. Responde `reversed`, `already_reversed` o `nothing_to_reverse`, o
   422 con el motivo si se rechaza.
