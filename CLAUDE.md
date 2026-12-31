@@ -177,8 +177,8 @@ optional: do not ask which style to use, and do not start one on the old classes
 - A small fix to a screen still on the old style stays in that style: never mix
   both in one screen. When the request is to redesign it, write it again on the stylebook.
 
-Already on it: Presupuesto > Solicitud de CDP and Certificados de contratos por
-tercero; Contabilidad > Comprobantes, Radicar
+Already on it: Presupuesto > Solicitud de CDP, Certificados de contratos por
+tercero and Revisión recaudo vs presupuesto; Contabilidad > Comprobantes, Radicar
 destino de compra, the three Cierres, Balance de prueba, Nivel de cuentas, Informe
 conciliación, the menu of Reflejar documentos (not its screens), and the menus of
 Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales with all

@@ -7,6 +7,7 @@ use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresIngresosControll
 use App\Http\Controllers\Presupuesto\Herramientas\ClasificadoresMenuController;
 use App\Http\Controllers\Presupuesto\Herramientas\DistribucionConpesController;
 use App\Http\Controllers\Presupuesto\Herramientas\ReversionRubrosController;
+use App\Http\Controllers\Presupuesto\Herramientas\RevisionRecaudoController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentas\SeleccionCuentasGastosController;
 use App\Http\Controllers\Presupuesto\Herramientas\SeleccionCuentas\SeleccionCuentasIngresosController;
 use App\Http\Controllers\Presupuesto\Procesos\ActoAdministrativo\ActoAdministrativoController;
@@ -485,3 +486,8 @@ Route::post('presupuesto/herramientas/certificado-contratos-tercero/getReporte',
 Route::post('presupuesto/herramientas/certificado-contratos-tercero/getTerceros', [CertificadoContratosTerceroController::class, 'getTerceros']);
 Route::post('presupuesto/herramientas/certificado-contratos-tercero/guardarFunciones', [CertificadoContratosTerceroController::class, 'guardarFunciones']);
 Route::post('presupuesto/herramientas/certificado-contratos-tercero/pdf', [CertificadoContratosTerceroController::class, 'pdf']);
+
+// Presupuesto > Herramientas > Revisión recaudo vs presupuesto
+Route::get('presupuesto/herramientas/revision-recaudo/ver', [RevisionRecaudoController::class, 'ver']);
+Route::post('presupuesto/herramientas/revision-recaudo/getReporte', [RevisionRecaudoController::class, 'getReporte']);
+Route::post('presupuesto/herramientas/revision-recaudo/excel', [RevisionRecaudoController::class, 'excel']);

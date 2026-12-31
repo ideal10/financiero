@@ -4285,6 +4285,14 @@
 						"estado"=>1,
 						"ruta"=>"presupuesto/herramientas/certificado-contratos-tercero/buscar",
 					],
+					[
+						"llave"=>"opciones.revision_recaudo_presupuesto",
+						"nombre"=>"Revisión recaudo vs presupuesto",
+						"comando"=>"",
+						"orden"=>10,
+						"estado"=>1,
+						"ruta"=>"presupuesto/herramientas/revision-recaudo/ver",
+					],
 
 				],
 			],
