@@ -72,10 +72,10 @@ archivos. Lo que se ve distinto:
 La página legacy no tenía botón de PDF (la función existía, pero nada la
 llamaba), así que la nueva tampoco lo tiene.
 
-**Doble clic** sobre un movimiento: abre el comprobante en otra
+**Doble clic** sobre el número de un comprobante (no en el resto de la fila): lo abre en otra
 pestaña (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`),
 con la categoría (`id_cat`) y el código de su tipo de comprobante. Un tipo sin
-fila en `tipo_comprobante` no tiene categoría: no se abre, y un aviso lo dice. La
+fila en `tipo_comprobante` no tiene categoría: su número sale sin enlace. La
 página legacy no tenía esta opción.
 
 **Desde otras pantallas:** el auxiliar abre ya generado cuando la URL trae

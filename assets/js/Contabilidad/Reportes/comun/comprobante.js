@@ -17,3 +17,12 @@ export function abrirComprobante(categoria, tipo, numero) {
     }
     window.open(`${page.url}/contabilidad/procesos/comprobantes/buscar/${[categoria, tipo, numero].map(encodeURIComponent).join("/")}`, "_blank");
 }
+
+/** The number of a voucher in its table, which opens it with a double click; plain when its type is not in the catalog. */
+export const EnlaceComprobante = {
+    props: { categoria: { type: String, default: "" }, tipo: { type: [String, Number], required: true }, numero: { type: [String, Number], required: true } },
+    setup: (props) => ({ abrir: () => abrirComprobante(props.categoria, props.tipo, props.numero) }),
+    template: `
+        <ui-button v-if="categoria !== ''" variant="link" size="sm" :label="String(numero)" title="Doble clic para ver el comprobante" @dblclick="abrir" @keydown.enter="abrir" />
+        <template v-else>{{ numero }}</template>`,
+};

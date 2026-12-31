@@ -8,7 +8,7 @@ import { CampoCuenta, CampoTercero } from "../comun/campo_codigo.js";
 import { useObligatorios } from "../comun/obligatorios.js";
 import { cuantos, pedidos, useReporte } from "../comun/reporte.js";
 import { useCodigos } from "./codigos.js";
-import { COLUMNAS_COMPROBANTE, COLUMNAS_SALDO, abrirComprobante, saldosSinMovimientos, totalesDe } from "./movimientos.js";
+import { COLUMNAS_COMPROBANTE, COLUMNAS_SALDO, EnlaceComprobante, saldosSinMovimientos, totalesDe } from "./movimientos.js";
 
 const { computed, onMounted, reactive } = Vue;
 
@@ -26,7 +26,7 @@ const COLUMNAS = [
 const OBLIGATORIOS = { fecha: "Escoja las dos fechas", fecha2: "Escoja las dos fechas", cuenta: "Escoja la cuenta", cuenta2: "Escoja la cuenta" };
 
 mountScreen({
-    components: { CampoCuenta, CampoTercero },
+    components: { CampoCuenta, CampoTercero, EnlaceComprobante },
     setup() {
         const filtros = reactive(Object.fromEntries(["tercero", "cuenta", "cuenta2", "fecha", "fecha2", "cc"].map((clave) => [clave, pedidos.get(clave) ?? ""])));
         const { errores, revisar } = useObligatorios(filtros, OBLIGATORIOS);
@@ -37,7 +37,7 @@ mountScreen({
             leer: ({ data: { entries: lineas, third_party: documento, third_party_name: nombre, ...totales } }) => ({ lineas, totales: totalesDe(totales), tercero: `${documento} ${nombre}`.trim() }),
             notas: {
                 inicial: "Escoja el tercero, las cuentas y el periodo, y pulse Generar.",
-                generado: () => "Doble clic en un movimiento para abrir su comprobante.",
+                generado: () => "Doble clic en el número de un comprobante para abrirlo.",
             },
             formatos: ["excel", "csv"],
         });
@@ -64,7 +64,6 @@ mountScreen({
                     generar();
                 }
             },
-            abrir: ({ voucher_category: categoria, voucher_type: tipo, voucher_number: numero }) => abrirComprobante(categoria, tipo, numero),
             saldos: computed(() => saldosSinMovimientos(reporte.value)),
             titulo: computed(() => {
                 if (reporte.value === null) {
@@ -99,7 +98,9 @@ mountScreen({
                     <h2 class="ui-page__title">{{ titulo }}</h2>
                     <ui-summary v-if="saldos.length" :items="saldos" />
                 </div>
-                <ui-table fill caption="Auxiliar por tercero y cuenta" :columns="COLUMNAS" :rows="visibles" :totals="reporte?.totales" :empty="vacio" openable open-text="Doble clic para abrir el comprobante" @open="abrir" @end="mostrarMas" />
+                <ui-table fill caption="Auxiliar por tercero y cuenta" :columns="COLUMNAS" :rows="visibles" :totals="reporte?.totales" :empty="vacio" @end="mostrarMas">
+                    <template #cell-voucher_number="{ row, value }"><enlace-comprobante :categoria="row.voucher_category" :tipo="row.voucher_type" :numero="value" /></template>
+                </ui-table>
             </div>
         </app-frame>`,
 });

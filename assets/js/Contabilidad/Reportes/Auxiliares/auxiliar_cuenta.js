@@ -8,7 +8,7 @@ import { CampoCuenta } from "../comun/campo_codigo.js";
 import { useObligatorios } from "../comun/obligatorios.js";
 import { URL_REPORTES, bandera, cuantos, pedidos, useReporte } from "../comun/reporte.js";
 import { useCodigos } from "./codigos.js";
-import { COLUMNAS_COMPROBANTE, COLUMNAS_SALDO, abrirComprobante, saldosSinMovimientos, totalesDe } from "./movimientos.js";
+import { COLUMNAS_COMPROBANTE, COLUMNAS_SALDO, EnlaceComprobante, saldosSinMovimientos, totalesDe } from "./movimientos.js";
 
 const { computed, onMounted, reactive } = Vue;
 
@@ -20,7 +20,7 @@ const hoy = toDateInput(new Date());
 const marcado = (clave, inicial) => (pedidos.has(clave) ? pedidos.get(clave) === "1" : inicial);
 
 mountScreen({
-    components: { CampoCuenta },
+    components: { CampoCuenta, EnlaceComprobante },
     setup() {
         const filtros = reactive({
             cuenta: pedidos.get("cuenta") ?? "",
@@ -53,7 +53,7 @@ mountScreen({
             },
             notas: {
                 inicial: "Escoja la cuenta y el periodo, y pulse Generar.",
-                generado: () => "Doble clic en un movimiento para abrir su comprobante.",
+                generado: () => "Doble clic en el número de un comprobante para abrirlo.",
             },
             formatos: ["pdf", "excel", "excel_detallado"],
             rutaDe: (formato) => (formato === "pdf" ? "pdf" : "exportar"),
@@ -74,7 +74,6 @@ mountScreen({
                     generar();
                 }
             },
-            abrir: ({ voucher_category: categoria, voucher_type_code: tipo, voucher_number: numero }) => abrirComprobante(categoria, tipo, numero),
             urlCuentaTercero: computed(() => `${URL_REPORTES}/auxiliar-cuenta-tercero?${new URLSearchParams({ cuenta: filtros.cuenta, cuenta2: filtros.cuenta, fecha: filtros.fecha, fecha2: filtros.fecha2 })}`),
             saldos: computed(() => saldosSinMovimientos(reporte.value)),
             titulo: computed(() => {
@@ -115,7 +114,9 @@ mountScreen({
                     <h2 class="ui-page__title">{{ titulo }}</h2>
                     <ui-summary v-if="saldos.length" :items="saldos" />
                 </div>
-                <ui-table fill caption="Auxiliar por cuenta" :columns="COLUMNAS" :rows="visibles" :totals="reporte?.totales" :empty="vacio" openable open-text="Doble clic para abrir el comprobante" @open="abrir" @end="mostrarMas" />
+                <ui-table fill caption="Auxiliar por cuenta" :columns="COLUMNAS" :rows="visibles" :totals="reporte?.totales" :empty="vacio" @end="mostrarMas">
+                    <template #cell-voucher_number="{ row, value }"><enlace-comprobante :categoria="row.voucher_category" :tipo="row.voucher_type_code" :numero="value" /></template>
+                </ui-table>
             </div>
         </app-frame>`,
 });

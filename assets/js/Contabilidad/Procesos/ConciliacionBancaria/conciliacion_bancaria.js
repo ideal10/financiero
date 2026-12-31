@@ -5,7 +5,7 @@
  * reconciles right away.
  */
 import { alert, confirm, dateRange, formatDate, formatMoney, mountScreen, openDocument, page, toDateInput, toast, useRowBlocks, useToolbar, useUnsavedChanges } from "../../../stylebook/index.js";
-import { abrirComprobante } from "../../Reportes/comun/comprobante.js";
+import { EnlaceComprobante } from "../../Reportes/comun/comprobante.js";
 import { api } from "./conciliacion.js";
 import { calcularSaldos } from "./saldos.js";
 import { VentanaExtractos } from "./ventana_extractos.js";
@@ -55,7 +55,7 @@ const aFila = (fila) => ({
 });
 
 mountScreen({
-    components: { VentanaExtractos, VentanaNotas, VentanaReabrir },
+    components: { EnlaceComprobante, VentanaExtractos, VentanaNotas, VentanaReabrir },
     setup() {
         const cuentas = ref([]);
         const filtros = reactive(filtrosIniciales());
@@ -284,9 +284,6 @@ mountScreen({
             marcarTodas(isMarcada) {
                 deLaPestana.value.forEach((fila) => { fila.is_checked = isMarcada; });
             },
-            abrir({ voucher_category: categoria, voucher_type_code: tipo, voucher_number: numero }) {
-                abrirComprobante(categoria, tipo, numero);
-            },
             vacio: computed(() => (conciliacion.value ? "No hay movimientos en esta pestaña." : "Concilie una cuenta para ver sus movimientos.")),
         };
     },
@@ -327,7 +324,7 @@ mountScreen({
                 </div>
                 <ui-table fill dense row-key="voucher_key" caption="Movimientos de la cuenta" :columns="COLUMNAS" :rows="visibles" :totals="totales" :empty="vacio" @end="mostrarMas">
                     <template #head-marca><ui-switch v-if="conciliacion && !cierre" aria-label="Marcar todos los movimientos de la pestaña" :model-value="isTodasMarcadas" @update:model-value="marcarTodas" /></template>
-                    <template #cell-voucher_number="{ row, value }"><ui-button v-if="row.voucher_category !== ''" variant="link" size="sm" :label="value" title="Doble clic para ver el comprobante" @dblclick="abrir(row)" @keydown.enter="abrir(row)" /><template v-else>{{ value }}</template></template>
+                    <template #cell-voucher_number="{ row, value }"><enlace-comprobante :categoria="row.voucher_category" :tipo="row.voucher_type_code" :numero="value" /></template>
                     <template #cell-notas="{ row }"><ui-button variant="ghost" size="sm" icon="document" icon-only label="Notas" @click="notas.abrir(row, row.date)" /></template>
                     <template #cell-marca="{ row }"><ui-switch v-if="row.can_toggle && !cierre" v-model="row.is_checked" :aria-label="'Conciliar ' + row.voucher_type_name + ' ' + row.voucher_number" /></template>
                 </ui-table>

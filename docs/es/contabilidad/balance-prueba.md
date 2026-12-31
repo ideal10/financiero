@@ -137,10 +137,10 @@ archivos. Lo que se ve distinto:
 
 **Otras opciones:**
 
-- doble clic sobre un movimiento: abre el comprobante en otra
+- doble clic sobre el número de un comprobante (no en el resto de la fila): lo abre en otra
   pestaña (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`),
   con la categoría (`id_cat`) y el código de su tipo de comprobante. Un tipo
-  sin fila en `tipo_comprobante` no tiene categoría: no se abre, y un aviso lo dice;
+  sin fila en `tipo_comprobante` no tiene categoría: su número sale sin enlace;
 - el botón **Auxiliar por cuenta y tercero** abre esa pantalla con la cuenta y
   el periodo (ver `auxiliar-cuenta-tercero.md`);
 - **Atrás** vuelve al menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`,

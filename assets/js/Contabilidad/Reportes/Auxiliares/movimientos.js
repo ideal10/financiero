@@ -1,5 +1,5 @@
 /** The entries of the vouchers, as the auxiliares that list them show them. */
-export { COLUMNAS_COMPROBANTE, abrirComprobante } from "../comun/comprobante.js";
+export { COLUMNAS_COMPROBANTE, EnlaceComprobante, abrirComprobante } from "../comun/comprobante.js";
 
 export const COLUMNAS_SALDO = [
     { key: "balance_before", label: "Saldo ant.", format: "money", fit: true },
