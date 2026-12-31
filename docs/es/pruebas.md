@@ -58,6 +58,18 @@ la funcionalidad; no copie sentencias `CREATE TABLE` entre clases de prueba.
   (por ejemplo `ComprobanteStoreIsTheOnlyWriterTest` falla si algo distinto escribe
   `comprobante_*`).
 
+## Casos generados
+
+Las reglas de dinero del puente con AMS se prueban además con miles de documentos
+generados (`Tests\Unit\Modules\Tesoreria\PuenteAms\GeneratesCases`). La semilla es
+fija. Un fallo imprime el documento y su semilla, con la que se corre solo ese caso:
+
+```
+docker compose --profile financiero exec -e GENERATED_CASES=1 -e GENERATED_CASES_SEED=20261245 financiero vendor/bin/phpunit --filter GeneratedReceiptsTest
+```
+
+`GENERATED_CASES=50000` corre más.
+
 ## Ejecutar
 
 ```

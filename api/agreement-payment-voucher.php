@@ -5,12 +5,14 @@ require __DIR__ . '/../vendor/autoload.php';
 use App\Http\AmsAnswer;
 use App\Http\AmsEndpoint;
 use App\Http\AmsRequest;
+use App\Money\Cents;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\SaldoAcuerdo;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
@@ -30,7 +32,8 @@ use Modules\Tesoreria\PuenteAms\RegistroContable;
  *      account instead of the bank.
  *
  * AMS decides which years are settled and sends their amounts, so nothing here
- * recomputes a liquidation. The call is idempotent on `payment_consecutive`
+ * recomputes a liquidation; with the last payment, what entered the bridge
+ * account must be what left it (SaldoAcuerdo). The call is idempotent on `payment_consecutive`
  * and `booking_cycle` (0 when AMS sends none; see RegistroContable). Both
  * vouchers are dated `paid_on`.
  *
@@ -56,8 +59,10 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
             throw new InvalidPayloadException('agreement_consecutive debe ser numérico.');
         }
 
-        if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
-            throw new InvalidPayloadException('amount debe ser un número positivo.');
+        $amount = $request->cents($input['amount'], 'amount');
+
+        if ($amount <= 0) {
+            throw new InvalidPayloadException('amount debe ser positivo.');
         }
 
         if (! in_array($input['payment_method'], ['bank', 'cash'], true)) {
@@ -70,16 +75,9 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
 
         $guard = UsuarioAms::guard($con, $input);
         $paidOn = $request->date('paid_on');
-        $settledAssessments = $input['settled_assessments'] ?? [];
+        $years = ContabilizacionReciboCaja::summarizeAssessments($request, $input['settled_assessments'] ?? [], 'vigencia pagada');
+        SaldoAcuerdo::assertSettled($request);
 
-        if (! is_array($settledAssessments)) {
-            throw new InvalidPayloadException('settled_assessments debe ser una lista.');
-        }
-
-        ContabilizacionReciboCaja::validateAssessments($settledAssessments, 'vigencia pagada');
-        $years = ContabilizacionReciboCaja::summarizeAssessments($settledAssessments);
-
-        $amount = round((float) $input['amount'], 2);
         $payerIdentification = (string) $input['payer_identification'];
         $concept = (string) $input['concept'];
 
@@ -103,14 +101,13 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
                 $bridgeAccount,
                 ContabilizacionReciboCaja::fiscalYear($paidOn)
             );
-            ContabilizacionReciboCaja::assertBalanced($entries['lines']);
         }
 
         $guard->assertOpen([$paidOn]);
 
         $bridgeLines = [
-            ['account' => $debitAccount, 'debit' => $amount, 'credit' => 0.0],
-            ['account' => $bridgeAccount, 'debit' => 0.0, 'credit' => $amount],
+            ['account' => $debitAccount, 'debit' => $amount, 'credit' => 0],
+            ['account' => $bridgeAccount, 'debit' => 0, 'credit' => $amount],
         ];
 
         return new AsientoContable([...$bridgeLines, ...$entries['lines'] ?? []], $amount, $paidOn, static function () use ($con, $isBookedBefore, $paymentConsecutive, $paidOn, $concept, $bridgeLines, $payerIdentification, $guard, $years, $entries, $debitAccount): array {
@@ -121,7 +118,7 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
             $store = new ComprobanteStore($con);
             $key = new ComprobanteKey(AbonoAcuerdoService::VOUCHER_TYPE, $paymentConsecutive);
             $lines = array_map(
-                fn (array $line): ComprobanteLine => ComprobanteLine::of($line['account'], $payerIdentification, ContabilizacionReciboCaja::COST_CENTER, $concept, $line['debit'], $line['credit']),
+                fn (array $line): ComprobanteLine => ComprobanteLine::ofCents($line['account'], $payerIdentification, ContabilizacionReciboCaja::COST_CENTER, $concept, $line['debit'], $line['credit']),
                 $bridgeLines
             );
             $isBookedBefore && ! $store->reader()->activeHeaderExists($key)
@@ -133,7 +130,7 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
                 $con,
                 $entries,
                 $concept,
-                round(array_sum(array_column($years, 'total')), 2),
+                Cents::sum(array_column($years, 'total')),
                 $payerIdentification,
                 $debitAccount,
                 $paymentConsecutive,

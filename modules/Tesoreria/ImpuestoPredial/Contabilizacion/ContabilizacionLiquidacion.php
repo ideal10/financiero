@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Tesoreria\ImpuestoPredial\Contabilizacion;
 
 use App\Http\AmsAnswer;
 use App\Http\AmsRequest;
+use App\Money\Cents;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
@@ -36,7 +39,9 @@ use mysqli;
  *
  * Amounts arrive as AMS assessments and are summarized with
  * ContabilizacionReciboCaja::summarizeAssessments(); only the `property`,
- * `fire_department` and `environmental` amounts are booked.
+ * `fire_department` and `environmental` amounts are booked. The message's
+ * `amount` is the whole debt, interest included, so it is checked against the
+ * details and not against the voucher.
  *
  * Each voucher type has its own write-off concepts (CONCEPTS), as the concept
  * catalog names them (`conceptoscontables`, modulo 4, tipo PR: PRESCRIPCION
@@ -102,14 +107,15 @@ final class ContabilizacionLiquidacion
     /**
      * Validates the shared payload fields and returns the year amounts.
      *
-     * @param array<string, mixed> $input
+     * @return list<array<string, int|bool>>
      *
-     * @return array<int, array<string, int|float|bool>>
-     *
+     * @throws AmountMismatch when the details do not add up to the settlement
      * @throws InvalidPayloadException
      */
-    public static function validate(array $input, string $consecutiveField): array
+    public static function validate(AmsRequest $request, string $consecutiveField): array
     {
+        $input = $request->input;
+
         foreach ([$consecutiveField, 'date', 'assessments'] as $field) {
             if (! isset($input[$field]) || $input[$field] === '') {
                 throw new InvalidPayloadException("Falta el campo {$field}.");
@@ -134,9 +140,19 @@ final class ContabilizacionLiquidacion
             throw new InvalidPayloadException('assessments debe ser una lista no vacía.');
         }
 
-        ContabilizacionReciboCaja::validateAssessments($input['assessments'], 'assessment', false);
+        $years = ContabilizacionReciboCaja::summarizeAssessments($request, $input['assessments'], 'assessment', false);
 
-        return ContabilizacionReciboCaja::summarizeAssessments($input['assessments']);
+        // An AMS older than the contract may leave the amount out.
+        if ($request->contract > 0 || isset($input['amount'])) {
+            $amount = $request->cents($input['amount'] ?? null, 'amount');
+            $total = Cents::sum(array_column($years, 'total'));
+
+            if ($total !== $amount) {
+                throw new AmountMismatch('Las vigencias (' . Cents::toString($total) . ') no suman el valor del documento (' . Cents::toString($amount) . ').');
+            }
+        }
+
+        return $years;
     }
 
     /**
@@ -170,24 +186,25 @@ final class ContabilizacionLiquidacion
      * Builds the voucher lines; nothing is written. A concept with an amount
      * but no configured account is refused rather than silently left out.
      *
-     * @param array<int, array<string, int|float|bool>> $years year amounts
+     * @param array<int, array<string, int|bool>> $years year amounts
      *
-     * @return array<int, array{account: string, cost_center: string, description: string, debit: float, credit: float}>
+     * @return array<int, array{account: string, cost_center: string, description: string, debit: int, credit: int}>
      */
     public static function lines(mysqli $con, int $voucherType, array $years, string $label, string $cadastralCode): array
     {
         $concepts = self::concepts($voucherType);
+        $accountsOf = [];
         $lines = [];
 
         foreach ($years as $year) {
             foreach ($concepts as $amountName => $concept) {
-                $amount = round((float) $year[$amountName], 2);
+                $amount = $year[$amountName];
 
-                if ($amount == 0.0) {
+                if ($amount === 0) {
                     continue;
                 }
 
-                $accounts = self::conceptAccounts($con, $concept);
+                $accounts = $accountsOf[$concept] ??= self::conceptAccounts($con, $concept);
 
                 if ($accounts === []) {
                     throw new MissingAccounts("El concepto contable {$concept} (tipo PR) no tiene cuentas.", ["concepto {$concept}"]);
@@ -201,8 +218,8 @@ final class ContabilizacionLiquidacion
                         'account' => $account['account'],
                         'cost_center' => $account['cost_center'],
                         'description' => $description,
-                        'debit' => $account['is_debit'] ? $amount : 0.0,
-                        'credit' => $account['is_debit'] ? 0.0 : $amount,
+                        'debit' => $account['is_debit'] ? $amount : 0,
+                        'credit' => $account['is_debit'] ? 0 : $amount,
                     ];
                 }
             }
@@ -225,9 +242,9 @@ final class ContabilizacionLiquidacion
         $input = $request->input;
         $document = self::document($input, $consecutiveField, $voucherType);
 
-        return (new RegistroContable($con, $request))->book($document, static function () use ($con, $input, $consecutiveField, $voucherType, $label, $document): AsientoContable {
+        return (new RegistroContable($con, $request))->book($document, static function () use ($con, $request, $input, $consecutiveField, $voucherType, $label, $document): AsientoContable {
             $guard = UsuarioAms::guard($con, $input);
-            $years = self::validate($input, $consecutiveField);
+            $years = self::validate($request, $consecutiveField);
             $cadastralCode = self::cadastralCode($input);
             $lines = self::lines($con, $voucherType, $years, $label, $cadastralCode);
             if ($lines === []) {
@@ -239,7 +256,7 @@ final class ContabilizacionLiquidacion
 
             return new AsientoContable(
                 $lines,
-                round(array_sum(array_column($lines, 'debit')), 2),
+                Cents::sum(array_column($lines, 'debit')),
                 $date,
                 fn (): array => [
                     'tipo_comp' => $voucherType,
@@ -306,21 +323,21 @@ final class ContabilizacionLiquidacion
     }
 
     /**
-     * @param array<int, array{account: string, cost_center: string, description: string, debit: float, credit: float}> $lines
+     * @param array<int, array{account: string, cost_center: string, description: string, debit: int, credit: int}> $lines
      *
      * @return int the voucher number (`numerotipo`)
      */
     private static function record(mysqli $con, int $voucherType, array $lines, string $concept, string $date, string $thirdParty, string $cadastralCode, WriteGuard $guard): int
     {
         $voucherLines = array_map(
-            fn (array $line): ComprobanteLine => ComprobanteLine::of(
+            fn (array $line): ComprobanteLine => ComprobanteLine::ofCents(
                 $line['account'],
                 $thirdParty,
                 $line['cost_center'],
                 $line['description'],
-                (float) $line['debit'],
-                (float) $line['credit'],
-                ['cadastral_code' => $cadastralCode]
+                $line['debit'],
+                $line['credit'],
+                $cadastralCode
             ),
             $lines
         );

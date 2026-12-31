@@ -237,6 +237,29 @@ El prefijo de `code` dice qué hace AMS con él:
 | `temporary.internal` | 500 | cualquier otra cosa; el texto queda solo en el log |
 | `temporary.database_unavailable` | 503 | no se llega a la base de datos |
 
+### El dinero
+
+El dinero se compara y se suma en centavos enteros (`App\Money\Cents`), nunca con
+decimales flotantes. `Cents::fromString()` es exacto y rechaza fracciones de
+centavo; `Cents::nearest()` es para las columnas DOUBLE y los números de un AMS
+anterior al contrato. Lo que se guarda es `Cents::toString()` (`665000`, `12.50`).
+
+Desde el contrato 1, un valor de predial es un texto en pesos enteros y sin signo
+(`$request->cents()`); los renglones de ICA pueden traer centavos, porque solo
+redondea el renglón 38 del formulario. Antes de escribir un comprobante, con
+cualquier contrato:
+
+- en cada detalle, `neto + interés - descuento = total`, y el descuento no pasa
+  del interés;
+- los detalles, con el cobro de papelería, suman el valor del documento;
+- cada concepto con valor tiene sus cuentas, también el cobro de papelería (35);
+  si no, la respuesta es `config.accounts_missing` con lo que falta;
+- los débitos son iguales a los créditos, y lo que entra al banco es igual al
+  recibo, al centavo;
+- el último abono de un acuerdo lo deja pagado y con sus vigencias saldadas por
+  el total (`SaldoAcuerdo`; desde el contrato 1, los anteriores no lo dicen);
+- en ICA, `renglones + rounding_adjustment = total - favor_balance`.
+
 ### Lo contabilizado para AMS
 
 `Modules\Tesoreria\PuenteAms\RegistroContable` guarda en `ams_registro_contable`

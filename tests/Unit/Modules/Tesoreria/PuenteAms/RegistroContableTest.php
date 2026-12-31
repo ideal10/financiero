@@ -593,9 +593,9 @@ final class RegistroContableTest extends TestCase
     private function entry(Closure $write): AsientoContable
     {
         return new AsientoContable([
-            ['account' => '1110', 'debit' => 1500.5, 'credit' => 0.0],
-            ['account' => '1305', 'debit' => '0', 'credit' => '1500.50'],
-        ], 1500.5, '2026-12-30', $write);
+            ['account' => '1110', 'debit' => 150050, 'credit' => 0],
+            ['account' => '1305', 'debit' => 0, 'credit' => 150050],
+        ], 150050, '2026-12-30', $write);
     }
 
     private function insertVoucher(mysqli $con, int $type, int $number): void

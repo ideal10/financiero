@@ -84,14 +84,14 @@ final class ContabilizacionReciboCajaDatabaseTest extends TestCase
         $description = 'Ingreso Impuesto Predial Otras Vigencias 2018';
         $entries = [
             'lines' => [
-                ['account' => '130507004', 'description' => $description, 'debit' => 0.0, 'credit' => 1188.0],
-                ['account' => '111006097', 'description' => $description, 'debit' => 1188.0, 'credit' => 0.0],
+                ['account' => '130507004', 'description' => $description, 'debit' => 0, 'credit' => 118800],
+                ['account' => '111006097', 'description' => $description, 'debit' => 118800, 'credit' => 0],
             ],
-            'budget' => [['account' => '1.1.01.01.200.02', 'amount' => 1188.0, 'fiscal_year' => 2026, 'income_code' => '04', 'source' => '1.2.1.0.00']],
-            'receipt_details' => [['income_code' => '04', 'amount' => 1188.0]],
+            'budget' => [['account' => '1.1.01.01.200.02', 'amount' => 118800, 'fiscal_year' => 2026, 'income_code' => '04', 'source' => '1.2.1.0.00']],
+            'receipt_details' => [['income_code' => '04', 'amount' => 118800]],
         ];
 
-        $receiptId = ContabilizacionReciboCaja::recordReceipt($con, $entries, str_repeat('Pago electronico ', 10), 1188.0, '17300000', '111006097', 32670, '2025-12-31', WriteGuard::amsElectronicPayment());
+        $receiptId = ContabilizacionReciboCaja::recordReceipt($con, $entries, str_repeat('Pago electronico ', 10), 118800, '17300000', '111006097', 32670, '2025-12-31', WriteGuard::amsElectronicPayment());
 
         $receipt = $con->query("SELECT * FROM tesoreciboscaja WHERE id_recibos = {$receiptId}")->fetch_assoc();
         $this->assertSame(

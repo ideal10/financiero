@@ -92,16 +92,16 @@ final class ContabilizacionLiquidacionTest extends TestCase
     {
         $con = $this->seededConnection();
 
-        $lines = ContabilizacionLiquidacion::lines($con, $voucherType, [$this->year(2019, 1000.0, 100.0, 50.0)], 'Label', self::CADASTRAL_CODE);
+        $lines = ContabilizacionLiquidacion::lines($con, $voucherType, [$this->year(2019, 1000, 100, 50)], 'Label', self::CADASTRAL_CODE);
 
         $expected = [];
 
-        foreach (['property' => 1000.0, 'fire_department' => 100.0, 'environmental' => 50.0] as $amountName => $amount) {
+        foreach (['property' => 1000, 'fire_department' => 100, 'environmental' => 50] as $amountName => $amount) {
             foreach (self::CHART[$concepts[$amountName]] as [$account, $isDebit]) {
                 $expected[] = [
                     'account' => $account,
-                    'debit' => $isDebit ? $amount : 0.0,
-                    'credit' => $isDebit ? 0.0 : $amount,
+                    'debit' => $isDebit ? $amount : 0,
+                    'credit' => $isDebit ? 0 : $amount,
                     'description' => 'LABEL ' . self::DESCRIPTIONS[$amountName] . ' COD CAT ' . self::CADASTRAL_CODE . ' - 2019',
                 ];
             }
@@ -126,7 +126,7 @@ final class ContabilizacionLiquidacionTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('concepto contable 06');
 
-        ContabilizacionLiquidacion::lines($con, 32, [$this->year(2019, 0.0, 0.0, 50.0)], 'Exoneracion', self::CADASTRAL_CODE);
+        ContabilizacionLiquidacion::lines($con, 32, [$this->year(2019, 0, 0, 50)], 'Exoneracion', self::CADASTRAL_CODE);
     }
 
     public function test_a_concept_without_an_amount_is_not_looked_up(): void
@@ -134,7 +134,7 @@ final class ContabilizacionLiquidacionTest extends TestCase
         $con = $this->seededConnection();
         $con->query("DELETE FROM conceptoscontables_det WHERE codigo IN ('08', '09')");
 
-        $lines = ContabilizacionLiquidacion::lines($con, 33, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Exento', self::CADASTRAL_CODE);
+        $lines = ContabilizacionLiquidacion::lines($con, 33, [$this->year(2019, 1000, 0, 0)], 'Exento', self::CADASTRAL_CODE);
 
         $this->assertEqualsCanonicalizing(['419510002', '130507001'], array_column($lines, 'account'));
     }
@@ -147,7 +147,7 @@ final class ContabilizacionLiquidacionTest extends TestCase
         $this->seedConceptAccount($con, '07', '419510099', true, '2099-01-01');
         $this->seedConceptAccount($con, '07', '130507099', false, '2099-01-01');
 
-        $lines = ContabilizacionLiquidacion::lines($con, 33, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Exento', self::CADASTRAL_CODE);
+        $lines = ContabilizacionLiquidacion::lines($con, 33, [$this->year(2019, 1000, 0, 0)], 'Exento', self::CADASTRAL_CODE);
 
         $this->assertEqualsCanonicalizing(['419510099', '130507099'], array_column($lines, 'account'));
     }
@@ -157,7 +157,7 @@ final class ContabilizacionLiquidacionTest extends TestCase
         $con = $this->seededConnection();
         $this->seedConceptAccount($con, '07', '419510099', true, '2099-01-01', false);
 
-        $lines = ContabilizacionLiquidacion::lines($con, 33, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Exento', self::CADASTRAL_CODE);
+        $lines = ContabilizacionLiquidacion::lines($con, 33, [$this->year(2019, 1000, 0, 0)], 'Exento', self::CADASTRAL_CODE);
 
         $this->assertEqualsCanonicalizing(['419510002', '130507001'], array_column($lines, 'account'));
     }
@@ -259,9 +259,9 @@ final class ContabilizacionLiquidacionTest extends TestCase
     }
 
     /**
-     * @return array<string, int|float|bool>
+     * @return array<string, int|bool>
      */
-    private function year(int $fiscalYear, float $property, float $fireDepartment, float $environmental): array
+    private function year(int $fiscalYear, int $property, int $fireDepartment, int $environmental): array
     {
         return ['property' => $property, 'fire_department' => $fireDepartment, 'environmental' => $environmental]
             + ContabilizacionReciboCaja::emptyYear($fiscalYear);

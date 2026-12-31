@@ -7,6 +7,7 @@ use App\Http\AmsAnswer;
 use App\Http\AmsEndpoint;
 use App\Http\AmsFailure;
 use App\Http\AmsRequest;
+use App\Money\Cents;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 use Modules\Tesoreria\PagoElectronico\FechaPago;
@@ -46,11 +47,12 @@ AmsEndpoint::post('ica-electronic-payment-voucher', static function (AmsRequest 
     return (new RegistroContable($linkbd, $request))->book($document, static function () use ($linkbd, $request, $input, $idIndustria, $cuota): AsientoContable {
         $request->requireFields(['amount', 'debit_account']);
 
-        if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
-            throw new InvalidPayloadException('amount debe ser un número positivo.');
+        $amount = $request->cents($input['amount'], 'amount');
+
+        if ($amount <= 0) {
+            throw new InvalidPayloadException('amount debe ser positivo.');
         }
 
-        $amount = round((float) $input['amount'], 2);
         $cuentaDebito = (string) $input['debit_account'];
         $paid = FechaPago::of($linkbd, $request);
         $cargada = ica_cargar_liquidacion($linkbd, $idIndustria, true);
@@ -69,17 +71,19 @@ AmsEndpoint::post('ica-electronic-payment-voucher', static function (AmsRequest 
             throw new AmsFailure(AmsAnswer::INSTALLMENT_NOT_OPEN, "La liquidación de ICA {$idIndustria} no tiene la cuota {$cuota}.");
         }
 
-        $esperado = ica_valor_cuota($liq);
+        $esperado = Cents::nearest(ica_valor_cuota($liq));
 
-        if (abs($esperado - $amount) > ICA_TOLERANCIA_REDONDEO) {
-            throw new AmountMismatch("El valor pagado {$amount} no es el de la cuota {$esperado}.");
+        // An installment may have cents, and AMS charges whole pesos.
+        if (abs($esperado - $amount) > Cents::nearest(ICA_TOLERANCIA_REDONDEO)) {
+            throw new AmountMismatch('El valor pagado ' . Cents::toString($amount) . ' no es el de la cuota ' . Cents::toString($esperado) . '.');
         }
 
         $parametros = $linkbd->query('SELECT desindustria, desavisos, desbomberil FROM tesoparametros LIMIT 1')->fetch_assoc() ?: [];
         $vigenciaPago = (int) substr($paid->date, 0, 4);
 
+        $valor = $amount / 100;
         $componentes = ica_calcular_componentes($liq, $det, $parametros);
-        $asientos = ica_construir_asientos($linkbd, $liq, $componentes, $cuentaDebito, $amount, $paid->date, $vigenciaPago);
+        $asientos = ica_construir_asientos($linkbd, $liq, $componentes, $cuentaDebito, $valor, $paid->date, $vigenciaPago);
         ica_verificar_balance($asientos['lineas']);
 
         $concepto = sprintf(
@@ -90,10 +94,10 @@ AmsEndpoint::post('ica-electronic-payment-voucher', static function (AmsRequest 
             (int) $liq['ncuotas']
         );
 
-        $lines = array_map(fn (array $linea): array => ['account' => (string) $linea['cuenta'], 'debit' => $linea['debito'], 'credit' => $linea['credito']], $asientos['lineas']);
+        $lines = array_map(fn (array $linea): array => ['account' => (string) $linea['cuenta'], 'debit' => Cents::nearest($linea['debito']), 'credit' => Cents::nearest($linea['credito'])], $asientos['lineas']);
 
         return new AsientoContable($lines, $amount, $paid->date, fn (): array => [
-            'id_recibos' => ica_registrar_recibo_caja($linkbd, $liq, $asientos, $cuota, $concepto, $amount, $cuentaDebito, $paid->date, $vigenciaPago, $paid->guard),
+            'id_recibos' => ica_registrar_recibo_caja($linkbd, $liq, $asientos, $cuota, $concepto, $valor, $cuentaDebito, $paid->date, $vigenciaPago, $paid->guard),
         ]);
     });
 });

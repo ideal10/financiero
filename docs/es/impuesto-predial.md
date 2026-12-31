@@ -53,9 +53,9 @@ Arma y escribe el recibo de caja predial (comprobante tipo 5). Lo usan los
 endpoints de pago electrónico y de pago de acuerdos, y el servicio de abonos de
 la caja.
 
-- `validateAssessments()` valida la lista de liquidaciones que envía AMS.
-- `summarizeAssessments()` convierte las liquidaciones de AMS en **valores por
-  vigencia**: `fiscal_year`, `property` (predial), `property_incentive_discount`
+- `summarizeAssessments()` valida las liquidaciones que envía AMS (vea
+  [El dinero](arquitectura.md#el-dinero)) y las convierte en **valores por
+  vigencia**, en centavos: `fiscal_year`, `property` (predial), `property_incentive_discount`
   (descuento por pronto pago), `property_interest`, `environmental` (sobretasa
   ambiental), `environmental_interest`, `environmental_charged`,
   `fire_department` (sobretasa bomberil), `fire_department_interest`,
@@ -73,15 +73,17 @@ la caja.
   las de la caja): predial 20–23, sobretasa ambiental 24–25 (las cuentas de
   pasivo, clase 2, se cancelan directo contra la cuenta débito), sobretasa
   bomberil 26–27, intereses 28–30, descuento por pronto pago 31, alumbrado 34,
-  cobro de papelería 35 (solo donde la entidad lo configura).
+  cobro de papelería 35. La entidad que lo cobra necesita el concepto 35 en sus
+  códigos de ingreso, con cuentas: sin él el pago no se contabiliza.
 - `propertyTaxBudget()` da la línea presupuestal del predial: el predial neto,
   menos la sobretasa ambiental en las vigencias en que AMS la cobró, como en
   v0.1.
 - `buildEntries()` / `buildEntriesWith()` devuelven `lines` (cuenta,
   descripción, débito, crédito), `budget` (cuenta, valor, vigencia, código de
   ingreso, fuente) y `receipt_details` (código de ingreso, valor); no escriben
-  nada. `assertCovered()` rechaza un valor que no generó líneas y
-  `assertBalanced()` un asiento que no cuadra.
+  nada. `assertCovered()` rechaza un valor que no generó líneas,
+  `assertBalanced()` un asiento que no cuadra y `assertCollected()` uno que no
+  debita el total del recibo a la cuenta débito.
 - `recordReceipt()` escribe `tesoreciboscaja`, `comprobante_cab`/`_det` tipo 5,
   `pptorecibocajappto` y `tesoreciboscaja_det` dentro de la transacción del
   llamador.
@@ -92,7 +94,8 @@ Contabiliza los saldos que AMS extingue sin pago: prescripción (tipo 18),
 exoneración (32) y exento (33). Cada tipo tiene sus propios conceptos, por valor
 de AMS: prescripción `01`–`03`, exoneración `04`–`06`, exento `07`–`09` para
 `property`, `fire_department` y `environmental`. Intereses y alumbrado no se
-contabilizan. `book()` valida la solicitud y contabiliza una sola vez por
+contabilizan, pero hacen parte del valor (`amount`), que debe ser la suma de los
+detalles. `book()` valida la solicitud y contabiliza una sola vez por
 documento y ciclo de AMS (`RegistroContable`); `reverse()` anula el comprobante
 (estado 0). Los dos devuelven la respuesta y son idempotentes. El
 código catastral llega como `cadastral_code`; el antiguo `codigo_catastro` se

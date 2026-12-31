@@ -388,14 +388,14 @@ namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Acuerdos {
                 ],
                 'settled_years' => [
                     [
-                        'property' => 334568.0,
-                        'property_interest' => 1733.0,
-                        'fire_department' => 16729.0,
-                        'fire_department_interest' => 87.0,
-                        'environmental' => 38604.0,
-                        'environmental_interest' => 200.0,
+                        'property' => 33456800,
+                        'property_interest' => 173300,
+                        'fire_department' => 1672900,
+                        'fire_department_interest' => 8700,
+                        'environmental' => 3860400,
+                        'environmental_interest' => 20000,
                         'environmental_charged' => true,
-                        'total' => 391921.0,
+                        'total' => 39192100,
                     ] + ContabilizacionReciboCaja::emptyYear(2026),
                 ],
             ];

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\Comprobante;
 
+use App\Money\Cents;
+
 /**
  * One line of an accounting voucher (`comprobante_det`). The names are those
  * the voucher screen shows next to each code, null when the code is not
@@ -55,6 +57,12 @@ final readonly class ComprobanteLine
             warehouseLocation: $extra['warehouse_location'] ?? null,
             cadastralCode: $extra['cadastral_code'] ?? '',
         );
+    }
+
+    /** A line to write, from amounts in cents. */
+    public static function ofCents(string $account, string $thirdParty, string $costCenter, string $detail, int $debit, int $credit, string $cadastralCode = ''): self
+    {
+        return new self($account, $thirdParty, $costCenter, $detail, Cents::toString($debit), Cents::toString($credit), cadastralCode: $cadastralCode);
     }
 
     /**

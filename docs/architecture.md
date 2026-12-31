@@ -226,6 +226,27 @@ The prefix of `code` says what AMS does with it:
 | `temporary.internal` | 500 | anything else; the text goes only to the log |
 | `temporary.database_unavailable` | 503 | the database cannot be reached |
 
+### The money
+
+Money is compared and added in whole cents (`App\Money\Cents`), never as
+floats. `Cents::fromString()` is exact and refuses a fraction of a cent;
+`Cents::nearest()` is for DOUBLE columns and the numbers of an AMS older than
+the contract. What is saved is `Cents::toString()` (`665000`, `12.50`).
+
+From contract 1 on, an amount of property tax is a string of whole pesos
+without a sign (`$request->cents()`); ICA lines may have cents, since only line
+38 of the form rounds. Before a voucher is written, whatever the contract:
+
+- in each detail, `net + interest - discount = total`, and the discount is not
+  above the interest;
+- the details, and the charge, add up to the document's amount;
+- each concept with an amount has its accounts, the receipt fee (35) included,
+  or the answer is `config.accounts_missing` with what is missing;
+- debits equal credits, and what enters the bank equals the receipt, to the cent;
+- the last payment of an agreement leaves it paid and settled for its total
+  (`SaldoAcuerdo`; from contract 1 on, as earlier ones do not say);
+- in ICA, `lines + rounding_adjustment = total - favor_balance`.
+
 ### What was booked for AMS
 
 `Modules\Tesoreria\PuenteAms\RegistroContable` keeps every document booked for

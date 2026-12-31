@@ -27,9 +27,6 @@ final class Salud
 
     private const array INCOME_CODES = ['01', '02', '03', '04'];
 
-    /** The prompt payment discount, the one income concept AMOUNT_BY_CONCEPT leaves out. */
-    private const string DISCOUNT_CONCEPT = '31';
-
     /** The receipt fee AMS may charge (administrative charge). */
     private const string CHARGE_CONCEPT = '35';
 
@@ -87,7 +84,7 @@ final class Salud
             }
 
             $amounts = array_intersect_key(ContabilizacionReciboCaja::AMOUNT_BY_CONCEPT, array_flip($found));
-            $concepts += $amounts + array_fill_keys(array_intersect([self::DISCOUNT_CONCEPT], $found), true);
+            $concepts += $amounts;
             if (! in_array('property', $amounts, true)) {
                 $missing[] = "predial del código de ingreso predial {$code}";
             }

@@ -56,6 +56,18 @@ test classes.
   `ComprobanteStoreIsTheOnlyWriterTest` fails if anything else writes
   `comprobante_*`).
 
+## Generated cases
+
+The money rules of the AMS bridge are also checked on thousands of generated
+documents (`Tests\Unit\Modules\Tesoreria\PuenteAms\GeneratesCases`). The seed is
+fixed. A failure prints the document and its seed, which runs that case alone:
+
+```
+docker compose --profile financiero exec -e GENERATED_CASES=1 -e GENERATED_CASES_SEED=20261245 financiero vendor/bin/phpunit --filter GeneratedReceiptsTest
+```
+
+`GENERATED_CASES=50000` runs more of them.
+
 ## Running
 
 ```

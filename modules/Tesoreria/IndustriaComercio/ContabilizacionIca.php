@@ -6,6 +6,7 @@ namespace Modules\Tesoreria\IndustriaComercio;
 
 use App\Http\AmsAnswer;
 use App\Http\AmsRequest;
+use App\Money\Cents;
 use App\Query;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
@@ -19,6 +20,7 @@ use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
 use Modules\Tesoreria\PuenteAms\AsientoContable;
 use Modules\Tesoreria\PuenteAms\DocumentoContable;
 use Modules\Tesoreria\PuenteAms\RegistroContable;
+use InvalidArgumentException;
 use mysqli;
 
 /**
@@ -41,6 +43,12 @@ use mysqli;
  * withholdings and discounts. Line 38's rounding goes between that
  * receivable and `CUENTA_MILES`. These rules are a first proposal: an
  * accountant must approve worked examples before go-live (plan section 4).
+ *
+ * The credits are booked whole, and a return never charges less than zero: what
+ * they leave over is its balance in favour (line 34, `favor_balance`), so the
+ * lines and the rounding add up to `total - favor_balance`. A correction sends
+ * the differences of both. Amounts are cents here; the message may carry them
+ * too, as only line 38 rounds a return.
  *
  * Idempotent on the document and cycle `posting_key` names (RegistroContable):
  * one already booked answers what it booked. Every voucher passes the closed-period check
@@ -77,7 +85,7 @@ final readonly class ContabilizacionIca
      * Books the posting once, or undoes the one a `void` names.
      *
      * @throws ContabilizacionIcaRefused when the request cannot be booked as it is
-     * @throws AmountMismatch when the lines and the rounding do not add up to the total
+     * @throws AmountMismatch when the lines do not add up to the total
      * @throws MissingAccounts when a concept or the rounding has no account
      * @throws InvalidComprobanteWrite when the period is closed for the user
      */
@@ -112,17 +120,17 @@ final readonly class ContabilizacionIca
      * The voucher lines a declaration or correction books, without writing
      * anything.
      *
-     * @param  list<array{code: string, amount: float, label: string}>  $lines
+     * @param  list<array{code: string, amount: int, label: string}>  $lines
      * @return list<ComprobanteLine>
      *
      * @throws MissingAccounts
      */
-    public function accrualLines(array $lines, float $rounding, string $tercero, string $year, string $date): array
+    public function accrualLines(array $lines, int $rounding, string $tercero, string $year, string $date): array
     {
         $voucher = [];
 
         foreach ($lines as $line) {
-            if (abs($line['amount']) < 0.005) {
+            if ($line['amount'] === 0) {
                 continue;
             }
 
@@ -135,19 +143,19 @@ final readonly class ContabilizacionIca
                 [$debit, $credit] = $line['amount'] < 0 ? [$single, $receivable] : [$receivable, $single];
             }
 
-            $amount = round(abs($line['amount']), 2);
+            $amount = abs($line['amount']);
             $detail = trim("{$line['label']} {$year}");
-            $voucher[] = self::line($debit['cuenta'], $tercero, $debit['cc'], $detail, $amount, 0.0);
-            $voucher[] = self::line($credit['cuenta'], $tercero, $credit['cc'], $detail, 0.0, $amount);
+            $voucher[] = ComprobanteLine::ofCents($debit['cuenta'], $tercero, $debit['cc'], $detail, $amount, 0);
+            $voucher[] = ComprobanteLine::ofCents($credit['cuenta'], $tercero, $credit['cc'], $detail, 0, $amount);
         }
 
-        if (abs($rounding) >= 0.005) {
+        if ($rounding !== 0) {
             $receivable = $this->receivable($date);
             $miles = $this->cuentaRedondeo();
-            $amount = round(abs($rounding), 2);
+            $amount = abs($rounding);
             [$debit, $credit] = $rounding > 0 ? [$receivable['cuenta'], $miles] : [$miles, $receivable['cuenta']];
-            $voucher[] = self::line($debit, $tercero, $receivable['cc'], 'AJUSTE DE REDONDEO', $amount, 0.0);
-            $voucher[] = self::line($credit, $tercero, $receivable['cc'], 'AJUSTE DE REDONDEO', 0.0, $amount);
+            $voucher[] = ComprobanteLine::ofCents($debit, $tercero, $receivable['cc'], 'AJUSTE DE REDONDEO', $amount, 0);
+            $voucher[] = ComprobanteLine::ofCents($credit, $tercero, $receivable['cc'], 'AJUSTE DE REDONDEO', 0, $amount);
         }
 
         return $voucher;
@@ -161,12 +169,18 @@ final readonly class ContabilizacionIca
     {
         $tercero = self::text($input, 'tercero');
         $lines = self::lines($input);
-        $rounding = self::number($input, 'rounding_adjustment', 0.0);
-        $total = self::number($input, 'total');
+        $rounding = self::cents($input, 'rounding_adjustment', '0');
+        $favor = self::cents($input, 'favor_balance', '0');
+        $total = self::cents($input, 'total');
 
-        $sum = round(array_sum(array_column($lines, 'amount')) + $rounding, 2);
-        if (abs($sum - round($total, 2)) >= 0.005) {
-            throw new AmountMismatch(sprintf('Las líneas y el ajuste al peso suman %.2f, no el total %.2f.', $sum, $total));
+        $sum = Cents::sum(array_column($lines, 'amount')) + $rounding;
+        if ($sum !== $total - $favor) {
+            throw new AmountMismatch(sprintf(
+                'Las líneas y el ajuste al peso suman %s, no el total %s%s.',
+                Cents::toString($sum),
+                Cents::toString($total),
+                $favor === 0 ? '' : ' menos el saldo a favor '.Cents::toString($favor),
+            ));
         }
 
         $year = (string) ($declaration['fiscal_year'] ?? '');
@@ -174,7 +188,7 @@ final readonly class ContabilizacionIca
 
         // A correction that changes nothing, or a declaration with nothing to charge, books no voucher.
         if ($voucher === []) {
-            return new AsientoContable([], 0.0, $date, fn (): array => self::NO_VOUCHER);
+            return new AsientoContable([], 0, $date, fn (): array => self::NO_VOUCHER);
         }
 
         $concept = sprintf('Declaración de industria y comercio n.° %s, versión %s, año %s', $declaration['number'] ?? '', $declaration['version'] ?? 1, $year);
@@ -185,7 +199,7 @@ final readonly class ContabilizacionIca
         $guard = $this->guard();
         $guard->assertOpen([$date]);
 
-        return new AsientoContable(self::entries($voucher), round($total, 2), $date, function () use ($date, $concept, $voucher, $guard): array {
+        return new AsientoContable(self::entries($voucher), $total, $date, function () use ($date, $concept, $voucher, $guard): array {
             $saved = (new ComprobanteStore($this->connection))->create(self::TIPO_CAUSACION, null, $date, mb_substr($concept, 0, 500), $voucher, CabeceraTotals::DebitCredit, $guard);
 
             return ['tipo_comp' => $saved->key->type, 'numerotipo' => $saved->key->number];
@@ -243,25 +257,26 @@ final readonly class ContabilizacionIca
         $incomeCode = is_scalar($declaration['income_code'] ?? null) && trim((string) $declaration['income_code']) !== '' ? trim((string) $declaration['income_code']) : throw new ContabilizacionIcaRefused('Falta el campo declaration.income_code.');
         $slip = is_array($input['slip'] ?? null) && is_numeric($input['slip']['number'] ?? null) ? (int) $input['slip']['number'] : throw new ContabilizacionIcaRefused('Falta el campo slip.number.');
         $lines = self::lines($input);
+        $total = $this->receiptTotal($lines);
         $year = (string) ($declaration['fiscal_year'] ?? '');
         $vigencia = (int) substr($date, 0, 4);
 
         $voucher = [];
-        $components = array_fill_keys(array_values(self::PRESUPUESTO), 0.0);
+        $components = array_fill_keys(array_values(self::PRESUPUESTO), 0);
         foreach ($lines as $line) {
-            if ($line['amount'] < -0.005) {
+            if ($line['amount'] < 0) {
                 throw new ContabilizacionIcaRefused("Un recibo no lleva valores negativos: concepto {$line['code']}.");
             }
-            if ($line['amount'] < 0.005) {
+            if ($line['amount'] === 0) {
                 continue;
             }
 
             $accounts = $this->accounts($line['code'], $date);
             $account = $accounts['S'] ?? $accounts['N'];
-            $amount = round($line['amount'], 2);
+            $amount = $line['amount'];
             $detail = trim("{$line['label']} {$year}");
-            $voucher[] = self::line($account['cuenta'], $tercero, $account['cc'], $detail, 0.0, $amount);
-            $voucher[] = self::line($bank, $tercero, $account['cc'], "{$detail} banco", $amount, 0.0);
+            $voucher[] = ComprobanteLine::ofCents($account['cuenta'], $tercero, $account['cc'], $detail, 0, $amount);
+            $voucher[] = ComprobanteLine::ofCents($bank, $tercero, $account['cc'], "{$detail} banco", $amount, 0);
 
             if (isset(self::PRESUPUESTO[$line['code']])) {
                 $components[self::PRESUPUESTO[$line['code']]] += $amount;
@@ -272,19 +287,20 @@ final readonly class ContabilizacionIca
             throw new ContabilizacionIcaRefused('El recibo no tiene valores que contabilizar.');
         }
 
-        $total = round(array_sum(array_column($lines, 'amount')), 2);
         $concept = mb_substr(sprintf('Recibo de industria y comercio n.° %d, declaración n.° %s, año %s', $slip, $declaration['number'] ?? '', $year), 0, 100);
 
-        $budget = \ica_construir_presupuesto($this->connection, $incomeCode, $components, $vigencia);
+        $budget = \ica_construir_presupuesto($this->connection, $incomeCode, array_map(static fn (int $cents): float => $cents / 100, $components), $vigencia);
         $guard = $this->guard();
         $guard->assertOpen([$date]);
 
-        return new AsientoContable(self::entries($voucher), $total, $date, function () use ($date, $vigencia, $slip, $bank, $total, $concept, $voucher, $budget, $incomeCode, $guard): array {
+        $value = Cents::toString($total);
+
+        return new AsientoContable(self::entries($voucher), $total, $date, function () use ($date, $vigencia, $slip, $bank, $value, $concept, $voucher, $budget, $incomeCode, $guard): array {
             Query::execute(
                 $this->connection,
                 "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov)
                  VALUES (0, ?, ?, ?, 'banco', '', ?, ?, 'S', ?, ?, 'AMS', '')",
-                [$date, $vigencia, $slip, $bank, $total, self::TIPO_RECIBO_ICA, $concept],
+                [$date, $vigencia, $slip, $bank, $value, self::TIPO_RECIBO_ICA, $concept],
             );
             $receiptId = (int) $this->connection->insert_id;
 
@@ -299,10 +315,35 @@ final readonly class ContabilizacionIca
                     [$line['cuenta'], $receiptId, $line['valor'], $line['vigencia'], $line['ingreso'], $line['fuente'], $line['seccion']],
                 );
             }
-            Query::execute($this->connection, "INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')", [$receiptId, $incomeCode, $total]);
+            Query::execute($this->connection, "INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')", [$receiptId, $incomeCode, $value]);
 
             return ['tipo_comp' => self::TIPO_RECIBO_CAJA, 'numerotipo' => $receiptId];
         });
+    }
+
+    /**
+     * What the slip collected, which its lines add up to: they are all booked,
+     * each against the bank, so nothing may be left for a rounding.
+     *
+     * @param  list<array{code: string, amount: int, label: string}>  $lines
+     *
+     * @throws AmountMismatch
+     */
+    private function receiptTotal(array $lines): int
+    {
+        $input = $this->request->input;
+        $sum = Cents::sum(array_column($lines, 'amount'));
+        // An AMS older than the contract sends none.
+        $total = self::cents($input, 'total', $this->request->contract === 0 ? Cents::toString($sum) : null);
+        $rounding = self::cents($input, 'rounding_adjustment', '0');
+
+        if ($sum !== $total || $rounding !== 0) {
+            throw new AmountMismatch($rounding !== 0
+                ? 'Un recibo no lleva ajuste al peso: '.Cents::toString($rounding).'.'
+                : 'Las líneas suman '.Cents::toString($sum).', no el total del recibo '.Cents::toString($total).'.');
+        }
+
+        return $total;
     }
 
     /** For the user AMS names, or for any when AMS books it by itself. */
@@ -319,21 +360,11 @@ final readonly class ContabilizacionIca
 
     /**
      * @param  list<ComprobanteLine>  $voucher
-     * @return list<array{account: string, debit: string, credit: string}>
+     * @return list<array{account: string, debit: int, credit: int}>
      */
     private static function entries(array $voucher): array
     {
-        return array_map(fn (ComprobanteLine $line): array => ['account' => $line->account, 'debit' => $line->debit, 'credit' => $line->credit], $voucher);
-    }
-
-    /**
-     * A voucher line with its amounts as exact decimal text: going through
-     * ComprobanteLine::of() would format them with number_format(…, 10),
-     * which writes 665000 as 665000.0000000001.
-     */
-    private static function line(string $account, string $thirdParty, string $costCenter, string $detail, float $debit, float $credit): ComprobanteLine
-    {
-        return new ComprobanteLine($account, $thirdParty, $costCenter, $detail, sprintf('%.2F', $debit), sprintf('%.2F', $credit));
+        return array_map(fn (ComprobanteLine $line): array => ['account' => $line->account, 'debit' => Cents::fromString($line->debit), 'credit' => Cents::fromString($line->credit)], $voucher);
     }
 
     /**
@@ -389,7 +420,7 @@ final readonly class ContabilizacionIca
 
     /**
      * @param  array<string, mixed>  $input
-     * @return list<array{code: string, amount: float, label: string}>
+     * @return list<array{code: string, amount: int, label: string}>
      */
     private static function lines(array $input): array
     {
@@ -404,10 +435,7 @@ final readonly class ContabilizacionIca
             if ($code === '') {
                 throw new ContabilizacionIcaRefused("La línea «{$label}» no tiene concepto contable de Financiero.");
             }
-            if (! is_numeric($line['amount'] ?? null)) {
-                throw new ContabilizacionIcaRefused("La línea {$code} no tiene un valor numérico.");
-            }
-            $lines[] = ['code' => $code, 'amount' => (float) $line['amount'], 'label' => $label];
+            $lines[] = ['code' => $code, 'amount' => self::cents($line, 'amount', name: "El valor de la línea {$code}"), 'label' => $label];
         }
 
         return $lines;
@@ -428,15 +456,18 @@ final readonly class ContabilizacionIca
 
     /**
      * @param  array<string, mixed>  $input
+     * @param  string|null  $default  null when the field must come
+     * @param  string|null  $name  how the amount is named to staff, when it is not the field
      */
-    private static function number(array $input, string $field, ?float $default = null): float
+    private static function cents(array $input, string $field, ?string $default = null, ?string $name = null): int
     {
         $value = $input[$field] ?? $default;
-        if (! is_numeric($value)) {
-            throw new ContabilizacionIcaRefused("{$field} debe ser un número.");
-        }
 
-        return (float) $value;
+        try {
+            return Cents::fromString(is_string($value) || is_int($value) || is_float($value) ? (string) $value : '');
+        } catch (InvalidArgumentException) {
+            throw new ContabilizacionIcaRefused(($name ?? $field).' debe ser un número con dos decimales a lo sumo.');
+        }
     }
 
     /**

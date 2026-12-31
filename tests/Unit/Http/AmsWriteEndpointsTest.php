@@ -410,12 +410,13 @@ final class AmsWriteEndpointsTest extends TestCase
      */
     private function agreementPayment(array $overrides = []): array
     {
-        $detail = ['type' => 'property', 'net_value' => 1000, 'interest' => 0, 'interest_discount' => 0, 'incentive_discount' => 0, 'total' => 1000];
+        $detail = ['type' => 'property', 'net_value' => '1000', 'interest' => '0', 'interest_discount' => '0', 'incentive_discount' => '0', 'total' => '1000'];
 
         return [
             'payment_consecutive' => 12, 'agreement_consecutive' => 3, 'cadastral_code' => '010200030000', 'payer_identification' => '900',
-            'amount' => 1000, 'paid_on' => date('Y-m-d'), 'concept' => 'Abono acuerdo 3', 'payment_method' => 'bank', 'debit_account' => '111005',
-            'settled_assessments' => [['fiscal_year' => (int) date('Y'), 'details' => [$detail]]], 'user_document' => '1010',
+            'amount' => '1000', 'paid_on' => date('Y-m-d'), 'concept' => 'Abono acuerdo 3', 'payment_method' => 'bank', 'debit_account' => '111005',
+            'settled_assessments' => [['fiscal_year' => (int) date('Y'), 'details' => [$detail]]],
+            'agreement' => ['total' => '1000', 'paid_to_date' => '1000', 'settled_to_date' => '1000', 'is_final' => true], 'user_document' => '1010',
             ...$overrides,
         ];
     }
@@ -425,10 +426,10 @@ final class AmsWriteEndpointsTest extends TestCase
      */
     private function settlement(): array
     {
-        $detail = ['type' => 'property', 'net_value' => 1000, 'interest' => 0, 'interest_discount' => 0, 'incentive_discount' => 0, 'total' => 1000];
+        $detail = ['type' => 'property', 'net_value' => '1000', 'interest' => '0', 'interest_discount' => '0', 'incentive_discount' => '0', 'total' => '1000'];
 
         return [
-            'date' => date('Y-m-d'), 'cadastral_code' => '010200030000', 'owner_identification' => '900',
+            'date' => date('Y-m-d'), 'cadastral_code' => '010200030000', 'owner_identification' => '900', 'amount' => '1000',
             'assessments' => [['fiscal_year' => 2024, 'details' => [$detail]]], 'user_document' => '1010',
         ];
     }

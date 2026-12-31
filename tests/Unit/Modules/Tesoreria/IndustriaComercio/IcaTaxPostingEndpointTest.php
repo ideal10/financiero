@@ -112,7 +112,7 @@ final class IcaTaxPostingEndpointTest extends TestCase
     public function test_a_dry_run_answers_the_entries_and_writes_nothing(): void
     {
         $con = $this->serve();
-        $receipt = $this->accrual(['posting_key' => 'payment_slip:S:voucher:0', 'operation' => 'receipt', 'slip' => ['number' => 7], 'debit_account' => '111005', 'lines' => [['code' => '04', 'amount' => '615000.00', 'label' => 'ICA']]]);
+        $receipt = $this->accrual(['posting_key' => 'payment_slip:S:voucher:0', 'operation' => 'receipt', 'slip' => ['number' => 7], 'debit_account' => '111005', 'lines' => [['code' => '04', 'amount' => '615000.00', 'label' => 'ICA']], 'total' => '615000.00']);
 
         foreach ([['130508001', '665000', $this->accrual()], ['130508001', '0', $receipt]] as [$account, $debit, $posting]) {
             [$status, $body] = $this->post($posting, headers: ['X-Bridge-Dry-Run: 1']);
@@ -176,7 +176,7 @@ final class IcaTaxPostingEndpointTest extends TestCase
         $this->assertSame([422, ['error' => 'La línea «Retenciones» no tiene concepto contable de Financiero.']], $this->post($this->accrual([
             'lines' => [['code' => null, 'amount' => '-50000.00', 'label' => 'Retenciones']],
         ])));
-        $this->assertSame([422, ['error' => 'Las líneas y el ajuste al peso suman 728000.00, no el total 700000.00.']], $this->post($this->accrual(['total' => '700000.00'])));
+        $this->assertSame([422, ['error' => 'Las líneas y el ajuste al peso suman 728000, no el total 700000.']], $this->post($this->accrual(['total' => '700000.00'])));
         $this->assertSame([422, ['error' => 'El concepto contable 99 (módulo 4) no tiene cuentas al 2025-03-01.', 'missing' => ['concepto 99']]], $this->post($this->accrual([
             'lines' => [['code' => '99', 'amount' => '1000.00', 'label' => 'Otro']],
             'total' => '1000.00',

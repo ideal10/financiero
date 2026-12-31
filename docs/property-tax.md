@@ -49,8 +49,9 @@ Builds and writes a property tax cash receipt (comprobante type 5). Used by
 the electronic payment and agreement payment endpoints and by the cash-desk
 agreement payment service.
 
-- `validateAssessments()` checks the assessment list AMS sends.
-- `summarizeAssessments()` turns AMS assessments into **year amounts**:
+- `summarizeAssessments()` checks the assessments AMS sends (see
+  [The money](architecture.md#the-money)) and turns them into **year amounts**,
+  in cents:
   `fiscal_year`, `property`, `property_incentive_discount`, `property_interest`,
   `environmental`, `environmental_interest`, `environmental_charged`,
   `fire_department`, `fire_department_interest`, `street_lighting`,
@@ -65,7 +66,8 @@ agreement payment service.
   cash desk's): property tax 20–23, environmental surcharge 24–25 (liability
   accounts of class 2 settle straight against the debit account), fire
   department surcharge 26–27, interest 28–30, incentive discount 31, street
-  lighting 34, receipt fee 35 (only where the tenant configures it).
+  lighting 34, receipt fee 35. An entity that charges the fee needs concept 35
+  in its income codes, with accounts: without it the payment is not booked.
 - `propertyTaxBudget()` gives the property tax budget line: the net property
   tax, less the environmental surcharge in the years AMS charged one, as v0.1
   did.
@@ -73,7 +75,8 @@ agreement payment service.
   description, debit, credit), `budget` (account, amount, fiscal_year,
   income_code, source) and `receipt_details` (income_code, amount); nothing is
   written. `assertCovered()` refuses an amount that produced no line,
-  `assertBalanced()` an entry that does not balance.
+  `assertBalanced()` an entry that does not balance, `assertCollected()` one
+  that does not debit the receipt's total to the debit account.
 - `recordReceipt()` writes `tesoreciboscaja`, `comprobante_cab`/`_det` type 5,
   `pptorecibocajappto` and `tesoreciboscaja_det` inside the caller's transaction.
 
@@ -83,7 +86,8 @@ Books AMS write-offs: forgiveness (prescripción, type 18), exoneration (32)
 and exemption (exento, 33). Each type has its own concepts, keyed by AMS
 amount: forgiveness `01`–`03`, exoneration `04`–`06`, exemption `07`–`09` for
 `property`, `fire_department` and `environmental`. Interest and street lighting
-are not booked. `book()` validates the payload and books once per AMS document
+are not booked, but are part of the payload's `amount`, which must be the sum
+of the details. `book()` validates the payload and books once per AMS document
 and cycle (`RegistroContable`); `reverse()` voids the voucher (estado 0). Both
 return the answer and are idempotent. The payload's cadastral code is
 `cadastral_code`; the old `codigo_catastro` is accepted until the cutover.

@@ -7,6 +7,7 @@ namespace Modules\Tesoreria\PuenteAms;
 use App\Http\AmsAnswer;
 use App\Http\AmsFailure;
 use App\Http\AmsRequest;
+use App\Money\Cents;
 use App\Query;
 use Closure;
 use Modules\Contabilidad\Comprobante\ComprobanteReader;
@@ -90,7 +91,7 @@ final readonly class RegistroContable
 
                 $reference = ($entry->write)();
                 RegistroAnterior::of($this->connection, $document)?->save($document->cycle, $reference, $known['previously']);
-                $this->insert($document, ['llave' => $this->request->key, 'huella' => $hash, 'referencia' => self::json($reference), 'valor' => sprintf('%.2F', $entry->amount), 'fecha' => $entry->date]);
+                $this->insert($document, ['llave' => $this->request->key, 'huella' => $hash, 'referencia' => self::json($reference), 'valor' => Cents::toString($entry->amount), 'fecha' => $entry->date]);
 
                 return AmsAnswer::booked(['already_processed' => false, ...$reference]);
             });

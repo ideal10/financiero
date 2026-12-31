@@ -4,6 +4,7 @@ namespace Modules\Tesoreria\ImpuestoPredial\Acuerdos;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
+use App\Money\Cents;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
@@ -48,8 +49,8 @@ use Throwable;
  *   agreement: consecutive (AMS Agreement consecutive), cadastral_code,
  *     payer_identification, fiscal_year, concept, paid_amount (what earlier
  *     payments already paid) and installments (number, amount)
- *   settled_years: the fiscal years this payment settles, as year amounts
- *     (see ContabilizacionReciboCaja)
+ *   settled_years: the fiscal years this payment settles, as year amounts in
+ *     cents (see ContabilizacionReciboCaja)
  */
 class AbonoAcuerdoService
 {
@@ -95,7 +96,7 @@ class AbonoAcuerdoService
         }
 
         $settledYears = $payment['settled_years'] ?? [];
-        $settledTotal = (float) array_sum(array_column($settledYears, 'total'));
+        $settledTotal = Cents::sum(array_column($settledYears, 'total'));
 
         // The receipt entries are built before anything is written, so the payment can still be refused.
         $entries = null;
@@ -108,7 +109,6 @@ class AbonoAcuerdoService
                 $parameters->bridgeAccount,
                 (int) date('Y')
             );
-            ContabilizacionReciboCaja::assertBalanced($entries['lines']);
         }
 
         // The AMS payment's consecutive numbers the local payment.
@@ -413,7 +413,7 @@ class AbonoAcuerdoService
     }
 
     /**
-     * @param array<int, array<string, int|float|bool>> $years year amounts
+     * @param array<int, array<string, int|bool>> $years year amounts
      */
     private function insertSettledYears(int $paymentId, string $cadastralCode, array $years, int $agreement): void
     {
@@ -425,8 +425,8 @@ class AbonoAcuerdoService
 
         foreach ($years as $year) {
             $fiscalYear = (string) $year['fiscal_year'];
-            $total = (float) $year['total'];
-            $detail->bind_param('issds', $paymentId, $fiscalYear, $cadastralCode, $total, $movement);
+            $total = Cents::toString($year['total']);
+            $detail->bind_param('issss', $paymentId, $fiscalYear, $cadastralCode, $total, $movement);
             $detail->execute();
 
             // The agreement's fiscal year is now paid.
@@ -492,18 +492,19 @@ class AbonoAcuerdoService
         ];
     }
 
-    private function insertReceipt(int $paymentId, string $concept, string $account, float $total, string $collectedVia): int
+    private function insertReceipt(int $paymentId, string $concept, string $account, int $total, string $collectedVia): int
     {
         $year = date('Y');
         $user = $_SESSION['nickusu'] ?? '';
         $collected = $collectedVia === 'bank' ? 'banco' : 'caja';
+        $value = Cents::toString($total);
         $stmt = $this->con->prepare(
             "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado,
                 tipo, descripcion, usuario, tipo_mov)
              VALUES (0, NOW(), ?, ?, ?, '', ?, ?, 'S', 1, ?, ?, ?)"
         );
         $movementType = ContabilizacionReciboCaja::MOVEMENT_TYPE;
-        $stmt->bind_param('sissdsss', $year, $paymentId, $collected, $account, $total, $concept, $user, $movementType);
+        $stmt->bind_param('sissssss', $year, $paymentId, $collected, $account, $value, $concept, $user, $movementType);
         $stmt->execute();
         $receiptId = (int) $this->con->insert_id;
 
@@ -539,13 +540,13 @@ class AbonoAcuerdoService
     private function recordReceiptVoucher(int $receiptId, string $concept, string $thirdParty, array $entries, WriteGuard $guard): void
     {
         $lines = array_map(
-            fn (array $line): ComprobanteLine => ComprobanteLine::of(
+            fn (array $line): ComprobanteLine => ComprobanteLine::ofCents(
                 (string) $line['account'],
                 $thirdParty,
                 ContabilizacionReciboCaja::COST_CENTER,
                 (string) $line['description'],
-                (float) $line['debit'],
-                (float) $line['credit']
+                $line['debit'],
+                $line['credit']
             ),
             $entries['lines']
         );
@@ -562,14 +563,16 @@ class AbonoAcuerdoService
 
         foreach ($entries['budget'] as $line) {
             $budgetYear = (string) $line['fiscal_year'];
-            $budget->bind_param('sidsss', $line['account'], $receiptId, $line['amount'], $budgetYear, $line['income_code'], $line['source']);
+            $value = Cents::toString($line['amount']);
+            $budget->bind_param('sissss', $line['account'], $receiptId, $value, $budgetYear, $line['income_code'], $line['source']);
             $budget->execute();
         }
 
         $detail = $this->con->prepare("INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')");
 
         foreach ($entries['receipt_details'] as $receiptDetail) {
-            $detail->bind_param('isd', $receiptId, $receiptDetail['income_code'], $receiptDetail['amount']);
+            $value = Cents::toString($receiptDetail['amount']);
+            $detail->bind_param('iss', $receiptId, $receiptDetail['income_code'], $value);
             $detail->execute();
         }
     }

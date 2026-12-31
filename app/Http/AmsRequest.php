@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Database;
+use App\Money\Cents;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 use mysqli;
 use RuntimeException;
@@ -57,6 +59,29 @@ final class AmsRequest
         }
 
         return $value;
+    }
+
+    /**
+     * A property tax amount of the message, in cents. The contract sends whole
+     * pesos as text; an AMS older than it, any number.
+     *
+     * @param  string  $name  how the amount is named to staff
+     *
+     * @throws InvalidPayloadException
+     */
+    public function cents(mixed $amount, string $name): int
+    {
+        if ($this->contract > 0) {
+            return is_string($amount) && preg_match('/^\d{1,13}$/D', $amount) === 1
+                ? Cents::fromString($amount)
+                : throw new InvalidPayloadException("{$name} debe ser un valor en pesos enteros, sin signo y como texto.");
+        }
+
+        try {
+            return is_int($amount) || is_float($amount) || is_string($amount) ? Cents::nearest($amount) : throw new InvalidArgumentException();
+        } catch (InvalidArgumentException) {
+            throw new InvalidPayloadException("{$name} debe ser un número.");
+        }
     }
 
     /**

@@ -39,8 +39,15 @@ tipo 401 mal escrito).
   [arquitectura.md](arquitectura.md#lo-contabilizado-para-ams)): repetir una
   contabilización responde lo que se escribió, y una anulación que llega antes
   deja cerrado ese ciclo.
-- **Cuadra o no escribe:** las líneas más el ajuste al peso deben sumar `total`,
-  y el comprobante debe cuadrar.
+- **Cuadra o no escribe:** las líneas más el ajuste al peso deben sumar `total`
+  menos `favor_balance`, el saldo a favor del contribuyente (0 si no llega), y el
+  comprobante debe cuadrar. Ejemplo: 100.000 de impuesto y 300.000 de retenciones
+  dan un saldo a favor de 200.000; con 5.000 de pago voluntario el total es 5.000,
+  y -195.000 = 5.000 - 200.000. En una corrección los tres valores son la
+  diferencia con la declaración anterior.
+- Un recibo trae en `total` lo que entró al banco, igual a la suma de sus líneas,
+  y no lleva ajuste al peso.
+- Los valores pueden traer centavos, no fracciones de centavo.
 - **Periodos cerrados:** con `user_document`, la fecha debe estar abierta para
   ese usuario; sin él, para al menos un usuario activo.
 - **422** cuando no se puede contabilizar, con el código del sobre del puente
