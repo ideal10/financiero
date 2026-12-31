@@ -21,7 +21,7 @@ final class AprobacionRepositoryTest extends TestCase
         $this->assertNotNull($liquidacion);
         $this->assertSame([1000.0, 1000.0, 1000.0, '2026-04-10'], [$liquidacion->totalSolicitud, $liquidacion->totalCdp, $liquidacion->totalRp, $liquidacion->fechaRp]);
         $this->assertSame([5, 1, 'ABRIL', 4, 2026, 3, 7], [$liquidacion->nomina, $liquidacion->tipo, $liquidacion->descripcion, $liquidacion->mes, $liquidacion->vigencia, $liquidacion->solicitud, $liquidacion->cdp]);
-        $this->assertSame([['rp' => 20, 'tercero' => '11'], ['rp' => 21, 'tercero' => '12']], $liquidacion->rps);
+        $this->assertSame([['rp' => 20, 'tercero' => '11', 'valor' => 600.0], ['rp' => 21, 'tercero' => '12', 'valor' => 400.0]], $liquidacion->rps);
         $this->assertNull($liquidacion->impedimento('2026-04-10'));
     }
 
@@ -45,15 +45,7 @@ final class AprobacionRepositoryTest extends TestCase
         $repositorio = $this->repositorio("INSERT INTO humnomina_aprobado VALUES (90, 5, '2026-04-11', 'N', '201', '11')");
 
         $this->assertNotNull($repositorio->porAprobar(5));
-        $this->assertNull($repositorio->activa(90));
-    }
-
-    public function test_la_aprobacion_que_se_anula(): void
-    {
-        $repositorio = $this->repositorio("INSERT INTO humnomina_aprobado VALUES (90, 5, '2026-04-11', 'S', '201', '11')");
-
-        $this->assertSame(['nomina' => 5, 'fecha' => '2026-04-11', 'tercero' => '11'], $repositorio->activa(90));
-        $this->assertNull($repositorio->activa(91));
+        $this->assertSame([['id' => 5, 'descripcion' => 'ABRIL', 'mes' => '2026-04', 'planilla' => false, 'total' => 1000.0]], $repositorio->disponibles());
     }
 
     private function repositorio(string $cambio = ''): AprobacionRepository

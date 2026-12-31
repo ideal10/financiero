@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\GestionHumana\Procesos\Contratos\CertificadoLaboralController;
 use App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosLaborales\ContratosLaboralesController;
-use App\Http\Controllers\GestionHumana\Procesos\Nomina\Aprobar\AprobarController;
+use App\Http\Controllers\GestionHumana\Procesos\Nomina\Aprobaciones\AprobacionesController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Descuentos\DescuentosController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Incapacidades\IncapacidadesController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\NominaMenuController;
@@ -159,10 +159,17 @@ Route::post('gestion-humana/procesos/nomina/solicitud/guardar', [SolicitudesCont
 Route::post('gestion-humana/procesos/nomina/solicitud/anular', [SolicitudesController::class, 'anular']);
 Route::post('gestion-humana/procesos/nomina/solicitud/pdf', [SolicitudesController::class, 'pdf']);
 //Aprobar
-Route::any('gestion-humana/procesos/nomina/aprobar/buscar', [AprobarController::class, 'buscar']);
-Route::any('gestion-humana/procesos/nomina/aprobar/crear', [AprobarController::class, 'crear']);
-Route::any('gestion-humana/procesos/nomina/aprobar/ver/{id?}', [AprobarController::class, 'ver']);
-Route::any('gestion-humana/procesos/nomina/aprobar/pdf/{id?}', [AprobarController::class, 'pdf']);
+Route::any('gestion-humana/procesos/nomina/aprobar/buscar', [AprobacionesController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/aprobar/crear', [AprobacionesController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/aprobar/ver/{id?}', [AprobacionesController::class, 'ver']);
+Route::post('gestion-humana/procesos/nomina/aprobar/busqueda', [AprobacionesController::class, 'busqueda']);
+Route::post('gestion-humana/procesos/nomina/aprobar/excel', [AprobacionesController::class, 'excel']);
+Route::post('gestion-humana/procesos/nomina/aprobar/opciones', [AprobacionesController::class, 'opciones']);
+Route::post('gestion-humana/procesos/nomina/aprobar/datos', [AprobacionesController::class, 'datos']);
+Route::post('gestion-humana/procesos/nomina/aprobar/calcular', [AprobacionesController::class, 'calcular']);
+Route::post('gestion-humana/procesos/nomina/aprobar/guardar', [AprobacionesController::class, 'guardar']);
+Route::post('gestion-humana/procesos/nomina/aprobar/anular', [AprobacionesController::class, 'anular']);
+Route::post('gestion-humana/procesos/nomina/aprobar/pdf', [AprobacionesController::class, 'pdf']);
 
 /* Reportes */
 

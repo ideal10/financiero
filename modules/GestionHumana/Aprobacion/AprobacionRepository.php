@@ -8,8 +8,8 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 
 /**
- * Lee de la base lo que se aprueba y lo que se anula. La pantalla solo dice el
- * número: antes también mandaba los totales, el CDP, los RP y la fecha.
+ * Lee de la base lo que se aprueba. La pantalla solo dice el número: antes también mandaba
+ * los totales, el CDP y los RP.
  */
 final readonly class AprobacionRepository
 {
@@ -22,7 +22,7 @@ final readonly class AprobacionRepository
 
     /**
      * La liquidación, si está activa y sin aprobar, y tiene solicitud y CDP: las
-     * mismas que muestra la ventana (HelperPaginacion::aprobarLiquidaciones).
+     * mismas de disponibles().
      */
     public function porAprobar(int $nomina): ?LiquidacionPorAprobar
     {
@@ -38,7 +38,7 @@ final readonly class AprobacionRepository
         $deLaNomina = (clone $rps)
             ->whereExists(static fn (Builder $query) => $query->selectRaw('1')->from('hum_nom_cdp_rp as l')
                 ->whereColumn('l.rp', 'ccpetrp.consvigencia')->where('l.nomina', $nomina)->where('l.cdp', $fila->cdp)->where('l.vigencia', $fila->vigencia)->where('l.estado', 'S'))
-            ->orderBy('consvigencia')->get(['consvigencia', 'tercero']);
+            ->orderBy('consvigencia')->get(['consvigencia', 'tercero', 'valor']);
 
         return new LiquidacionPorAprobar(
             (int) $fila->nomina,
@@ -52,7 +52,7 @@ final readonly class AprobacionRepository
             (float) $fila->total_cdp,
             (float) (clone $rps)->sum('valor'),
             (string) (clone $rps)->max('fecha'),
-            array_values($deLaNomina->map(static fn (object $rp): array => ['rp' => (int) $rp->consvigencia, 'tercero' => (string) $rp->tercero])->all()),
+            array_values($deLaNomina->map(static fn (object $rp): array => ['rp' => (int) $rp->consvigencia, 'tercero' => (string) $rp->tercero, 'valor' => (float) $rp->valor])->all()),
         );
     }
 
@@ -62,17 +62,18 @@ final readonly class AprobacionRepository
         return $this->sinAprobar()->distinct()->count('l.nomina');
     }
 
-    /**
-     * Una aprobación activa, para anularla.
-     *
-     * @return array{nomina: int, fecha: string, tercero: string}|null
-     */
-    public function activa(int $aprobacion): ?array
+    /** @return list<array{id: int, descripcion: string, mes: string, planilla: bool, total: float}>  las que se pueden aprobar, la más reciente primero */
+    public function disponibles(): array
     {
-        $fila = $this->db->table('humnomina_aprobado')->where('id_aprob', $aprobacion)
-            ->where('tipo_mov', self::MOVIMIENTO)->where('estado', 'S')->first(['id_nom', 'fecha', 'tercero']);
-
-        return $fila === null ? null : ['nomina' => (int) $fila->id_nom, 'fecha' => (string) $fila->fecha, 'tercero' => (string) $fila->tercero];
+        return array_values($this->sinAprobar()->orderByDesc('n.id_nom')->distinct()
+            ->get(['n.id_nom', 'n.descripcion', 'n.mes', 'n.tipo', 'l.vigencia', 's.total'])
+            ->map(static fn (object $fila): array => [
+                'id' => (int) $fila->id_nom,
+                'descripcion' => (string) $fila->descripcion,
+                'mes' => sprintf('%04d-%02d', (int) $fila->vigencia, (int) $fila->mes),
+                'planilla' => (int) $fila->tipo === LiquidacionPorAprobar::PLANILLA,
+                'total' => (float) $fila->total,
+            ])->all());
     }
 
     /** Las liquidaciones activas con solicitud y CDP que no tienen aprobación. */

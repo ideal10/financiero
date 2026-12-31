@@ -7,12 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Stylebook\Toolbar;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\GestionHumana\Descuento\InvalidDescuento;
 use Modules\GestionHumana\Liquidacion\InvalidLiquidacion;
 use Modules\GestionHumana\Novedad\InvalidNovedad;
 use Modules\GestionHumana\Preliquidacion\InvalidPreliquidacion;
 use Modules\GestionHumana\Retencion\InvalidRetencion;
 use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
+use Modules\Tesoreria\RetencionPago\InvalidRetencionPago;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Throwable;
@@ -74,6 +76,8 @@ abstract class NominaController extends Controller
             $respuesta = ["status" => false,"msg" => $e->getMessage(),"campo" => $e->campo];
         } catch (SinVariablesGenerales $e) {
             $respuesta = ["status" => false,"msg" => $e->getMessage(),"campo" => "mes"];
+        } catch (InvalidComprobanteWrite | InvalidRetencionPago $e) {
+            $respuesta = ["status" => false,"msg" => $e->getMessage()];
         } catch (Throwable $e) {
             error_log('Nómina: '.$e->getMessage().' en '.$e->getFile().':'.$e->getLine());
             $respuesta = ["status" => false,"msg" => "Ha ocurrido un error y no se guardó nada. Inténtelo de nuevo."];

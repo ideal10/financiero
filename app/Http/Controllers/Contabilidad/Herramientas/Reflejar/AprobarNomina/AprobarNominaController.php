@@ -4,10 +4,17 @@ namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar\AprobarNomina;
 
 use App\Http\LoginRequired;
 use App\Http\Controllers\Controller;
-use AprobarModel;
-use HelperVarios;
+use App\Audit\AuditContext;
+use App\Database;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\GestionHumana\Aprobacion\AprobacionReader;
+use Modules\GestionHumana\Aprobacion\AprobacionRecorder;
+use Modules\GestionHumana\Aprobacion\EstadoAprobacion;
+use Modules\GestionHumana\Liquidacion\InvalidLiquidacion;
+use Modules\Tesoreria\RetencionPago\InvalidRetencionPago;
 
-HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Aprobar/AprobarModel");
 class AprobarNominaController extends Controller
 {
     public function __construct()
@@ -78,68 +85,26 @@ class AprobarNominaController extends Controller
         die();
     }
 
-    public function setReflejar($intId, $intModo)
+    /** Una aprobación, o todas: se detiene en la primera que no se pueda reflejar. */
+    private function setReflejar(int $intId, int $intModo): array
     {
-        if (!$intModo) {
-            $request = $this->con->selectEdit($intId);
-            if (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
-                $arrResponse = ["status" => false,"msg" => "La fecha para la nómina ".$request['id']." está bloqueada"];
-            } elseif (empty($request)) {
-                $arrResponse = ["status" => false,"msg" => "La nómina no existe."];
-            } else {
-                $intMes = $request['mes'];
-                $intMes = $intMes < 10 ? "0".$intMes : $intMes;
-                $strMes = getMeses()[$intMes];
-                $concepto = "CAUSACION $request[descripcion] MES $strMes";
-                $requestComp = setComprobanteCab($request['id'], $request['fecha'], $concepto, 0, 4, 1, true);
-                if (!($requestComp > 0)) {
-                    $arrResponse = ["status" => false,"msg" => "No se reflejó la nómina, intente de nuevo."];
-                } else {
-                    $detalle = $this->con->selectNominaDetalle($request['nomina'], $request['tipo'], $request['codigo']);
-                    $detalle = $this->con->ordenar($detalle, $strMes);
-                    $this->con->insertComprobanteDet($request['id'], $detalle);
-                    $arrGuardado = guardarComprobante(4, $request['id']);
-                    $arrResponse = $arrGuardado['status']
-                        ? ["status" => true,"msg" => "Se ha reflejado correctamente."]
-                        : ["status" => false,"msg" => "No se reflejó la nómina ".$request['id'].": ".$arrGuardado['msg']];
-                }
-            }
-        } else {
-            $request = $this->model->selectDatos();
-            if (empty($request)) {
-                $arrResponse = ["status" => false,"msg" => "La nómina no existe."];
-            } else {
-                foreach ($request as $cab) {
-                    if (checkBlock($_SESSION['cedulausu'], $cab['fecha'])) {
-                        $request = $this->con->selectEdit($cab['id']);
-                        $strFecha = strClean($request['fecha']);
-                        $intMes = intval(explode("-", $strFecha)[1]);
-                        $intMes = $intMes < 10 ? "0".$intMes : $intMes;
-                        $strMes = getMeses()[$intMes];
-                        $concepto = "CAUSACION $request[descripcion] MES $strMes";
-                        $requestComp = setComprobanteCab($request['id'], $cab['fecha'], $concepto, 0, 4, 1, true);
-                        if ($requestComp > 0) {
-                            $detalle = $this->con->selectNominaDetalle($request['nomina'], $request['tipo'], $request['codigo']);
-                            $detalle = $this->con->ordenar($detalle, $strMes);
-                            $this->con->insertComprobanteDet($request['id'], $detalle);
-                            $arrGuardado = guardarComprobante(4, $request['id']);
-                            if (!$arrGuardado['status']) {
-                                $arrResponse = ["status" => false,"msg" => "No se reflejó la nómina ".$request['id'].": ".$arrGuardado['msg']];
-                                break;
-                            }
-                            $arrResponse = ["status" => true,"msg" => "Se ha reflejado correctamente."];
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "No se reflejó la nómina ".$cab['id'].", intente de nuevo."];
-                            break;
-                        }
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "La fecha para la nómina ".$cab['id']." está bloqueada"];
-                        break;
-                    }
-                }
+        $aprobaciones = $intModo ? array_map(intval(...), array_column($this->model->selectDatos(), 'id')) : [$intId];
+        if (empty($aprobaciones)) {
+            return ["status" => false,"msg" => "La nómina no existe."];
+        }
+        $con = Database::mysqli();
+        $guard = WriteGuard::forUser(new PeriodoCerrado($con), (string) ($_SESSION['cedulausu'] ?? ''));
+        $opcion = $_SESSION['opciones_permisos']['contabilidad/herramientas/reflejar/menu'] ?? [];
+        $auditoria = new AuditContext((int) ($opcion['modulo'] ?? 0), (int) ($opcion['id_opcion'] ?? 0), (int) ($_SESSION['id'] ?? 0), (string) getRealIP(), date('Y-m-d H:i:s'));
+        foreach ($aprobaciones as $id) {
+            try {
+                (new AprobacionRecorder($con))->reflejar($id, $guard, $auditoria);
+            } catch (InvalidLiquidacion | InvalidComprobanteWrite | InvalidRetencionPago $e) {
+                return ["status" => false,"msg" => "No se reflejó la nómina $id: ".$e->getMessage()];
             }
         }
-        return $arrResponse;
+
+        return ["status" => true,"msg" => "Se ha reflejado correctamente."];
     }
 
     public function getBuscar()
@@ -164,11 +129,19 @@ class AprobarNominaController extends Controller
         if (!empty($_SESSION)) {
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
-                $request = $this->con->selectEdit($intId);
-                if (empty($request)) {
+                $aprobacion = (new AprobacionReader(Database::connection()))->leer($intId);
+                if ($aprobacion === null) {
                     $arrResponse = ["status" => false,"consecutivo" => searchConsec("humnomina_aprobado ", "id_aprob") - 1];
                 } else {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => $this->model->selectConsecutivos()];
+                    $data = [
+                        "id" => $aprobacion['numero'],
+                        "nomina" => $aprobacion['liquidacion'],
+                        "descripcion" => $aprobacion['liquidacion_descripcion'],
+                        "codigo" => $aprobacion['tercero'],
+                        "comprobante" => $aprobacion['egreso'] === null ? 0 : 1,
+                        "estado" => $aprobacion['estado'] === EstadoAprobacion::Anulada->value ? "N" : "S",
+                    ] + $aprobacion;
+                    $arrResponse = ["status" => true,"data" => $data,"consecutivos" => $this->model->selectConsecutivos()];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

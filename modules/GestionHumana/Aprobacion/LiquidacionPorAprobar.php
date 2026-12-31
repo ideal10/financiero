@@ -15,7 +15,9 @@ final readonly class LiquidacionPorAprobar
 
     public const int PLANILLA = 2;
 
-    /** @param  list<array{rp: int, tercero: string}>  $rps */
+    public const string NO_DISPONIBLE = 'Esta liquidación ya fue aprobada, está anulada o no tiene solicitud y CDP. Actualice la página y escoja otra.';
+
+    /** @param  list<array{rp: int, tercero: string, valor: float}>  $rps */
     public function __construct(
         public int $nomina,
         public int $tipo,
@@ -52,21 +54,13 @@ final readonly class LiquidacionPorAprobar
     }
 
     /**
-     * La liquidación con los nombres que lee AprobarModel::insertData().
+     * El RP de un empleado; con null, el de la planilla.
      *
-     * @return array<string, mixed>
+     * @return array{rp: int, tercero: string, valor: float}|null
      */
-    public function toLegacyRow(): array
+    public function rpDe(?string $empleado): ?array
     {
-        return [
-            'nomina' => $this->nomina,
-            'descripcion' => $this->descripcion,
-            'mes' => $this->mes,
-            'vigencia' => $this->vigencia,
-            'solicitud' => $this->solicitud,
-            'cdp' => $this->cdp,
-            'detalle_rp' => $this->rps,
-        ];
+        return array_find($this->rps, static fn (array $rp): bool => $empleado === null || $rp['tercero'] === $empleado);
     }
 
     private static function pesos(float $valor): string

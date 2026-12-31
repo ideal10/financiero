@@ -27,12 +27,11 @@ final class LiquidacionPorAprobarTest extends TestCase
         yield 'sin RP' => [['rps' => [], 'totalRp' => 0.0], '2026-04-10', 'La liquidación 5 no tiene RP.'];
     }
 
-    public function test_los_nombres_que_lee_el_modelo(): void
+    public function test_el_rp_de_cada_empleado_y_el_de_la_planilla(): void
     {
-        $this->assertSame(
-            ['nomina' => 5, 'descripcion' => 'ABRIL', 'mes' => 4, 'vigencia' => 2026, 'solicitud' => 3, 'cdp' => 7, 'detalle_rp' => [['rp' => 9, 'tercero' => '123']]],
-            $this->liquidacion([])->toLegacyRow(),
-        );
+        $liquidacion = $this->liquidacion([]);
+
+        $this->assertSame([9, 9, null], [$liquidacion->rpDe('123')['rp'], $liquidacion->rpDe(null)['rp'], $liquidacion->rpDe('124')]);
     }
 
     /** @param  array<string, mixed>  $cambios */
@@ -40,7 +39,7 @@ final class LiquidacionPorAprobarTest extends TestCase
     {
         return new LiquidacionPorAprobar(...array_replace([
             'nomina' => 5, 'tipo' => LiquidacionPorAprobar::EMPLEADOS, 'descripcion' => 'ABRIL', 'mes' => 4, 'vigencia' => 2026, 'solicitud' => 3, 'cdp' => 7,
-            'totalSolicitud' => 1000.0, 'totalCdp' => 1000.0, 'totalRp' => 1000.0, 'fechaRp' => '2026-04-10', 'rps' => [['rp' => 9, 'tercero' => '123']],
+            'totalSolicitud' => 1000.0, 'totalCdp' => 1000.0, 'totalRp' => 1000.0, 'fechaRp' => '2026-04-10', 'rps' => [['rp' => 9, 'tercero' => '123', 'valor' => 1000.0]],
         ], $cambios));
     }
 }

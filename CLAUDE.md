@@ -186,7 +186,7 @@ their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
 Solicitudes and Aprobar solicitudes); Parametrización > Nómina (its eight options);
 Gestión Humana > Contratos laborales, the menu of Nómina (not all its screens) and
 Nómina > Descuentos, Vacaciones, Incapacidades, Preliquidación, Retenciones,
-Pago de empleados, Planilla and Solicitud de CDP. Add each new one here.
+Pago de empleados, Planilla, Solicitud de CDP and Aprobar liquidación. Add each new one here.
 
 ### Screens still on the old style
 
