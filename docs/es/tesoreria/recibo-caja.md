@@ -86,7 +86,8 @@ Comunes a los tres tipos:
 
 **Predial:**
 
-1. Rechaza la liquidación si ya tiene un recibo activo.
+1. Bloquea la liquidación, la rechaza si ya tiene un recibo activo y la actualiza con lo
+   que respondió AMS. Dos cajas a la vez no la recaudan dos veces.
 2. Escribe el recibo: su número es el que le da la base. Pone la
    liquidación en `P` y marca pagados los años (`tesoprediosavaluos`).
 3. Escribe el comprobante y la contabilidad y presupuesto de cada año, por
@@ -96,8 +97,12 @@ Comunes a los tres tipos:
    varias cuentas revisa que cada componente con valor tenga su asiento y que a la
    caja o al banco llegue el total de la liquidación; si no, no guarda y dice qué
    cuentas faltan.
-4. Al final registra el pago en AMS (`AMS\PropertyTax::recordPaymentReceipt`).
-   Si AMS lo rechaza, o si algo local falló antes, no queda nada guardado.
+4. En la misma transacción deja escrito el aviso para AMS y, ya guardado el recibo, lo
+   envía. Si AMS no responde, el recibo queda y el aviso se reintenta. Ver
+   [Predial y AMS](#predial-y-ams).
+
+Antes de todo esto le pregunta la deuda a AMS, y sin su respuesta no recauda. El predial se
+recauda en pesos enteros: un valor recibido con centavos se rechaza.
 
 **Industria y Comercio:**
 
@@ -146,8 +151,8 @@ vacío, y mientras lo esté el recibo no deja usarla y dice qué falta.
 | Menor valor | Menos que el total, hasta el tope | Lo que falta se debita a la cuenta de ajuste | Los rubros bajan en proporción: solo pasa lo recibido |
 
 - Con menor valor **la liquidación queda pagada**. Si falta más que el tope, no se guarda.
-- **AMS recibe el pago de la factura completa**, no lo que entró: allá la factura también
-  queda pagada.
+- **AMS recibe el pago de la factura completa**, y aparte lo que entró, la diferencia y el
+  cobro por recibo: allá la factura también queda pagada.
 - **Varias cuentas** (solo por banco): la primera es la del recibo y se lleva lo que no
   esté en las otras. Las cuentas no se repiten, todas llevan valor y suman lo recibido.
   Los débitos se reparten al centavo en el orden de las cuentas; una línea que no cabe
@@ -258,6 +263,40 @@ y el número, como siempre. Con origen ya no se busca el recibo en
 `tesoacuerdopredial.recibo`, que hoy guarda el número de un estado de cuenta y podía
 coincidir con el de un recibo cualquiera.
 
+### Predial y AMS
+
+La deuda es de AMS. `tesoliquidapredial` es solo una copia, que puede estar vieja, así que
+desde el 2026-12-31 la caja **le pregunta a AMS** al abrir el documento, con **Volver a
+consultar** y otra vez al guardar (`DeudaPredial`). Espera hasta 5 segundos.
+
+| AMS dice | La caja |
+|---|---|
+| Por pagar | Escribe la respuesta sobre la copia (`CopiaLiquidacion`) y recauda ese valor |
+| Pagado o anulado | No recauda, lo dice y corrige la copia |
+| Sin contribuyente, o los valores no suman | No recauda y dice por qué |
+| No existe | "El documento N no existe en AMS." |
+| Nada, o un error | "AMS no responde. No se puede confirmar la deuda; intente de nuevo." |
+
+La lista de pendientes sale de la copia y dice de cuándo es cada una. También trae las
+facturas autorizadas. No hace falta que el documento esté en la copia para recaudarlo.
+
+**Los avisos.** Cada recibo de predial, y cada anulación, le deja a AMS un aviso en
+`ams_salidas`, en la misma transacción (`AvisoReciboCaja`). Se envía al terminar de guardar, y
+el mensaje dice cómo quedó:
+
+- **aviso a AMS enviado**;
+- **aviso a AMS pendiente**: AMS no respondió. El recibo vale; se envía solo, cuando AMS lo
+  pide cada minuto (`api/ams-outbox-flush.php`) o cuando se vuelve a consultar el documento;
+- **AMS rechazó el aviso y hay que revisarlo**: por ejemplo, el ciudadano pagó en línea en
+  esos segundos. El recibo queda guardado y alguien tiene que decidir cuál pago se anula.
+
+Los avisos de un documento salen en orden. El de una anulación dice de qué recibo es: si llega
+tarde, no deshace el recibo siguiente. Si se anula un recibo que nunca se alcanzó a avisar, no
+se envía ninguno de los dos. Mientras falte un aviso, la copia no se corrige con la respuesta de
+AMS, que todavía no sabe de ese recibo.
+
+El detalle técnico está en [arquitectura](../arquitectura.md#lo-que-se-le-avisa-a-ams).
+
 ### Al anular
 
 El botón sale solo si el recibo se puede anular; si no, la nota de Ver dice por
@@ -276,14 +315,14 @@ En una transacción:
 1. anula el comprobante tipo 5 con `ComprobanteStore`: estado `0` en el
    encabezado y las líneas, **conservando los valores**. Si no tiene comprobante
    activo, sigue sin él;
-2. reabre lo que pagó: el espejo de predial o la cuota del acuerdo gen-1
+2. reabre lo que pagó: la copia de la factura de predial o la cuota del acuerdo gen-1
    (`ReciboPredialAnnulment::reopenLocally()`), la declaración de ICA
    (`tesoindustria.estado = 'S'`, y `pagos` baja una cuota) o el otro recaudo (`tesorecaudos.estado = 'S'`);
 3. marca el recibo `N` y escribe la auditoría;
-4. en predial, de último, pide a AMS reversar el pago
-   (`DELETE /property-tax/invoices/{id_recaudo}/payment-receipt`). Un 404 deja
-   seguir; otro error deshace todo. Los acuerdos gen-1, ICA y otros recaudos no
-   pasan por AMS.
+4. en predial, deja el aviso de la anulación para AMS y lo envía al terminar. Si AMS no
+   responde, el recibo queda anulado y el aviso se reintenta
+   ([Predial y AMS](#predial-y-ams)). Los acuerdos gen-1, ICA y otros recaudos no pasan
+   por AMS.
 
 AMS lee `tesoreciboscaja` en `api/cash-receipt.php` (paz y salvo, exige
 `estado = 'S'`): anular cambia lo que ve.
@@ -300,8 +339,9 @@ permiso de eliminar.
 
 Con cada cambio, Crear pide `previsualizar`: `ReciboCajaRecorder::preview()`
 contabiliza con el mismo código con que guarda, pero reúne las líneas sin
-escribir nada (`ReciboCajaQueries` con `isDraft`) y sin registrar el pago en
-AMS. Dice de una vez por qué no se podría guardar: la liquidación ya tiene un
+escribir nada (`ReciboCajaQueries` con `isDraft`) y sin avisar a AMS. En predial, al
+escoger el documento (`consultar`) primero trae la deuda de AMS; los demás cambios usan esa
+copia. Dice de una vez por qué no se podría guardar: la liquidación ya tiene un
 recibo activo, el ingreso está mal parametrizado, no hay cuentas contables para
 la fecha, el comprobante no cuadra, la caja está inactiva o el periodo está
 cerrado. Sin caja ni cuenta se ven los rubros, pero no el comprobante. Al
@@ -320,7 +360,8 @@ la nota y la fecha, lo que tenían antes y después. Las páginas legacy no audi
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/ReciboCaja/`: `ReciboCaja` (lo que se guarda), `PagoRecibo` (mayor o menor valor y cuentas), `CuentaRecaudo`, `ReciboCajaRecorder` (guardar y vista previa), `ContabilizacionPredial`, `ContabilizacionIndustriaComercio`, `ContabilizacionOtrosRecaudos`, `ReciboCajaQueries` (consultas y estado compartido), `ContabilizacionContext`, `ReciboCajaCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `LiquidacionReciboCaja`, `ReciboCajaLine`, `CobroRecibo`, `ReciboCajaRepository` (buscar y ver), `ReciboCajaSearch`, `ReciboCajaAnnulment` (anular), `ReciboCajaDatos` (cambiar contribuyente y concepto), `ContribuyenteRecibo`, `ConceptoRecibo`, `ReciboCajaPdf`, `ReciboCajaFecha`, `ReciboCajaAvisoFecha`, `ReciboCajaNota`, `ReciboCajaDetail`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaAudit`, `InvalidReciboCaja` |
+| Dominio | `modules/Tesoreria/ReciboCaja/`: `ReciboCaja` (lo que se guarda), `PagoRecibo` (mayor o menor valor y cuentas), `CuentaRecaudo`, `ReciboCajaRecorder` (guardar y vista previa), `ContabilizacionPredial`, `ContabilizacionIndustriaComercio`, `ContabilizacionOtrosRecaudos`, `ReciboCajaQueries` (consultas y estado compartido), `ContabilizacionContext`, `ReciboCajaCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `LiquidacionReciboCaja`, `DeudaPredial` (la deuda, preguntada a AMS), `OrigenRecibo` (qué recaudó), `ReciboGuardado`, `ReciboCajaLine`, `CobroRecibo`, `ReciboCajaRepository` (buscar y ver), `ReciboCajaSearch`, `ReciboCajaAnnulment` (anular), `ReciboCajaDatos` (cambiar contribuyente y concepto), `ContribuyenteRecibo`, `ConceptoRecibo`, `ReciboCajaPdf`, `ReciboCajaFecha`, `ReciboCajaAvisoFecha`, `ReciboCajaNota`, `ReciboCajaDetail`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaAudit`, `InvalidReciboCaja` |
+| Puente con AMS | `modules/Tesoreria/PuenteAms/`: `DocumentoPredial` (el documento como lo manda AMS), `CopiaLiquidacion` (`tesoliquidapredial*`), `AvisoReciboCaja` (los avisos del recibo), `SalidasRepository` y `SalidasSender` (`ams_salidas`) |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/recibos-caja/…` |
 | Vistas | `Vistas/Tesoreria/Recaudos/ReciboCaja/` |
@@ -335,8 +376,8 @@ Todos son `POST` a `/tesoreria/recaudos/recibos-caja/<ruta>`:
 |---|---|---|
 | `datos-iniciales` | — | `consecutivo`, `cajas` (las activas, la principal primero), `cuentas` (las bancarias activas) |
 | `liquidaciones` | `tipo`, `buscar`, `pagina` | las liquidaciones pendientes, `total` y `paginas` |
-| `previsualizar` | lo mismo que `guardar`; puede faltar en dónde se recaudó | `liquidacion`, `letras`, `periodo_abierto`, `aviso_fecha` (`number` y `date`, o nulo), `presupuesto`, `comprobante` y `error` (por qué no se puede guardar) |
-| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta` (banco), `cash_box` (id de la caja), `tercero` (el contribuyente, vacío si es el de la liquidación), `concepto`, `nota`, `acepta_aviso` | `consecutivo`; si falla, el mensaje y el siguiente número libre |
+| `previsualizar` | lo mismo que `guardar`; puede faltar en dónde se recaudó; con `consultar=1` en predial trae antes la deuda de AMS | `liquidacion`, `letras`, `periodo_abierto`, `aviso_fecha` (`number` y `date`, o nulo), `presupuesto`, `comprobante` y `error` (por qué no se puede guardar) |
+| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta` (banco), `cash_box` (id de la caja), `tercero` (el contribuyente, vacío si es el de la liquidación), `concepto`, `nota`, `acepta_aviso` | `consecutivo` y el mensaje, con lo que pasó con el aviso a AMS (`leer` si hay que leerlo); si falla, el mensaje y el siguiente número libre |
 | `busqueda` | `numero`, `liquidacion`, `texto`, `valor`, `tipo`, `cuenta`, `estado`, `fecha_inicial`, `fecha_final`, `pagina`, `por_pagina` | `data`, `total`, `paginas` y `estados` (cuántos y cuánto suman) |
 | `excel` | los mismos filtros | el `.xlsx` con todos los resultados |
 | `datos` | `recibo` | `documento` (con `refusal`: por qué no se puede anular), `rechazo_datos` (por qué no se cambian el contribuyente ni el concepto), `fecha` (`refusal`, `min`, `max`, `last`), `letras`, `vecinos` |
@@ -440,9 +481,9 @@ que tesorería y contabilidad decidan cuáles corregir.
 
 ### Al guardar (todos)
 
-1. **Corregido:** todo se guarda en una transacción y en Predial el pago se
-   registra en AMS al final, así que ya no quedan recibos a medias ni pagos
-   en AMS sin recibo.
+1. **Corregido:** todo se guarda en una transacción, con el aviso para AMS en
+   Predial, así que ya no quedan recibos a medias, ni pagos en AMS sin recibo,
+   ni recibos que AMS no conoce.
 2. **La cuenta contable es la de la última parametrización anterior a la
    fecha del recibo**, sin contar la del mismo día, y un concepto sin
    parametrización usa la fecha del concepto anterior.

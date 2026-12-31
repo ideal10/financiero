@@ -24,8 +24,8 @@ financiero aún guarda dos copias antiguas del dominio, ambas en retiro:
   `tesoexentos*`, `tesoautorizapredial*`, `tesopreliquidacion*`,
   `tesocobropredial*`, `tesotasainteres`, `tesodescuentoincentivo`,
   `tesotarifaspredial`, `teso_clasificapredios`, `estratos`, `rangoavaluos`).
-  AMS replica cada factura en `tesoliquidapredial*` (el espejo) para que la caja
-  pueda seguir leyéndola.
+  AMS copia cada factura en `tesoliquidapredial*` (el espejo), y la caja
+  escribe encima lo que responde AMS antes de recaudar.
 - **Tablas de AMS v0.1** (`predios`, `predio_*`, `factura_predials`, …),
   congeladas desde la migración DFU. Algunas pantallas aún leen de ellas el
   nombre del propietario.
@@ -137,12 +137,24 @@ de AMS 0.2 apunta a una factura v0.1 sin recibo en AMS y su reversión se rechaz
 
 ### `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment`
 
-Anula un recibo de caja predial primero en AMS: `reverseInAms()` reversa el
-recibo de pago de la factura en AMS (un 404, nada registrado en AMS, deja seguir
-la anulación; cualquier otro error la bloquea); los recibos de acuerdos y los
-que no son de predial nunca llegan a AMS. `reopenLocally()` reabre la factura en
-el espejo (`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago` 'N') o
-devuelve una cuota de un acuerdo gen-1.
+Reabre lo que pagó un recibo predial anulado: `reopenLocally()` abre la factura
+en el espejo (`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago` 'N') o
+devuelve una cuota de un acuerdo gen-1. A AMS le avisa `AvisoReciboCaja`, abajo.
+
+### `modules/Tesoreria/PuenteAms`: el documento, su copia y sus avisos
+
+- `DocumentoPredial` es una factura o factura autorizada como la manda AMS, en
+  centavos, desde el mensaje de la copia o desde `GET documents/{c}`. La
+  respuesta tiene que venir en pesos enteros y sumar.
+- `CopiaLiquidacion` es lo único que escribe la copia (`tesoliquidapredial*`,
+  `tesoprediosavaluos.pago`), para los endpoints de AMS y para la caja. La
+  migración 187 le agrega el tipo, el id y la revisión del documento en AMS, y
+  `ams_synced_at`, la antigüedad que muestra la caja.
+- `AvisoReciboCaja` deja en la bandeja de salida el recibo y su anulación
+  ([arquitectura.md](arquitectura.md#lo-que-se-le-avisa-a-ams)).
+- `Modules\Tesoreria\ReciboCaja\DeudaPredial` le pregunta a AMS cuánto se debe
+  cuando la caja abre un documento y cuando guarda el recibo. Sin respuesta no
+  hay recibo.
 
 ### `modules/Tesoreria/ImpuestoPredial/RetiredScreen` y `modules/Tesoreria/ParametrosContables`
 
@@ -183,7 +195,8 @@ del puente (sin la cabecera `X-Bridge-Contract`) envía pagos electrónicos sin
 | `barcode-configuration.php` | nadie (retirado) | Prefijo y código de barras (`codigosbarras` tipo 01); AMS ahora los guarda en sus parámetros de documentos | — |
 | `cash-receipt.php` | `ClearanceCertificateController` | Lee un recibo de caja | — |
 | `treasury-bank-accounts.php` | `AgreementPaymentController` | Cuentas bancarias activas | — |
-| `health.php` | verificación del puente en AMS | Contrato, capacidades, cuentas faltantes, periodo abierto | — |
+| `ams-outbox-flush.php` | AMS, cada minuto | Envía a AMS los avisos que le faltan; responde `sent`, `failed`, `pending`, `oldest_at` | `ams_salidas` |
+| `health.php` | verificación del puente en AMS | Contrato, capacidades, cuentas faltantes, periodo abierto, avisos en espera | — |
 
 La solicitud del espejo nombra los valores de cada vigencia como los tipos de
 detalle de AMS (`property`, `fire_department`, `environmental` y sus intereses);
@@ -249,12 +262,12 @@ atrás.
 | `bulkAssessments` | `GET properties/bulk-assessments` | `teso-causacionpredial.php`, `teso-reconocimientoPredial.php` |
 | `getUnconvertedAccountStatements` | `GET account-statements?unconverted` | pantalla de creación de acuerdos (bloqueada) |
 | `softDeleteInvoice` | `DELETE invoices/{c}` | `teso-buscapredial.php` (bloqueada) |
-| `recordPaymentReceipt` (opcionalmente con el número de recibo local y la distribución por vigencia y concepto) | `POST payment-receipts` | `teso-recibocaja.php` |
-| `reverseInvoicePaymentIfRecorded` (envuelve `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `ReciboPredialAnnulment` |
+| `recordPaymentReceipt` (opcionalmente con el número de recibo local y la distribución por vigencia y concepto) | `POST payment-receipts` | `FacturaVigenciasSaldadas`; la caja usa la bandeja de salida |
+| `reverseInvoicePaymentIfRecorded` (envuelve `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `FacturaVigenciasSaldadas` |
 | `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AbonoAcuerdoService` |
 | `generateExogenaReport` | `GET exogena-1476` | `teso-exogena1476.php`, `teso-exogena1476excel.php` |
 | `getEnvironmentalRate` | `GET concepts/environmental` | `teso-reconocimientoPredial.php` |
-| `getDocument`, `lookupDocuments`, `listDocuments` | `GET documents/{c}`, `POST documents/lookup`, `GET documents` | nadie aún; la caja, las páginas de reflejar y los reportes pasan a usarlos (fase 5) |
+| `getDocument`, `lookupDocuments`, `listDocuments` | `GET documents/{c}`, `POST documents/lookup`, `GET documents` | la caja lee el primero con `AMS\BridgeClient`; las páginas de reflejar y los reportes pasan a usarlos (fase 5) |
 | `lookupAgreementPayments`, `listAgreementPayments` | `POST agreement-payments/lookup`, `GET agreement-payments` | nadie aún; ver recibo, reflejar abonos, cierre diario |
 | `getPropertyDebt`, `listPropertyDebts` | `GET property-debt`, `GET property-debts` | nadie aún; estado de cuenta, cartera, reportes de cobro |
 | `searchPropertyDirectory`, `lookupProperties`, `getPropertyHistory` | `GET property-directory`, `POST property-directory/lookup`, `GET property-directory/history` | nadie aún; selectores, listados de predios, citaciones, histórico |
@@ -277,24 +290,25 @@ desde ese módulo.
 
 ### Caja
 
-- **Recibo de caja** (`teso-recibocaja.php`, opción activa del menú): carga la
-  factura del espejo (`tesoliquidapredial` estado 'S', `_det` por vigencia,
-  `_desc` con descuentos y alumbrado) y el nombre del propietario de las tablas
-  v0.1 congeladas `predios`/`predio_propietarios`. Al guardar revisa que no
-  exista otro recibo, registra el pago en AMS (`recordPaymentReceipt`) y se
-  detiene si AMS lo rechaza; luego inserta `tesoreciboscaja`, marca pagado el
-  espejo, fija `tesoprediosavaluos.pago` y contabiliza el tipo 5 y el
-  presupuesto con `tesoingresos_predial_det` y `conceptoscontables_det`.
+- **Recibo de caja** (`tesoreria/recaudos/recibos-caja/crear`, que reemplazó a
+  `teso-recibocaja.php`; ver [recibo-caja.md](tesoreria/recibo-caja.md#predial-y-ams)):
+  le pregunta la deuda a AMS (`DeudaPredial`) y la escribe en el espejo. Al
+  guardar pregunta otra vez, bloquea el espejo, revisa que no exista otro recibo,
+  inserta `tesoreciboscaja`, marca pagado el espejo, fija
+  `tesoprediosavaluos.pago`, contabiliza el tipo 5 y el presupuesto con
+  `tesoingresos_predial_det` y `conceptoscontables_det`, y deja el aviso para
+  AMS, que se envía después del commit.
 - **Ver / imprimir** (`tesoreria/recaudos/recibos-caja/ver`, `ReciboCajaPdf`): leen el
   recibo, el espejo y las tablas de acuerdos gen-1.
 - **Anular** (desde Ver, en `tesoreria/recaudos/recibos-caja`,
   `Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment`, que reemplazó a
   `teso-anularecibocaja.php`; ver [recibo-caja.md](tesoreria/recibo-caja.md#al-anular)),
   **Buscar** (`teso-buscarecibocaja.php`) y **búsqueda para reflejar**
-  (`cont-buscarecibocaja-reflejar.php`): anulan con `ReciboPredialAnnulment`, primero
-  en AMS y después comprobantes, presupuesto, espejo y recibo. Anular rechaza
-  los recibos de abonos a acuerdos (`tesoabono`), cuyo número de liquidación
-  no es una factura.
+  (`cont-buscarecibocaja-reflejar.php`): anulan el comprobante y
+  el recibo, cuyas líneas de presupuesto se conservan, reabren el espejo
+  (`ReciboPredialAnnulment`) y dejan el aviso para AMS. Anular rechaza lo que se
+  deshace en AMS (`OrigenRecibo::undoneInAms()`): pagos electrónicos, recibos de
+  pago de ICA y abonos a acuerdos.
 - **Cierre diario** (`tesoreria/recaudos/cierre-caja`,
   `Modules\Tesoreria\CierreCaja`; ver [cierre-caja.md](tesoreria/cierre-caja.md)): lee
   recibos, el detalle por vigencia del espejo y `tesoabono`; escribe
@@ -456,6 +470,8 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php` | autocargado | — | — |
 | `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment.php` | autocargado | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
 | `modules/Tesoreria/ImpuestoPredial/RetiredScreen.php` | autocargado | — | — |
+| `modules/Tesoreria/PuenteAms/CopiaLiquidacion.php` | autocargado | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoliquidapredial_desc`, `tesoprediosavaluos`, `tesoreciboscaja` | las mismas menos `tesoreciboscaja` |
+| `modules/Tesoreria/PuenteAms/SalidasRepository.php` | autocargado | `ams_salidas` | la misma |
 | `modules/Tesoreria/PuenteAms/RegistroContable.php`, `RegistroAnterior.php` | autocargado | `ams_registro_contable`, `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers`, `ams_agreement_payment_vouchers`, `ams_settlement_vouchers`, `ams_ica_tax_postings` | las mismas |
 | `modules/Tesoreria/PagoElectronico/PagoElectronicoReversal.php` | autocargado | `tesoindustria` | `tesoindustria`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `modules/Tesoreria/ParametrosContables.php` | autocargado | `tesoparametros` | — |
@@ -466,6 +482,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 |---|---|---|---|
 | `api/agreement-payment-voucher-reversal.php` | endpoint | (`RegistroContable`) | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `api/agreement-payment-voucher.php` | endpoint | (`RegistroContable`) | `comprobante_cab`, `comprobante_det` |
+| `api/ams-outbox-flush.php` | endpoint | (`SalidasRepository`) | (`SalidasRepository`) |
 | `api/barcode-configuration.php` | retirado | — | — |
 | `api/cash-receipt.php` | endpoint | — | — |
 | `api/electronic-payment-voucher.php` | endpoint | (`RegistroContable`) | (`ContabilizacionReciboCaja`) |

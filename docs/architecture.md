@@ -282,6 +282,28 @@ release, in the same transaction, and win where the two differ
 once, does not book twice. They do not hold the marks, so the earlier release
 would book a document whose reversal arrived first.
 
+### What AMS is told
+
+What this side tells AMS (today, the property tax cash receipts and their
+annulments) goes through the outbox, `ams_salidas`
+(`Modules\Tesoreria\PuenteAms\SalidasRepository`). The message is written in the
+transaction of what it tells and sent after the commit by `SalidasSender`, with
+`AMS\BridgeClient`:
+
+- **Never call AMS to tell it something inside a transaction or a screen's own
+  code**: its answer can be lost. `OutboxIsTheOnlyMessengerTest` lists the only
+  exceptions, the old agreement payments.
+- **Each message has a fixed key** (`fin:receipt:501:0`, plus `:reversal`), so
+  sending it again does nothing in AMS.
+- **The messages of one document keep their order**, and one request at a time
+  sends each.
+- **No answer** means another attempt later, at growing intervals up to an hour.
+  Nothing runs by itself here: AMS calls `api/ams-outbox-flush.php` every minute.
+  A `data.*` refusal is not repeated and waits for staff (`revisar`).
+- **What is undone before any attempt** is never sent (`resuelto`).
+
+### Health
+
 `GET api/health.php` answers `contract`, `capabilities`, `database`,
 `accounts.missing`, `period.open_today` (open for at least one user) and
 `outbox`. Missing accounts only warn there, and an unreachable database is

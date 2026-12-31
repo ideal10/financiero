@@ -23,8 +23,8 @@ financiero still holds two older copies of the domain, both being retired:
   `tesoexentos*`, `tesoautorizapredial*`, `tesopreliquidacion*`,
   `tesocobropredial*`, `tesotasainteres`, `tesodescuentoincentivo`,
   `tesotarifaspredial`, `teso_clasificapredios`, `estratos`, `rangoavaluos`).
-  AMS mirrors each invoice into `tesoliquidapredial*` so the cash desk can
-  still read it.
+  AMS copies each invoice into `tesoliquidapredial*`, and the cash desk
+  writes AMS's answer over the copy before it collects.
 - **AMS v0.1 tables** (`predios`, `predio_*`, `factura_predials`, …), frozen at
   the DFU migration. A few screens still read owner names from them.
 
@@ -130,12 +130,24 @@ reversal is refused. `discard()` undoes `create()` when the local save fails.
 
 ### `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment`
 
-Annuls a property tax cash receipt AMS-first: `reverseInAms()` reverses the
-invoice's AMS payment receipt (a 404, nothing recorded in AMS, lets the
-annulment continue; any other error blocks it); agreement and non-property-tax
-receipts never reach AMS. `reopenLocally()` reopens the mirrored invoice
-(`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago` 'N') or takes back
-one gen-1 agreement installment.
+Reopens what an annulled property tax receipt paid: `reopenLocally()` opens the
+copy of the invoice (`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago`
+'N') or takes back one gen-1 agreement installment. AMS is told by
+`AvisoReciboCaja`, below.
+
+### `modules/Tesoreria/PuenteAms`: the document, its copy and its notices
+
+- `DocumentoPredial` is an invoice or authorized invoice as AMS sends it, in
+  cents, from the copy message or from `GET documents/{c}`. The answer must be in
+  whole pesos and add up.
+- `CopiaLiquidacion` is the only writer of the copy (`tesoliquidapredial*`,
+  `tesoprediosavaluos.pago`), for AMS's endpoints and the cash desk. Migration
+  187 gives it AMS's type, id and revision of the document, and `ams_synced_at`,
+  the age the cash desk shows.
+- `AvisoReciboCaja` queues the receipt and its annulment in the outbox
+  ([architecture.md](architecture.md#what-ams-is-told)).
+- `Modules\Tesoreria\ReciboCaja\DeudaPredial` asks AMS what is owed when the
+  desk opens a document and when it saves the receipt. No answer, no receipt.
 
 ### `modules/Tesoreria/ImpuestoPredial/RetiredScreen` and `modules/Tesoreria/ParametrosContables`
 
@@ -188,7 +200,8 @@ check (`FechaPago`, `WriteGuard::amsElectronicPayment()`).
 | `barcode-configuration.php` | none (retired) | Barcode prefix and code (`codigosbarras` tipo 01); AMS now keeps them in its document settings | — |
 | `cash-receipt.php` | `ClearanceCertificateController` | Reads a cash receipt | — |
 | `treasury-bank-accounts.php` | `AgreementPaymentController` | Active bank accounts | — |
-| `health.php` | AMS admin bridge check | Contract, capabilities, missing accounts, open period | — |
+| `ams-outbox-flush.php` | AMS, every minute | Sends AMS the notices it still lacks; answers `sent`, `failed`, `pending`, `oldest_at` | `ams_salidas` |
+| `health.php` | AMS admin bridge check | Contract, capabilities, missing accounts, open period, waiting notices | — |
 
 The mirror payload names each year's amounts after the AMS detail types
 (`property`, `fire_department`, `environmental` and their interest); the old
@@ -252,12 +265,12 @@ reversal answers 422 until those are reversed, newest first.
 | `bulkAssessments` | `GET properties/bulk-assessments` | `teso-causacionpredial.php`, `teso-reconocimientoPredial.php` |
 | `getUnconvertedAccountStatements` | `GET account-statements?unconverted` | agreement create screen (guarded) |
 | `softDeleteInvoice` | `DELETE invoices/{c}` | `teso-buscapredial.php` (guarded) |
-| `recordPaymentReceipt` (optionally with the local receipt number and an allocation per year and concept) | `POST payment-receipts` | `teso-recibocaja.php` |
-| `reverseInvoicePaymentIfRecorded` (wraps `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `ReciboPredialAnnulment` |
+| `recordPaymentReceipt` (optionally with the local receipt number and an allocation per year and concept) | `POST payment-receipts` | `FacturaVigenciasSaldadas`; the cash desk uses the outbox |
+| `reverseInvoicePaymentIfRecorded` (wraps `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `FacturaVigenciasSaldadas` |
 | `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AbonoAcuerdoService` |
 | `generateExogenaReport` | `GET exogena-1476` | `teso-exogena1476.php`, `teso-exogena1476excel.php` |
 | `getEnvironmentalRate` | `GET concepts/environmental` | `teso-reconocimientoPredial.php` |
-| `getDocument`, `lookupDocuments`, `listDocuments` | `GET documents/{c}`, `POST documents/lookup`, `GET documents` | none yet; the cash desk, re-post pages and reports move to them (phase 5) |
+| `getDocument`, `lookupDocuments`, `listDocuments` | `GET documents/{c}`, `POST documents/lookup`, `GET documents` | the cash desk reads the first through `AMS\BridgeClient`; re-post pages and reports move to them (phase 5) |
 | `lookupAgreementPayments`, `listAgreementPayments` | `POST agreement-payments/lookup`, `GET agreement-payments` | none yet; receipt views, abono re-post, daily close |
 | `getPropertyDebt`, `listPropertyDebts` | `GET property-debt`, `GET property-debts` | none yet; account statement, arrears, portfolio and collection reports |
 | `searchPropertyDirectory`, `lookupProperties`, `getPropertyHistory` | `GET property-directory`, `POST property-directory/lookup`, `GET property-directory/history` | none yet; pickers, property listings, collection letters, history |
@@ -279,23 +292,23 @@ embeds (`teso-ams-*`, `teso-paz-y-salvo`, `teso-predial-autorizado`,
 
 ### Cash desk
 
-- **Recibo de caja** (`teso-recibocaja.php`, active menu option): loads the
-  mirrored invoice (`tesoliquidapredial` estado 'S', `_det` per year, `_desc`
-  discounts and street lighting) and the owner name from the frozen v0.1
-  `predios`/`predio_propietarios`. Saving checks for a duplicate receipt,
-  records the payment in AMS (`recordPaymentReceipt`) and stops if AMS refuses,
-  then inserts `tesoreciboscaja`, marks the mirror paid, sets
-  `tesoprediosavaluos.pago`, and books type 5 plus the budget from
-  `tesoingresos_predial_det` and `conceptoscontables_det`.
+- **Recibo de caja** (`tesoreria/recaudos/recibos-caja/crear`, which replaced
+  `teso-recibocaja.php`): asks AMS for the debt (`DeudaPredial`) and writes it
+  over the copy. Saving asks again, locks the copy, checks for a duplicate
+  receipt, inserts `tesoreciboscaja`, marks the copy paid, sets
+  `tesoprediosavaluos.pago`, books type 5 plus the budget from
+  `tesoingresos_predial_det` and `conceptoscontables_det`, and queues the notice
+  for AMS, which is sent after the commit.
 - **Ver / imprimir** (`tesoreria/recaudos/recibos-caja/ver`, `ReciboCajaPdf`): read
   the receipt, the mirror and the gen-1 agreement tables.
 - **Anular** (from Ver, in `tesoreria/recaudos/recibos-caja`,
   `Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment`, which replaced
   `teso-anularecibocaja.php`), **Buscar** (`teso-buscarecibocaja.php`) and
-  **re-post search** (`cont-buscarecibocaja-reflejar.php`): annul through
-  `ReciboPredialAnnulment`, AMS first, then the vouchers, budget, mirror and
-  receipt. Anular refuses the receipts of agreement payments (`tesoabono`),
-  whose settlement number is not an invoice.
+  **re-post search** (`cont-buscarecibocaja-reflejar.php`): annul the voucher
+  and the receipt, whose budget lines stay, reopen the copy
+  (`ReciboPredialAnnulment`) and queue the notice for AMS. Anular refuses what
+  is undone in AMS (`OrigenRecibo::undoneInAms()`): electronic payments, ICA
+  payment slips and agreement payments.
 - **Cierre diario** (`tesoreria/recaudos/cierre-caja`,
   `Modules\Tesoreria\CierreCaja`): reads receipts, the mirror's year detail and
   `tesoabono`; writes `tesocierrecaja`. It replaced `teso-cierrecaja.php` and
@@ -451,6 +464,8 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php` | autoloaded | — | — |
 | `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment.php` | autoloaded | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
 | `modules/Tesoreria/ImpuestoPredial/RetiredScreen.php` | autoloaded | — | — |
+| `modules/Tesoreria/PuenteAms/CopiaLiquidacion.php` | autoloaded | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoliquidapredial_desc`, `tesoprediosavaluos`, `tesoreciboscaja` | the same but `tesoreciboscaja` |
+| `modules/Tesoreria/PuenteAms/SalidasRepository.php` | autoloaded | `ams_salidas` | the same |
 | `modules/Tesoreria/PuenteAms/RegistroContable.php`, `RegistroAnterior.php` | autoloaded | `ams_registro_contable`, `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers`, `ams_agreement_payment_vouchers`, `ams_settlement_vouchers`, `ams_ica_tax_postings` | the same |
 | `modules/Tesoreria/PagoElectronico/PagoElectronicoReversal.php` | autoloaded | `tesoindustria` | `tesoindustria`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `modules/Tesoreria/ParametrosContables.php` | autoloaded | `tesoparametros` | — |
@@ -461,6 +476,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 |---|---|---|---|
 | `api/agreement-payment-voucher-reversal.php` | endpoint | (`RegistroContable`) | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `api/agreement-payment-voucher.php` | endpoint | (`RegistroContable`) | `comprobante_cab`, `comprobante_det` |
+| `api/ams-outbox-flush.php` | endpoint | (`SalidasRepository`) | (`SalidasRepository`) |
 | `api/barcode-configuration.php` | retired | — | — |
 | `api/cash-receipt.php` | endpoint | — | — |
 | `api/electronic-payment-voucher.php` | endpoint | (`RegistroContable`) | (`ContabilizacionReciboCaja`) |
