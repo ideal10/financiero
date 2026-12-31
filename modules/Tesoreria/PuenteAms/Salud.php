@@ -23,9 +23,11 @@ use mysqli_sql_exception;
 final class Salud
 {
     /** The messages of the contract this side takes. */
-    public const array CAPABILITIES = ['booking_cycles', 'dry_run', 'electronic_reversal', 'ica_tax_posting', 'terceros', 'quality'];
+    public const array CAPABILITIES = ['booking_cycles', 'dry_run', 'electronic_reversal', 'ica_tax_posting', 'terceros', 'quality', 'outbox'];
 
     private const array INCOME_CODES = ['01', '02', '03', '04'];
+
+    private const array EMPTY_OUTBOX = ['pending' => 0, 'failed' => 0, 'oldest_at' => null];
 
     /** The receipt fee AMS may charge (administrative charge). */
     private const string CHARGE_CONCEPT = '35';
@@ -50,7 +52,7 @@ final class Salud
             'database' => $salud !== null,
             'accounts' => ['missing' => $missing],
             'period' => ['open_today' => $salud?->isPeriodOpenToday() ?? false],
-            'outbox' => ['pending' => 0, 'failed' => 0, 'oldest_at' => null],
+            'outbox' => $salud?->outbox() ?? self::EMPTY_OUTBOX,
         ];
 
         if ($salud === null) {
@@ -126,6 +128,21 @@ final class Salud
     public function isPeriodOpenToday(): bool
     {
         return $this->isSetUp(fn (): bool => (new PeriodoCerrado($this->connection))->isOpenForAnyone(date('Y-m-d')));
+    }
+
+    /**
+     * What this side has still to tell AMS.
+     *
+     * @return array{pending: int, failed: int, oldest_at: string|null}
+     */
+    public function outbox(): array
+    {
+        try {
+            return (new SalidasRepository($this->connection))->backlog();
+        } catch (mysqli_sql_exception) {
+            // Its table comes with the first migration or the first receipt.
+            return self::EMPTY_OUTBOX;
+        }
     }
 
     /**

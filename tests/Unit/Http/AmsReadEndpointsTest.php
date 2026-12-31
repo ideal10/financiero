@@ -156,7 +156,7 @@ final class AmsReadEndpointsTest extends TestCase
             [true, 'ready', 'config.accounts_missing', 'Faltan cuentas.', 'ok', 1, true],
             [$body['ok'], $body['outcome'], $body['code'], $body['message'], $body['status'], $body['contract'], $body['database']],
         );
-        $this->assertSame(['booking_cycles', 'dry_run', 'electronic_reversal', 'ica_tax_posting', 'terceros', 'quality'], $body['capabilities']);
+        $this->assertSame(['booking_cycles', 'dry_run', 'electronic_reversal', 'ica_tax_posting', 'terceros', 'quality', 'outbox'], $body['capabilities']);
         $this->assertSame(['predial del código de ingreso predial 03', 'código de ingreso predial 04', 'concepto 22', 'concepto 28', 'concepto 35', 'cuenta puente (tesoparametros)', 'CUENTA_MILES'], $body['accounts']['missing']);
         $this->assertSame(['open_today' => true], $body['period']);
         $this->assertSame(['pending' => 0, 'failed' => 0, 'oldest_at' => null], $body['outbox']);

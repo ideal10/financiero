@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use AMS\BridgeClient;
+use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\Before;
+use Psr\Http\Message\RequestInterface;
+
+/**
+ * An AMS that answers what the test queues, in order, for the code that calls
+ * it with AMS\BridgeClient, and what it was sent.
+ */
+trait FakesAmsAnswers
+{
+    private ?MockHandler $amsAnswers = null;
+
+    /** @var array<int, array{request: RequestInterface, options: array<string, mixed>}> */
+    private $amsCalls = [];
+
+    #[Before]
+    protected function configureAms(): void
+    {
+        foreach (['AMS_SCHEME' => 'http', 'AMS_HOST' => 'ams.test', 'AMS_PORT' => '80', 'AMS_TOKEN' => 'secret'] as $key => $value) {
+            $_ENV[$key] = $value;
+        }
+        $_SERVER['HTTP_HOST'] = 'demo.financiero.test';
+    }
+
+    private function ams(): BridgeClient
+    {
+        $this->amsAnswers ??= new MockHandler();
+        $stack = HandlerStack::create($this->amsAnswers);
+        $stack->push(Middleware::history($this->amsCalls));
+
+        return new BridgeClient(new GuzzleClient(['handler' => $stack]));
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     * @param  array<string, string>  $headers
+     */
+    private function amsWillAnswer(int $status, array $body, array $headers = []): void
+    {
+        $this->amsAnswers ??= new MockHandler();
+        $this->amsAnswers->append(new Response($status, $headers, json_encode($body, JSON_THROW_ON_ERROR)));
+    }
+
+    /** @param  string  $name  of the answer in the example file */
+    private function amsWillAnswerAs(string $message, string $name): void
+    {
+        $answer = array_column(self::contractExample($message)['answers'], null, 'name')[$name];
+        $this->amsWillAnswer($answer['status'], $answer['body']);
+    }
+
+    private function amsWillRefuse(string $code, int $status, string $message = 'No.'): void
+    {
+        $this->amsWillAnswer($status, ['ok' => false, 'outcome' => null, 'code' => $code, 'message' => $message]);
+    }
+
+    private function amsWillNotAnswer(): void
+    {
+        $this->amsAnswers ??= new MockHandler();
+        $this->amsAnswers->append(static fn (RequestInterface $request): PromiseInterface => Create::rejectionFor(new ConnectException('timeout', new Request('GET', 'http://ams.test'))));
+    }
+
+    /**
+     * @return list<string> the method and the path of each call, without what all share
+     */
+    private function amsPaths(): array
+    {
+        return array_map(static fn (array $call): string => $call['request']->getMethod().' '.str_replace('/office/api/financiero/property-tax', '', $call['request']->getUri()->getPath()), array_values((array) $this->amsCalls));
+    }
+
+    /**
+     * @return array<string, mixed> the body of a call
+     */
+    private function amsBody(int $call): array
+    {
+        return json_decode((string) $this->amsCalls[$call]['request']->getBody(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @return array<string, mixed> an example file of the contract
+     */
+    private static function contractExample(string $message): array
+    {
+        return json_decode((string) file_get_contents(__DIR__."/../Fixtures/AmsBridge/v1/{$message}.json"), true, flags: JSON_THROW_ON_ERROR);
+    }
+}
