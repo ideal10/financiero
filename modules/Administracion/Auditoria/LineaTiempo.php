@@ -16,7 +16,7 @@ final readonly class LineaTiempo
     /** Hasta cuántos días de rango va cada agrupación; con más, por año. */
     private const array MAX_DAYS = ['dia' => 31, 'semana' => 183, 'mes' => 1830];
 
-    private const array MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    public const array MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
     /**
      * @param  string  $groupedBy  dia, semana, mes o anio

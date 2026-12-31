@@ -40,4 +40,26 @@ final class Palette
     public const array MUTED = [100, 116, 139];
 
     public const array WHITE = [255, 255, 255];
+
+    /**
+     * '#rrggbb', as the screens write their colors.
+     *
+     * @return array{int, int, int}
+     */
+    public static function rgb(string $hexadecimal): array
+    {
+        return sscanf($hexadecimal, '#%02x%02x%02x');
+    }
+
+    /**
+     * The text color that can be read over another: white is lost on the light ones.
+     *
+     * @return array{int, int, int}
+     */
+    public static function readableOn(string $hexadecimal): array
+    {
+        [$red, $green, $blue] = self::rgb($hexadecimal);
+
+        return 0.299 * $red + 0.587 * $green + 0.114 * $blue > 145 ? self::TEXT : self::WHITE;
+    }
 }

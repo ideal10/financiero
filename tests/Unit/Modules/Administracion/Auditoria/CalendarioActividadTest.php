@@ -29,4 +29,14 @@ final class CalendarioActividadTest extends TestCase
             ['2027-01-04', null, null, null, null, null, null],
         ], CalendarioActividad::weeks('2026-12-30', '2027-01-04'));
     }
+
+    public function test_a_strip_names_each_month_and_year_once(): void
+    {
+        $strips = CalendarioActividad::strips('2024-12-28', '2026-01-10');
+
+        $this->assertSame([53, 2], array_map(count(...), $strips));
+        // La última semana de 2024: su año no cabe antes del de 2025.
+        $this->assertSame([['', 'Dic'], ['2025', 'Ene'], ['', '']], array_map(static fn (array $week): array => [$week['anio'], $week['mes']], array_slice($strips[0], 0, 3)));
+        $this->assertSame(['2026', 'Ene'], [$strips[1][0]['anio'], $strips[1][0]['mes']]);
+    }
 }

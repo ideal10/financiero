@@ -8,7 +8,6 @@ use App\Pdf\DocumentPdf;
 use App\Pdf\DrawsCharts;
 use App\Pdf\Issuer;
 use App\Pdf\Palette;
-use DateTimeImmutable;
 
 /**
  * El PDF del reporte, con todo lo que muestra la pantalla: el resumen, los
@@ -26,35 +25,8 @@ final class AuditoriaPdf extends DocumentPdf
 
     protected const string ORIENTATION = 'L';
 
-    private const string COLOR = '#00bc7d';
-
-    /** Los de la gráfica por rol en pantalla (COLOR_ACCION, en auditoria_graficas.js). */
-    private const array ACTION_COLORS = [
-        'Crear' => self::COLOR,
-        'Editar' => '#004aad',
-        'Anular' => '#dc3545',
-        'Reversar' => '#f8ba00',
-        'Reflejar' => '#8b5cf6',
-        'Eliminar' => '#7f1d1d',
-        'Exportar' => '#0ea5e9',
-        'Cerrar' => '#475569',
-        'Reabrir' => '#f97316',
-        'Sin clasificar' => '#94a3b8',
-    ];
-
-    private const array HIGHLIGHTS = ['modulo' => 'Módulo más activo', 'funcion' => 'Función más utilizada', 'accion' => 'Acción más frecuente'];
-
-    private const array GROUPINGS = ['dia' => 'día', 'semana' => 'semana', 'mes' => 'mes', 'anio' => 'año'];
-
-    private const array DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-
-    private const array MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
     /** El ancho de los nombres de los días, a la izquierda de los mapas. */
     private const float DAY_NAMES = 18.0;
-
-    /** Las semanas de una franja del calendario; un rango más largo sigue debajo. */
-    private const int WEEKS_PER_STRIP = 53;
 
     /**
      * @param  string  $filters  los filtros en palabras (AuditoriaSearch::label())
@@ -115,26 +87,25 @@ final class AuditoriaPdf extends DocumentPdf
 
     private function summaryCards(): void
     {
-        $highlight = $this->summary->toArray()['destacado'];
+        $highlight = TextosAuditoria::highlight($this->summary);
         $boxes = [
             ['label' => 'Total de acciones', 'value' => number_format($this->summary->total)],
             ['label' => 'Usuarios activos', 'value' => number_format($this->summary->users)],
         ];
         if ($highlight !== null) {
-            $tied = $highlight['empatados'] > 0 ? " · empate con {$highlight['empatados']} más" : '';
-            $boxes[] = ['label' => self::HIGHLIGHTS[$highlight['tipo']], 'value' => "{$highlight['nombre']}: ".self::actions($highlight['total'])." · {$highlight['porcentaje']}% del total{$tied}", 'width' => 130.0];
+            $boxes[] = ['label' => $highlight['titulo'], 'value' => $highlight['valor'], 'width' => 130.0];
         }
         $this->summaryBoxes($boxes);
     }
 
     private function unusualActivity(): void
     {
-        $this->sectionTitle('Indicadores de actividad inusual. Orientan una revisión: no indican que algo esté mal', 40.0);
-        $this->summaryBoxes(array_map(static fn (array $indicator): array => ['label' => $indicator['titulo'], 'value' => self::count($indicator), 'emphasis' => true], $this->indicators));
+        $this->sectionTitle(TextosAuditoria::INDICADORES, 40.0);
+        $this->summaryBoxes(array_map(static fn (array $indicator): array => ['label' => $indicator['titulo'], 'value' => TextosAuditoria::found($indicator), 'emphasis' => true], $this->indicators));
 
         $columns = $this->sized([['Fecha', 40.0, 'C'], ['Usuario', 50.0, 'L'], ['Detectado', 36.0, 'L'], ['Habitual', 36.0, 'L'], ['Por qué se señala', 0.0, 'L']]);
         foreach ($this->indicators as $indicator) {
-            $this->sectionTitle($indicator['titulo'].': '.mb_lcfirst(self::count($indicator)), 32.0);
+            $this->sectionTitle($indicator['titulo'].': '.mb_lcfirst(TextosAuditoria::found($indicator)), 32.0);
             $this->paragraph($indicator['criterio']);
             if ($indicator['aviso'] !== '') {
                 $this->paragraph($indicator['aviso']);
@@ -166,7 +137,7 @@ final class AuditoriaPdf extends DocumentPdf
         }
         $y += 4.0;
         foreach ($hours as $day => $totals) {
-            $this->mapLabel(self::MARGIN, $y + $day * $row, self::DAY_NAMES, self::DAYS[$day], 'L', $row);
+            $this->mapLabel(self::MARGIN, $y + $day * $row, self::DAY_NAMES, TextosAuditoria::DIAS[$day], 'L', $row);
             foreach ($totals as $hour => $total) {
                 $this->mapCell(self::MARGIN + self::DAY_NAMES + $hour * $width, $y + $day * $row, $width, $row, $levels->color($total), $total);
             }
@@ -181,7 +152,7 @@ final class AuditoriaPdf extends DocumentPdf
      */
     private function calendar(array $dates): void
     {
-        $strips = array_chunk(CalendarioActividad::weeks($dates['desde'], $dates['hasta']), self::WEEKS_PER_STRIP);
+        $strips = CalendarioActividad::strips($dates['desde'], $dates['hasta']);
         $side = min(8.0, ($this->contentWidth() - self::DAY_NAMES) / count($strips[0]));
         $levels = NivelesActividad::balanced(array_column($dates['dias'], 'total'));
         $height = 7.0 + 7 * $side + 3.0;
@@ -191,19 +162,10 @@ final class AuditoriaPdf extends DocumentPdf
         foreach ($strips as $weeks) {
             $this->keepSpace($height);
             $y = $this->GetY();
-            $previous = null;
-            foreach ($weeks as $column => $days) {
+            foreach ($weeks as $column => ['anio' => $year, 'mes' => $month, 'dias' => $days]) {
                 $x = self::MARGIN + self::DAY_NAMES + $column * $side;
-                $date = new DateTimeImmutable((string) array_last(array_filter($days)));
-                // Un rango que empieza en la última semana de un año: los dos años se montarían.
-                $next = array_last(array_filter($weeks[$column + 1] ?? $days));
-                if ($previous?->format('Y') !== $date->format('Y') && str_starts_with((string) $next, $date->format('Y'))) {
-                    $this->mapLabel($x, $y, 10.0, $date->format('Y'), 'L');
-                }
-                if ($previous?->format('Y-m') !== $date->format('Y-m')) {
-                    $this->mapLabel($x, $y + 3.0, 10.0, self::MONTHS[(int) $date->format('n') - 1], 'L');
-                }
-                $previous = $date;
+                $this->mapLabel($x, $y, 10.0, $year, 'L');
+                $this->mapLabel($x, $y + 3.0, 10.0, $month, 'L');
                 foreach ($days as $day => $cell) {
                     if ($cell !== null) {
                         $total = $dates['dias'][$cell]['total'] ?? 0;
@@ -211,7 +173,7 @@ final class AuditoriaPdf extends DocumentPdf
                     }
                 }
             }
-            foreach (self::DAYS as $day => $name) {
+            foreach (TextosAuditoria::DIAS as $day => $name) {
                 $this->mapLabel(self::MARGIN, $y + 7.0 + $day * $side, self::DAY_NAMES, $name, 'L', $side);
             }
             $this->SetXY(self::MARGIN, $y + $height);
@@ -232,11 +194,11 @@ final class AuditoriaPdf extends DocumentPdf
     /** Una casilla con su cantidad, que en papel no hay cómo señalarla para verla; en cero, sola. */
     private function mapCell(float $x, float $y, float $width, float $height, string $color, int $total): void
     {
-        $this->SetFillColor(...self::rgb($color));
+        $this->SetFillColor(...Palette::rgb($color));
         $this->Rect($x, $y, $width - 0.4, $height - 0.4, 'F');
         if ($total > 0) {
             $this->SetFont('helvetica', '', 5.5);
-            $this->SetTextColor(...self::readableOn($color));
+            $this->SetTextColor(...Palette::readableOn($color));
             $this->setCellPaddings(0, 0, 0, 0);
             $this->SetXY($x, $y);
             $this->Cell($width - 0.4, $height - 0.4, number_format($total), 0, 0, 'C', false, '', 1);
@@ -248,7 +210,7 @@ final class AuditoriaPdf extends DocumentPdf
     {
         ['desglose' => $places, 'usuarios' => $users, 'roles' => $roles, 'acciones' => $actions] = $this->charts;
         if ($places !== null) {
-            $this->topChart($places['tipo'] === 'modulo' ? 'Acciones por módulo' : 'Acciones por función', $places);
+            $this->topChart(TextosAuditoria::breakdownTitle($places), $places);
         }
         $this->topChart('Acciones por usuario', $users);
         foreach ($roles as $role) {
@@ -264,14 +226,13 @@ final class AuditoriaPdf extends DocumentPdf
      */
     private function topChart(string $title, array $top): void
     {
-        $shown = count($top['barras']);
         $highest = max(array_column($top['barras'], 'total'));
         $this->barChart(
-            $title.($top['cuantos'] > $shown ? ". Los {$shown} con más, de {$top['cuantos']}" : ''),
+            TextosAuditoria::topTitle($title, $top),
             array_map(fn (array $bar): array => [
                 $bar['nombre'],
-                [[$bar['total'] / $highest, self::COLOR]],
-                self::actions($bar['total']).' · '.number_format($bar['total'] * 100 / $this->summary->total, 1).'%',
+                [[$bar['total'] / $highest, TextosAuditoria::COLOR]],
+                TextosAuditoria::actions($bar['total']).' · '.number_format($bar['total'] * 100 / $this->summary->total, 1).'%',
             ], $top['barras']),
         );
     }
@@ -283,21 +244,19 @@ final class AuditoriaPdf extends DocumentPdf
      */
     private function roleChart(array $role): void
     {
-        $shown = count($role['funciones']);
         $highest = max(array_column($role['funciones'], 'total'));
-        $used = array_merge(...array_column($role['funciones'], 'acciones'));
         $this->barChart(
-            "Actividad por rol: {$role['nombre']}, ".self::actions($role['total']).($role['cuantas'] > $shown ? ". {$shown} de {$role['cuantas']} funciones" : ''),
+            TextosAuditoria::roleTitle($role),
             array_map(static fn (array $function): array => [
                 $function['nombre'],
                 array_values(array_map(
                     static fn (string $action, string $color): array => [($function['acciones'][$action] ?? 0) / $highest, $color, number_format($function['acciones'][$action] ?? 0)],
-                    array_keys(self::ACTION_COLORS),
-                    self::ACTION_COLORS,
+                    array_keys(TextosAuditoria::COLOR_ACCION),
+                    TextosAuditoria::COLOR_ACCION,
                 )),
-                self::actions($function['total']),
+                TextosAuditoria::actions($function['total']),
             ], $role['funciones']),
-            array_intersect_key(self::ACTION_COLORS, $used),
+            TextosAuditoria::roleActions($role),
         );
     }
 
@@ -306,9 +265,9 @@ final class AuditoriaPdf extends DocumentPdf
         ['agrupacion' => $grouping, 'puntos' => $points] = $this->charts['tiempo'];
         $totals = array_map(floatval(...), array_column($points, 'total'));
         $this->lineChart(
-            'Actividad por mes/día. Agrupada por '.self::GROUPINGS[$grouping],
+            TextosAuditoria::timelineTitle($grouping),
             array_column($points, 'etiqueta'),
-            [['name' => 'Acciones', 'color' => self::COLOR, 'values' => $totals]],
+            [['name' => 'Acciones', 'color' => TextosAuditoria::COLOR, 'values' => $totals]],
             // Múltiplo de cuatro: las cinco marcas del eje quedan en enteros, que no hay medias acciones.
             max(4.0, ceil(max($totals) / 4) * 4),
             static fn (float $total): string => number_format($total),
@@ -360,16 +319,5 @@ final class AuditoriaPdf extends DocumentPdf
         $free = $this->contentWidth() - array_sum(array_column($columns, 1));
 
         return array_map(static fn (array $column): array => ['label' => $column[0], 'width' => $column[1] ?: $free, 'align' => $column[2]], $columns);
-    }
-
-    /** @param  array<string, mixed>  $indicator */
-    private static function count(array $indicator): string
-    {
-        return $indicator['cantidad'] === null ? 'No aplica' : number_format($indicator['cantidad'])." {$indicator['unidad']}";
-    }
-
-    private static function actions(int $total): string
-    {
-        return number_format($total).($total === 1 ? ' acción' : ' acciones');
     }
 }

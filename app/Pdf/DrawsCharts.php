@@ -54,11 +54,11 @@ trait DrawsCharts
                 if ($length <= 0.0) {
                     continue;
                 }
-                $this->SetFillColor(...self::rgb($part[1]));
+                $this->SetFillColor(...Palette::rgb($part[1]));
                 $this->Rect($from, $y + 0.9, max(0.3, $length - 0.3), self::BAR_ROW - 1.8, 'F');
                 $this->SetFont('helvetica', 'B', 6.5);
                 if (isset($part[2]) && $length > max(4.0, $this->GetStringWidth($part[2]))) {
-                    $this->SetTextColor(...self::readableOn($part[1]));
+                    $this->SetTextColor(...Palette::readableOn($part[1]));
                     $this->SetXY($from, $y);
                     $this->Cell($length, self::BAR_ROW, $part[2], 0, 0, 'C');
                 }
@@ -106,7 +106,7 @@ trait DrawsCharts
             }
         }
         foreach ($series as $line) {
-            $color = self::rgb($line['color']);
+            $color = Palette::rgb($line['color']);
             $style = ['width' => 0.5, 'color' => $color, 'dash' => ($line['dash'] ?? '') ?: 0];
             $points = array_map(static fn (int $position, float $value): array => [$x + ($position + 0.5) * $step, $y + $height * (1 - max(0.0, $value) / $top)], array_keys($line['values']), $line['values']);
             foreach ($points as $position => $point) {
@@ -138,30 +138,12 @@ trait DrawsCharts
         foreach ($names as $name => $color) {
             // PHP turns a numeric key into an integer.
             $name = (string) $name;
-            $this->SetFillColor(...self::rgb($color));
+            $this->SetFillColor(...Palette::rgb($color));
             $this->Rect($this->GetX() + 1.0, $this->GetY() + 1.0, 2.6, 2.6, 'F');
             $this->SetX($this->GetX() + 4.0);
             $this->Cell($this->GetStringWidth($name) + 6.0, 4.6, $name);
         }
         $this->Ln(5.5);
-    }
-
-    /** @return array{int, int, int} */
-    protected static function rgb(string $hexadecimal): array
-    {
-        return sscanf($hexadecimal, '#%02x%02x%02x');
-    }
-
-    /**
-     * The text color that can be read over another: white is lost on the light ones.
-     *
-     * @return array{int, int, int}
-     */
-    private static function readableOn(string $hexadecimal): array
-    {
-        [$red, $green, $blue] = self::rgb($hexadecimal);
-
-        return 0.299 * $red + 0.587 * $green + 0.114 * $blue > 145 ? Palette::TEXT : Palette::WHITE;
     }
 
     private static function shortened(string $name): string

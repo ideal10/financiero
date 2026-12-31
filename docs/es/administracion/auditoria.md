@@ -18,7 +18,7 @@ Esta guía describe **Administración › Reportes › Auditoría**
 - **Ver**: los datos del registro y su detalle, si lo tiene; y **Ver historial**, con todo
   lo que se hizo sobre el mismo registro (ver abajo).
 - **PDF**: todo lo que muestra la pantalla con los filtros aplicados (ver [El PDF](#el-pdf)).
-- **Excel**: todos los registros que cumplen los filtros, no solo los de la página. Los dos se llaman
+- **Excel**: lo mismo, en cinco hojas y con todos los registros (ver [El Excel](#el-excel)). Los dos se llaman
   `reporte_auditoria_` y un número distinto en cada exportación (los milisegundos).
 - **Graficas Indicadores Auditoria**: cuándo, dónde, quién y qué (ver abajo).
 
@@ -175,6 +175,19 @@ y sus casos, las gráficas y los registros. Sale igual desde cualquiera de las d
   podía exportar.
 - No lleva firmas: no está en el catálogo de Firmas pdf.
 
+## El Excel
+
+`AuditoriaSpreadsheet` lleva cinco hojas:
+
+1. **Registros**: todos los que cumplen los filtros, sin límite. Es la de siempre y la primera; antes se llamaba Auditoría.
+2. **Resumen**: los filtros, las tarjetas y cuántos casos tiene cada indicador.
+3. **Indicadores**: cada uno con su criterio, sus avisos y sus casos.
+4. **Gráficas** (`HojaGraficas`): son gráficas de Excel, que se pueden editar, cada una con su tabla a la derecha. Va una por rol.
+5. **Mapas de actividad** (`HojaMapas`): por fecha y por horario. Cada casilla es una celda con su cantidad y el color de su nivel.
+
+Sin registros solo van las dos primeras. Los nombres, colores y frases que comparten el PDF y el Excel están en
+`TextosAuditoria`. Las gráficas solo se guardan si quien escribe el archivo pide `setIncludeCharts(true)`.
+
 ## Desde la ficha de un usuario
 
 **Consultar Auditoría**, en [Usuarios](usuarios.md), abre la misma ventana de registros de los mapas con todo lo que
@@ -329,7 +342,7 @@ perfil no borra registros, pero sin la cuenta el código no tenía nombre.
 
 | Qué | Dónde |
 |---|---|
-| Lógica | `modules/Administracion/Auditoria/`: `AuditoriaSearch` (filtros), `AuditoriaRepository` (consultas), `ResumenAuditoria` (tarjetas), `GraficasAuditoria`, `MapaActividad`, `CalendarioActividad`, `ActividadPorRol`, `LineaTiempo` y `RangoFechas` (gráficas), `IndicadoresActividad`, `VolumenInusual`, `CicloMensual`, `AnulacionesInusuales`, `HorarioPocoFrecuente`, `EdicionesRepetidas`, `LimiteHabitual` y `CasoInusual` (actividad inusual), `HistorialRegistro`, `FuncionRelacionada` y `OperacionRegistro` (historial), `CambiosRegistro`, `ComparacionCambios`, `ParejasDetalle` y `FuncionConFoto` (antes y después), `Desglose`, `RegistroAuditoria`, `UsuariosEliminados`, `DetalleAuditoria` (lee el JSON de `App\Audit\AuditDetail`), `AuditoriaPdf`, `NivelesActividad` (los colores de sus mapas), `AuditoriaSpreadsheet` |
+| Lógica | `modules/Administracion/Auditoria/`: `AuditoriaSearch` (filtros), `AuditoriaRepository` (consultas), `ResumenAuditoria` (tarjetas), `GraficasAuditoria`, `MapaActividad`, `CalendarioActividad`, `ActividadPorRol`, `LineaTiempo` y `RangoFechas` (gráficas), `IndicadoresActividad`, `VolumenInusual`, `CicloMensual`, `AnulacionesInusuales`, `HorarioPocoFrecuente`, `EdicionesRepetidas`, `LimiteHabitual` y `CasoInusual` (actividad inusual), `HistorialRegistro`, `FuncionRelacionada` y `OperacionRegistro` (historial), `CambiosRegistro`, `ComparacionCambios`, `ParejasDetalle` y `FuncionConFoto` (antes y después), `Desglose`, `RegistroAuditoria`, `UsuariosEliminados`, `DetalleAuditoria` (lee el JSON de `App\Audit\AuditDetail`), `AuditoriaPdf`, `AuditoriaSpreadsheet` con `HojaGraficas` y `HojaMapas`, y lo que comparten los dos: `NivelesActividad` (los colores de los mapas) y `TextosAuditoria` |
 | Controlador | `app/Http/Controllers/Administracion/Reportes/AuditoriaController.php` |
 | Pantalla | `assets/js/Administracion/Reportes/auditoria.js`, sobre `Vistas/Templates/stylebook.php`. Sus partes, en `auditoria/`: `registros.js` (la tabla y la ventana de registros), `indicadores.js`, `graficas.js`, `detalle.js`, `historial.js`, `cambios.js` (antes y después) y `comun.js` |
 | Gráficas | `auditoria_graficas.js` las configura; las dibuja el componente de Presupuesto (`graficas/grafica.js`) |

@@ -24,7 +24,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Administración > Reportes > Auditoría: las acciones registradas, su
- * detalle, el PDF (con las gráficas y los indicadores) y el Excel. La lógica
+ * detalle, y el PDF y el Excel, con las gráficas y los indicadores. La lógica
  * está en Modules\Administracion\Auditoria. Guía: docs/es/administracion/auditoria.md.
  */
 class AuditoriaController extends Controller
@@ -174,6 +174,9 @@ class AuditoriaController extends Controller
         $spreadsheet = (new AuditoriaSpreadsheet(
             Issuer::current(Database::mysqli()),
             $this->label($search, $repository),
+            $repository->summary($search),
+            (new GraficasAuditoria($repository))->of($search),
+            (new IndicadoresActividad($repository))->of($search),
             $repository->search($search),
             $this->now(),
             Branding::logoPath(),
@@ -182,7 +185,7 @@ class AuditoriaController extends Controller
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.$this->fileName('xlsx').'"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->setIncludeCharts(true)->save('php://output');
         die();
     }
 

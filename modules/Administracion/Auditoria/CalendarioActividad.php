@@ -12,6 +12,9 @@ use DateTimeImmutable;
  */
 final readonly class CalendarioActividad
 {
+    /** Las semanas de una franja; un rango más largo sigue en otra, debajo. */
+    private const int WEEKS_PER_STRIP = 53;
+
     /**
      * @param  list<array{dia: string, accion: string, total: int}>  $totals  el día en Y-m-d; en cada uno, de más a menos
      * @return array<string, array{total: int, acciones: array<string, int>}> por día; el que no está no tuvo acciones
@@ -49,5 +52,34 @@ final readonly class CalendarioActividad
         }
 
         return $weeks;
+    }
+
+    /**
+     * El calendario del PDF y del Excel: franjas de semanas, cada una con el mes
+     * que empieza en ella y el año, o '' si siguen los de la anterior.
+     *
+     * @param  string  $from  Y-m-d
+     * @param  string  $to  Y-m-d
+     * @return list<list<array{anio: string, mes: string, dias: list<string|null>}>>
+     */
+    public static function strips(string $from, string $to): array
+    {
+        return array_map(static function (array $weeks): array {
+            $last = array_map(static fn (array $days): string => (string) array_last(array_filter($days)), $weeks);
+
+            return array_map(static function (int $column, array $days) use ($last): array {
+                $date = $last[$column];
+                $previous = $last[$column - 1] ?? '';
+                $startsYear = substr($previous, 0, 4) !== substr($date, 0, 4);
+                // Un rango que empieza en la última semana de un año: los dos años se montarían.
+                $fits = str_starts_with($last[$column + 1] ?? $date, substr($date, 0, 4));
+
+                return [
+                    'anio' => $startsYear && $fits ? substr($date, 0, 4) : '',
+                    'mes' => substr($previous, 0, 7) !== substr($date, 0, 7) ? LineaTiempo::MONTHS[(int) substr($date, 5, 2) - 1] : '',
+                    'dias' => $days,
+                ];
+            }, array_keys($weeks), $weeks);
+        }, array_chunk(self::weeks($from, $to), self::WEEKS_PER_STRIP));
     }
 }
