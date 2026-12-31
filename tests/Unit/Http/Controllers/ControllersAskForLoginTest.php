@@ -22,7 +22,8 @@ final class ControllersAskForLoginTest extends TestCase
 {
     private const string FOLDER = __DIR__.'/../../../../app/Http/Controllers';
 
-    private const array OPEN = ['Auth/LoginController', 'Auth/LogoutController'];
+    /** The sign-in itself, on this page or through IDEAL.10. */
+    private const array OPEN = ['Auth/LoginController', 'Auth/LogoutController', 'Auth/IdentityProviderController'];
 
     /** @var array<string, string> the code of each class and trait, without comments, by its path in FOLDER */
     private array $sources = [];

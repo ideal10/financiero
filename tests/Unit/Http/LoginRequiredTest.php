@@ -29,6 +29,7 @@ final class LoginRequiredTest extends TestCase
         'up.php', // the health check of the container
         'file.php', // checks the session itself: the logo is public
         'ams-administration.php', 'ams-mipg.php', 'ams-treasury.php', // AMS\Embed checks the session
+        'zxy.inc.php', // the local database settings, ignored by git: it only sets variables
         'artisan.php', 'rector.php', 'dirs.php', 'head.php', 'botones.php', 'conversor.php', 'funcionesSP.inc.php', 'funcionesnomima.inc.php',
         'tesoreria/predial_abonos/crear/ContabilidadTrait.php', 'tesoreria/predial_abonos/crear/LiquidacionTrait.php',
         'tesoreria/predial_abonos/crear/ReciboTrait.php',
