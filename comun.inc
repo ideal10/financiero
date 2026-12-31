@@ -56,12 +56,27 @@ function sesion()
     }
     App\Tenancy::guardSession();
 }
+/**
+ * Ends the request with a 503, so nobody takes the answer for a success. The
+ * api/*.php endpoints announce JSON before connecting and get a JSON body.
+ */
+function sin_conexion(RuntimeException $e): never
+{
+    if (! headers_sent()) {
+        http_response_code(503);
+    }
+    if (preg_grep('#^content-type:\s*application/json#i', headers_list())) {
+        error_log('no se puede conectar: '.$e->getMessage());
+        exit(json_encode(['error' => 'The database is not available.']));
+    }
+    exit('no se puede conectar: '.$e->getMessage());
+}
 function conectar_v7()
 {
     try {
         return Database::mysqli();
     } catch (RuntimeException $e) {
-        exit('no se puede conectar: '.$e->getMessage());
+        sin_conexion($e);
     }
 }
 
@@ -70,7 +85,7 @@ function conectar_Multi($base, $usuario = '')
     try {
         return Database::mysqli($base ?: null, $usuario ?: null);
     } catch (RuntimeException $e) {
-        exit('no se puede conectar: '.$e->getMessage());
+        sin_conexion($e);
     }
 }
 function desconectar_bd()
