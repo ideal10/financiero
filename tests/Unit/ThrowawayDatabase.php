@@ -21,6 +21,9 @@ trait ThrowawayDatabase
 
     private ?string $database = null;
 
+    /** @var list<string> every one this test created: some start over with a second one */
+    private array $throwawayDatabases = [];
+
     private ?Capsule $throwawayCapsule = null;
 
     protected function tearDown(): void
@@ -30,9 +33,12 @@ trait ThrowawayDatabase
         $this->throwawayCapsule?->getDatabaseManager()->disconnect('tenant');
         $this->throwawayCapsule = null;
 
-        if ($this->con !== null && $this->database !== null) {
-            $this->con->query("DROP DATABASE `{$this->database}`");
+        // A transaction somebody left open must fail its test, not hang the suite.
+        $this->con?->query('SET SESSION lock_wait_timeout = 10');
+        foreach ($this->throwawayDatabases as $database) {
+            $this->con?->query("DROP DATABASE IF EXISTS `{$database}`");
         }
+        $this->throwawayDatabases = [];
 
         if ($this->con !== null) {
             $this->con->close();
@@ -58,6 +64,7 @@ trait ThrowawayDatabase
         $database = 'property_tax_test_'.bin2hex(random_bytes(6));
         $this->con->query("CREATE DATABASE `{$database}`");
         $this->database = $database;
+        $this->throwawayDatabases[] = $database;
         $this->con->select_db($database);
 
         return $this->con;
