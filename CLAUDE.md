@@ -180,7 +180,7 @@ optional: do not ask which style to use, and do not start one on the old classes
 Already on it: Presupuesto > Solicitud de CDP, Certificados de contratos por
 tercero and Revisión recaudo vs presupuesto; Contabilidad > Comprobantes, Radicar
 destino de compra, the three Cierres, Balance de prueba, Nivel de cuentas, Informe
-conciliación, the menu of Reflejar documentos (not its screens), and the menus of
+conciliación, Conciliación bancaria, the menu of Reflejar documentos (not its screens), and the menus of
 Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales with all
 their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
 Solicitudes and Aprobar solicitudes); Parametrización > Nómina (its eight options);

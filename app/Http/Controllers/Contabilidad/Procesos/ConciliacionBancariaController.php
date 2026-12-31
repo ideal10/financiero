@@ -26,6 +26,7 @@ use App\Pdf\Issuer;
 use Modules\Contabilidad\ConciliacionBancaria\ExtractoStorage;
 use App\Storage\Branding;
 use App\Storage\StorageException;
+use App\Stylebook\Toolbar;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -40,8 +41,6 @@ class ConciliacionBancariaController extends Controller
 {
     /** The menu option whose permissions the legacy screen checked. */
     private const string OPTION = 'contabilidad/reportes/informe-conciliacion';
-
-    private const string URL_PATH = '/contabilidad/procesos/conciliacion-bancaria';
 
     public function __construct()
     {
@@ -60,25 +59,24 @@ class ConciliacionBancariaController extends Controller
     {
         $this->requirePermission();
 
-        $data['botones'] = [
-            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
-            'excel' => ['mostrar' => true, 'nombre' => 'Exportar Excel No Conciliados', 'funcion' => "exportar('excel')"],
-            'otros_botones' => [
-                ['titulo' => 'Exportar Excel Todos', 'evento' => '@click', 'funcion' => "exportar('excel', true)", 'icono' => ''],
-                ['titulo' => 'Auxiliar contable', 'evento' => '@click', 'funcion' => 'auxiliar()', 'icono' => ''],
-            ],
-        ];
-        /* Its own menu option is hidden: it opens from the Informe conciliación, in a new window. */
-        $data['menu_option'] = self::OPTION;
-        $data['titulo_pagina'] = 'Conciliación bancaria NICSP';
-        $data['nombre_tipo_pagina'] = 'Proceso';
-        $data['tipo_pagina'] = 1;
-        $data['vue'] = true;
-        $data['js'] = 'Contabilidad/Procesos/conciliacion_bancaria.js';
-        $this->view->getView($this, 'Contabilidad/Procesos/ConciliacionBancaria/conciliar', $data, true);
+        /* What needs a reconciliation on screen, the script shows once there is one. */
+        $toolbar = (new Toolbar(URL))
+            ->action('save')
+            ->windows(URL.'/cont-principal')
+            ->menu('export', [
+                'pdf',
+                ['key' => 'excel', 'label' => 'Exportar Excel No Conciliados', 'icon' => 'excel'],
+                ['key' => 'excel_todos', 'label' => 'Exportar Excel Todos', 'icon' => 'excel'],
+            ])
+            ->custom('auxiliar', 'Auxiliar contable', 'book');
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => 'Conciliar Cuenta Bancaria',
+            'js' => 'Contabilidad/Procesos/ConciliacionBancaria/conciliacion_bancaria.js',
+            'acciones' => $toolbar->toArray(),
+            /* Its own menu option is hidden: it opens from the Informe conciliación, in a new window. */
+            'menu_option' => self::OPTION,
+        ], true);
     }
 
     /**

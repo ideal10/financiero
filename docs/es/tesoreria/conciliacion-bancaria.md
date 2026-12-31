@@ -11,8 +11,9 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
 
 ## Qué hace
 
-1. **Conciliar.** Elegida la cuenta (doble clic en el código o código
-   digitado) y las fechas, la pantalla calcula lo siguiente:
+1. **Conciliar.** Elegidas las fechas y la cuenta (clic en el campo; en la
+   ventana se busca por número, banco, nombre o código, y Enter elige el código
+   exacto), la pantalla calcula lo siguiente:
    - el saldo del extracto guardado para exactamente ese periodo;
    - el saldo inicial en libros, hasta el día anterior a la fecha inicial;
    - el saldo final en libros;
@@ -38,6 +39,7 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
      (`firmaspdf_det` 14).
    - Excel "No conciliados".
    - Excel "Todos".
+   - Están en el menú *Exportar* y aparecen cuando ya se concilió.
    - El interruptor *Exportar conciliados* decide qué comprobantes salen.
    - El Excel (`conciliacion_bancaria.xlsx`) usa el Excel de listados común
      (`ListingSpreadsheet`): la cuenta y el periodo bajo el título, cada
@@ -55,7 +57,7 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
    - `cont_auditoria`, función 7, acción "Cerrar".
 
    Mientras un cierre cubra algún día del periodo, la pantalla muestra quién
-   la cerró, oculta los interruptores y la subida y eliminación de extractos,
+   la cerró (el aviso de arriba, en verde), oculta *Guardar*, los interruptores y la subida y eliminación de extractos,
    y el servidor rechaza guardar (con los meses completos que se guardan),
    subir un extracto o eliminarlo. Las notas siguen abiertas: son de la
    cuenta, no del periodo.
@@ -73,7 +75,7 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
    "Comprobante cerrado" en rojo (con la cuenta, el periodo y quién cerró la
    conciliación al pasar el mouse) o "Comprobante abierto" en verde, y un
    comprobante cerrado se muestra sin edición y sin el botón *Anular*.
-8. **Reabrir conciliación.** Junto al aviso de cerrada. Pide un motivo
+8. **Reabrir conciliación.** En el aviso de cerrada. Pide un motivo
    obligatorio y reabre el cierre que se muestra (sus fechas exactas): borra
    su fila de `conciliacion_cierres` y la marca de sus líneas en
    `comprobante_det`, de modo que el periodo y sus comprobantes se pueden
@@ -86,9 +88,10 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
    vista, dice qué hacer: escoger la cuenta, volver a *Conciliar* si cambiaron
    las fechas (en rojo), la diferencia que queda con el extracto (en rojo), o
    que ya se puede guardar o cerrar. Es solo informativa: no impide guardar.
-   A su derecha, una conciliación cerrada muestra "Conciliación cerrada" en rojo.
-10. **Aviso de cambios sin guardar.** La etiqueta "En edición", a la derecha
-   de esa franja, se vuelve ámbar ("cambios sin guardar") cuando un
+   Si cambiaron las fechas, guardar, exportar y subir extractos siguen usando
+   las del periodo que se ve, no las de los campos.
+10. **Aviso de cambios sin guardar.** El título de la pantalla dice "Cambios sin
+   guardar" cuando un
    interruptor o el saldo del extracto difieren de lo leído o guardado la
    última vez (no en una conciliación cerrada). Mientras tanto, el navegador
    pide confirmar antes de salir de la página, y *Conciliar* o elegir otra
@@ -100,8 +103,7 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
 | Pieza | Archivo |
 |---|---|
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/ConciliacionBancariaController.php` |
-| Vista | `Vistas/Contabilidad/Procesos/ConciliacionBancaria/` |
-| JS (Vue 3) | `assets/js/Contabilidad/Procesos/conciliacion_bancaria.js` |
+| Pantalla ([stylebook](../stylebook.md)) | `assets/js/Contabilidad/Procesos/ConciliacionBancaria/` |
 | Cálculo | `Modules\Contabilidad\ConciliacionBancaria\ConciliacionCalculator` |
 | Guardado | `ConciliacionRecorder` |
 | Cierre | `CierreConciliacion`, `CierreConciliacionRecord` |
@@ -162,8 +164,9 @@ Se mantienen a propósito; cada uno tiene su prueba.
    guardar los datos".
 9. El interruptor "todos" de cada pestaña también marca o desmarca los
    comprobantes sin interruptor. Esto cambia los totales, pero no se guarda.
-10. Tras guardar, la pantalla vuelve a leer la URL (`?cod=&fec=&fec1=`). Si se
-    cambiaron las fechas sin volver a elegir la cuenta, regresan las de la URL.
+10. (Corregido con el stylebook.) Tras guardar, la pantalla volvía a leer la URL,
+    que podía tener otras fechas. Ahora vuelve a conciliar el periodo guardado, y
+    la URL siempre es la de la última conciliación.
 
 ### Notas y extractos
 
@@ -182,7 +185,8 @@ Se mantienen a propósito; cada uno tiene su prueba.
     que se redondea.
 17. El usuario del extracto se busca con `cedulanit LIKE 'documento%'` y puede
     traer a otra persona.
-18. Si la subida falla, la pantalla de carga queda encendida.
+18. (Corregido con el stylebook.) Si la subida fallaba, la pantalla de carga quedaba
+    encendida.
 
 ### Archivos de los extractos
 
@@ -208,9 +212,8 @@ sin código.
 19. Abrir con `?cod=` de una cuenta que no está en la lista (por ejemplo una
     1110 sin cuenta bancaria, desde el informe) deja la pantalla sin conciliar
     y sin extractos.
-20. Las fechas por defecto usan la fecha UTC: después de las 7 p. m. del día
-    1, la fecha inicial queda en el día 2.
-21. El buscador de cuentas dice "cuenta bancaria", pero solo busca por código y
+20. (Corregido con el stylebook.) Las fechas por defecto usaban la fecha UTC.
+21. (Corregido con el stylebook.) El buscador de cuentas solo buscaba por código y
     nombre.
 22. Las exportaciones clasifican los comprobantes por la fecha de conciliación,
     no por el interruptor. Con *Exportar conciliados* activo, "Exportar Excel
