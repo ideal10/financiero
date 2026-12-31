@@ -1,15 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Presupuesto\Herramientas;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Presupuesto\Procesos\Cdp\ReadsCdpAudit;
 use App\Identity\Identity;
-use CertificadoContratosTerceroModel;
-use HelperPaginacion;
+use App\Pdf\DocumentSigners;
+use App\Pdf\Issuer;
+use App\Pdf\Signatory;
+use App\Storage\Branding;
+use App\Stylebook\Toolbar;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\Contabilidad\TerceroSearch;
+use Modules\Contratacion\CertificadoContratos\CertificadoContratos;
+use Modules\Contratacion\CertificadoContratos\CertificadoContratosPdf;
+use Modules\Contratacion\CertificadoContratos\CertificadoContratosQuery;
+use Modules\Contratacion\CertificadoContratos\FiltrosCertificado;
+use Modules\Contratacion\CertificadoContratos\FuncionesContrato;
+use Modules\Contratacion\CertificadoContratos\InvalidCertificadoContratos;
+use Modules\Contratacion\DocumentoFirmado;
+use Throwable;
 
-class CertificadoContratosTerceroController extends Controller
+/**
+ * Presupuesto > Herramientas > Certificados de contratos por tercero. La lógica
+ * está en Modules\Contratacion\CertificadoContratos (ver
+ * docs/es/presupuesto/certificado-contratos-tercero.md).
+ */
+final class CertificadoContratosTerceroController extends Controller
 {
-    private const RUTA_PERMISO = 'presupuesto/herramientas/certificado-contratos-tercero/buscar';
+    use ReadsCdpAudit;
+
+    private const string OPCION = 'presupuesto/herramientas/certificado-contratos-tercero/buscar';
+
+    private const string BASE_URL = '/presupuesto/herramientas/certificado-contratos-tercero/';
+
+    /** El módulo de Presupuesto en `configbasica_modulos`, con su correo. */
+    private const int PRESUPUESTO = 11;
 
     public function __construct()
     {
@@ -17,253 +47,149 @@ class CertificadoContratosTerceroController extends Controller
             session_start();
         }
         parent::__construct();
-        if (empty($_SESSION)) {
-            header('location: ' . URL);
+        $this->middleware('menu:'.self::OPCION);
+        if (! isset($_SESSION['login'])) {
+            header('location: '.URL);
             die();
         }
     }
 
-    public function buscar()
+    /** Con los filtros en la URL, la pantalla se genera de una vez. */
+    public function buscar(): void
     {
-        if (checkPermiso('r', self::RUTA_PERMISO)) {
-            $data['botones'] = [
-                'pdf' => [
-                    'mostrar' => true,
-                    'evento' => '@click',
-                    'funcion' => 'generarPdf()',
-                    'nombre' => 'Descargar PDF',
-                ],
-                'duplicar_ventana' => [
-                    'mostrar' => true,
-                    'url' => URL . '/' . self::RUTA_PERMISO,
-                ],
-            ];
-            $data['titulo_pagina'] = 'Certificados de contratos por tercero';
-            $data['nombre_tipo_pagina'] = '';
-            $data['tipo_pagina'] = 3;
-            $data['vue'] = 1;
-            $data['js'] = 'Presupuesto/Herramientas/certificado_contratos_tercero.js';
-            $this->view->getView(
-                $this,
-                'Presupuesto/Herramientas/CertificadoContratosTercero/certificado-contratos-tercero-buscar',
-                $data,
-                true
-            );
-        } else {
-            header('location: ' . URL);
-            die();
+        $this->exigir();
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => CertificadoContratos::TITULO,
+            'js' => 'Presupuesto/Herramientas/certificado_contratos_tercero.js',
+            'acciones' => (new Toolbar(URL.self::BASE_URL))->windows(URL.'/principal/modulo/presupuesto')->action('pdf')->toArray(),
+            'pantalla' => ['hoy' => $this->hoy(), 'maximo_funciones' => FuncionesContrato::MAXIMO, 'puede_escribir' => (bool) checkPermiso('w', self::OPCION)],
+        ], true);
+    }
+
+    /** POST los filtros (FiltrosCertificado::desde()): los contratos y quién firma, o null. */
+    public function getReporte(): void
+    {
+        $this->exigir(json: true);
+        try {
+            $certificado = $this->certificado();
+            $firmante = $this->firmante($certificado->filtros->fechaExpedicion);
+            $this->responder(['status' => true, ...$certificado->toArray(), 'firmante' => $firmante === null ? null : ['nombre' => $firmante->name, 'cargo' => $firmante->position]]);
+        } catch (InvalidCertificadoContratos $error) {
+            $this->responder(['status' => false, 'msg' => $error->getMessage()]);
+        } catch (Throwable $error) {
+            error_log(CertificadoContratos::TITULO.': '.$error->getMessage().' en '.$error->getFile().':'.$error->getLine());
+            $this->responder(['status' => false, 'msg' => 'No se pudieron leer los contratos, inténtelo de nuevo.']);
         }
     }
 
-    public function getDatosIniciales()
+    /** POST buscar: los terceros, también los inactivos, cuyo documento o nombre lo tiene. */
+    public function getTerceros(): void
     {
-        if (checkPermiso('r', self::RUTA_PERMISO)) {
-            $fechaExpedicion = date('Y-m-d');
-            $firma = $this->model->selectFirmaActiva($fechaExpedicion);
-            $entidad = $this->model->selectDatosEntidad();
-
-            $this->response([
-                'status' => true,
-                'fecha_actual' => $fechaExpedicion,
-                'firma' => $firma,
-                'entidad' => $entidad,
-            ]);
-        }
-        $this->response(['status' => false, 'msg' => 'No cuenta con permisos para consultar esta información.']);
+        $this->exigir(json: true);
+        $buscar = $_POST['buscar'] ?? '';
+        $this->responder(['status' => true, 'data' => (new TerceroSearch(Database::connection()))->search(is_string($buscar) ? $buscar : '', onlyActive: false)]);
     }
 
-    public function getFirma()
+    /** POST contrato (su id) y funciones, una por renglón: las que quedaron guardadas. Pide el permiso de crear. */
+    public function guardarFunciones(): void
     {
-        if (checkPermiso('r', self::RUTA_PERMISO)) {
-            $fechaExpedicion = strClean($_POST['fecha_expedicion'] ?? date('Y-m-d'));
-            $firma = $this->model->selectFirmaActiva($fechaExpedicion);
-            $this->response([
-                'status' => true,
-                'firma' => $firma,
-            ]);
+        $this->exigir(json: true, permiso: 'w');
+        try {
+            $funciones = (new FuncionesContrato(Database::connection()))->guardar((int) ($_POST['contrato'] ?? 0), is_string($_POST['funciones'] ?? null) ? $_POST['funciones'] : '', $this->auditFor(self::OPCION));
+            $this->responder(['status' => true, 'funciones' => $funciones]);
+        } catch (InvalidCertificadoContratos $error) {
+            $this->responder(['status' => false, 'msg' => $error->getMessage()]);
+        } catch (Throwable $error) {
+            error_log(CertificadoContratos::TITULO.': '.$error->getMessage().' en '.$error->getFile().':'.$error->getLine());
+            $this->responder(['status' => false, 'msg' => 'No se pudieron guardar las funciones, inténtelo de nuevo.']);
         }
-        $this->response(['status' => false, 'msg' => 'No cuenta con permisos para consultar la firma.']);
     }
 
-    public function getBuscar()
+    /**
+     * POST los filtros, con_funciones (1 para incluirlas) y, si nadie firma en "Firmas pdf" ese día, firma_nombre y
+     * firma_cargo.
+     */
+    public function pdf(): void
     {
-        if (checkPermiso('r', self::RUTA_PERMISO)) {
-            $intPaginas = (string) intval($_POST['paginas'] ?? 25);
-            $intPaginaNow = (string) max(1, intval($_POST['pagina'] ?? 1));
-            $strBuscar = strClean($_POST['buscar'] ?? '');
-
-            $request = HelperPaginacion::terceros($intPaginas, $intPaginaNow, $strBuscar);
-            $this->response($request);
+        $this->exigir();
+        try {
+            $certificado = $this->certificado();
+        } catch (InvalidCertificadoContratos $error) {
+            $this->rechazar($error->getMessage());
         }
-        $this->response(['data' => [], 'total_pages' => 1, 'start_page' => 1, 'limit_page' => 2]);
+        if ($certificado->contratos === []) {
+            $this->rechazar('El tercero no tiene contratos aprobados que certificar en ese periodo.');
+        }
+
+        date_default_timezone_set('America/Bogota');
+        (new CertificadoContratosPdf(
+            Issuer::current(Database::mysqli())->withEmail((string) (getEntidadModulo(self::PRESUPUESTO)['correo'] ?? '')),
+            $certificado,
+            $this->firmante($certificado->filtros->fechaExpedicion) ?? self::firmanteEscrito(),
+            $this->query()->departamento(),
+            trim(Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''))->displayName ?? (string) ($_SESSION['nickusu'] ?? '')),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            ($_POST['con_funciones'] ?? '') === '1',
+        ))->render()->Output($certificado->nombreArchivo(), 'I');
+        die();
     }
 
-    public function getContratos()
+    private function certificado(): CertificadoContratos
     {
-        if (!checkPermiso('r', self::RUTA_PERMISO)) {
-            $this->response(['status' => false, 'msg' => 'No cuenta con permisos para realizar esta consulta.']);
-        }
-
-        $documento = strClean($_POST['documento'] ?? '');
-        $fechaInicial = strClean($_POST['fecha_inicial'] ?? '');
-        $fechaFinal = strClean($_POST['fecha_final'] ?? '');
-        $fechaExpedicion = strClean($_POST['fecha_expedicion'] ?? date('Y-m-d'));
-
-        $validacion = $this->validarFiltros($documento, $fechaInicial, $fechaFinal);
-        if (!$validacion['status']) {
-            $this->response($validacion);
-        }
-
-        $tercero = $this->model->selectTerceroByDocumento($documento);
-        if (empty($tercero)) {
-            $this->response([
-                'status' => false,
-                'msg' => 'No se encontró un tercero registrado con el documento ingresado. Use el buscador de terceros para seleccionarlo.',
-            ]);
-        }
-
-        $contratos = $this->model->selectContratosByTercero(
-            $tercero['cedulanit'],
-            $fechaInicial,
-            $fechaFinal,
-            $fechaExpedicion
-        );
-
-        $valorTotal = 0.0;
-        foreach ($contratos as $c) {
-            $valorTotal += (float) $c['valor'];
-        }
-
-        $firma = $this->model->selectFirmaActiva($fechaExpedicion);
-
-        $this->response([
-            'status' => true,
-            'tercero' => $tercero,
-            'contratos' => $contratos,
-            'total_contratos' => count($contratos),
-            'valor_total' => $valorTotal,
-            'firma' => $firma,
-            'msg' => empty($contratos)
-                ? 'El tercero no registra contratos aprobados en el rango de fechas seleccionado.'
-                : '',
-        ]);
+        return $this->query()->certificado(FiltrosCertificado::desde($_POST, $this->hoy()));
     }
 
-    public function pdf()
+    private function query(): CertificadoContratosQuery
     {
-        if (!checkPermiso('r', self::RUTA_PERMISO)) {
-            header('location: ' . URL);
-            die();
-        }
-
-        $documento = strClean($_POST['documento'] ?? '');
-        $fechaInicial = strClean($_POST['fecha_inicial'] ?? '');
-        $fechaFinal = strClean($_POST['fecha_final'] ?? '');
-        $fechaExpedicion = CertificadoContratosTerceroModel::normalizarFechaIso(
-            strClean($_POST['fecha_expedicion'] ?? '')
-        ) ?: date('Y-m-d');
-
-        $validacion = $this->validarFiltros($documento, $fechaInicial, $fechaFinal);
-        if (!$validacion['status']) {
-            $this->mostrarMensajeAmigable($validacion['msg']);
-            die();
-        }
-
-        $tercero = $this->model->selectTerceroByDocumento($documento);
-        if (empty($tercero)) {
-            $this->mostrarMensajeAmigable('No se encontró el tercero seleccionado.');
-            die();
-        }
-
-        $contratos = $this->model->selectContratosByTercero(
-            $tercero['cedulanit'],
-            $fechaInicial,
-            $fechaFinal,
-            $fechaExpedicion
-        );
-        if (empty($contratos)) {
-            $this->mostrarMensajeAmigable('No existen contratos aprobados para certificar en el rango de fechas seleccionado.');
-            die();
-        }
-
-        $firmaGuardada = $this->model->selectFirmaActiva($fechaExpedicion);
-        if ($firmaGuardada['tiene_firma']) {
-            $firmaNombre = $firmaGuardada['nombre'];
-            $firmaCargo = $firmaGuardada['cargo'];
-        } else {
-            $firmaNombre = trim(strClean($_POST['firma_nombre'] ?? ''));
-            $firmaCargo = trim(strClean($_POST['firma_cargo'] ?? ''));
-        }
-
-        $entidad = $this->model->selectDatosEntidad();
-        $usuarioActual = Identity::users()->byDocument((string) ($_SESSION['cedulausu'] ?? ''));
-        $elaboradoPor = trim((string) ($usuarioActual?->displayName ?? $_SESSION['nickusu'] ?? ''));
-
-        $valorTotal = 0.0;
-        foreach ($contratos as $c) {
-            $valorTotal += (float) $c['valor'];
-        }
-
-        $data = [
-            'titulo_pagina' => 'CERTIFICADO DE CONTRATOS POR TERCERO',
-            'nombre_archivo' => 'certificado_contratos_' . preg_replace('/[^a-zA-Z0-9_-]/', '', $tercero['cedulanit']),
-            'entidad' => $entidad,
-            'tercero' => $tercero,
-            'contratos' => $contratos,
-            'valor_total' => $valorTotal,
-            'fecha_inicial_formato' => CertificadoContratosTerceroModel::formatearFechaLatina($fechaInicial),
-            'fecha_final_formato' => CertificadoContratosTerceroModel::formatearFechaLatina($fechaFinal),
-            'fecha_expedicion_formato' => CertificadoContratosTerceroModel::formatearFechaLatina($fechaExpedicion),
-            'firma_nombre' => $firmaNombre,
-            'firma_cargo' => $firmaCargo,
-            'elaborado_por' => $elaboradoPor,
-        ];
-
-        $this->view->getView(
-            $this,
-            'Presupuesto/Herramientas/CertificadoContratosTercero/certificado-contratos-tercero-pdf',
-            $data,
-            true
-        );
+        return new CertificadoContratosQuery(Database::connection());
     }
 
-    private function validarFiltros(string $documento, string $fechaInicial, string $fechaFinal): array
+    /** Firma uno solo: el primero en el orden de "Firmas pdf". */
+    private function firmante(string $fecha): ?Signatory
     {
-        if (trim($documento) === '') {
-            return [
-                'status' => false,
-                'msg' => 'Debe seleccionar o ingresar el documento del tercero para consultar sus contratos.',
-            ];
-        }
-
-        $iniIso = CertificadoContratosTerceroModel::normalizarFechaIso($fechaInicial);
-        $finIso = CertificadoContratosTerceroModel::normalizarFechaIso($fechaFinal);
-
-        if ($iniIso === '' || $finIso === '') {
-            return [
-                'status' => false,
-                'msg' => 'Debe indicar una fecha inicial y una fecha final válidas.',
-            ];
-        }
-
-        if ($iniIso > $finIso) {
-            return [
-                'status' => false,
-                'msg' => 'La fecha inicial no puede ser mayor a la fecha final.',
-            ];
-        }
-
-        return ['status' => true];
+        return (new DocumentSigners(Database::connection()))->onDate(DocumentoFirmado::CertificadoContratos, $fecha, Identity::users())[0] ?? null;
     }
 
-    private function mostrarMensajeAmigable(string $mensaje): void
+    private static function firmanteEscrito(): ?Signatory
     {
+        [$nombre, $cargo] = array_map(static fn (string $campo): string => is_string($_POST[$campo] ?? null) ? mb_substr(trim($_POST[$campo]), 0, 200) : '', ['firma_nombre', 'firma_cargo']);
+
+        return $nombre === '' && $cargo === '' ? null : new Signatory($nombre, $cargo);
+    }
+
+    private function hoy(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d');
+    }
+
+    private function exigir(bool $json = false, string $permiso = 'r'): void
+    {
+        if (checkPermiso($permiso, self::OPCION)) {
+            return;
+        }
+        if ($json) {
+            $this->responder(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+        header('location: '.URL);
+        die();
+    }
+
+    private function rechazar(string $mensaje): never
+    {
+        http_response_code(422);
         header('Content-Type: text/html; charset=utf-8');
-        $seguro = htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8');
-        echo "<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'><title>Certificado de contratos</title></head>"
-            . "<body style='font-family: Arial, sans-serif; padding: 32px; color: #1f2937;'>"
-            . "<h3>No se pudo generar el certificado</h3><p>{$seguro}</p>"
-            . "<button type='button' onclick='window.close()' style='padding: 8px 14px; cursor: pointer;'>Cerrar</button>"
-            . "</body></html>";
+        die(htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $respuesta
+     */
+    private function responder(array $respuesta): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        die();
     }
 }

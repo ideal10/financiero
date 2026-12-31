@@ -480,5 +480,8 @@ Route::get('presupuesto/reportes/otros/saldos-rp/excel', [SaldosRpController::cl
 //comparar Nomina - CDP - RP - Egresos
 
 //Certificados de contratos por tercero
-Route::any('presupuesto/herramientas/certificado-contratos-tercero/buscar', [CertificadoContratosTerceroController::class, 'buscar']);
-Route::any('presupuesto/herramientas/certificado-contratos-tercero/pdf', [CertificadoContratosTerceroController::class, 'pdf']);
+Route::get('presupuesto/herramientas/certificado-contratos-tercero/buscar', [CertificadoContratosTerceroController::class, 'buscar']);
+Route::post('presupuesto/herramientas/certificado-contratos-tercero/getReporte', [CertificadoContratosTerceroController::class, 'getReporte']);
+Route::post('presupuesto/herramientas/certificado-contratos-tercero/getTerceros', [CertificadoContratosTerceroController::class, 'getTerceros']);
+Route::post('presupuesto/herramientas/certificado-contratos-tercero/guardarFunciones', [CertificadoContratosTerceroController::class, 'guardarFunciones']);
+Route::post('presupuesto/herramientas/certificado-contratos-tercero/pdf', [CertificadoContratosTerceroController::class, 'pdf']);

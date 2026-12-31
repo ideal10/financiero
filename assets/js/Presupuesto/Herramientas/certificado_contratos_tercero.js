@@ -1,305 +1,159 @@
-import { formatNumber } from "../../utils/generales.js";
+/**
+ * Presupuesto > Herramientas > Certificados de contratos por tercero
+ * (docs/es/presupuesto/certificado-contratos-tercero.md). Los contratos vienen de
+ * Modules\Contratacion\CertificadoContratos. Abierto con
+ * ?documento=&fecha_inicial=&fecha_final=&fecha_expedicion= se genera de una vez.
+ */
+import { alert, confirm, dateRange, formatNumber, mountScreen, page, server } from "../../stylebook/index.js";
+import { CampoTercero } from "../../Contabilidad/Reportes/comun/campo_codigo.js";
+import { useObligatorios } from "../../Contabilidad/Reportes/comun/obligatorios.js";
+import { bandera, cuantos, pedidos, useReporte } from "../../Contabilidad/Reportes/comun/reporte.js";
+import { VentanaFunciones } from "./CertificadoContratos/ventana_funciones.js";
 
-const ENDPOINT_BASE = `${base_url}/Presupuesto/Herramientas/CertificadoContratosTercero`;
-const PDF_URL = `${base_url}/presupuesto/herramientas/certificado-contratos-tercero/pdf`;
+const { computed, onMounted, reactive, ref, watch } = Vue;
 
-const anioActual = new Date().getFullYear();
+const BASE = "presupuesto/herramientas/certificado-contratos-tercero";
+const api = server(BASE);
+const { hoy, maximo_funciones: MAXIMO_FUNCIONES, puede_escribir: PUEDE_ESCRIBIR } = page.screen;
 
-const app = {
-    data() {
-        return {
-            isLoading: false,
-            isModalTercero: false,
+const COLUMNAS = [
+    { key: "etiqueta", label: "Contrato", nowrap: true, fit: true },
+    { key: "tipo", label: "Tipo", width: "12rem" },
+    { key: "objeto", label: "Objeto" },
+    { key: "inicio", label: "Inicio", format: "date", align: "center", nowrap: true, fit: true },
+    { key: "terminacion", label: "Terminación", format: "date", align: "center", nowrap: true, fit: true },
+    { key: "valor", label: "Valor", format: "money", nowrap: true, fit: true },
+    { key: "ejecucion", label: "Ejecución", align: "right", nowrap: true, fit: true, format: (valor) => (valor === undefined ? "" : `${formatNumber(valor, 2)} %`) },
+    { key: "estado", label: "Estado", align: "center", nowrap: true, fit: true },
+    { key: "funciones", label: "Funciones", align: "center", nowrap: true, fit: true },
+];
 
-            // Filtros principales
-            strDocumento: "",
-            strNombreTercero: "",
-            strFechaInicial: `${anioActual}-01-01`,
-            strFechaFinal: `${anioActual}-12-31`,
-            strFechaExpedicion: new Date().toISOString().split("T")[0],
-
-            // Firma
-            strFirmaNombre: "",
-            strFirmaCargo: "",
-            objFirma: {
-                tiene_firma: false,
-                firma_id: 0,
-                nombre: "",
-                cargo: "",
+mountScreen({
+    components: { CampoTercero, VentanaFunciones },
+    setup() {
+        const filtros = reactive({
+            documento: pedidos.get("documento") ?? "",
+            fecha_inicial: pedidos.get("fecha_inicial") ?? `${hoy.slice(0, 4)}-01-01`,
+            fecha_final: pedidos.get("fecha_final") ?? `${hoy.slice(0, 4)}-12-31`,
+            fecha_expedicion: pedidos.get("fecha_expedicion") ?? hoy,
+        });
+        /** Va al PDF con los filtros. La firma, solo cuando nadie está en "Firmas pdf". */
+        const firma = reactive({ firma_nombre: "", firma_cargo: "", con_funciones: "0" });
+        const isConFunciones = computed({ get: () => firma.con_funciones === "1", set: (isOn) => { firma.con_funciones = bandera(isOn); } });
+        /** El contrato al que se le escriben las funciones; null si la ventana está cerrada. */
+        const editado = ref(null);
+        /** "Revise…", o cuántos contratos saldrán sin las funciones que se pidieron. */
+        function notaDe(lineas) {
+            const sinFunciones = lineas.filter(({ funciones }) => !funciones.length).length;
+            return isConFunciones.value && sinFunciones
+                ? `${cuantos(sinFunciones, "contrato no tiene", "contratos no tienen")} funciones escritas y ${sinFunciones === 1 ? "saldrá" : "saldrán"} sin ellas en el certificado.`
+                : "Revise los contratos y quién firma, y expida el certificado con Exportar PDF.";
+        }
+        const nombre = ref("");
+        const { errores, revisar } = useObligatorios(filtros, { documento: "Escoja el tercero", fecha_inicial: "Escoja las dos fechas", fecha_final: "Escoja las dos fechas", fecha_expedicion: "Escoja la fecha" });
+        const { generar: pedir, exportar, ...tabla } = useReporte(api, {
+            base: `${page.url}/${BASE}`,
+            ruta: "buscar",
+            fijos: firma,
+            leerFiltros: () => ({ ...filtros }),
+            leer: ({ contratos, tercero, firmante, total }) => {
+                nombre.value = tercero.nombre;
+                return { lineas: contratos, totales: { objeto: "Total", valor: total }, tercero, firmante };
             },
+            notas: {
+                inicial: "Escoja el tercero y el periodo, y pulse Generar. Salen los contratos aprobados, sin sus adiciones.",
+                generado: ({ lineas }) => (lineas.length ? notaDe(lineas) : "No hay contratos que certificar. Cambie el tercero o el periodo."),
+            },
+            formatos: ["pdf"],
+            rutaDe: () => "pdf",
+        });
+        const { reporte } = tabla;
 
-            // Resultado de consulta
-            bConsultado: false,
-            objTercero: null,
-            arrContratos: [],
-            intTotalContratos: 0,
-            dblValorTotal: 0,
+        /** El nombre es del documento que se consultó o se escogió, no del que se está escribiendo. */
+        watch(() => filtros.documento, () => { nombre.value = ""; });
 
-            // Modal de terceros (compatibilidad con modalTerceros.php y paginacion.php)
-            intPagina: 1,
-            intTotalPaginas: 1,
-            selectPorPagina: 25,
-            arrData: [],
-            arrBotones: [],
-            strBuscar: "",
+        function generar() {
+            if (revisar()) {
+                pedir();
+            }
+        }
+
+        onMounted(() => {
+            if (filtros.documento !== "") {
+                generar();
+            }
+        });
+
+        return {
+            ...tabla, COLUMNAS, MAXIMO_FUNCIONES, PUEDE_ESCRIBIR, api, cuantos, editado, errores, isConFunciones, filtros, firma, generar, nombre,
+            escoger: async ({ name }) => {
+                // Después del watch del documento, que lo borra.
+                await Vue.nextTick();
+                nombre.value = name;
+            },
+            /** Quien escribe las funciones las quiere en el certificado. */
+            alGuardar({ id, funciones }) {
+                editado.value = null;
+                isConFunciones.value ||= funciones.length > 0;
+                reporte.value = { ...reporte.value, lineas: reporte.value.lineas.map((linea) => (linea.id === id ? { ...linea, funciones } : linea)) };
+            },
+            async expedir() {
+                if (!reporte.value.lineas.length) {
+                    alert({ title: "No hay contratos que certificar.", message: "Cambie el tercero o el periodo y pulse Generar.", tone: "warning" });
+                    return;
+                }
+                const isIncompleta = !reporte.value.firmante && !(firma.firma_nombre.trim() && firma.firma_cargo.trim());
+                if (isIncompleta && !(await confirm({ title: "Falta quién firma", message: "El nombre o el cargo de quien firma está vacío. Puede expedir el certificado así y completarlo a mano.", confirmText: "Expedir sin completar", cancelText: "Completar la firma" }))) {
+                    return;
+                }
+                exportar("pdf");
+            },
+            titulo: computed(() => {
+                if (reporte.value === null) {
+                    return "Contratos";
+                }
+                const { lineas, tercero, filtros: { fecha_inicial: desde, fecha_final: hasta } } = reporte.value;
+                return `${cuantos(lineas.length, "contrato", "contratos")} de ${tercero.nombre} (${tercero.identificacion}) ${dateRange(desde, hasta)}`;
+            }),
+            firmante: computed(() => (reporte.value?.firmante ? [{ label: "Firma", value: [reporte.value.firmante.nombre, reporte.value.firmante.cargo].filter(Boolean).join(" · ") }] : [])),
+            pideFirma: computed(() => Boolean(reporte.value?.lineas.length) && !reporte.value.firmante),
+            vacio: computed(() => (reporte.value ? "El tercero no tiene contratos aprobados en el periodo." : "Genere la consulta para ver los contratos.")),
         };
     },
-    mounted() {
-        this.cargarDatosIniciales();
-    },
-    methods: {
-        async cargarDatosIniciales() {
-            this.isLoading = true;
-            try {
-                const response = await fetch(`${ENDPOINT_BASE}/getDatosIniciales`);
-                const objData = await response.json();
-                if (objData.status) {
-                    if (objData.fecha_actual) {
-                        this.strFechaExpedicion = objData.fecha_actual;
-                    }
-                    if (objData.firma) {
-                        this.aplicarFirma(objData.firma, true);
-                    }
-                }
-            } catch (error) {
-                console.error(error);
-                Swal.fire(
-                    "Error",
-                    "No fue posible cargar la configuración inicial del certificado. Intente recargar la página.",
-                    "error"
-                );
-            } finally {
-                this.isLoading = false;
-            }
-        },
-
-        aplicarFirma(firma, limpiarSiNoTiene = false) {
-            this.objFirma = {
-                tiene_firma: Boolean(firma && firma.tiene_firma),
-                firma_id: firma?.firma_id || 0,
-                nombre: firma?.nombre || "",
-                cargo: firma?.cargo || "",
-            };
-
-            if (this.objFirma.tiene_firma) {
-                this.strFirmaNombre = this.objFirma.nombre;
-                this.strFirmaCargo = this.objFirma.cargo;
-            } else if (limpiarSiNoTiene) {
-                this.strFirmaNombre = "";
-                this.strFirmaCargo = "";
-            }
-        },
-
-        async onChangeFechaExpedicion() {
-            if (!this.strFechaExpedicion) return;
-            try {
-                const formData = new FormData();
-                formData.append("fecha_expedicion", this.strFechaExpedicion);
-                const response = await fetch(`${ENDPOINT_BASE}/getFirma`, {
-                    method: "POST",
-                    body: formData,
-                });
-                const objData = await response.json();
-                if (objData.status && objData.firma) {
-                    this.aplicarFirma(objData.firma, false);
-                }
-            } catch (error) {
-                console.error(error);
-            }
-        },
-
-        abrirModalTercero() {
-            this.isModalTercero = true;
-            this.strBuscar = this.strDocumento || "";
-            this.getSearch(1, "terceros");
-        },
-
-        async getSearch(pagina = 1, tipo = "terceros") {
-            if (tipo !== "terceros") return;
-            this.intPagina = pagina;
-            this.isLoading = true;
-            try {
-                const formData = new FormData();
-                formData.append("paginas", this.selectPorPagina);
-                formData.append("pagina", this.intPagina);
-                formData.append("buscar", this.strBuscar);
-
-                const response = await fetch(`${ENDPOINT_BASE}/getBuscar`, {
-                    method: "POST",
-                    body: formData,
-                });
-                const objData = await response.json();
-
-                this.arrData = Array.isArray(objData.data) ? objData.data : [];
-                this.intTotalPaginas = Number(objData.total_pages) || 1;
-                this.arrBotones = [];
-                const inicio = Number(objData.start_page) || 1;
-                const limite = Number(objData.limit_page) || 2;
-                for (let i = inicio; i < limite; i++) {
-                    this.arrBotones.push(i);
-                }
-            } catch (error) {
-                console.error(error);
-                Swal.fire(
-                    "Error",
-                    "No se pudo consultar el listado de terceros. Intente nuevamente.",
-                    "error"
-                );
-            } finally {
-                this.isLoading = false;
-            }
-        },
-
-        selectItem(data, tipo) {
-            if (tipo === "tercero" && data) {
-                this.strDocumento = data.cedulanit || "";
-                this.strNombreTercero = data.nombre || "";
-                this.isModalTercero = false;
-                this.consultarContratos();
-            }
-        },
-
-        validarFiltros() {
-            if (!this.strDocumento || this.strDocumento.trim() === "") {
-                Swal.fire(
-                    "Campo requerido",
-                    "Debe seleccionar o ingresar el documento (CC / NIT) del tercero.",
-                    "warning"
-                );
-                return false;
-            }
-            if (!this.strFechaInicial || !this.strFechaFinal) {
-                Swal.fire(
-                    "Fechas requeridas",
-                    "Debe indicar la fecha inicial y la fecha final del periodo a certificar.",
-                    "warning"
-                );
-                return false;
-            }
-            if (this.strFechaInicial > this.strFechaFinal) {
-                Swal.fire(
-                    "Rango inválido",
-                    "La fecha inicial no puede ser mayor que la fecha final.",
-                    "warning"
-                );
-                return false;
-            }
-            return true;
-        },
-
-        async consultarContratos() {
-            if (!this.validarFiltros()) return;
-
-            this.isLoading = true;
-            try {
-                const formData = new FormData();
-                formData.append("documento", this.strDocumento.trim());
-                formData.append("fecha_inicial", this.strFechaInicial);
-                formData.append("fecha_final", this.strFechaFinal);
-                formData.append("fecha_expedicion", this.strFechaExpedicion);
-
-                const response = await fetch(`${ENDPOINT_BASE}/getContratos`, {
-                    method: "POST",
-                    body: formData,
-                });
-                const objData = await response.json();
-
-                if (!objData.status) {
-                    this.bConsultado = false;
-                    this.objTercero = null;
-                    this.arrContratos = [];
-                    this.intTotalContratos = 0;
-                    this.dblValorTotal = 0;
-                    Swal.fire(
-                        "Atención",
-                        objData.msg || "No fue posible consultar los contratos del tercero.",
-                        "warning"
-                    );
-                    return;
-                }
-
-                this.bConsultado = true;
-                this.objTercero = objData.tercero;
-                this.strDocumento = objData.tercero?.cedulanit || this.strDocumento;
-                this.strNombreTercero = objData.tercero?.nombre || "";
-                this.arrContratos = Array.isArray(objData.contratos) ? objData.contratos : [];
-                this.intTotalContratos = Number(objData.total_contratos) || 0;
-                this.dblValorTotal = Number(objData.valor_total) || 0;
-
-                if (objData.firma) {
-                    this.aplicarFirma(objData.firma, false);
-                }
-
-                if (this.arrContratos.length === 0 && objData.msg) {
-                    Swal.fire("Sin resultados", objData.msg, "info");
-                }
-            } catch (error) {
-                console.error(error);
-                Swal.fire(
-                    "Error",
-                    "Ocurrió un error al consultar los contratos del tercero. Intente nuevamente.",
-                    "error"
-                );
-            } finally {
-                this.isLoading = false;
-            }
-        },
-
-        async generarPdf() {
-            if (!this.validarFiltros()) return;
-
-            if (!this.bConsultado || this.arrContratos.length === 0) {
-                Swal.fire(
-                    "Sin contratos para certificar",
-                    "Primero consulte un tercero que tenga contratos aprobados en el rango de fechas seleccionado.",
-                    "warning"
-                );
-                return;
-            }
-
-            if (!this.objFirma.tiene_firma && (!this.strFirmaNombre || !this.strFirmaCargo)) {
-                const confirmacion = await Swal.fire({
-                    title: "Firma incompleta",
-                    text: "No hay firma guardada en Administración → Firmas y el nombre o cargo del firmante está vacío. ¿Desea generar el certificado de todos modos?",
-                    icon: "question",
-                    showCancelButton: true,
-                    confirmButtonText: "Sí, generar PDF",
-                    cancelButtonText: "Cancelar y completar",
-                });
-                if (!confirmacion.isConfirmed) {
-                    return;
-                }
-            }
-
-            const form = document.createElement("form");
-            form.method = "POST";
-            form.action = PDF_URL;
-            form.target = "_blank";
-
-            const campos = {
-                documento: this.objTercero?.cedulanit || this.strDocumento.trim(),
-                fecha_inicial: this.strFechaInicial,
-                fecha_final: this.strFechaFinal,
-                fecha_expedicion: this.strFechaExpedicion,
-                firma_nombre: this.strFirmaNombre,
-                firma_cargo: this.strFirmaCargo,
-            };
-
-            Object.entries(campos).forEach(([name, value]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = name;
-                input.value = value ?? "";
-                form.appendChild(input);
-            });
-
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },
-    },
-};
-
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.mount("#myapp");
+    template: `
+        <app-frame @action="expedir">
+            <div class="ui-page">
+                <ui-page-title title="Expedir Certificado de Contratos por Tercero" icon="contract" />
+                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-filters :buttons="false" @search="generar">
+                    <ui-form-grid class="ui-span-full" columns="4">
+                        <campo-tercero :api="api" v-model="filtros.documento" label="Tercero" required :hint="nombre" :error="errores.documento" @elegido="escoger" />
+                        <period-field class="ui-span-2" v-model:from="filtros.fecha_inicial" v-model:to="filtros.fecha_final" required :error="errores.fecha_inicial || errores.fecha_final" />
+                        <ui-date-input v-model="filtros.fecha_expedicion" label="Fecha de expedición" required :error="errores.fecha_expedicion" />
+                    </ui-form-grid>
+                    <template #more>
+                        <ui-form-row><ui-button type="submit" variant="primary" label="Generar" :loading="isGenerando" /></ui-form-row>
+                    </template>
+                </ui-filters>
+                <ui-panel v-if="pideFirma" title="Quién firma" description="Nadie está registrado para esa fecha en Administración › Firmas pdf. Escriba quién firma este certificado.">
+                    <ui-form-grid :columns="2">
+                        <ui-input v-model="firma.firma_nombre" label="Nombre" maxlength="200" autocomplete="off" />
+                        <ui-input v-model="firma.firma_cargo" label="Cargo" maxlength="200" autocomplete="off" />
+                    </ui-form-grid>
+                </ui-panel>
+                <div class="ui-page__results">
+                    <h2 class="ui-page__title">{{ titulo }}</h2>
+                    <ui-switch v-if="reporte?.lineas.length" v-model="isConFunciones" label="Incluir las funciones en el certificado" />
+                    <ui-summary v-if="firmante.length" :items="firmante" />
+                </div>
+                <ui-table fill caption="Contratos del tercero" :columns="COLUMNAS" :rows="visibles" :totals="reporte?.totales" :openable="false" :empty="vacio" @end="mostrarMas">
+                    <template #cell-estado="{ row }"><ui-status :tone="row.finalizado ? 'success' : 'warning'" :label="row.estado" /></template>
+                    <template #cell-funciones="{ row }">
+                        <ui-button v-if="PUEDE_ESCRIBIR" size="sm" :icon="row.funciones.length ? 'edit' : 'add'" :label="row.funciones.length ? cuantos(row.funciones.length, 'función', 'funciones') : 'Agregar'" :title="'Funciones del contrato ' + row.etiqueta" @click="editado = row" />
+                        <template v-else>{{ row.funciones.length || "" }}</template>
+                    </template>
+                </ui-table>
+                <ventana-funciones :api="api" :contrato="editado" :maximo="MAXIMO_FUNCIONES" @cerrar="editado = null" @guardadas="alGuardar" />
+            </div>
+        </app-frame>`,
+});

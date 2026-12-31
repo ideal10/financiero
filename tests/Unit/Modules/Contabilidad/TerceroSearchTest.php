@@ -24,6 +24,7 @@ final class TerceroSearchTest extends TestCase
         $this->assertSame([['document' => '1002', 'name' => 'LUIS ARIAS'], ['document' => '1001', 'name' => 'ANA ZAPATA']], $search->search('100'));
         $this->assertSame(['2001'], array_column($search->search('empresa'), 'document'));
         $this->assertCount(3, $search->search(''));
+        $this->assertSame(['1003', '1001'], array_column($search->search('ana', onlyActive: false), 'document'), 'También los inactivos, si se piden.');
     }
 
     public function test_find_matches_every_word_and_filters_by_person(): void

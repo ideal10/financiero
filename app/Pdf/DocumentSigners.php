@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pdf;
 
+use App\Identity\UserDirectory;
 use BackedEnum;
 use Illuminate\Database\Connection;
 
@@ -41,6 +42,26 @@ final class DocumentSigners
         setFirmaPdf($signed);
 
         return array_values(array_map(Signatory::fromSignedDocumentRow(...), getFirmaPdf($signed)));
+    }
+
+    /**
+     * Los que firman en una fecha un documento sin número, como un certificado que
+     * no se guarda: no queda registrado quién firmó. Quien ya no es usuario no firma.
+     *
+     * @param  string  $date  Y-m-d
+     * @return list<Signatory>
+     */
+    public function onDate(BackedEnum $document, string $date, UserDirectory $users): array
+    {
+        $rows = $this->db->table('adm_firma as cab')->join('adm_firma_det as det', 'det.firma_id', '=', 'cab.id')
+            ->where('cab.llave', $document->value)->where('cab.estado', 1)
+            ->where('det.fecha_inicial', '<=', $date)->where('det.fecha_final', '>=', $date)
+            ->orderBy('det.orden')->orderBy('det.id')->get(['det.usuario', 'det.cargo']);
+        $named = $users->manyByLocalIds($rows->map(static fn (object $row): int => (int) $row->usuario)->all());
+
+        return $rows->filter(static fn (object $row): bool => isset($named[(int) $row->usuario]))
+            ->map(static fn (object $row): Signatory => new Signatory(trim($named[(int) $row->usuario]->displayName), trim((string) $row->cargo)))
+            ->values()->all();
     }
 
     /** El id del documento en el catálogo de esta entidad. */

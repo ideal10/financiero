@@ -25,13 +25,14 @@ final class TerceroSearch
     }
 
     /**
+     * @param  bool  $onlyActive  false for what is asked of a third party of the past, such as a certificate
      * @return list<array{document: string, name: string}>
      */
-    public function search(string $term): array
+    public function search(string $term, bool $onlyActive = true): array
     {
         return $this->db->table('terceros')
             ->select(['cedulanit', ...TerceroRecord::NAME_COLUMNS])
-            ->where('estado', 'S')
+            ->when($onlyActive, static fn ($query) => $query->where('estado', 'S'))
             ->whereRaw("CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE ?", ['%'.trim($term).'%'])
             ->orderBy('apellido1')
             ->orderBy('apellido2')
