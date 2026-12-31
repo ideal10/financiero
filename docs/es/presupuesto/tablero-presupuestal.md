@@ -29,7 +29,7 @@ ninguna es todas. Al abrir se genera solo.
 | | 7. Proyectos: tamaño y avance | Qué proyectos grandes no avanzan |
 | | 8. Compromisos por tipo de gasto | Funcionamiento, deuda e inversión de cada año |
 | Equilibrio | 9. Recaudado, comprometido y pagado por fuente | Qué compromisos no tienen recaudo que los respalde |
-| | 10. Del presupuesto inicial al definitivo | Cuánto lo cambiaron adiciones, reducciones y traslados |
+| | 10. Del presupuesto inicial al definitivo | Cuánto lo cambiaron adiciones, reducciones y traslados. Los traslados van en crédito y contracrédito: netos siempre dan cero |
 | Cierre | 11. Compromisos sin obligar, por antigüedad | Qué RP pueden quedar en reserva |
 | | 12. Disponibilidades sin comprometer, por antigüedad | Qué CDP se pueden liberar |
 | | 13. Terceros con más saldo por obligar | De quién depende la ejecución que falta |

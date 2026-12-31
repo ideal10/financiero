@@ -284,10 +284,14 @@ export function equilibrio(fuentes, elegir) {
     };
 }
 
-/** 10. Del presupuesto inicial al definitivo: cada barra empieza donde terminó la anterior. */
+/**
+ * 10. Del presupuesto inicial al definitivo: cada barra empieza donde terminó la anterior.
+ * Los traslados van en dos pasos porque lo que entra a unos rubros sale de otros: su
+ * resta siempre da cero y no se verían. Solo los hay en los gastos.
+ */
 export function modificaciones(ingresos, gastos) {
-    const pasos = ["Inicial", "Adiciones", "Reducciones", "Traslados", "Definitivo"];
-    const cambios = (valores) => [valores.adicion, -valores.reduccion, (valores.credito ?? 0) - (valores.contracredito ?? 0)];
+    const pasos = ["Inicial", "Adiciones", "Reducciones", "Traslados crédito", "Traslados contracrédito", "Definitivo"];
+    const cambios = (valores) => [valores.adicion, -valores.reduccion, valores.credito ?? 0, -(valores.contracredito ?? 0)];
     const barras = (valores) => {
         let nivel = valores.inicial;
         return [[0, valores.inicial], ...cambios(valores).map((cambio) => [nivel, (nivel += cambio)]), [0, valores.definitivo]];
@@ -304,7 +308,13 @@ export function modificaciones(ingresos, gastos) {
             tooltips: emergente((punto) => series[punto.datasetIndex][0] + ": " + pesos(valor(series[punto.datasetIndex][1][punto.index]))),
             plugins: { datalabels: etiqueta((barra) => (valor(barra) ? millones(valor(barra)) : "")) },
         },
-        tabla: { columnas: ["", "Ingresos", "Gastos", "Diferencia"], filas: pasos.map((paso, posicion) => [paso, ...series.map(([, datos]) => pesos(valor(datos[posicion]))), pesos(valor(series[0][1][posicion]) - valor(series[1][1][posicion]))]) },
+        tabla: {
+            columnas: ["", "Ingresos", "Gastos", "Diferencia"],
+            filas: pasos.map((paso, posicion) => {
+                const [ingreso, gasto] = series.map(([, datos]) => valor(datos[posicion]));
+                return paso.startsWith("Traslados") ? [paso, "", pesos(gasto), ""] : [paso, pesos(ingreso), pesos(gasto), pesos(ingreso - gasto)];
+            }),
+        },
     };
 }
 

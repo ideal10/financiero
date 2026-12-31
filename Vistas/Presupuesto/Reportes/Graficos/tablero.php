@@ -117,7 +117,7 @@ headerAdmin($data);
 
         <div v-else-if="strPestana == 'equilibrio'" class="ejecucion-dependencia__graficas">
             <ficha-grafica ancha titulo="Recaudado, comprometido y pagado por fuente" :ayuda="'Primero, las fuentes con más compromisos sin recaudo que los respalde. ' + notaFuentes" :config="graficaEquilibrio"></ficha-grafica>
-            <ficha-grafica ancha titulo="Del presupuesto inicial al definitivo" ayuda="Cuánto cambió el presupuesto en el año. Ingresos y gastos deben terminar iguales." :config="graficaModificaciones"></ficha-grafica>
+            <ficha-grafica ancha titulo="Del presupuesto inicial al definitivo" ayuda="Cuánto cambió el presupuesto en el periodo. Los traslados mueven plata entre rubros de gastos: lo que entra a unos (crédito) sale de otros (contracrédito) y el total no cambia. Ingresos y gastos deben terminar iguales." :config="graficaModificaciones"></ficha-grafica>
             <ficha-tabla titulo="Cómo cerraría cada fuente" ayuda="Si el año terminara en la fecha final: lo que queda del recaudo después de pagar, y si alcanza para las cuentas por pagar y las reservas. No es el saldo en bancos." buscar="Código o nombre de la fuente" :columnas="columnas.cierre" :filas="objDatos.tablas.cierre"></ficha-tabla>
         </div>
 
