@@ -7,6 +7,7 @@ use App\Http\AmsEndpoint;
 use App\Http\AmsFailure;
 use App\Http\AmsRequest;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
 
 /**
  * TRANSITIONAL MIRROR (see property-tax-liquidations.php). Moves the mirrored
@@ -14,9 +15,8 @@ use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
  * (annulled), as the retired v0.1 OldLiquidacion::set_paid() and
  * updateStatusCancel() did.
  *
- * Paid only flips the header and the property year's `tesoprediosavaluos.pago` flag, like the cash desk
- * (teso-recibocaja.php); open and annulled also reach the detail rows.
- * Idempotent, so AMS can retry.
+ * What each state reaches is in CopiaLiquidacion::mark(). Idempotent, so AMS
+ * can retry.
  */
 AmsEndpoint::post('property-tax-liquidation-state', static function (AmsRequest $request): AmsAnswer {
     $input = $request->input;
@@ -34,38 +34,8 @@ AmsEndpoint::post('property-tax-liquidation-state', static function (AmsRequest 
     $con = $request->mysqli();
     $con->begin_transaction();
 
-    $stmt = $con->prepare('SELECT codigocatastral, estado FROM tesoliquidapredial WHERE idpredial = ? FOR UPDATE');
-    $stmt->bind_param('i', $consecutive);
-    $stmt->execute();
-    $liquidation = $stmt->get_result()->fetch_assoc();
-
-    if (! $liquidation) {
+    if (! (new CopiaLiquidacion($con))->mark($consecutive, $state)) {
         throw new AmsFailure(AmsAnswer::DOCUMENT_MISSING, "No existe la liquidación {$consecutive}.");
-    }
-
-    $statements = ['UPDATE tesoliquidapredial SET estado = ? WHERE idpredial = ?'];
-
-    if ($state !== 'P') {
-        $statements[] = 'UPDATE tesoliquidapredial_det SET estado = ? WHERE idpredial = ?';
-        $statements[] = 'UPDATE tesoliquidapredial_desc SET estado = ? WHERE id_predial = ?';
-    }
-
-    foreach ($statements as $sql) {
-        $stmt = $con->prepare($sql);
-        $stmt->bind_param('si', $state, $consecutive);
-        $stmt->execute();
-    }
-
-    // Only a change into or out of 'P' touches the property year's paid flag.
-    if (($state === 'P') !== ($liquidation['estado'] === 'P')) {
-        $paidFlag = $state === 'P' ? 'S' : 'N';
-
-        $stmt = $con->prepare(
-            'UPDATE tesoprediosavaluos SET pago = ?
-             WHERE codigocatastral = ? AND vigencia IN (SELECT vigliquidada FROM tesoliquidapredial_det WHERE idpredial = ?)'
-        );
-        $stmt->bind_param('ssi', $paidFlag, $liquidation['codigocatastral'], $consecutive);
-        $stmt->execute();
     }
 
     $con->commit();

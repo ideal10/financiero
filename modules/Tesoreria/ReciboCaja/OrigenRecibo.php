@@ -8,6 +8,7 @@ use App\Database\MissingColumns;
 use App\Query;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
 use Modules\Tesoreria\PuenteAms\DocumentoContable;
+use Modules\Tesoreria\PuenteAms\DocumentoPredial;
 use mysqli;
 
 /**
@@ -21,9 +22,9 @@ use mysqli;
 final readonly class OrigenRecibo
 {
     /** Collected at the cash desk; `id` is the number in `id_recaudo`. */
-    public const string INVOICE = 'invoice';
+    public const string INVOICE = DocumentoPredial::INVOICE;
 
-    public const string AUTHORIZED_INVOICE = 'authorized_invoice';
+    public const string AUTHORIZED_INVOICE = DocumentoPredial::AUTHORIZED_INVOICE;
 
     public const string ICA_LIQUIDATION = 'ica_liquidation';
 

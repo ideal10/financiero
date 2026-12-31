@@ -16,7 +16,7 @@ const comun = documentoComun({
     articulo: "el recibo",
     plural: "recibos",
     desde: ymd(new Date(hoy.getFullYear(), hoy.getMonth(), 1)),
-    alAnular: "Se anula su comprobante contable y la liquidación queda otra vez pendiente de recaudo. Si es de predial, también se reversa el pago en AMS. No se puede deshacer.",
+    alAnular: "Se anula su comprobante contable y la liquidación queda otra vez pendiente de recaudo. Si es de predial, se le avisa a AMS para que reverse el pago. No se puede deshacer.",
     filtros: { liquidacion: "", tipo: "", cuenta: "" },
     sinFechas: ["liquidacion"],
 });

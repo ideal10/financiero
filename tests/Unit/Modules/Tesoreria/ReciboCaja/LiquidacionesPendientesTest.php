@@ -24,8 +24,8 @@ final class LiquidacionesPendientesTest extends TestCase
 
         $this->assertSame(
             [
-                ['number' => '32', 'date' => '2026-05-02', 'third_party' => '800', 'third_party_name' => 'BANCO UNO', 'detail' => 'Años Liquidados: 2026 Cod Catastral No 0999', 'value' => 700.0],
-                ['number' => '31', 'date' => '2026-05-01', 'third_party' => '900', 'third_party_name' => 'LUIS DUEÑO', 'detail' => 'Años Liquidados: 2025 Cod Catastral No 0102', 'value' => 1500.0],
+                ['number' => '32', 'date' => '2026-05-02', 'third_party' => '800', 'third_party_name' => 'BANCO UNO', 'detail' => 'Años Liquidados: 2026 Cod Catastral No 0999', 'value' => 700.0, 'is_authorized' => true, 'synced_at' => '2026-05-03 08:00:00'],
+                ['number' => '31', 'date' => '2026-05-01', 'third_party' => '900', 'third_party_name' => 'LUIS DUEÑO', 'detail' => 'Años Liquidados: 2025 Cod Catastral No 0102', 'value' => 1500.0, 'is_authorized' => false, 'synced_at' => ''],
             ],
             $result['rows'],
         );
@@ -86,7 +86,7 @@ final class LiquidacionesPendientesTest extends TestCase
 
         $this->insert($con, 'tesoliquidapredial', ['idpredial' => 30, 'fecha' => '2026-04-01', 'codigocatastral' => '0102', 'tercero' => '900', 'totaliquida' => 900, 'concepto' => 'Años Liquidados: 2024', 'estado' => 'P']);
         $this->insert($con, 'tesoliquidapredial', ['idpredial' => 31, 'fecha' => '2026-05-01', 'codigocatastral' => '0102', 'tercero' => '900', 'totaliquida' => 1500, 'concepto' => 'Años Liquidados: 2025', 'estado' => 'S']);
-        $this->insert($con, 'tesoliquidapredial', ['idpredial' => 32, 'fecha' => '2026-05-02', 'codigocatastral' => '0999', 'tercero' => '800', 'totaliquida' => 700, 'concepto' => 'Años Liquidados: 2026', 'estado' => 'S']);
+        $this->insert($con, 'tesoliquidapredial', ['idpredial' => 32, 'fecha' => '2026-05-02', 'codigocatastral' => '0999', 'tercero' => '800', 'totaliquida' => 700, 'concepto' => 'Años Liquidados: 2026', 'estado' => 'S', 'ams_document_type' => 'authorized_invoice', 'ams_synced_at' => '2026-05-03 08:00:00']);
         $this->insert($con, 'tesoindustria', ['id_industria' => 50, 'fecha' => '2026-05-03', 'ageliquidado' => '2025', 'tercero' => '900', 'valortotal' => 300, 'ncuotas' => 3, 'pagos' => 1, 'estado' => 'S']);
         $this->insert($con, 'tesoindustria', ['id_industria' => 51, 'fecha' => '2026-05-03', 'ageliquidado' => '2025', 'tercero' => '900', 'valortotal' => 300, 'ncuotas' => 1, 'pagos' => 1, 'estado' => 'P']);
         $this->insert($con, 'tesorecaudos', ['id_recaudo' => 40, 'fecha' => '2026-05-04', 'tercero' => '900', 'valortotal' => 1000, 'concepto' => 'Arriendo local', 'estado' => 'S']);

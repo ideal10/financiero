@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use AMS\PropertyTax;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\PeriodoCerrado;
@@ -19,6 +18,10 @@ use App\Storage\Branding;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
 use Modules\Tesoreria\DocumentoFirmado;
 use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
+use Modules\Tesoreria\PuenteAms\AvisoReciboCaja;
+use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
+use Modules\Tesoreria\PuenteAms\SalidasSender;
+use Modules\Tesoreria\ReciboCaja\DeudaPredial;
 use Modules\Tesoreria\ReciboCaja\ReciboCaja;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaAvisoFecha;
@@ -186,7 +189,8 @@ class ReciboCajaController extends Controller
     /**
      * POST lo que se lleva escrito (ver ReciboCaja::draft()): la liquidación,
      * el presupuesto y el comprobante que quedarían, o por qué no se puede
-     * guardar. No guarda nada.
+     * guardar. No guarda el recibo. Con consultar=1, un documento de predial se
+     * pregunta antes a AMS, que es quien sabe qué se debe (DeudaPredial).
      */
     public function previsualizar(): void
     {
@@ -195,6 +199,9 @@ class ReciboCajaController extends Controller
         $connection = Database::mysqli();
         try {
             $draft = ReciboCaja::draft($_POST);
+            if ($draft->type === TipoRecibo::PropertyTax && $this->input('consultar') === '1') {
+                (new DeudaPredial($connection))->open($draft->settlement);
+            }
             $preview = $this->recorder()->preview($draft);
         } catch (InvalidReciboCaja $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
@@ -247,7 +254,7 @@ class ReciboCajaController extends Controller
         $this->requirePermission('w', json: true);
 
         try {
-            $number = $this->recorder()->record(
+            $saved = $this->recorder()->record(
                 ReciboCaja::fromInput($_POST),
                 (string) ($_SESSION['cedulausu'] ?? ''),
                 (string) ($_SESSION['nickusu'] ?? ''),
@@ -258,7 +265,7 @@ class ReciboCajaController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage(), 'consecutivo' => $this->catalog()->nextNumber()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "El recibo de caja {$number} se guardó con éxito.", 'consecutivo' => $number]);
+        $this->respond(['status' => true, ...$this->done("El recibo de caja {$saved->number} se guardó con éxito", $saved->notice), 'consecutivo' => $saved->number]);
     }
 
     /**
@@ -368,12 +375,12 @@ class ReciboCajaController extends Controller
 
         $number = $this->number();
         try {
-            $this->annulment()->annul($number, $this->userDocument(), $this->auditContext());
+            $notice = $this->annulment()->annul($number, $this->userDocument(), $this->auditContext());
         } catch (InvalidReciboCaja $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'msg' => "El recibo de caja {$number} se anuló con éxito."]);
+        $this->respond(['status' => true, ...$this->done("El recibo de caja {$number} se anuló con éxito", $notice)]);
     }
 
     /**
@@ -453,6 +460,17 @@ class ReciboCajaController extends Controller
         return ($cents !== '00' ? $words.' CON '.convertir((int) $cents).' CENTAVOS' : $words).' M/CTE';
     }
 
+    /**
+     * Lo que se hizo y cómo quedó el aviso a AMS. Uno que no se envió hay que
+     * leerlo: el mensaje no se cierra solo.
+     *
+     * @return array{msg: string, leer: bool}
+     */
+    private function done(string $what, string $notice): array
+    {
+        return ['msg' => $what.($notice === '' ? '' : '; '.rtrim($notice, '.')).'.', 'leer' => ! in_array($notice, ['', SalidasSender::SENT], true)];
+    }
+
     private function input(string $key): string
     {
         return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
@@ -511,13 +529,15 @@ class ReciboCajaController extends Controller
             $connection,
             new ReciboCajaCatalog($connection),
             new PeriodoCerrado($connection),
-            fn (string $amount, int $settlement): array => (new PropertyTax())->recordPaymentReceipt($amount, $settlement),
+            new DeudaPredial($connection),
+            new AvisoReciboCaja($connection),
         );
     }
 
     private function pendingSettlements(): LiquidacionesPendientes
     {
         $connection = Database::mysqli();
+        (new CopiaLiquidacion($connection))->ensureColumns();
 
         return new LiquidacionesPendientes(Database::connection(), new LegacyNames($connection), new ReciboCajaCatalog($connection));
     }

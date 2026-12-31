@@ -13,19 +13,23 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\CambioBanco\TipoRecibo;
 use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
+use Modules\Tesoreria\PuenteAms\AvisoReciboCaja;
+use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
+use Modules\Tesoreria\PuenteAms\DocumentoPredial;
 use mysqli;
 use Throwable;
 
 /**
  * Anula un recibo de caja desde Ver, como lo hacía Anular recibo de caja
  * (teso-anularecibocaja.php): anula su comprobante (tipo 5, conservando los
- * valores), reabre lo que pagó (el espejo de predial o la cuota del acuerdo,
- * la declaración de industria y comercio o el otro recaudo), lo marca 'N' y,
- * si es de predial, pide a AMS reversar el pago de la factura.
+ * valores), reabre lo que pagó (la copia del documento de predial o la cuota del
+ * acuerdo, la declaración de industria y comercio o el otro recaudo) y lo marca
+ * 'N'. Si es de predial, AMS debe reversar el pago de la factura: el aviso queda
+ * guardado en la misma transacción y se envía al terminar (AvisoReciboCaja).
  *
- * Todo va en una transacción y AMS de último, justo antes de confirmarla: si
- * algo falla no cambia nada. Las filas de presupuesto (`pptorecibocajappto`)
+ * Todo va en una transacción: si algo falla no cambia nada. Las filas de presupuesto (`pptorecibocajappto`)
  * quedan como estaban; la ejecución de ingresos no cuenta las de un recibo
  * anulado.
  */
@@ -44,13 +48,14 @@ final readonly class ReciboCajaAnnulment
         private mysqli $connection,
         private PeriodoCerrado $closedPeriod,
         private ReciboPredialAnnulment $propertyTax,
+        private AvisoReciboCaja $notices,
     ) {
     }
 
-    /** Con AMS y el periodo cerrado de esa base. */
+    /** Con el AMS y el periodo cerrado de esa base. */
     public static function on(mysqli $connection): self
     {
-        return new self($connection, new PeriodoCerrado($connection), new ReciboPredialAnnulment($connection));
+        return new self($connection, new PeriodoCerrado($connection), new ReciboPredialAnnulment($connection), new AvisoReciboCaja($connection));
     }
 
     /**
@@ -65,11 +70,16 @@ final readonly class ReciboCajaAnnulment
 
     /**
      * @param  string  $user  el documento del usuario, para el periodo cerrado
+     * @return string cómo quedó el aviso a AMS, para mostrarlo; '' si no hay nada que avisarle
      *
      * @throws InvalidReciboCaja con el motivo, si no se anuló nada
      */
-    public function annul(int $number, string $user, AuditContext $audit): void
+    public function annul(int $number, string $user, AuditContext $audit): string
     {
+        OrigenRecibo::ensureColumns($this->connection);
+        (new CopiaLiquidacion($this->connection))->ensureColumns();
+        $this->notices->ensureTable();
+        $documentType = null;
         $this->connection->begin_transaction();
         try {
             $row = $this->stored($number, ' FOR UPDATE');
@@ -91,9 +101,9 @@ final readonly class ReciboCajaAnnulment
             Query::execute($this->connection, "UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = ?", [(string) $number]);
             (new AuditLog($this->connection))->record(ReciboCajaAudit::annulled($audit, $number, $row, $thirdParty, $hasVoucher));
 
-            $amsError = $this->propertyTax->reverseInAms($receipt);
-            if ($amsError !== null) {
-                throw new InvalidReciboCaja($amsError);
+            $documentType = $this->propertyTaxDocument($number, $receipt);
+            if ($documentType !== null) {
+                $this->notices->annulled($number, $documentType, (int) $receipt[4], substr($audit->recordedAt, 0, 10), $user);
             }
             $this->connection->commit();
         } catch (Throwable $e) {
@@ -101,6 +111,25 @@ final readonly class ReciboCajaAnnulment
 
             throw $e;
         }
+
+        return $documentType === null ? '' : $this->notices->tellAnnulled($number, $documentType, (int) $receipt[4]);
+    }
+
+    /**
+     * El documento de AMS que pagó el recibo, o null si pagó otra cosa: no es de
+     * predial, o es de un acuerdo de los de antes.
+     *
+     * @param  array<int, string>  $receipt
+     */
+    private function propertyTaxDocument(int $number, array $receipt): ?string
+    {
+        if ($receipt[10] !== TipoRecibo::PropertyTax->value || $this->propertyTax->agreementOf($number) !== null) {
+            return null;
+        }
+
+        return OrigenRecibo::of($this->connection, $number)?->type
+            ?? (new CopiaLiquidacion($this->connection))->documentType((int) $receipt[4])
+            ?? DocumentoPredial::INVOICE;
     }
 
     /**

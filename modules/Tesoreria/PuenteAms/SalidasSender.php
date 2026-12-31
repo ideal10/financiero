@@ -15,6 +15,8 @@ use Throwable;
  */
 final readonly class SalidasSender
 {
+    public const string SENT = 'aviso a AMS enviado';
+
     /** The most a person waits for AMS with a receipt already saved. */
     private const float DESK_SECONDS = 5;
 
@@ -46,24 +48,34 @@ final readonly class SalidasSender
     /**
      * Sends what a document still owes, now. It never throws: what it tells
      * is already saved, and it is tried again.
-     *
-     * @return string how it went, for staff; '' when AMS knows everything
      */
-    public function deliver(string $group): string
+    public function deliver(string $group): void
     {
         try {
             $this->messages->hurry($group);
             $this->send($group, self::DESK_SECONDS);
-            $undelivered = $this->messages->undelivered($group);
         } catch (Throwable $e) {
             error_log("[ams-bridge] {$group}: {$e->getMessage()}");
+        }
+    }
 
-            return 'aviso a AMS pendiente';
+    /**
+     * How a message is, for staff; '' when there is nothing to tell AMS. It
+     * never throws either.
+     */
+    public function notice(string $key): string
+    {
+        try {
+            $message = $this->messages->find($key);
+        } catch (Throwable $e) {
+            error_log("[ams-bridge] {$key}: {$e->getMessage()}");
+            $message = ['state' => 'pendiente', 'message' => ''];
         }
 
-        return match ($undelivered['state'] ?? '') {
-            '' => '',
-            'revisar' => "AMS rechazó el aviso y hay que revisarlo: {$undelivered['message']}",
+        return match ($message['state'] ?? 'resuelto') {
+            'resuelto' => '',
+            'enviado' => self::SENT,
+            'revisar' => "AMS rechazó el aviso y hay que revisarlo: {$message['message']}",
             default => 'aviso a AMS pendiente',
         };
     }

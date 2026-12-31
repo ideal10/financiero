@@ -16,6 +16,9 @@ import { EstadoFormulario, permitirSalida, protegerSalida } from "../utils/cambi
 
 export { ymd };
 
+/** El mensaje de lo que se guardó o anuló. Con leer hay algo pendiente: no se cierra solo. */
+const exito = ({ msg, leer }) => ({ icon: leer ? "warning" : "success", title: msg, ...(leer ? { confirmButtonText: "Entendido" } : { showConfirmButton: false, timer: 1500 }) });
+
 /** Tipos de página que envía el controlador (tipo_pagina). */
 export const CREAR = 1;
 export const VER = 2;
@@ -107,7 +110,7 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
                     return objData;
                 }
                 this.alGuardar?.(objData);
-                await Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+                await Swal.fire(exito(objData));
                 permitirSalida();
                 this.abrir(objData.consecutivo);
             },
@@ -134,7 +137,7 @@ export const documentoComun = ({ urlBase, parametro, articulo, plural = "documen
                     this.alerta(objData.msg);
                     return;
                 }
-                Swal.fire({ icon: "success", title: objData.msg, showConfirmButton: false, timer: 1500 });
+                Swal.fire(exito(objData));
                 await this.getDatos(documento.number);
             },
 

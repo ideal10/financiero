@@ -22,7 +22,7 @@
                         </div>
                     </div>
                     <div class="resumen-busqueda">
-                        <span>Resultados: <strong>{{ intTotalLiquidaciones }}</strong> · clic en una fila para escoger la liquidación</span>
+                        <span>Resultados: <strong>{{ intTotalLiquidaciones }}</strong> · clic en una fila para escoger la liquidación<template v-if="strTipo === '1'">. La lista es la última copia de AMS; lo que se debe se confirma al escogerla.</template></span>
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table class="table table-hover fw-normal">
@@ -40,7 +40,7 @@
                                     <td class="text-center fw-bold">{{ fila.number }}</td>
                                     <td class="text-center text-nowrap">{{ fechaCorta(fila.date) }}</td>
                                     <td>{{ fila.third_party }}<div class="celda-secundaria">{{ fila.third_party_name }}</div></td>
-                                    <td>{{ fila.detail }}</td>
+                                    <td>{{ fila.detail }}<div v-if="strTipo === '1'" class="celda-secundaria">{{ fila.is_authorized ? 'Factura autorizada' : 'Factura' }} · {{ antiguedadCopia(fila) }}</div></td>
                                     <td class="text-right text-nowrap">${{ $formatNumber(fila.value) }}</td>
                                 </tr>
                                 <tr v-if="!arrLiquidaciones.length">

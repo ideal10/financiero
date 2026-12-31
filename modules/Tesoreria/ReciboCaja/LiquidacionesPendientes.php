@@ -9,6 +9,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
+use Modules\Tesoreria\PuenteAms\DocumentoPredial;
 
 /**
  * The settlements a cash receipt can still collect, by collection type: the
@@ -35,9 +36,11 @@ final class LiquidacionesPendientes
     /**
      * The pending settlements of the type, newest first. $term matches the
      * number, the taxpayer's document or name, and the concept (and the
-     * cadastral code for property tax).
+     * cadastral code for property tax). A property tax row is a copy of a
+     * document of AMS: `is_authorized` says which kind, and `synced_at` (Y-m-d
+     * H:i:s) how old the copy is, '' when it does not say.
      *
-     * @return array{rows: list<array{number: string, date: string, third_party: string, third_party_name: string, detail: string, value: float}>, pagination: Pagination}
+     * @return array{rows: list<array{number: string, date: string, third_party: string, third_party_name: string, detail: string, value: float, is_authorized: bool, synced_at: string}>, pagination: Pagination}
      */
     public function search(TipoRecibo $type, string $term = '', int $page = 1, int $perPage = self::PER_PAGE): array
     {
@@ -88,6 +91,8 @@ final class LiquidacionesPendientes
                 'third_party_name' => $this->taxpayerName($type, (string) $row['tercero'], (string) $row['codigocatastral']),
                 'detail' => (string) $row['detalle'],
                 'value' => (float) $row['valor'],
+                'is_authorized' => ($row['ams_document_type'] ?? '') === DocumentoPredial::AUTHORIZED_INVOICE,
+                'synced_at' => (string) ($row['ams_synced_at'] ?? ''),
             ], $rows),
             'pagination' => $pagination,
         ];
@@ -103,7 +108,7 @@ final class LiquidacionesPendientes
                 ->select('s.idpredial as numero', 's.fecha', 's.tercero')
                 ->selectRaw('CAST(s.totaliquida AS CHAR) AS valor')
                 ->selectRaw("CONCAT_WS(' ', s.concepto, 'Cod Catastral No', s.codigocatastral) AS detalle")
-                ->addSelect('s.codigocatastral'),
+                ->addSelect('s.codigocatastral', 's.ams_document_type', 's.ams_synced_at'),
             TipoRecibo::IndustryAndCommerce => $query
                 ->select('s.id_industria as numero', 's.fecha', 's.tercero')
                 ->selectRaw('CAST(s.valortotal AS CHAR) AS valor')

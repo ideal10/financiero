@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\ReciboCaja;
 
-use AMS\ApiException;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use App\Audit\AuditContext;
+use Modules\Tesoreria\CambioBanco\TipoRecibo;
 use Modules\Tesoreria\ReciboCaja\ReciboCaja;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaAvisoFecha;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaCatalog;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaRecorder;
 use Modules\Tesoreria\ReciboCaja\InvalidReciboCaja;
 use Modules\Tesoreria\ReciboCaja\CobroRecibo;
+use Modules\Tesoreria\ReciboCaja\DeudaPredial;
+use Modules\Tesoreria\PuenteAms\AvisoReciboCaja;
 use mysqli;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\FakesAmsAnswers;
 
 /**
  * The recorder writes what the Guardar button of teso-recibocaja.php wrote,
@@ -26,9 +29,7 @@ use PHPUnit\Framework\TestCase;
 final class ReciboCajaRecorderTest extends TestCase
 {
     use CashReceiptTables;
-
-    /** @var list<array{string, int}> */
-    private array $amsPayments = [];
+    use FakesAmsAnswers;
 
     public function test_an_other_collections_receipt_posts_its_incomes_and_closes_the_collection(): void
     {
@@ -234,12 +235,11 @@ final class ReciboCajaRecorderTest extends TestCase
             } catch (InvalidReciboCaja $e) {
                 $this->assertSame("La fecha del recibo no puede ser anterior a la de la liquidación {$settlement} (10/03/2026).", $e->getMessage());
             }
-            $this->assertSame([$before, []], [$this->snapshot($con), $this->amsPayments], $seed);
+            $this->assertSame([$before, []], [$this->snapshot($con), $this->amsPayments()], $seed);
             $this->assertSame('2026-03-10', $this->recorder($con)->preview($this->receipt($type, $settlement), CobroRecibo::none())['settlement']->toArray()['date']);
 
             // El mismo día sí.
             $this->record($con, $this->receipt($type, $settlement, date: '2026-03-10'));
-            $this->amsPayments = [];
         }
     }
 
@@ -305,7 +305,7 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->record($con, $this->receipt('3', '40'));
     }
 
-    public function test_a_property_tax_receipt_is_recorded_in_ams_first_and_takes_the_number_the_database_gives(): void
+    public function test_a_property_tax_receipt_is_told_to_ams_and_takes_the_number_the_database_gives(): void
     {
         $con = $this->database();
         $this->propertyTax($con);
@@ -313,7 +313,9 @@ final class ReciboCajaRecorderTest extends TestCase
         $number = $this->record($con, $this->receipt('1', '31', screenNumber: '20'));
 
         $this->assertSame(8, $number);
-        $this->assertSame([['1500', 31]], $this->amsPayments);
+        $this->assertSame(['GET /documents/31', 'POST /payment-receipts'], $this->amsPaths());
+        $this->assertSame([['1500', 31]], $this->amsPayments());
+        $this->assertSame([['invoice', '31']], $this->rows($con, 'SELECT origen_tipo, origen_id FROM tesoreciboscaja WHERE id_recibos = 8'));
         $this->assertSame(
             [['8', '1', '31', '1500', '1', 'Predial Cod Catastral No 01020003 000 001', '']],
             $this->rows($con, 'SELECT id_recibos, id_comp, id_recaudo, valor, tipo, descripcion, tipo_mov FROM tesoreciboscaja WHERE id_recibos = 8'),
@@ -324,22 +326,19 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->assertSame([['01', '1500'], ['01', '1500']], $this->rows($con, 'SELECT ingreso, valor FROM tesoreciboscaja_det ORDER BY id_det'));
     }
 
-    public function test_a_property_tax_receipt_is_not_saved_when_ams_refuses_it(): void
+    /** The receipt is saved all the same: AMS gets it later. */
+    public function test_a_property_tax_receipt_is_saved_when_ams_does_not_take_the_notice(): void
     {
         $con = $this->database();
         $this->propertyTax($con);
-        $recorder = new ReciboCajaRecorder($con, new ReciboCajaCatalog($con), new PeriodoCerrado($con), function (): never {
-            throw new ApiException('down', 503);
-        });
+        $this->amsWillAnswerDocument($this->document($con));
+        $this->amsWillNotAnswer();
 
-        try {
-            $recorder->record($this->receipt('1', '31'), 'zz', 'ANA', 'x', CobroRecibo::none());
-            $this->fail('The receipt was saved.');
-        } catch (InvalidReciboCaja $e) {
-            $this->assertSame('No se pudo registrar el recibo de pago en AMS, intente de nuevo.', $e->getMessage());
-        }
-        $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreciboscaja WHERE tipo = 1'));
-        $this->assertSame([['0'], ['S']], [$this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab')[0], $this->rows($con, 'SELECT estado FROM tesoliquidapredial')[0]]);
+        $saved = $this->recorder($con)->record($this->receipt('1', '31'), 'zz', 'ANA', 'x', CobroRecibo::none());
+
+        $this->assertSame([8, 'aviso a AMS pendiente'], [$saved->number, $saved->notice]);
+        $this->assertSame([['fin:receipt:8:0', 'pendiente', '1']], $this->rows($con, 'SELECT llave, estado, intentos FROM ams_salidas'));
+        $this->assertSame([['P']], $this->rows($con, 'SELECT estado FROM tesoliquidapredial'));
     }
 
     public function test_a_property_tax_receipt_whose_voucher_cannot_be_saved_is_not_paid_in_ams(): void
@@ -355,7 +354,8 @@ final class ReciboCajaRecorderTest extends TestCase
             $this->assertStringContainsString('Faltan cuentas contables para recaudar esta liquidación: 2026: predial', $e->getMessage());
         }
 
-        $this->assertSame([], $this->amsPayments);
+        $this->assertSame([], $this->amsPayments());
+        $this->assertSame([], $this->rows($con, 'SELECT * FROM ams_salidas'));
         $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreciboscaja WHERE tipo = 1'));
     }
 
@@ -462,7 +462,7 @@ final class ReciboCajaRecorderTest extends TestCase
 
             $this->assertSame('', $preview['error'], $seed);
             $this->assertSame($before, $this->snapshot($con), $seed);
-            $this->assertSame([], $this->amsPayments);
+            $this->assertSame([], $this->amsPaths());
 
             $this->record($con, $this->receipt($type, $settlement));
             $this->assertNotSame([], $preview['voucher'], $seed);
@@ -476,7 +476,7 @@ final class ReciboCajaRecorderTest extends TestCase
                 array_map(array_values(...), $preview['budget']),
                 $seed,
             );
-            $this->amsPayments = [];
+            $this->amsCalls = [];
         }
     }
 
@@ -580,7 +580,8 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->assertSame([['111005', '1499']], $this->rows($con, "SELECT cuentabanco, valor FROM tesoreciboscaja WHERE id_recibos = {$number}"));
         $this->assertSame([[(string) $number, '1', '111005', '123-45', '1000'], [(string) $number, '2', '111006', '678', '499']], $this->rows($con, 'SELECT id_recibo, orden, cuenta, numero, valor FROM tesoreciboscaja_cuentas ORDER BY orden'));
         $this->assertSame([['1499']], $this->rows($con, 'SELECT SUM(valor) FROM pptorecibocajappto'));
-        $this->assertSame([['1500', 31]], $this->amsPayments);
+        $this->assertSame([['1500', 31]], $this->amsPayments());
+        $this->assertSame(['1499', ['kind' => 'short', 'amount' => '1']], [$this->amsBody(1)['received'], $this->amsBody(1)['adjustment']]);
     }
 
     /** Los informes quitan la última línea del detalle de predial, que se guarda repetida. */
@@ -803,18 +804,58 @@ final class ReciboCajaRecorderTest extends TestCase
         ];
     }
 
+    /** AMS confirms the debt of the copy, and takes the notice. */
     private function record(mysqli $con, ReciboCaja $receipt, ?CobroRecibo $fee = null, ?AuditContext $audit = null): int
     {
-        return $this->recorder($con)->record($receipt, 'zz', 'ANA', 'x', $fee ?? CobroRecibo::none(), $audit);
+        $this->amsAnswers = null;
+        $this->amsCalls = [];
+        if ($receipt->type === TipoRecibo::PropertyTax) {
+            $this->amsWillAnswerDocument($this->document($con));
+            $this->amsWillAnswerAs('payment_receipt', 'recorded');
+        }
+
+        return $this->recorder($con)->record($receipt, 'zz', 'ANA', 'x', $fee ?? CobroRecibo::none(), $audit)->number;
     }
 
     private function recorder(mysqli $con): ReciboCajaRecorder
     {
-        return new ReciboCajaRecorder($con, new ReciboCajaCatalog($con), new PeriodoCerrado($con), function (string $amount, int $settlement): array {
-            $this->amsPayments[] = [$amount, $settlement];
+        $ams = $this->ams();
 
-            return [];
-        });
+        return new ReciboCajaRecorder($con, new ReciboCajaCatalog($con), new PeriodoCerrado($con), new DeudaPredial($con, $ams), new AvisoReciboCaja($con, $ams));
+    }
+
+    /**
+     * Settlement 31 as AMS has it.
+     *
+     * @return array<string, mixed>
+     */
+    private function document(mysqli $con): array
+    {
+        $date = $this->rows($con, 'SELECT fecha FROM tesoliquidapredial WHERE idpredial = 31')[0][0];
+
+        return [
+            'consecutive' => 31, 'amount' => '1500', 'administrative_charge' => '0', 'concept' => 'Predial', 'cadastral_code' => '01020003',
+            'issued_at' => $date === '0000-00-00' ? '2026-01-01' : $date,
+            'payer' => ['identification_number' => '900', 'name' => 'ANA PEREZ', 'order' => 0, 'owner_total' => 1],
+            'years' => [self::documentYear(2026, ['property' => '1500', 'total' => '1500'])],
+        ];
+    }
+
+    /**
+     * What AMS was told that was paid: the amount and the document of each receipt.
+     *
+     * @return list<array{string, int}>
+     */
+    private function amsPayments(): array
+    {
+        $payments = [];
+        foreach (array_keys((array) $this->amsCalls) as $call) {
+            if ($this->amsCalls[$call]['request']->getMethod() === 'POST') {
+                $payments[] = [$this->amsBody($call)['amount'], $this->amsBody($call)['consecutive']];
+            }
+        }
+
+        return $payments;
     }
 
     /**

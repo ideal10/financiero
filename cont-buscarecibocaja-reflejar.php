@@ -111,7 +111,10 @@ App\Http\LoginRequired::check();
 				$opcion = $_SESSION['opciones_permisos'][basename(__FILE__)] ?? [];
 				$auditoria = new \App\Audit\AuditContext((int) ($opcion['modulo'] ?? 0), (int) ($opcion['id_opcion'] ?? 0), (int) ($_SESSION['id'] ?? 0), (string) ($_SERVER['REMOTE_ADDR'] ?? ''), date('Y-m-d H:i:s'));
 				try {
-					$anulacion->annul((int) $_POST['var1'], (string) $_SESSION['cedulausu'], $auditoria);
+					$aviso = $anulacion->annul((int) $_POST['var1'], (string) $_SESSION['cedulausu'], $auditoria);
+					if ($aviso !== '') {
+						echo "<div style='margin:8px;padding:8px 12px;border:1px solid #999'>" . htmlspecialchars("El recibo se anuló; {$aviso}", ENT_QUOTES, 'UTF-8') . "</div>";
+					}
 				} catch (\Modules\Tesoreria\ReciboCaja\InvalidReciboCaja $e) {
 					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>" . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</div>";
 				}

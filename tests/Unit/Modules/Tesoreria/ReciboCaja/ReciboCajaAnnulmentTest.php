@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\ReciboCaja;
 
-use AMS\ApiException;
-use AMS\PropertyTax;
 use App\Audit\AuditContext;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment;
 use Modules\Tesoreria\ReciboCaja\InvalidReciboCaja;
 use Modules\Tesoreria\ReciboCaja\OrigenRecibo;
 use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
+use Modules\Tesoreria\PuenteAms\AvisoReciboCaja;
 use mysqli;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\FakesAmsAnswers;
 
 /**
  * Anular desde Ver hace lo mismo que teso-anularecibocaja.php, salvo que
@@ -23,23 +23,20 @@ use PHPUnit\Framework\TestCase;
 final class ReciboCajaAnnulmentTest extends TestCase
 {
     use AnnulmentTables;
+    use FakesAmsAnswers;
 
     /** The user the closed-period check lets change documents from 2026-01-01. */
     private const string USER = '1010';
 
-    /** The AMS invoices asked to reverse. @var list<int> */
-    private array $reversed = [];
-
-    /** What AMS answers. */
-    private int $amsStatus = 200;
-
     public function test_a_property_tax_receipt_is_voided_reopened_locally_and_reversed_in_ams(): void
     {
         $con = $this->database();
+        $this->amsWillAnswerAs('payment_receipt_reversal', 'reversed');
 
-        $this->annulment($con)->annul(10, self::USER, $this->audit());
+        $this->assertSame('aviso a AMS enviado', $this->annulment($con)->annul(10, self::USER, $this->audit()));
 
-        $this->assertSame([31], $this->reversed);
+        $this->assertSame(['POST /payment-receipt-reversals'], $this->amsPaths());
+        $this->assertSame(['receipt_key' => 'fin:receipt:10:0', 'receipt_number' => 10, 'document_type' => 'invoice', 'consecutive' => 31, 'reversed_on' => '2026-12-25'], $this->amsBody(0));
         $this->assertSame([['1700', '1700', '0']], $this->rows($con, "SELECT total_debito, total_credito, estado FROM comprobante_cab WHERE tipo_comp = 5 AND numerotipo = 10"));
         $this->assertSame([['1700', '0', '0']], $this->rows($con, "SELECT valdebito, valcredito, estado FROM comprobante_det WHERE id_comp = '5 10'"));
         $this->assertSame([['1']], $this->rows($con, "SELECT estado FROM comprobante_det WHERE id_comp = '5 11'"));
@@ -59,7 +56,7 @@ final class ReciboCajaAnnulmentTest extends TestCase
         $annulment->annul(11, self::USER, $this->audit());
         $annulment->annul(12, self::USER, $this->audit());
 
-        $this->assertSame([], $this->reversed);
+        $this->assertSame([], $this->amsPaths());
         $this->assertSame('S', $this->value($con, 'SELECT estado FROM tesoindustria WHERE id_industria = 50'));
         $this->assertSame('S', $this->value($con, 'SELECT estado FROM tesorecaudos WHERE id_recaudo = 40'));
         $this->assertSame('N,N', $this->value($con, 'SELECT GROUP_CONCAT(estado ORDER BY id_recibos) FROM tesoreciboscaja WHERE id_recibos IN (11, 12)'));
@@ -72,7 +69,7 @@ final class ReciboCajaAnnulmentTest extends TestCase
         $this->assertRefused($con, 10, '2020', 'El recibo 10 no se puede anular: su fecha está en un periodo cerrado.');
         $con->query("UPDATE dominios SET valor_final = '2026-06-01'");
         $this->assertRefused($con, 10, self::USER, 'El recibo 10 no se puede anular: su fecha está en un periodo cerrado.');
-        $this->assertSame([], $this->reversed);
+        $this->assertSame([], $this->amsPaths());
     }
 
     public function test_the_receipt_of_an_agreement_payment_is_refused_before_reaching_ams(): void
@@ -81,7 +78,7 @@ final class ReciboCajaAnnulmentTest extends TestCase
         $this->insert($con, 'tesoabono', ['id_abono' => 31, 'tipomovimiento' => '201', 'recibo' => 10]);
 
         $this->assertRefused($con, 10, self::USER, 'El recibo 10 es de un abono a un acuerdo de pago de predial, que AMS administra: se anula reversando el abono.');
-        $this->assertSame([], $this->reversed);
+        $this->assertSame([], $this->amsPaths());
         $this->assertSame('P', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
     }
 
@@ -93,7 +90,7 @@ final class ReciboCajaAnnulmentTest extends TestCase
         $con->query("INSERT INTO ams_agreement_payment_vouchers VALUES (30, '[]', NOW(), NULL), (31, '[9, 10]', NOW(), NULL), (32, '[110]', NOW(), NULL)");
 
         $this->assertRefused($con, 10, self::USER, 'El recibo 10 es de un abono a un acuerdo de pago de predial, que AMS administra: se anula reversando el abono.');
-        $this->assertSame([], $this->reversed);
+        $this->assertSame([], $this->amsPaths());
         $this->assertSame('P', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
 
         $this->annulment($con)->annul(11, self::USER, $this->audit());
@@ -112,7 +109,7 @@ final class ReciboCajaAnnulmentTest extends TestCase
             (new OrigenRecibo($type, '31'))->save($con, $number);
             $this->assertRefused($con, $number, self::USER, $message);
         }
-        $this->assertSame([], $this->reversed);
+        $this->assertSame([], $this->amsPaths());
         $this->assertSame('P,P', $this->value($con, 'SELECT CONCAT((SELECT estado FROM tesoliquidapredial WHERE idpredial = 31), \',\', (SELECT estado FROM tesoindustria WHERE id_industria = 50))'));
     }
 
@@ -140,25 +137,49 @@ final class ReciboCajaAnnulmentTest extends TestCase
         $this->assertSame([['S', '3']], $this->rows($con, 'SELECT estado, pagos FROM tesoindustria'));
     }
 
-    public function test_an_ams_failure_leaves_everything_as_it_was(): void
+    /** AMS is told later: the receipt is annulled here either way. */
+    public function test_a_silent_ams_does_not_stop_the_annulment(): void
     {
         $con = $this->database();
-        $this->amsStatus = 503;
+        $this->amsWillNotAnswer();
 
-        $this->assertRefused($con, 10, self::USER, 'No se pudo reversar el pago en AMS, intente de nuevo.');
-        $this->assertSame([['1700', '1']], $this->rows($con, 'SELECT total_debito, estado FROM comprobante_cab WHERE numerotipo = 10'));
-        $this->assertSame([['1']], $this->rows($con, "SELECT estado FROM comprobante_det WHERE id_comp = '5 10'"));
-        $this->assertSame('P', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
+        $this->assertSame('aviso a AMS pendiente', $this->annulment($con)->annul(10, self::USER, $this->audit()));
+
+        $this->assertSame([['1700', '0']], $this->rows($con, 'SELECT total_debito, estado FROM comprobante_cab WHERE numerotipo = 10'));
+        $this->assertSame('S', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
+        $this->assertSame([['fin:receipt:10:0:reversal', 'invoice:31', 'pendiente', '1']], $this->rows($con, 'SELECT llave, grupo, estado, creado_por = '.self::USER.' FROM ams_salidas'));
     }
 
-    public function test_an_invoice_ams_has_no_receipt_for_is_still_annulled(): void
+    public function test_the_annulment_of_an_authorized_invoice_says_so(): void
     {
         $con = $this->database();
-        $this->amsStatus = 404;
-
+        $con->query("UPDATE tesoliquidapredial SET ams_document_type = 'authorized_invoice'");
+        $this->amsWillAnswerAs('payment_receipt_reversal', 'nothing_to_reverse');
         $this->annulment($con)->annul(10, self::USER, $this->audit());
+        $this->assertSame('authorized_invoice', $this->amsBody(0)['document_type'], 'An old receipt: the copy knows.');
 
-        $this->assertSame('N', $this->value($con, 'SELECT estado FROM tesoreciboscaja WHERE id_recibos = 10'));
+        $con = $this->database();
+        (new OrigenRecibo(OrigenRecibo::AUTHORIZED_INVOICE, '31'))->save($con, 10);
+        $this->amsWillAnswerAs('payment_receipt_reversal', 'reversed');
+        $this->annulment($con)->annul(10, self::USER, $this->audit());
+        $this->assertSame('authorized_invoice', $this->amsBody(1)['document_type']);
+    }
+
+    /** Whatever fails here, AMS is not told of an annulment that was not. */
+    public function test_an_annulment_that_fails_leaves_everything_as_it_was(): void
+    {
+        $con = $this->database();
+        $con->query('DROP TABLE auditoria');
+
+        try {
+            $this->annulment($con)->annul(10, self::USER, $this->audit());
+            $this->fail('It was annulled without its audit entry.');
+        } catch (\Throwable) {
+        }
+
+        $this->assertSame([['1700', '1']], $this->rows($con, 'SELECT total_debito, estado FROM comprobante_cab WHERE numerotipo = 10'));
+        $this->assertSame(['P', 'S', '0'], [$this->value($con, 'SELECT estado FROM tesoliquidapredial'), $this->value($con, 'SELECT estado FROM tesoreciboscaja WHERE id_recibos = 10'), $this->value($con, 'SELECT COUNT(*) FROM ams_salidas')]);
+        $this->assertSame([], $this->amsPaths());
     }
 
     public function test_an_annulled_receipt_is_refused_and_not_reversed_in_ams_again(): void
@@ -173,7 +194,7 @@ final class ReciboCajaAnnulmentTest extends TestCase
             $this->assertSame('El recibo 10 ya está anulado.', $e->getMessage());
         }
 
-        $this->assertSame([], $this->reversed);
+        $this->assertSame([], $this->amsPaths());
         $this->assertSame('P', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
     }
 
@@ -201,8 +222,7 @@ final class ReciboCajaAnnulmentTest extends TestCase
     {
         $con = $this->database();
         $this->annulment($con)->annul(12, self::USER, $this->audit());
-        $this->amsStatus = 503;
-        $this->assertRefused($con, 10, self::USER, 'No se pudo reversar el pago en AMS, intente de nuevo.');
+        $this->assertRefused($con, 10, '2020', 'El recibo 10 no se puede anular: su fecha está en un periodo cerrado.');
 
         $entries = $this->rows($con, 'SELECT accion, nombre_funcion, consecutivo, detalle FROM auditoria');
         $this->assertCount(1, $entries);
@@ -236,37 +256,7 @@ final class ReciboCajaAnnulmentTest extends TestCase
 
     private function annulment(mysqli $con): ReciboCajaAnnulment
     {
-        $test = $this;
-        $ams = new class ($test) extends PropertyTax {
-            public function __construct(private readonly ReciboCajaAnnulmentTest $test)
-            {
-            }
-
-            /**
-             * @return array<string, mixed>
-             */
-            public function reverseInvoicePayment(int $invoiceConsecutive): array
-            {
-                return $this->test->answerReversal($invoiceConsecutive);
-            }
-        };
-
-        return new ReciboCajaAnnulment($con, new PeriodoCerrado($con), new ReciboPredialAnnulment($con, $ams));
-    }
-
-    /**
-     * What the fake AMS answers when asked to reverse an invoice payment.
-     *
-     * @return array<string, mixed>
-     */
-    public function answerReversal(int $invoiceConsecutive): array
-    {
-        $this->reversed[] = $invoiceConsecutive;
-        if ($this->amsStatus !== 200) {
-            throw new ApiException("AMS answered {$this->amsStatus}", $this->amsStatus);
-        }
-
-        return [];
+        return new ReciboCajaAnnulment($con, new PeriodoCerrado($con), new ReciboPredialAnnulment($con), new AvisoReciboCaja($con, $this->ams()));
     }
 
     private function database(): mysqli

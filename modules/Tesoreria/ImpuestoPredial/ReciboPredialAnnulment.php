@@ -2,9 +2,8 @@
 
 namespace Modules\Tesoreria\ImpuestoPredial;
 
-use AMS\ApiException;
-use AMS\PropertyTax;
 use App\Query;
+use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
 use Modules\Tesoreria\ReciboCaja\OrigenRecibo;
 use mysqli;
 
@@ -12,9 +11,7 @@ use mysqli;
  * Annulment of property tax cash receipts (tesoreciboscaja tipo '1'), for
  * Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment.
  *
- * AMS is the authority for whether an invoice is paid, so it is told first;
- * callers only touch local state (vouchers, budget, mirror rows, the receipt)
- * once reverseInAms() returns null.
+ * What a receipt paid and how it is reopened here; AMS is told by AvisoReciboCaja.
  *
  * $receipt is a tesoreciboscaja row fetched with mysqli_fetch_row():
  * [0] id_recibos, [4] id_recaudo, [10] tipo.
@@ -27,13 +24,9 @@ class ReciboPredialAnnulment
     /** @var mysqli */
     private $con;
 
-    /** @var PropertyTax|null */
-    private $ams;
-
-    public function __construct(mysqli $con, ?PropertyTax $ams = null)
+    public function __construct(mysqli $con)
     {
         $this->con = $con;
-        $this->ams = $ams;
     }
 
     /**
@@ -70,40 +63,9 @@ class ReciboPredialAnnulment
     }
 
     /**
-     * Reverses the AMS payment receipt of the invoice a property tax receipt paid.
-     * Returns null when the annulment may continue, or the message to show
-     * when AMS refused it. Agreement receipts and non-property-tax receipts are not
-     * AMS invoice payments and pass through, except those of a payment to an
-     * agreement, which are refused. The returned message is shown to
-     * financiero staff, so it is in Spanish.
-     *
-     * @param array<int, mixed> $receipt
-     */
-    public function reverseInAms(array $receipt): ?string
-    {
-        if ((string) $receipt[10] !== '1' || $this->agreementOf((int) $receipt[0]) !== null) {
-            return null;
-        }
-
-        if ($this->isAgreementPayment((int) $receipt[0])) {
-            return "El recibo {$receipt[0]} es de un abono a un acuerdo de pago de predial: se anula reversando el abono.";
-        }
-
-        try {
-            $this->ams()->reverseInvoicePaymentIfRecorded((int) $receipt[4]);
-        } catch (ApiException $e) {
-            return 'No se pudo reversar el pago en AMS, intente de nuevo.';
-        }
-
-        return null;
-    }
-
-    /**
      * Reopens what an annulled property tax receipt had paid in financiero's
-     * local mirror: a gen-1 agreement installment, or the mirrored invoice
-     * (tesoliquidapredial.estado 'S') and its fiscal years
-     * (tesoprediosavaluos.pago 'N'), matching what AMS's liquidation-state sync
-     * writes for a reopened invoice. Goes away with the mirror at the cutover.
+     * local mirror: a gen-1 agreement installment, or the copy of the document
+     * (CopiaLiquidacion).
      *
      * @param array<int, mixed> $receipt
      */
@@ -125,32 +87,6 @@ class ReciboPredialAnnulment
             return;
         }
 
-        $invoiceConsecutive = (int) $receipt[4];
-        mysqli_query($this->con, "UPDATE tesoliquidapredial SET estado = 'S' WHERE idpredial = $invoiceConsecutive");
-
-        $result = mysqli_query($this->con, "SELECT codigocatastral FROM tesoliquidapredial WHERE idpredial = $invoiceConsecutive");
-        $liquidation = $result ? mysqli_fetch_row($result) : null;
-
-        if (! $liquidation) {
-            return;
-        }
-
-        $fiscalYears = mysqli_query($this->con, "SELECT vigliquidada FROM tesoliquidapredial_det WHERE idpredial = $invoiceConsecutive");
-
-        while ($fiscalYear = mysqli_fetch_row($fiscalYears)) {
-            mysqli_query(
-                $this->con,
-                "UPDATE tesoprediosavaluos SET pago = 'N' WHERE codigocatastral = '$liquidation[0]' AND vigencia = '$fiscalYear[0]'"
-            );
-        }
-    }
-
-    private function ams(): PropertyTax
-    {
-        if ($this->ams === null) {
-            $this->ams = new PropertyTax();
-        }
-
-        return $this->ams;
+        (new CopiaLiquidacion($this->con))->mark((int) $receipt[4], 'S');
     }
 }

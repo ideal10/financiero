@@ -63,6 +63,29 @@ trait FakesAmsAnswers
         $this->amsWillAnswer($answer['status'], $answer['body']);
     }
 
+    /**
+     * AMS answers the document of the example file with these changes.
+     *
+     * @param  array<string, mixed>  $overrides
+     */
+    private function amsWillAnswerDocument(array $overrides = []): void
+    {
+        $this->amsWillAnswer(200, [...self::contractExample('document')['answers'][0]['body'], ...$overrides]);
+    }
+
+    /**
+     * A year of a document with these amounts, and the rest in zero.
+     *
+     * @param  array<string, string>  $amounts
+     * @return array<string, int|string>
+     */
+    private static function documentYear(int $fiscalYear, array $amounts): array
+    {
+        $year = self::contractExample('document')['answers'][0]['body']['years'][0];
+
+        return [...array_fill_keys(array_keys($year), '0'), 'fiscal_year' => $fiscalYear, ...$amounts];
+    }
+
     private function amsWillRefuse(string $code, int $status, string $message = 'No.'): void
     {
         $this->amsWillAnswer($status, ['ok' => false, 'outcome' => null, 'code' => $code, 'message' => $message]);

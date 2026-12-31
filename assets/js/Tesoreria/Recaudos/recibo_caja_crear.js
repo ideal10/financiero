@@ -90,6 +90,8 @@ montar({
             isAvisoAceptado: false,
             isRevisando: false,
             intRevision: 0,
+            /** El documento de predial que AMS confirmó: el que se cambie se le pregunta. */
+            strConfirmada: "",
             /** Lo pide _comprobante_previo.php: aquí siempre es lo que quedaría. */
             isVistaPrevia: true,
 
@@ -360,13 +362,17 @@ montar({
             const revision = ++this.intRevision;
             const fecha = this.strFecha;
             const isCompleto = this.strTipo !== "" && this.strLiquidacion !== "" && this.isFechaValida && this.strVigencia !== "";
+            const liquidacion = this.strTipo + ":" + this.strLiquidacion;
             this.isRevisando = isCompleto;
-            const objData = isCompleto ? await this.post("previsualizar", this.datosRevision()) : { status: false, msg: "" };
+            const objData = isCompleto
+                ? await this.post("previsualizar", { ...this.datosRevision(), consultar: liquidacion === this.strConfirmada ? "" : 1 })
+                : { status: false, msg: "" };
             // Una respuesta que llega tarde no reemplaza la de la última revisión.
             if (revision !== this.intRevision) {
                 return;
             }
             this.isRevisando = false;
+            this.strConfirmada = objData.status ? liquidacion : "";
             this.strErrorLiquidacion = objData.status ? "" : objData.msg;
             this.strErrorRevision = objData.status ? objData.error : "";
             this.arrPresupuesto = objData.status ? objData.presupuesto : [];
@@ -384,6 +390,11 @@ montar({
             if (objData.status) {
                 this.proponerConcepto(objData.liquidacion.concept);
             }
+        },
+
+        /** De cuándo es lo que muestra la lista de un documento de predial. */
+        antiguedadCopia({ synced_at: fecha }) {
+            return fecha === "" ? "copia sin fecha" : "copia del " + this.fechaCorta(fecha.slice(0, 10)) + " a las " + fecha.slice(11, 16);
         },
 
         /** El de la liquidación, si no se ha escrito otro. */

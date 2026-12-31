@@ -178,15 +178,21 @@ final readonly class SalidasRepository
     }
 
     /**
-     * What AMS does not know yet of a document.
+     * How a message is, and what AMS last said of it.
      *
-     * @return array{state: string, message: string}|null  the oldest message AMS has not taken
+     * @return array{state: string, message: string}|null
      */
-    public function undelivered(string $group): ?array
+    public function find(string $key): ?array
     {
-        $row = Query::select($this->connection, 'SELECT estado, mensaje FROM '.self::TABLE." WHERE grupo = ? AND estado IN ('pendiente', 'enviando', 'revisar') ORDER BY id LIMIT 1", [$group])[0] ?? null;
+        $row = Query::select($this->connection, 'SELECT estado, mensaje FROM '.self::TABLE.' WHERE llave = ?', [$key])[0] ?? null;
 
         return $row === null ? null : ['state' => (string) $row['estado'], 'message' => (string) $row['mensaje']];
+    }
+
+    /** Whether there is something of the document that AMS has not taken: what it answers of it may be old. */
+    public function hasUndelivered(string $group): bool
+    {
+        return Query::select($this->connection, 'SELECT 1 FROM '.self::TABLE." WHERE grupo = ? AND estado IN ('pendiente', 'enviando', 'revisar') LIMIT 1", [$group]) !== [];
     }
 
     /**

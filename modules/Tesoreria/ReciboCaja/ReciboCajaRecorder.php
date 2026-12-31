@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\ReciboCaja;
 
 use App\Money\Cents;
-use AMS\ApiException;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
@@ -15,11 +14,14 @@ use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
+use App\Query;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
 use Modules\Tesoreria\OtrosTributos\AccountMark;
 use Modules\Tesoreria\OtrosTributos\IngresoParametrizacionCheck;
 use Modules\Tesoreria\Parametros\AjustesRecibo;
-use Closure;
+use Modules\Tesoreria\PuenteAms\AvisoReciboCaja;
+use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
+use Modules\Tesoreria\PuenteAms\DocumentoPredial;
 use mysqli;
 use RuntimeException;
 use Throwable;
@@ -35,7 +37,8 @@ use Throwable;
  *
  * El recibo también puede recibir más o menos de lo liquidado y repartirse en
  * varias cuentas bancarias (PagoRecibo): `valor` es lo que entró. En AMS se
- * registra siempre el pago de la factura completa, porque no recibe parciales.
+ * registra siempre el pago de la factura completa, porque no recibe parciales,
+ * y aparte lo que entró (AvisoReciboCaja).
  *
  * It writes the same rows as the legacy screen, including what the legacy
  * screen got wrong, so a fix is a deliberate change:
@@ -59,9 +62,14 @@ use Throwable;
  * totals are the sums of its lines, a voucher without lines or whose lines do
  * not balance is refused, a type 5 number that already has an active voucher
  * is refused, and every receipt (property tax included) keeps the id of its
- * own voucher. A property tax receipt is recorded in AMS last, right before
- * the commit, so a receipt that cannot be saved is never paid in AMS, and a
- * payment AMS refuses leaves nothing saved.
+ * own voucher.
+ *
+ * Of a property tax document, AMS is asked again before the transaction
+ * (DeudaPredial) and its answer is what is collected, whatever the copy here
+ * or the screen said. The settlement's row stays locked until the end, so two
+ * cash desks cannot collect it at once. What AMS has to know is queued with
+ * the receipt and sent after the commit: a receipt that is saved is always
+ * told, and one that is not never is.
  */
 final class ReciboCajaRecorder
 {
@@ -75,15 +83,22 @@ final class ReciboCajaRecorder
     /** El del saldo a favor, que no sale de un concepto: el mismo que usa industria y comercio. */
     private const string COST_CENTER = '01';
 
-    /**
-     * @param  Closure(string, int): mixed  $recordPropertyTaxPayment  records the payment of a property tax settlement in AMS (amount, settlement); throws ApiException when AMS refuses it
-     */
+    /** Type => table and key of what it collects. */
+    private const array SETTLEMENTS = [
+        TipoRecibo::IndustryAndCommerce->value => ['tesoindustria', 'id_industria'],
+        TipoRecibo::Other->value => ['tesorecaudos', 'id_recaudo'],
+    ];
+
+    private readonly CopiaLiquidacion $copy;
+
     public function __construct(
         private readonly mysqli $connection,
         private readonly ReciboCajaCatalog $catalog,
         private readonly PeriodoCerrado $closedPeriod,
-        private readonly Closure $recordPropertyTaxPayment,
+        private readonly DeudaPredial $debt,
+        private readonly AvisoReciboCaja $notices,
     ) {
+        $this->copy = new CopiaLiquidacion($connection);
     }
 
     /**
@@ -91,11 +106,10 @@ final class ReciboCajaRecorder
      * @param  string  $userNick  the user's nick (`nickusu`), saved on the receipt
      * @param  string  $userName  the user's name (`usuario`), saved on the note
      * @param  CobroRecibo|null  $fee  the charge per receipt the screen loaded; that of the current year when null
-     * @return int the receipt's number
      *
      * @throws InvalidReciboCaja
      */
-    public function record(ReciboCaja $receipt, string $userId, string $userNick, string $userName, ?CobroRecibo $fee = null, ?AuditContext $audit = null): int
+    public function record(ReciboCaja $receipt, string $userId, string $userNick, string $userName, ?CobroRecibo $fee = null, ?AuditContext $audit = null): ReciboGuardado
     {
         if (! $this->closedPeriod->isOpenFor($userId, $receipt->date)) {
             throw new InvalidReciboCaja('No Tiene los Permisos para Modificar este Documento');
@@ -105,9 +119,14 @@ final class ReciboCajaRecorder
         }
 
         OrigenRecibo::ensureColumns($this->connection);
+        $document = null;
+        if ($receipt->type === TipoRecibo::PropertyTax) {
+            $this->debt->ensureSchema();
+            $document = $this->debt->confirm($receipt->settlement);
+        }
         $this->connection->begin_transaction();
         try {
-            $number = $this->save($receipt, $userId, $userNick, $userName, $fee, $audit);
+            $number = $this->save($receipt, $document, $userId, $userNick, $userName, $fee, $audit);
             $this->connection->commit();
         } catch (Throwable $e) {
             $this->connection->rollback();
@@ -115,7 +134,7 @@ final class ReciboCajaRecorder
             throw $e;
         }
 
-        return $number;
+        return new ReciboGuardado($number, $document === null ? '' : $this->notices->tellCollected($number, $document));
     }
 
     /**
@@ -156,8 +175,12 @@ final class ReciboCajaRecorder
         ];
     }
 
-    private function save(ReciboCaja $receipt, string $userId, string $userNick, string $userName, ?CobroRecibo $fee, ?AuditContext $audit): int
+    /**
+     * @param  DocumentoPredial|null  $document  what AMS says is owed, for property tax
+     */
+    private function save(ReciboCaja $receipt, ?DocumentoPredial $document, string $userId, string $userNick, string $userName, ?CobroRecibo $fee, ?AuditContext $audit): int
     {
+        $this->holdSettlement($receipt, $document);
         $fee ??= $this->catalog->receiptFee(date('Y'));
         $settlement = $this->activeSettlement($receipt, $fee);
         ReciboCajaFecha::assertNotBefore($settlement->number, $settlement->date, $receipt->date);
@@ -189,11 +212,9 @@ final class ReciboCajaRecorder
                 } catch (RuntimeException $e) {
                     throw new InvalidReciboCaja("No se pudo guardar el recibo de caja: {$e->getMessage()}");
                 }
-                $ledger->update("UPDATE tesoliquidapredial SET estado = 'P' WHERE idpredial = ?", [$settlement->number]);
-                $this->markYearsPaid($ledger, $settlement->number);
+                $this->copy->mark((int) $settlement->number, 'P');
                 $context = $header($number);
                 $lines = $this->post($ledger, $context, $receipt, $settlement, $fee, $payment);
-                $this->markYearsPaid($ledger, $settlement->number);
                 $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
                 $ledger->update('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?', [$voucherId, $number]);
                 break;
@@ -233,7 +254,7 @@ final class ReciboCajaRecorder
 
         $ledger->saveBudget($context);
         $this->savePayment($ledger, $payment, $number);
-        OrigenRecibo::ofDesk($receipt->type, $settlement->number)->save($this->connection, (int) $number);
+        OrigenRecibo::ofDesk($receipt->type, $settlement->number, $document?->type)->save($this->connection, (int) $number);
         foreach ($lines as $line) {
             $ledger->insert("INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')", [$number, $line->code, $line->value]);
         }
@@ -249,15 +270,27 @@ final class ReciboCajaRecorder
             (new AuditLog($this->connection))->record(ReciboCajaAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines, $cashBoxName, $dateNotice, $taxpayer === '' ? '' : (new ContribuyenteRecibo($this->connection))->label($taxpayer), $payment));
         }
 
-        if ($receipt->type === TipoRecibo::PropertyTax) {
-            try {
-                ($this->recordPropertyTaxPayment)(ReciboCajaQueries::text($total), (int) $settlement->number);
-            } catch (ApiException) {
-                throw new InvalidReciboCaja('No se pudo registrar el recibo de pago en AMS, intente de nuevo.');
-            }
+        if ($document !== null) {
+            $this->notices->collected((int) $number, $document, $payment, $fee->applies ? Cents::nearest($fee->value) : 0, $receipt->date, $userId, $audit?->ipAddress ?? '');
         }
 
         return (int) $number;
+    }
+
+    /**
+     * Locks what the receipt collects until the transaction ends and, for
+     * property tax, puts what AMS answered in the copy, which everything else
+     * reads. It goes first, so what is read later is what others left.
+     */
+    private function holdSettlement(ReciboCaja $receipt, ?DocumentoPredial $document): void
+    {
+        if ($document !== null) {
+            $this->copy->write($document);
+
+            return;
+        }
+        [$table, $key] = self::SETTLEMENTS[$receipt->type->value];
+        Query::select($this->connection, "SELECT 1 FROM {$table} WHERE {$key} = ? FOR UPDATE", [$receipt->settlement]);
     }
 
     /**
@@ -373,7 +406,13 @@ final class ReciboCajaRecorder
      */
     private function payment(ReciboCaja $receipt, LiquidacionReciboCaja $settlement): PagoRecibo
     {
-        return PagoRecibo::of($receipt, (float) $settlement->total(), AjustesRecibo::load($this->connection), $this->catalog->bankAccount(...));
+        $payment = PagoRecibo::of($receipt, (float) $settlement->total(), AjustesRecibo::load($this->connection), $this->catalog->bankAccount(...));
+        // Sus documentos son de pesos enteros, y AMS recibe así lo que entró.
+        if ($receipt->type === TipoRecibo::PropertyTax && $payment->received % 100 !== 0) {
+            throw new InvalidReciboCaja('El predial se recauda en pesos enteros: escriba lo recibido sin centavos.');
+        }
+
+        return $payment;
     }
 
     private function savePayment(ReciboCajaQueries $ledger, PagoRecibo $payment, string $number): void
@@ -423,10 +462,12 @@ final class ReciboCajaRecorder
     private function refuseUnsavable(ReciboCajaQueries $ledger, LiquidacionReciboCaja $settlement, CobroRecibo $fee, string $date): void
     {
         if ($settlement->type === TipoRecibo::PropertyTax) {
-            $this->refuseDuplicate($ledger, $settlement, 'Ya Existe un Recibo de Caja para esta Liquidacion Predial');
+            if ($this->copy->isCollected((int) $settlement->number)) {
+                throw new InvalidReciboCaja('Ya Existe un Recibo de Caja para esta Liquidacion Predial');
+            }
         } elseif ($settlement->type === TipoRecibo::Other) {
             $this->refuseUnparametrized($settlement->lines, $fee, $date);
-            $this->refuseDuplicate($ledger, $settlement, 'Ya Existe un Recibo de Caja para esta Liquidación');
+            $this->refuseDuplicate($ledger, $settlement);
         }
     }
 
@@ -462,14 +503,14 @@ final class ReciboCajaRecorder
     }
 
     /**
-     * Refuses a property tax or other collections receipt when the
-     * settlement already has an active one of its type.
+     * Refuses an other collections receipt when the settlement already has an
+     * active one.
      */
-    private function refuseDuplicate(ReciboCajaQueries $ledger, LiquidacionReciboCaja $settlement, string $message): void
+    private function refuseDuplicate(ReciboCajaQueries $ledger, LiquidacionReciboCaja $settlement): void
     {
         $count = $ledger->select("SELECT COUNT(*) AS recibos FROM tesoreciboscaja WHERE id_recaudo = ? AND tipo = ? AND estado = 'S'", [$settlement->number, $settlement->type->value])[0]['recibos'] ?? 0;
         if ((int) $count !== 0) {
-            throw new InvalidReciboCaja($message);
+            throw new InvalidReciboCaja('Ya Existe un Recibo de Caja para esta Liquidación');
         }
     }
 
@@ -533,20 +574,6 @@ final class ReciboCajaRecorder
             )->headerId;
         } catch (InvalidComprobanteWrite $e) {
             throw new InvalidReciboCaja($e->getMessage());
-        }
-    }
-
-    /**
-     * Marks every year of a property tax settlement as paid in the property's
-     * assessments.
-     */
-    private function markYearsPaid(ReciboCajaQueries $ledger, string $settlement): void
-    {
-        foreach ($ledger->select('SELECT vigliquidada FROM tesoliquidapredial_det WHERE idpredial = ?', [$settlement]) as $year) {
-            $ledger->update(
-                "UPDATE tesoprediosavaluos SET pago = 'S' WHERE codigocatastral = (SELECT codigocatastral FROM tesoliquidapredial WHERE idpredial = ?) AND vigencia = ?",
-                [$settlement, (string) $year['vigliquidada']],
-            );
         }
     }
 }

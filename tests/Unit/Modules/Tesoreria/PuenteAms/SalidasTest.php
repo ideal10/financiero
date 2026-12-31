@@ -243,23 +243,28 @@ final class SalidasTest extends TestCase
         $this->receipt($con, 501);
         $this->receipt($con, 502, 'invoice:1202');
         $this->amsWillNotAnswer();
-        $this->assertSame('aviso a AMS pendiente', $this->sender($con)->deliver('invoice:1201'));
+        $this->sender($con)->deliver('invoice:1201');
+        $this->assertSame('aviso a AMS pendiente', $this->sender($con)->notice('fin:receipt:501:0'));
         $this->assertLessThanOrEqual(5, $this->amsCalls[0]['options']['timeout']);
 
         $this->amsWillAnswerAs('payment_receipt', 'recorded');
-        $this->assertSame('', $this->sender($con)->deliver('invoice:1201'));
+        $this->sender($con)->deliver('invoice:1201');
+        $this->assertSame('aviso a AMS enviado', $this->sender($con)->notice('fin:receipt:501:0'));
         $this->assertRow($con, 501, 'enviado', 2);
         $this->assertRow($con, 502, 'pendiente', 0);
 
         $this->amsWillAnswerAs('payment_receipt', 'document_paid');
-        $this->assertSame('AMS rechazó el aviso y hay que revisarlo: El documento ya está pagado.', $this->sender($con)->deliver('invoice:1202'));
+        $this->sender($con)->deliver('invoice:1202');
+        $this->assertSame('AMS rechazó el aviso y hay que revisarlo: El documento ya está pagado.', $this->sender($con)->notice('fin:receipt:502:0'));
+        $this->assertSame('', $this->sender($con)->notice('fin:receipt:503:0'));
     }
 
     public function test_a_broken_outbox_does_not_break_the_receipt(): void
     {
         $con = $this->throwawayDatabase();
 
-        $this->assertSame('aviso a AMS pendiente', $this->sender($con)->deliver('invoice:1201'));
+        $this->sender($con)->deliver('invoice:1201');
+        $this->assertSame('aviso a AMS pendiente', $this->sender($con)->notice('fin:receipt:501:0'));
     }
 
     public function test_the_backlog_has_the_age_of_the_oldest_pending_message(): void

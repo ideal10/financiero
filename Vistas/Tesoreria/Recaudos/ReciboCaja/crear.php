@@ -38,7 +38,7 @@ require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
                             <button type="button" class="btn btn-primary" :disabled="!strTipo" @click="abrirLiquidaciones()">Buscar pendientes</button>
                         </div>
                     </div>
-                    <p v-if="strErrorLiquidacion" class="nota-ayuda nota-ayuda--alerta" role="alert">{{ strErrorLiquidacion }}</p>
+                    <p v-if="strErrorLiquidacion" class="nota-ayuda nota-ayuda--alerta" role="alert">{{ strErrorLiquidacion }} <button v-if="strTipo === '1'" type="button" class="btn btn-white btn-sm" :disabled="isRevisando" @click="revisar()">Volver a consultar</button></p>
                     <div v-if="objLiquidacion" class="datos-rubro--fondo">
                         <dl class="datos-rubro">
                             <div><dt>Liquidación</dt><dd><a :href="urlLiquidacion" target="_blank" rel="noopener" title="Abrir la liquidación en otra pestaña">{{ objLiquidacion.number }}</a></dd></div>
