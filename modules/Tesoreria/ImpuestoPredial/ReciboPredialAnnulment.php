@@ -4,6 +4,7 @@ namespace Modules\Tesoreria\ImpuestoPredial;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
+use App\Query;
 use mysqli;
 
 /**
@@ -21,6 +22,9 @@ use mysqli;
  */
 class ReciboPredialAnnulment
 {
+    /** `tesoabono.tipomovimiento` of a payment to an agreement (AbonoAcuerdoService). */
+    public const string AGREEMENT_PAYMENT_MOVEMENT = '201';
+
     /** @var mysqli */
     private $con;
 
@@ -50,10 +54,28 @@ class ReciboPredialAnnulment
     }
 
     /**
+     * Whether a receipt is of a payment to an agreement, registered here
+     * (`tesoabono`) or in AMS (api/agreement-payment-voucher.php). Its
+     * id_recaudo is the number of that payment, which an unrelated invoice may
+     * also have, so it is only undone by reversing the payment.
+     */
+    public function isAgreementPayment(int $receiptId): bool
+    {
+        if (Query::select($this->con, 'SELECT 1 FROM tesoabono WHERE recibo = ? AND tipomovimiento = ? LIMIT 1', [(string) $receiptId, self::AGREEMENT_PAYMENT_MOVEMENT]) !== []) {
+            return true;
+        }
+
+        // The endpoint creates its table with the first payment. id_recibos is a JSON list of numbers.
+        return Query::select($this->con, "SHOW TABLES LIKE 'ams_agreement_payment_vouchers'") !== []
+            && Query::select($this->con, "SELECT 1 FROM ams_agreement_payment_vouchers WHERE FIND_IN_SET(?, REPLACE(TRIM(BOTH '[' FROM TRIM(BOTH ']' FROM id_recibos)), ' ', '')) > 0 LIMIT 1", [(string) $receiptId]) !== [];
+    }
+
+    /**
      * Reverses the AMS payment receipt of the invoice a property tax receipt paid.
      * Returns null when the annulment may continue, or the message to show
      * when AMS refused it. Agreement receipts and non-property-tax receipts are not
-     * AMS invoice payments and pass through. The returned message is shown to
+     * AMS invoice payments and pass through, except those of a payment to an
+     * agreement, which are refused. The returned message is shown to
      * financiero staff, so it is in Spanish.
      *
      * @param array<int, mixed> $receipt
@@ -62,6 +84,10 @@ class ReciboPredialAnnulment
     {
         if ((string) $receipt[10] !== '1' || $this->agreementOf((int) $receipt[0]) !== null) {
             return null;
+        }
+
+        if ($this->isAgreementPayment((int) $receipt[0])) {
+            return "El recibo {$receipt[0]} es de un abono a un acuerdo de pago de predial: se anula reversando el abono.";
         }
 
         try {

@@ -84,6 +84,21 @@ final class ReciboCajaAnnulmentTest extends TestCase
         $this->assertSame('P', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
     }
 
+    /** Payment 31 of an agreement and invoice 31 are different documents with the same number. */
+    public function test_the_receipt_of_an_agreement_payment_registered_in_ams_is_refused_too(): void
+    {
+        $con = $this->database();
+        $con->query('CREATE TABLE ams_agreement_payment_vouchers (payment_consecutive INT NOT NULL PRIMARY KEY, id_recibos VARCHAR(255) NOT NULL, created_at DATETIME NOT NULL, reversed_at DATETIME NULL)');
+        $con->query("INSERT INTO ams_agreement_payment_vouchers VALUES (30, '[]', NOW(), NULL), (31, '[9, 10]', NOW(), NULL), (32, '[110]', NOW(), NULL)");
+
+        $this->assertRefused($con, 10, self::USER, 'El recibo 10 es de un abono a un acuerdo de pago de predial, que AMS administra: se anula reversando el abono.');
+        $this->assertSame([], $this->reversed);
+        $this->assertSame('P', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
+
+        $this->annulment($con)->annul(11, self::USER, $this->audit());
+        $this->assertSame('N', $this->value($con, 'SELECT estado FROM tesoreciboscaja WHERE id_recibos = 11'), 'Another receipt is annulled as before.');
+    }
+
     public function test_an_ams_failure_leaves_everything_as_it_was(): void
     {
         $con = $this->database();

@@ -31,9 +31,6 @@ use Throwable;
  */
 final readonly class ReciboCajaAnnulment
 {
-    /** `tesoabono.tipomovimiento` de un abono a un acuerdo de pago (AbonoAcuerdoService). */
-    public const string AGREEMENT_PAYMENT_MOVEMENT = '201';
-
     /** Tipo de recibo => tabla y llave de lo que recauda. */
     private const array SETTLEMENTS = [
         '1' => ['tesoliquidapredial', 'idpredial'],
@@ -108,7 +105,7 @@ final readonly class ReciboCajaAnnulment
             isset(ReciboCajaDetail::VOID_STATUSES[(string) $row['estado']]) => "El recibo {$number} ya está ".ReciboCajaDetail::VOID_STATUSES[(string) $row['estado']].'.',
             ! $this->closedPeriod->isOpenFor($user, (string) $row['fecha']) => "El recibo {$number} no se puede anular: su fecha está en un periodo cerrado.",
             // Su liquidación es el número del abono, no una factura: AMS reversaría el pago de otra.
-            $this->isAgreementPayment($number) => "El recibo {$number} es de un abono a un acuerdo de pago de predial, que AMS administra: se anula reversando el abono.",
+            $this->propertyTax->isAgreementPayment($number) => "El recibo {$number} es de un abono a un acuerdo de pago de predial, que AMS administra: se anula reversando el abono.",
             default => '',
         };
     }
@@ -123,15 +120,6 @@ final readonly class ReciboCajaAnnulment
             "SELECT fecha, CAST(id_recaudo AS CHAR) AS id_recaudo, tipo, estado, descripcion, valor FROM tesoreciboscaja WHERE id_recibos = ?{$lock}",
             [(string) $number],
         )[0] ?? null;
-    }
-
-    private function isAgreementPayment(int $number): bool
-    {
-        return Query::select(
-            $this->connection,
-            'SELECT 1 AS found FROM tesoabono WHERE recibo = ? AND tipomovimiento = ? LIMIT 1',
-            [(string) $number, self::AGREEMENT_PAYMENT_MOVEMENT],
-        ) !== [];
     }
 
     /**

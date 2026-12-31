@@ -97,6 +97,16 @@ final class ReciboPredialAnnulmentTest extends TestCase
         $this->assertSame([], $this->ams->reversed);
     }
 
+    /** Reflejar recibo de caja has no check of its own: it stops at the message. */
+    public function test_the_receipt_of_an_agreement_payment_is_refused(): void
+    {
+        $annulment = $this->annulment();
+        $this->con->query("INSERT INTO tesoabono VALUES (500, '201')");
+
+        $this->assertSame('El recibo 500 es de un abono a un acuerdo de pago de predial: se anula reversando el abono.', $annulment->reverseInAms(self::LIQUIDATION_RECEIPT));
+        $this->assertSame([], $this->ams->reversed);
+    }
+
     public function test_reopening_a_liquidation_marks_only_its_years_unpaid(): void
     {
         $annulment = $this->annulment();
@@ -128,6 +138,7 @@ final class ReciboPredialAnnulmentTest extends TestCase
                 'CREATE TABLE tesoacuerdopredial (idacuerdo INT PRIMARY KEY, recibo VARCHAR(200), cuota_pagada INT, abono DOUBLE,
                     valor_pago DOUBLE, cuotas INT)',
                 "INSERT INTO tesoacuerdopredial VALUES (3, '690,700,710', 2, 200, 300, 3), (4, '7000', 0, 0, 100, 1)",
+                'CREATE TABLE tesoabono (recibo INT, tipomovimiento VARCHAR(3))',
                 'CREATE TABLE tesoliquidapredial (idpredial INT PRIMARY KEY, codigocatastral VARCHAR(30), estado CHAR(1))',
                 "INSERT INTO tesoliquidapredial VALUES (9001, 'C1', 'P'), (55, 'C9', 'P')",
                 'CREATE TABLE tesoliquidapredial_det (idpredial INT, vigliquidada INT)',

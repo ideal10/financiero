@@ -13,6 +13,7 @@ use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
+use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
 use mysqli;
 use Throwable;
 
@@ -179,11 +180,9 @@ final readonly class ReciboCajaFecha
 
     private function isAgreementReceipt(int $number): bool
     {
-        return Query::select(
-            $this->connection,
-            'SELECT 1 FROM tesoabono WHERE recibo = ? AND tipomovimiento = ? UNION SELECT 1 FROM tesoacuerdopredial WHERE FIND_IN_SET(?, recibo) > 0 LIMIT 1',
-            [(string) $number, ReciboCajaAnnulment::AGREEMENT_PAYMENT_MOVEMENT, (string) $number],
-        ) !== [];
+        $propertyTax = new ReciboPredialAnnulment($this->connection);
+
+        return $propertyTax->isAgreementPayment($number) || $propertyTax->agreementOf($number) !== null;
     }
 
     private static function display(string $date): string

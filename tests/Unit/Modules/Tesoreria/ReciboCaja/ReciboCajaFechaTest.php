@@ -68,11 +68,14 @@ final class ReciboCajaFechaTest extends TestCase
         $con->query("UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = 12");
         $this->insert($con, 'tesoabono', ['id_abono' => 31, 'tipomovimiento' => '201', 'recibo' => 10]);
         $this->insert($con, 'tesoacuerdopredial', ['idacuerdo' => 5, 'recibo' => '9,13']);
+        $con->query("CREATE TABLE ams_agreement_payment_vouchers (payment_consecutive INT NOT NULL PRIMARY KEY, id_recibos VARCHAR(255) NOT NULL)");
+        $con->query("INSERT INTO ams_agreement_payment_vouchers VALUES (40, '[14]')");
 
         $this->assertRefused($con, 12, '2026-03-20', 'El recibo 12 ya está anulado.');
         $this->assertRefused($con, 99, '2026-03-20', 'El recibo 99 no existe.');
         $this->assertRefused($con, 10, '2026-03-20', 'es de un acuerdo de pago de predial.');
         $this->assertRefused($con, 13, '2026-03-20', 'es de un acuerdo de pago de predial.');
+        $this->assertRefused($con, 14, '2026-03-20', 'es de un acuerdo de pago de predial.');
     }
 
     public function test_a_voucher_in_a_closed_reconciliation_leaves_everything_as_it_was(): void
