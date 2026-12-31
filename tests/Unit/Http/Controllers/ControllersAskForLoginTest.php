@@ -13,6 +13,10 @@ use RecursiveIteratorIterator;
  * The automatic URLs open any public method of any controller, so each one
  * asks for a login: with its menu option, LoginRequired or its own check.
  * `empty($_SESSION)` is not one: the session always has the entity in it.
+ *
+ * Only `*Controller` classes count: Fallback opens no other file and the routes
+ * name no other class. A helper next to them (the PDF and Excel of a payment)
+ * is reached through a controller, which is checked.
  */
 final class ControllersAskForLoginTest extends TestCase
 {
@@ -32,7 +36,7 @@ final class ControllersAskForLoginTest extends TestCase
         }
         $controllers = array_filter(
             $this->sources,
-            static fn (string $source, string $path): bool => ! in_array($path, self::OPEN, true) && preg_match('~(?<!abstract )(?<!::)\bclass '.basename($path).'\b~', $source) === 1,
+            static fn (string $source, string $path): bool => str_ends_with($path, 'Controller') && ! in_array($path, self::OPEN, true) && preg_match('~(?<!abstract )(?<!::)\bclass '.basename($path).'\b~', $source) === 1,
             ARRAY_FILTER_USE_BOTH,
         );
 
