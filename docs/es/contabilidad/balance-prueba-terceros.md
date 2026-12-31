@@ -97,8 +97,8 @@ Lo calcula `Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosCalc
    exacta en el periodo, de comprobantes aprobados (estado 1) de todos los tipos
    menos 101, 102 y 103, de los centros de costo elegidos, sumadas por tercero.
    El nombre es el de `buscatercero()` (`Modules\Contabilidad\LegacyNames`).
-3. **Orden de los terceros:** el de la consulta legacy, por una fecha que la
-   base de datos escoge entre las líneas de cada tercero (ver el error 6).
+3. **Orden de los terceros:** por la primera fecha de cada tercero en la cuenta
+   y, si es la misma, por su documento (ver el error 6).
 
 ## Errores de la lógica legacy que se conservaron
 
@@ -121,9 +121,10 @@ revisarlos con contabilidad:
    no sale ningún tercero.
 5. **Cierre:** los comprobantes de cierre (13) nunca entran a las cuentas, pero
    sí a los terceros (error 1).
-6. **El orden de los terceros lo decide la base de datos:** la consulta agrupa
-   por tercero y ordena por la fecha, que no agrupa, así que cada tercero queda
-   con la fecha de una línea cualquiera.
+6. **Corregido el 31 de diciembre de 2026: el orden de los terceros lo decidía
+   la base de datos.** La consulta agrupaba por tercero y ordenaba por la fecha,
+   que no agrupa, así que cada tercero quedaba con la fecha de una línea
+   cualquiera. Ahora es la de la primera.
 7. **Las rarezas del balance de prueba** (ver `balance-prueba.md`): los
    centros de costo de otras entidades se excluyen del saldo anterior pero no del
    periodo; el saldo anterior arranca en 2018-01-01 y suma todos los saldos
@@ -148,6 +149,11 @@ siguiente:
   mismos del balance de prueba.
 - **Orden de los terceros de la misma fecha:** la base de datos los devolvía en
   cualquier orden; ahora siguen el documento del tercero.
+- **Velocidad (31 de diciembre de 2026):** los terceros de todas las cuentas se
+  leen en una consulta, y no en una por cuenta, y sus nombres por lotes
+  (`LegacyNames::preload()`). Se comparó con el cálculo anterior en Cubarral,
+  San Juan y Santa Rosalía: las mismas cuentas, terceros y valores. Solo cambia
+  el orden de los terceros en algunas cuentas (error 6).
 - **Consultas:** son preparadas. La página legacy metía las cuentas, las fechas
   y los centros de costo en el SQL tal cual.
 - **Una cuenta con un apóstrofo en el nombre** no salía en la página legacy (el

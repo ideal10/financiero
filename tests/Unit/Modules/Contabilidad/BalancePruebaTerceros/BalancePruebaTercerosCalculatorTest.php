@@ -135,6 +135,33 @@ final class BalancePruebaTercerosCalculatorTest extends TestCase
         $this->assertSame(['9001', '9002', '1001', '2002'], array_map(fn (BalancePruebaTercerosEntry $entry): string => $entry->thirdParty, $line === null ? [] : $result->thirdPartiesOf($line)));
     }
 
+    public function test_a_third_party_goes_by_its_first_date_in_the_account(): void
+    {
+        $con = $this->database();
+        $this->voucher($con, 5, 95, '2026-03-30', [[self::BANK, '9001', 5, 0], [self::TAX, '9001', 0, 5]]);
+        $this->voucher($con, 5, 96, '2026-03-02', [[self::BANK, '9001', 5, 0]]);
+
+        $result = $this->calculate(new BalancePruebaCriteria(5, '2026-03-01', '2026-03-31'), $con);
+        $order = fn (string $account): array => array_map(
+            fn (BalancePruebaTercerosEntry $entry): string => $entry->thirdParty,
+            ($line = $this->line($result, $account)) === null ? [] : $result->thirdPartiesOf($line),
+        );
+
+        $this->assertSame(['9001', '1001', '2002'], $order(self::BANK));
+        $this->assertSame(['1001', '2002', '9001'], $order(self::TAX));
+    }
+
+    public function test_an_account_the_balance_does_not_show_between_the_others_lists_no_third_parties(): void
+    {
+        $con = $this->database();
+        $this->voucher($con, 5, 97, '2026-03-15', [['222222222', '1001', 5, 0], ['222222', '1001', 0, 5]]);
+
+        $result = $this->calculate(new BalancePruebaCriteria(5, '2026-03-01', '2026-03-31'), $con);
+
+        $this->assertNull($this->line($result, '222222222'));
+        $this->assertSame([self::BANK, self::TAX], array_map(strval(...), array_keys($result->thirdParties)));
+    }
+
     public function test_a_third_party_without_a_record_has_no_name(): void
     {
         $con = $this->database();
