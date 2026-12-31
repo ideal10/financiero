@@ -147,7 +147,8 @@ vacío, y mientras lo esté el recibo no deja usarla y dice qué falta.
   queda pagada.
 - **Varias cuentas** (solo por banco): la primera es la del recibo y se lleva lo que no
   esté en las otras. Las cuentas no se repiten, todas llevan valor y suman lo recibido.
-  Los débitos se reparten en el orden de las cuentas; una línea que no cabe se parte.
+  Los débitos se reparten al centavo en el orden de las cuentas; una línea que no cabe
+  se parte.
 - `tesoreciboscaja.valor` es **lo que entró**. La diferencia queda en `ajuste_tipo`
   (`mayor` o `menor`), `ajuste_valor`, `ajuste_ingreso` y `ajuste_cuenta`, y el reparto en
   `tesoreciboscaja_cuentas`, que solo tiene los recibos de varias cuentas (migración

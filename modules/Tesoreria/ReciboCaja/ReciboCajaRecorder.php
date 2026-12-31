@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ReciboCaja;
 
+use App\Money\Cents;
 use AMS\ApiException;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
@@ -171,11 +172,11 @@ final class ReciboCajaRecorder
         $ledger = new ReciboCajaQueries($this->connection);
         $payment = $this->payment($receipt, $settlement);
         $total = $settlement->total();
-        $value = $payment->kind === '' ? $total : $payment->received;
+        $value = $payment->kind === '' ? ReciboCajaQueries::text($total) : Cents::toString($payment->received);
         $header = fn (string $number): ContabilizacionContext => $this->context($receipt, $taxpayer ?: $settlement->thirdParty, $debitAccount, $number);
         $receiptRow = fn (int|string $voucherId, string $movement): array => [
             $voucherId, $receipt->date, $receipt->fiscalYear, $settlement->number, $receipt->mode, $cashAccount, $bankAccount,
-            ReciboCajaQueries::text($value), $receipt->type->value, $concept, $userNick, $movement, $taxpayer,
+            $value, $receipt->type->value, $concept, $userNick, $movement, $taxpayer,
         ];
         $guard = WriteGuard::forUser($this->closedPeriod, $userId);
 
@@ -326,7 +327,7 @@ final class ReciboCajaRecorder
     {
         $lines = $this->postSettlement($ledger, $context, $receipt, $settlement, $fee);
         if ($payment->kind === PagoRecibo::SHORT) {
-            $ledger->scaleBudget($payment->received, (float) $settlement->total());
+            $ledger->scaleBudget($payment->received / 100, (float) $settlement->total());
         } elseif ($payment->kind === PagoRecibo::EXCESS) {
             $lines = $this->postExcess($ledger, $context, $receipt, $payment, $lines);
         }
@@ -349,7 +350,7 @@ final class ReciboCajaRecorder
      */
     private function postExcess(ReciboCajaQueries $ledger, ContabilizacionContext $context, ReciboCaja $receipt, PagoRecibo $payment, array $lines): array
     {
-        $value = ReciboCajaQueries::text($payment->difference);
+        $value = Cents::toString($payment->difference);
         if ($payment->income === '') {
             $ledger->voucherLine($context, $payment->account, self::COST_CENTER, 'Saldo a favor por mayor valor pagado', '0', $value);
             $ledger->voucherLine($context, $context->debitAccount, self::COST_CENTER, 'Saldo a favor por mayor valor pagado', $value, '0');
@@ -378,7 +379,7 @@ final class ReciboCajaRecorder
         if ($payment->kind !== '') {
             $ledger->update(
                 'UPDATE tesoreciboscaja SET ajuste_tipo = ?, ajuste_valor = ?, ajuste_ingreso = ?, ajuste_cuenta = ? WHERE id_recibos = ?',
-                [$payment->kind, ReciboCajaQueries::text($payment->difference), $payment->income, $payment->account, $number],
+                [$payment->kind, Cents::toString($payment->difference), $payment->income, $payment->account, $number],
             );
         }
         foreach ($payment->accounts as $index => $account) {
