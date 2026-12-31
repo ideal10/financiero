@@ -1,5 +1,5 @@
 <?php
-    use Modules\GestionHumana\Liquidacion\{Retroactivo, RetroactivoRepository};
+    use Modules\GestionHumana\Liquidacion\{RenglonDescuento, Retroactivo, RetroactivoRepository};
     use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
 
     class NovedadModel extends Mysql{
@@ -154,20 +154,13 @@
                     "retroactivo"=>$intRetroactivo
                 ]);
 
-                $isNovedadSalario = empty(is_array($arrNovedades) ? array_filter($arrNovedades,fn($e) => !isset($e['novedad']) && $e['tipo'] == "01") : []);
                 $floatMayorSalario = (float) max(array_map(fn($e) => !isset($e['novedad']) && $e['tipo'] == "01" ? $e['salario'] : 0,$arrNovedades));
                 $totalNovedades = count(is_countable($arrNovedades) ? $arrNovedades : (array) $arrNovedades);
 
+                $arrNovedades = $this->setDescuentos($arrNovedades,$arrDescuentos,$arrRetenciones);
+
                 for ($j=0; $j < $totalNovedades; $j++) {
                     $novedad = $arrNovedades[$j];
-                    $novedad = $this->setDescuentosNovedad([
-                        "is_salario"=>$isNovedadSalario,
-                        "descuentos"=>$arrDescuentos,
-                        "retenciones"=>$arrRetenciones,
-                        "novedad"=>$novedad,
-                    ]);
-                    
-
                     if(!isset($novedad['novedad']) && in_array($novedad['tipo'],["01","04","05"])){
                         $novedad['dias'] = $novedad['dias_laborados'];
                     }
@@ -266,34 +259,22 @@
             return $novedad;
         }
 
-        private function setDescuentosNovedad($data){
-            $isSalario = $data['is_salario'];
-            $arrDescuentos = $data['descuentos'];
-            $arrRetenciones = $data['retenciones'];
-            $totalDescuentos = 0;
-
-            $novedad = $data['novedad'];
-            $novedad['descuento'] = 0;
-            $novedad['retencion'] = 0;
-
-            $arrNovedadDescuento = array_values(is_array($arrDescuentos) ? array_filter($arrDescuentos,fn($e) => $novedad['tipo'] == $e['tipo']) : []);
-
-            foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}
-
-            if(!str_contains($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") 
-            && !str_contains($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA")){
-
-                $novedad['descuento'] = $totalDescuentos;
-
-                if(!empty($arrRetenciones) && $novedad['tipo'] == $arrRetenciones[0]['tipo_pago']){
-                    $novedad['retencion'] = $arrRetenciones[0]['retencion'];
+        /** Cada descuento y la retención, una sola vez aunque la persona tenga dos renglones del mismo pago. */
+        private function setDescuentos(array $arrNovedades,array $arrDescuentos,array $arrRetenciones): array{
+            $arrNovedades = array_map(fn($e) => $e+["descuento"=>0,"retencion"=>0],array_values($arrNovedades));
+            foreach ($arrDescuentos as $desc) {
+                $intRenglon = RenglonDescuento::deDescuentos($arrNovedades,(string) $desc['tipo']);
+                if($intRenglon !== null){
+                    $arrNovedades[$intRenglon]['descuento'] += $desc['valor'];
                 }
-
-            }else if(str_contains($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") && $isSalario){
-                $novedad['descuento'] = $totalDescuentos;
             }
-
-            return $novedad;
+            if(!empty($arrRetenciones)){
+                $intRenglon = RenglonDescuento::deRetencion($arrNovedades,(string) $arrRetenciones[0]['tipo_pago']);
+                if($intRenglon !== null){
+                    $arrNovedades[$intRenglon]['retencion'] = $arrRetenciones[0]['retencion'];
+                }
+            }
+            return $arrNovedades;
         }
 
         private function getHorasExtras($data){
