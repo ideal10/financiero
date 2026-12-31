@@ -41,9 +41,9 @@ final class LegacyStoragePathsTest extends TestCase
      */
     private const string MIGRATED = '~Storage::|Branding::|storageUrl\(|@storage-path\b~';
 
-    /** Third-party code, tests and the storage layer itself. */
+    /** Third-party code, tests, the storage layer itself and `.claude` (worktrees of other branches). */
     private const array EXCLUDED_DIRECTORIES = [
-        '.git', 'vendor', 'node_modules', 'tcpdf', 'tcpdf2', 'jpgraph-4.3.5', 'bootstrap', 'JQuery', 'ajax', 'barras',
+        '.git', '.claude', 'vendor', 'node_modules', 'tcpdf', 'tcpdf2', 'jpgraph-4.3.5', 'bootstrap', 'JQuery', 'ajax', 'barras',
         'tests', 'app', 'storage', 'informacion', 'archivos', 'files', 'logs', 'backups',
     ];
 
