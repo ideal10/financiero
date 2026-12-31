@@ -71,7 +71,7 @@ final readonly class PagoReader
     public function solicitudes(?int $id = null): array
     {
         return $this->db->table('ccpet_solicitudnomina_cdp_cab')->where('estado', '<>', 'N')->when($id !== null, static fn (Builder $q): Builder => $q->where('id_nom', $id))
-            ->orderBy('id')->pluck('id', 'id_nom')->map(static fn (mixed $solicitud): int => (int) $solicitud)->all();
+            ->orderBy('id')->pluck('consecutivo', 'id_nom')->map(static fn (mixed $solicitud): int => (int) $solicitud)->all();
     }
 
     /**

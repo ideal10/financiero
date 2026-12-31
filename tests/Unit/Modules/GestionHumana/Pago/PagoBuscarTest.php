@@ -37,7 +37,7 @@ final class PagoBuscarTest extends TestCase
         // Una planilla y una de la versión anterior no son pagos de empleados.
         $this->db->statement("INSERT INTO humnomina (id_nom, fecha, cc, vigencia, mes, estado, tipo) VALUES (70, '2026-07-01', '01', '2026', 6, 'S', 2), (71, '2019-07-01', '09', '2019', 6, 'S', 1)");
         $this->db->statement('INSERT INTO humnomina_planilla_det (id_planilla, id_nom) VALUES (70, 2)');
-        $this->db->statement("INSERT INTO ccpet_solicitudnomina_cdp_cab (id, id_nom, estado) VALUES (12, 2, 'S')");
+        $this->db->statement("INSERT INTO ccpet_solicitudnomina_cdp_cab (consecutivo, id_nom, estado) VALUES (12, 2, 'S')");
     }
 
     /**

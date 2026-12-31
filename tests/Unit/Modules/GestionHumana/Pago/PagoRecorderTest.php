@@ -164,7 +164,7 @@ final class PagoRecorderTest extends TestCase
     {
         return [
             'aprobado' => ["UPDATE humnomina SET estado = 'P' WHERE id_nom = ID", 'ya está aprobada'],
-            'con solicitud' => ["INSERT INTO ccpet_solicitudnomina_cdp_cab (id, id_nom, estado) VALUES (12, ID, 'S')", 'solicitud de CDP 12'],
+            'con solicitud' => ["INSERT INTO ccpet_solicitudnomina_cdp_cab (consecutivo, id_nom, estado) VALUES (12, ID, 'S')", 'solicitud de CDP 12'],
             'en planilla' => ['INSERT INTO humnomina_planilla_det (id_planilla, id_nom) VALUES (99, ID)', 'planilla 99'],
         ];
     }

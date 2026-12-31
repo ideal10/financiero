@@ -150,6 +150,7 @@ contrato con sus novedades, y los reportes de contratación).
 [normas.md](gestion-humana/normas.md),
 [liquidacion.md](gestion-humana/liquidacion.md),
 [planilla.md](gestion-humana/planilla.md),
+[solicitud-cdp-nomina.md](gestion-humana/solicitud-cdp-nomina.md),
 [menu-nomina.md](gestion-humana/menu-nomina.md),
 [retroactivos.md](gestion-humana/retroactivos.md),
 [aprobar-nomina.md](gestion-humana/aprobar-nomina.md),

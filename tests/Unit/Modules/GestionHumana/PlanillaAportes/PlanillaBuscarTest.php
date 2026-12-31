@@ -36,7 +36,7 @@ final class PlanillaBuscarTest extends TestCase
         $planillas = new PlanillaRecorder($this->db);
         $crear = fn (string $fecha): int => $planillas->crear([1], $fecha, (new PropuestaPlanilla($this->db))->de([1])['filas'], $this->auditoria());
         $planillas->anular($crear('2026-06-30'), $this->auditoria());
-        $this->db->statement("INSERT INTO ccpet_solicitudnomina_cdp_cab (id, id_nom, estado) VALUES (12, ?, 'S')", [$crear('2026-07-02')]);
+        $this->db->statement("INSERT INTO ccpet_solicitudnomina_cdp_cab (consecutivo, id_nom, estado) VALUES (12, ?, 'S')", [$crear('2026-07-02')]);
     }
 
     /**

@@ -10,7 +10,7 @@ use App\Http\Controllers\GestionHumana\Procesos\Nomina\Pagos\PagosController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Planillas\PlanillasController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Preliquidacion\PreliquidacionController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Retenciones\RetencionesController;
-use App\Http\Controllers\GestionHumana\Procesos\Nomina\Solicitud\SolicitudController;
+use App\Http\Controllers\GestionHumana\Procesos\Nomina\Solicitudes\SolicitudesController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Vacaciones\VacacionesController;
 use App\Http\Controllers\GestionHumana\Reportes\DesprendibleNominaController;
 use App\Http\Controllers\GestionHumana\Reportes\ReporteDescuentosGlobalizadoController;
@@ -147,10 +147,17 @@ Route::post('gestion-humana/procesos/nomina/planilla/comparar', [PlanillasContro
 Route::post('gestion-humana/procesos/nomina/planilla/pdf', [PlanillasController::class, 'pdf']);
 Route::post('gestion-humana/procesos/nomina/planilla/detalle', [PlanillasController::class, 'detalle']);
 //Solicitud cdp
-Route::any('gestion-humana/procesos/nomina/solicitud/buscar', [SolicitudController::class, 'buscar']);
-Route::any('gestion-humana/procesos/nomina/solicitud/crear', [SolicitudController::class, 'crear']);
-Route::any('gestion-humana/procesos/nomina/solicitud/ver/{id?}', [SolicitudController::class, 'ver']);
-Route::any('gestion-humana/procesos/nomina/solicitud/pdf', [SolicitudController::class, 'pdf']);
+Route::any('gestion-humana/procesos/nomina/solicitud/buscar', [SolicitudesController::class, 'buscar']);
+Route::any('gestion-humana/procesos/nomina/solicitud/crear', [SolicitudesController::class, 'crear']);
+Route::any('gestion-humana/procesos/nomina/solicitud/ver/{id?}', [SolicitudesController::class, 'ver']);
+Route::post('gestion-humana/procesos/nomina/solicitud/busqueda', [SolicitudesController::class, 'busqueda']);
+Route::post('gestion-humana/procesos/nomina/solicitud/excel', [SolicitudesController::class, 'excel']);
+Route::post('gestion-humana/procesos/nomina/solicitud/opciones', [SolicitudesController::class, 'opciones']);
+Route::post('gestion-humana/procesos/nomina/solicitud/datos', [SolicitudesController::class, 'datos']);
+Route::post('gestion-humana/procesos/nomina/solicitud/calcular', [SolicitudesController::class, 'calcular']);
+Route::post('gestion-humana/procesos/nomina/solicitud/guardar', [SolicitudesController::class, 'guardar']);
+Route::post('gestion-humana/procesos/nomina/solicitud/anular', [SolicitudesController::class, 'anular']);
+Route::post('gestion-humana/procesos/nomina/solicitud/pdf', [SolicitudesController::class, 'pdf']);
 //Aprobar
 Route::any('gestion-humana/procesos/nomina/aprobar/buscar', [AprobarController::class, 'buscar']);
 Route::any('gestion-humana/procesos/nomina/aprobar/crear', [AprobarController::class, 'crear']);

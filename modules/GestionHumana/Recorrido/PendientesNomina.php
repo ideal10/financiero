@@ -10,6 +10,7 @@ use Illuminate\Database\Query\Builder;
 use Modules\GestionHumana\Aprobacion\AprobacionRepository;
 use Modules\GestionHumana\Descuento\DescuentoFinder;
 use Modules\GestionHumana\Retencion\RetencionReader;
+use Modules\GestionHumana\SolicitudCdpNomina\SolicitudReader;
 
 /**
  * Cuántos documentos esperan cada paso del menú de nómina. Cada cuenta es la de la lista
@@ -31,7 +32,7 @@ final readonly class PendientesNomina
             'retenciones' => count((new RetencionReader($this->db))->pendientes()),
             'pagos' => $this->sinPago()->count(),
             'planilla' => $this->sinPlanilla(),
-            'solicitud' => $this->sinSolicitud(),
+            'solicitud' => (new SolicitudReader($this->db))->sinSolicitud()->count(),
             'aprobar' => (new AprobacionRepository($this->db))->pendientes(),
         ];
     }
@@ -48,13 +49,6 @@ final readonly class PendientesNomina
         return $this->db->table('humnomina as n')->where('n.tipo', 1)->where('n.estado', '<>', 'N')
             ->whereExists(static fn (Builder $query) => $query->selectRaw('1')->from('humnomina_det as d')->whereColumn('d.id_nom', 'n.id_nom')->where('d.tipopago', self::SUELDO))
             ->whereNotExists(static fn (Builder $query) => $query->selectRaw('1')->from('humnomina_planilla_det as l')->whereColumn('l.id_nom', 'n.id_nom')->where('l.estado', '<>', 'N'))
-            ->count();
-    }
-
-    private function sinSolicitud(): int
-    {
-        return $this->db->table('humnomina as n')->where('n.estado', 'S')
-            ->whereExists(static fn (Builder $query) => $query->selectRaw('1')->from('hum_nom_cdp_rp as l')->whereColumn('l.nomina', 'n.id_nom')->whereColumn('l.vigencia', 'n.vigencia')->where('l.solicitud', 0))
             ->count();
     }
 }

@@ -55,7 +55,7 @@ trait TablasPago
             "CREATE TABLE humnomina_det_desc (id INT AUTO_INCREMENT PRIMARY KEY, id_nom INT NOT NULL, tercero VARCHAR(20) NOT NULL, descripcion TEXT NOT NULL, valor INT NOT NULL, tipo_pago VARCHAR(10) NOT NULL, tipo_retencion VARCHAR(10) NOT NULL, tipo_descuento VARCHAR(10) NOT NULL, contrato_id INT NOT NULL, id_descuento INT NOT NULL DEFAULT 0) ENGINE=InnoDB",
             'CREATE TABLE hum_nom_cdp_rp (id INT AUTO_INCREMENT PRIMARY KEY, nomina INT NOT NULL, cdp INT NOT NULL, rp INT NOT NULL, codaprobado DOUBLE NOT NULL, vigencia INT NOT NULL, estado VARCHAR(2) NOT NULL, solicitud INT NOT NULL) ENGINE=InnoDB',
             "CREATE TABLE humnomina_planilla_det (id INT AUTO_INCREMENT PRIMARY KEY, id_planilla INT NOT NULL, id_nom INT NOT NULL, estado VARCHAR(1) DEFAULT 'S') ENGINE=InnoDB",
-            'CREATE TABLE ccpet_solicitudnomina_cdp_cab (id INT AUTO_INCREMENT PRIMARY KEY, id_nom INT NOT NULL, estado VARCHAR(1) NOT NULL) ENGINE=InnoDB',
+            'CREATE TABLE ccpet_solicitudnomina_cdp_cab (id INT AUTO_INCREMENT PRIMARY KEY, consecutivo INT NOT NULL DEFAULT 0, id_nom INT NOT NULL, estado VARCHAR(1) NOT NULL) ENGINE=InnoDB',
             'CREATE TABLE humretenempleados (id INT PRIMARY KEY, descripcion VARCHAR(250), id_retencion VARCHAR(4), empleado VARCHAR(40), estado VARCHAR(1))',
             "INSERT INTO humretenempleados VALUES (7, 'LIBRANZA', '3', '20', 'S'), (8, 'EMBARGO', '3', '20', 'S')",
             'CREATE TABLE humretenempleados_det (id INT AUTO_INCREMENT PRIMARY KEY, cab_id INT, tipo_pago VARCHAR(4), cuota INT, valor DOUBLE, estado VARCHAR(1), mes VARCHAR(7))',

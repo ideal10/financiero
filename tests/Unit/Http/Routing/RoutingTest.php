@@ -143,6 +143,9 @@ final class RoutingTest extends TestCase
      * argumentos. Clase::método antes => Clase::método ahora.
      */
     private const array REWRITTEN = [
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Solicitud\\SolicitudController::buscar' => 'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Solicitudes\\SolicitudesController::buscar',
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Solicitud\\SolicitudController::crear' => 'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Solicitudes\\SolicitudesController::crear',
+        'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Solicitud\\SolicitudController::ver' => 'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Solicitudes\\SolicitudesController::ver',
         'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Liquidacion\\LiquidacionController::buscarplanilla' => 'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Planillas\\PlanillasController::buscar',
         'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Liquidacion\\LiquidacionController::crearplanilla' => 'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Planillas\\PlanillasController::crear',
         'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Liquidacion\\LiquidacionController::verplanilla' => 'App\\Http\\Controllers\\GestionHumana\\Procesos\\Nomina\\Planillas\\PlanillasController::ver',

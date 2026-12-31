@@ -103,7 +103,7 @@ final class PlanillaRecorderTest extends TestCase
     public function test_con_solicitud_o_aprobada_no_se_toca(): void
     {
         $id = $this->crear();
-        $this->db->statement("INSERT INTO ccpet_solicitudnomina_cdp_cab (id, id_nom, estado) VALUES (12, ?, 'S')", [$id]);
+        $this->db->statement("INSERT INTO ccpet_solicitudnomina_cdp_cab (consecutivo, id_nom, estado) VALUES (12, ?, 'S')", [$id]);
         $this->rechaza('solicitud de CDP 12. No se puede anular', fn () => $this->recorder()->anular($id, $this->auditoria()));
         $this->rechaza('No se puede cambiar', fn () => $this->recorder()->editar($id, [], $this->auditoria()));
         $this->db->table('humnomina')->where('id_nom', $id)->update(['estado' => 'P']);
