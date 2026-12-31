@@ -9,13 +9,11 @@ use Modules\GestionHumana\Descuento\CupoRepository;
 use Modules\GestionHumana\Descuento\InvalidDescuento;
 use Modules\GestionHumana\Descuento\LimiteLibranza;
 use Modules\GestionHumana\VariableDescuento\ClaseDescuento;
-use mysqli;
 use PHPUnit\Framework\TestCase;
-use Tests\Unit\Modules\GestionHumana\VariablesGenerales\VariablesGeneralesTables;
 
 final class LimiteLibranzaTest extends TestCase
 {
-    use VariablesGeneralesTables;
+    use TablasDescuento;
 
     public function test_el_cupo_es_la_mitad_del_neto_menos_lo_demas(): void
     {
@@ -100,48 +98,5 @@ final class LimiteLibranzaTest extends TestCase
     private function cuota(string $mes, float $valor, string $pago = '01'): array
     {
         return ['mes' => $mes, 'valor' => $valor, 'tipo_pago' => $pago, 'estado' => 'S'];
-    }
-
-    private function descuentosDatabase(): mysqli
-    {
-        $con = $this->variablesDatabase();
-        foreach ([
-            "UPDATE admfiscales SET uvt = 52374 WHERE vigencia = '2026'",
-            'CREATE TABLE hum_contratos (id INT PRIMARY KEY, cargo_id INT, estado VARCHAR(20))',
-            "INSERT INTO hum_contratos VALUES (1, 10, 'ACTIVO'), (2, 10, 'RENOVADO')",
-            'CREATE TABLE hum_contratos_novedades (id INT PRIMARY KEY, contrato_id INT)',
-            'INSERT INTO hum_contratos_novedades VALUES (7, 2)',
-            'CREATE TABLE hum_contratos_renovacion (id INT PRIMARY KEY, novedad_id INT, cargo_id INT, fecha_inicial DATETIME)',
-            "INSERT INTO hum_contratos_renovacion VALUES (1, 7, 10, '2025-01-01'), (2, 7, 20, '2026-01-01')",
-            'CREATE TABLE planaccargos (codcargo INT PRIMARY KEY, clasificacion INT)',
-            'INSERT INTO planaccargos VALUES (10, 1), (20, 2)',
-            'CREATE TABLE hum_nivel_salarial_valores (nivel_id MEDIUMINT, vigencia SMALLINT, valor DOUBLE, PRIMARY KEY (nivel_id, vigencia))',
-            'INSERT INTO hum_nivel_salarial_valores VALUES (1, 2026, 3000000), (2, 2026, 8000000)',
-            'CREATE TABLE humparametrosliquida (id INT PRIMARY KEY, '.implode(', ', array_map(static fn (string $columna): string => $columna.' VARCHAR(30)', [
-                'aprueba', 'sueldo', 'prima_navidad', 'prima_vacaciones', 'indemni_vacaciones', 'bonifica_direccion', 'int_cesantias',
-                'sub_alimentacion', 'aux_transporte', 'aux_cesantias', 'recar_nocturno', 'horaext_diurno', 'horaext_nocturno', 'horaord_dominical',
-                'horaext_diurnadom', 'horaext_noctdom', 'cajacompensacion', 'icbf', 'sena', 'iti', 'esap',
-                'arp', 'salud_empleador', 'salud_empleado', 'pension_empleador', 'pension_empleado', 'provi_cesantias', 'int_cesantiaspara',
-                'incapacidades', 'horas_mensuales', 'aprendiz_sena', 'retencion', 'salario_retroactivo', 'sub_alimentacion_retroactivo', 'aux_transporte_retroactivo',
-            ])).')',
-            "INSERT INTO humparametrosliquida (id, salud_empleado, pension_empleado) VALUES (9, '34', '35')",
-            'CREATE TABLE humparafiscalesccpet (id INT PRIMARY KEY, codigo VARCHAR(4), nombre VARCHAR(100), tipo VARCHAR(1), porcentaje DOUBLE, estado VARCHAR(1))',
-            "INSERT INTO humparafiscalesccpet VALUES (9, '34', 'SALUD EMPLEADO', 'D', 4, 'S'), (10, '35', 'PENSION EMPLEADO', 'D', 4, 'S')",
-            'CREATE TABLE humparafiscalesccpet_det (id_det INT PRIMARY KEY, codigo VARCHAR(4))',
-            'CREATE TABLE humfondosoli (id INT PRIMARY KEY, rangoinicial VARCHAR(5), rangofinal VARCHAR(5), porcentaje DECIMAL(5,2), estado VARCHAR(1))',
-            "INSERT INTO humfondosoli VALUES (1, '4', '16', 1, 'S')",
-            "CREATE TABLE hum_novedadespagos (id INT PRIMARY KEY, idfun INT, tipo VARCHAR(2), pse ENUM('S','N'), ppe ENUM('S','N'))",
-            "INSERT INTO hum_novedadespagos VALUES (1, 2, '01', 'S', 'S'), (2, 2, '01', 'S', 'N'), (3, 2, '07', 'S', 'S')",
-            'CREATE TABLE humvariablesretenciones (codigo VARCHAR(4) PRIMARY KEY, clase VARCHAR(1))',
-            "INSERT INTO humvariablesretenciones VALUES ('02', 'L'), ('03', ''), ('08', 'E')",
-            'CREATE TABLE humretenempleados (id INT PRIMARY KEY, id_retencion VARCHAR(4), modo_pago VARCHAR(3), idfuncionario INT, estado VARCHAR(1))',
-            "INSERT INTO humretenempleados VALUES (1, '08', 'CSF', 1, 'S'), (2, '02', 'CSF', 1, 'N'), (3, '02', 'CSF', 2, 'S'), (4, '02', 'CSF', 1, 'S')",
-            'CREATE TABLE humretenempleados_det (id INT AUTO_INCREMENT PRIMARY KEY, cab_id INT, tipo_pago VARCHAR(4), cuota INT, valor DOUBLE, estado VARCHAR(1), mes VARCHAR(7))',
-            "INSERT INTO humretenempleados_det (cab_id, tipo_pago, cuota, valor, estado, mes) VALUES (1, '01', 1, 500000, 'S', '2026-01'), (1, '43', 2, 900000, 'S', '2026-01'), (2, '01', 1, 700000, 'S', '2026-03'), (3, '01', 1, 700000, 'S', '2026-01'), (4, '01', 1, 1500000, 'S', '2026-05')",
-        ] as $sql) {
-            $con->query($sql);
-        }
-
-        return $con;
     }
 }
