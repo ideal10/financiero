@@ -80,9 +80,13 @@ final readonly class ComprobanteLine
         );
     }
 
+    /**
+     * Not number_format(): it rounds the number before writing it, and from
+     * PHP 8.4 that turns 665000 into 665000.0000000001.
+     */
     private static function amount(float $value): string
     {
-        $text = rtrim(rtrim(number_format($value, 10, '.', ''), '0'), '.');
+        $text = rtrim(rtrim(sprintf('%.10F', $value), '0'), '.');
 
         return $text === '-0' ? '0' : $text;
     }
