@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Certificado;
 
+use App\Pdf\LineList;
 use DateTimeImmutable;
 use Modules\GestionHumana\Contrato\TipoContrato;
 use Modules\GestionHumana\Contrato\TipoVinculacion;
@@ -64,9 +65,8 @@ final readonly class CertificadoLaboral
         if ($conSalario && ($this->salario ?? 0.0) <= 0.0) {
             throw new InvalidCertificado('El cargo no tiene salario en Nivel salarial. Escríbalo allá o quite el salario del certificado.');
         }
-        $lista = array_values(array_filter(array_map(self::sinVineta(...), preg_split('/\R/u', $funciones) ?: []), static fn (string $linea): bool => $linea !== ''));
 
-        return new self(...[...get_object_vars($this), 'salario' => $conSalario ? $this->salario : null, 'dirigidoA' => $dirigidoA, 'funciones' => $lista]);
+        return new self(...[...get_object_vars($this), 'salario' => $conSalario ? $this->salario : null, 'dirigidoA' => $dirigidoA, 'funciones' => LineList::from($funciones)]);
     }
 
     /** El número que sale en el certificado y en la lista. */
@@ -102,12 +102,6 @@ final readonly class CertificadoLaboral
         $dia = new DateTimeImmutable($fecha);
 
         return $dia->format('j').' de '.Mes::de($dia)->nombre();
-    }
-
-    /** Quita el número o el guion con que venga: el PDF las numera. */
-    private static function sinVineta(string $linea): string
-    {
-        return trim((string) preg_replace('/^\s*(?:\d+\s*[.)-]+|[-*•])\s+/u', '', $linea));
     }
 
     private function vinculo(): string

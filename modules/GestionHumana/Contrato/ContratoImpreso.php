@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Contrato;
 
+use App\Pdf\AmountInWords;
 use DateTimeImmutable;
 use Modules\GestionHumana\Certificado\CertificadoLaboral;
-use NumberFormatter;
 
 /** El texto de un contrato de trabajo, el mismo de la pantalla anterior, armado con lo guardado. */
 final readonly class ContratoImpreso
@@ -114,10 +114,9 @@ final readonly class ContratoImpreso
     /** "UN MILLÓN DE PESOS M/CTE" */
     private static function enLetras(float $valor): string
     {
-        $letras = (string) (new NumberFormatter('es', NumberFormatter::SPELLOUT))->format(floor($valor));
         $centavos = (int) round(($valor - floor($valor)) * 100);
 
-        return mb_strtoupper(preg_replace('/uno$/u', 'un', $letras).(preg_match('/mill(ón|ones)$/u', $letras) === 1 ? ' de' : '').' pesos'.($centavos > 0 ? " con $centavos centavos" : '')).' M/CTE';
+        return mb_strtoupper(AmountInWords::pesos((int) floor($valor)).($centavos > 0 ? " con $centavos centavos" : '')).' M/CTE';
     }
 
     /** a, b, … z, aa */
