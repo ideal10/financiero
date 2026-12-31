@@ -29,7 +29,7 @@ that only calculates, without a page, can be tested with Node's own runner, in
    the server given by `PROPERTY_TAX_TEST_DB_HOST`, `_PORT`, `_USER` and
    `_PASSWORD`, drops it after each test, and **skips the test** when the
    variables are not set, so the suite passes on machines without a database.
-   CI provides one.
+   CI has none and skips them: run them locally.
 
 Feature test traits build the tables (`CollectionTables` builds the unclassified
 collection tables) with the **columns of the production tables**, set
@@ -68,8 +68,8 @@ node --test tests/js/*.test.mjs # the JavaScript tests, on the host
 Serially, the whole suite needs more than PHP's default 128M:
 `./sail php -d memory_limit=-1 vendor/bin/phpunit`. Run the file or filter for
 what you changed while developing and the whole suite before opening the pull
-request; CI runs it (`.github/workflows/tests.yml`) on every pull request and on
-pushes that touch code.
+request: CI only runs it (`.github/workflows/tests.yml`) for release tags, before
+the production deploy.
 
 ## Code style and syntax
 
