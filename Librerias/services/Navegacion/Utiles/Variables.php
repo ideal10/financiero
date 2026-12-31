@@ -2985,7 +2985,41 @@
 		"nombre"=>"Contratación",
 		"img" => "modulo_contratacion.webp",
 		"descripcion" => "Administre de manera organizada y ágil todos los procesos de contratación, asegurando cumplimiento normativo y trazabilidad.",
-		"estado"=>1
+		"estado"=>1,
+		"menu"=>[
+			[
+				"llave"=>"menus.contratacion.1",
+				"nombre"=>"Seguimiento",
+				"estado"=>1,
+				"orden"=>1,
+				"opciones"=>[
+					[
+						"llave"=>"opciones.contratacion.1",
+						"nombre"=>"Tablero de contratación",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"contratacion/tablero",
+					],
+					[
+						"llave"=>"opciones.contratacion.2",
+						"nombre"=>"Seguimiento de contratos",
+						"comando"=>"",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"contratacion/contratos/buscar",
+					],
+					[
+						"llave"=>"opciones.contratacion.3",
+						"nombre"=>"Reportes de contratación",
+						"comando"=>"",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"contratacion/reportes",
+					],
+				]
+			],
+		]
 	];
 
 	const MODULO_PLANEACION = [

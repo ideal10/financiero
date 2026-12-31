@@ -30,6 +30,7 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 
 Cada pantalla migrada tiene su guía, en la carpeta de su módulo
 ([almacen/](almacen/), [contabilidad/](contabilidad/),
+[contratacion/](contratacion/),
 [gestion-humana/](gestion-humana/), [informes/](informes/), [mipg/](mipg/),
 [presupuesto/](presupuesto/),
 [tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
@@ -119,6 +120,11 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 [comparar-retenciones-contabilidad.md](contabilidad/comparar-retenciones-contabilidad.md),
 [comparar-tesoreria-contabilidad.md](contabilidad/comparar-tesoreria-contabilidad.md),
 [trazabilidad-almacen.md](contabilidad/trazabilidad-almacen.md).
+
+### Contratación
+
+[seguimiento.md](contratacion/seguimiento.md) (el tablero, la hoja de vida de cada
+contrato con sus novedades, y los reportes de contratación).
 
 ### Gestión Humana
 
