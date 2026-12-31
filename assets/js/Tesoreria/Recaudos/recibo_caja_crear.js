@@ -8,6 +8,7 @@
  */
 import { round2 } from "../../Presupuesto/Procesos/SolicitudCdp/solicitud_cdp_comun.js";
 import { huella } from "../../utils/cambios_sin_guardar.js";
+import { enMiles, formatNumber, parseNumber } from "../../utils/numeros.js";
 import { documentoComun, montar, ymd } from "../documento_comun.js";
 
 const sinTildes = (texto) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -41,6 +42,8 @@ montar({
                 caja: { nombre: "Caja", detalle: "Se recibió en una caja de la entidad" },
                 banco: { nombre: "Banco", detalle: "Entró a una cuenta bancaria" },
             },
+            pagos: { "": "Lo liquidado", mayor: "Mayor valor", menor: "Menor valor" },
+            destinosMayor: { ingreso: "Ingreso", saldo: "Saldo a favor" },
             isCargado: false,
             intConsecutivo: "",
             /** Las cajas activas, la principal primero. */
@@ -57,6 +60,15 @@ montar({
             strModo: "",
             intCaja: null,
             objCuenta: null,
+            /** Las cuentas además de objCuenta, si entró en varias; valor es lo escrito, con comas. */
+            arrOtrasCuentas: [],
+            /** Si la ventana de cuentas es para agregar otra y no para la principal. */
+            isOtraCuenta: false,
+            strPago: "",
+            strRecibido: "",
+            strDestinoMayor: "",
+            /** Lo de Parámetros Tesorería (AjustesRecibo); lo vacío no se puede usar. */
+            objAjustes: { short_account: "", short_limit: 0, excess_income: "", excess_income_name: "", credit_account: "" },
             strFecha: ymd(hoy),
             /** Solo cuenta si la fecha es de otro año. */
             strVigenciaElegida: "",
@@ -131,6 +143,63 @@ montar({
         isDestinoListo() {
             return this.strModo === "banco" ? this.objCuenta !== null : this.strModo === "caja" && this.intCaja !== null;
         },
+        dblRecibido() {
+            return this.strPago === "" ? round2(this.objLiquidacion?.total) : parseNumber(this.strRecibido);
+        },
+        /** El del recibo; mientras no esté completo lo recibido, el liquidado, como la vista previa. */
+        dblTotal() {
+            return this.isPagoListo ? this.dblRecibido : round2(this.objLiquidacion?.total);
+        },
+        dblDiferencia() {
+            return Math.abs(round2(this.dblRecibido - round2(this.objLiquidacion?.total)));
+        },
+        /** Lo que queda para la cuenta principal. */
+        dblPrincipal() {
+            return round2(this.dblRecibido - this.arrOtrasCuentas.reduce((total, cuenta) => total + parseNumber(cuenta.valor), 0));
+        },
+        /** Lo mismo que revisa PagoRecibo al guardar, para decirlo mientras se escribe. */
+        strErrorPago() {
+            const total = round2(this.objLiquidacion?.total);
+            const falta = " Se configura en Parametrización › Parámetros Tesorería.";
+            if (this.strPago === "menor") {
+                if (this.objAjustes.short_account === "" || !this.objAjustes.short_limit) {
+                    return "La entidad no ha definido la cuenta y el tope del menor valor pagado." + falta;
+                }
+                if (this.dblRecibido > 0 && this.dblRecibido >= total) {
+                    return "El valor recibido debe ser menos que lo liquidado ($" + formatNumber(total) + ").";
+                }
+                if (this.dblRecibido > 0 && this.dblDiferencia > this.objAjustes.short_limit) {
+                    return "Faltan $" + formatNumber(this.dblDiferencia) + " y el tope del menor valor pagado es $" + formatNumber(this.objAjustes.short_limit) + ".";
+                }
+            }
+            if (this.strPago === "mayor") {
+                if (this.strDestinoMayor === "ingreso" && this.objAjustes.excess_income === "") {
+                    return "La entidad no ha definido el ingreso del mayor valor pagado." + falta;
+                }
+                if (this.strDestinoMayor === "saldo" && this.objAjustes.credit_account === "") {
+                    return "La entidad no ha definido la cuenta de los saldos a favor." + falta;
+                }
+                if (this.dblRecibido > 0 && this.dblRecibido <= total) {
+                    return "El valor recibido debe ser más que lo liquidado ($" + formatNumber(total) + ").";
+                }
+            }
+            return "";
+        },
+        textoPago() {
+            if (this.strPago === "menor") {
+                return "La liquidación queda pagada. Lo que falta, hasta $" + formatNumber(this.objAjustes.short_limit) + ", va a la cuenta " + this.objAjustes.short_account + " y al presupuesto solo pasa lo recibido.";
+            }
+            return {
+                ingreso: "Lo que sobra es un ingreso de la entidad (" + this.objAjustes.excess_income + " " + this.objAjustes.excess_income_name + ") y suma en su rubro, si lo tiene.",
+                saldo: "Lo que sobra se le debe al contribuyente: va a la cuenta " + this.objAjustes.credit_account + " y no pasa al presupuesto.",
+            }[this.strDestinoMayor] ?? "Elija si lo que sobra es un ingreso de la entidad o un saldo a favor del contribuyente.";
+        },
+        isPagoListo() {
+            return this.strPago === "" || (this.dblRecibido > 0 && this.strErrorPago === "" && (this.strPago === "menor" || this.strDestinoMayor !== ""));
+        },
+        isRepartoListo() {
+            return !this.arrOtrasCuentas.length || (this.dblPrincipal > 0 && this.arrOtrasCuentas.every((cuenta) => parseNumber(cuenta.valor) > 0));
+        },
         arrIngresos() {
             return this.objLiquidacion?.lines ?? [];
         },
@@ -176,6 +245,12 @@ montar({
                 { nombre: { caja: "Caja", banco: "Cuenta bancaria" }[this.strModo] ?? "Caja o cuenta bancaria", listo: this.isDestinoListo },
                 { nombre: "Fecha", listo: this.isFechaValida },
             ];
+            if (this.strPago !== "") {
+                lista.push({ nombre: this.strPago === "mayor" ? "Mayor valor pagado: cuánto se recibió y cómo queda" : "Menor valor pagado: cuánto se recibió", listo: this.isPagoListo });
+            }
+            if (this.arrOtrasCuentas.length) {
+                lista.push({ nombre: "Cuánto entró a cada cuenta bancaria", listo: this.isRepartoListo });
+            }
             if (this.vigencias.length > 1) {
                 lista.push({ nombre: "Vigencia", listo: this.strVigencia !== "" });
             }
@@ -195,7 +270,7 @@ montar({
         },
         /** Todo lo que cambia la liquidación, los rubros, el comprobante o los avisos. */
         paraRevisar() {
-            return huella([this.strTipo, this.strLiquidacion, this.isFechaValida && this.strFecha, this.strVigencia, this.strModo, this.intCaja, this.objCuenta?.number ?? ""]);
+            return huella([this.strTipo, this.strLiquidacion, this.isFechaValida && this.strFecha, this.strVigencia, this.strModo, this.intCaja, this.objCuenta?.number ?? "", this.isPagoListo && this.pago(), this.isRepartoListo && this.cuentas()]);
         },
     },
     watch: {
@@ -206,6 +281,8 @@ montar({
         "objLiquidacion.number"(numero) {
             if (numero !== undefined) {
                 this.objOtroContribuyente = null;
+                this.elegirPago("");
+                this.arrOtrasCuentas = [];
             }
         },
         /** Lo aceptado vale para la fecha y el recibo que se leyeron. */
@@ -219,6 +296,7 @@ montar({
         },
     },
     methods: {
+        enMiles,
         suma: (lista, campo) => round2(lista.reduce((total, item) => total + Number(item[campo]), 0)),
 
         async iniciarCrear() {
@@ -230,6 +308,7 @@ montar({
             this.intConsecutivo = objData.consecutivo;
             this.arrCajas = objData.cajas;
             this.arrCuentas = objData.cuentas;
+            this.objAjustes = objData.ajustes;
             this.isCargado = true;
         },
 
@@ -247,7 +326,33 @@ montar({
                 concepto: this.strConcepto,
                 nota: this.strNota,
                 acepta_aviso: this.objAviso && this.isAvisoAceptado ? this.objAviso.number : "",
+                ...this.pago(),
+                cuentas: this.cuentas(),
             };
+        },
+
+        pago() {
+            return { pago: this.strPago, recibido: this.strPago ? this.dblRecibido : "", mayor_destino: this.strPago === "mayor" ? this.strDestinoMayor : "" };
+        },
+
+        /** Todas las cuentas, la principal primero; vacío si es una sola. */
+        cuentas() {
+            if (!this.arrOtrasCuentas.length || this.objCuenta === null) {
+                return "";
+            }
+            return JSON.stringify([{ number: this.objCuenta.number, value: this.dblPrincipal }, ...this.arrOtrasCuentas.map(({ number, valor }) => ({ number, value: parseNumber(valor) }))]);
+        },
+
+        /**
+         * Lo que se manda a revisar: mientras se escribe el valor recibido o el
+         * reparto se ven los rubros y el comprobante de lo liquidado.
+         */
+        datosRevision() {
+            const datos = this.datos();
+            if (!this.isPagoListo) {
+                return { ...datos, pago: "", recibido: "", mayor_destino: "", cuentas: "" };
+            }
+            return this.isRepartoListo ? datos : { ...datos, cuentas: "" };
         },
 
         /** Trae la liquidación, los rubros y el comprobante de lo que hay en pantalla. */
@@ -256,7 +361,7 @@ montar({
             const fecha = this.strFecha;
             const isCompleto = this.strTipo !== "" && this.strLiquidacion !== "" && this.isFechaValida && this.strVigencia !== "";
             this.isRevisando = isCompleto;
-            const objData = isCompleto ? await this.post("previsualizar", this.datos()) : { status: false, msg: "" };
+            const objData = isCompleto ? await this.post("previsualizar", this.datosRevision()) : { status: false, msg: "" };
             // Una respuesta que llega tarde no reemplaza la de la última revisión.
             if (revision !== this.intRevision) {
                 return;
@@ -346,10 +451,30 @@ montar({
             }
             this.strModo = modo;
             this.objCuenta = null;
+            this.arrOtrasCuentas = [];
             this.intCaja = modo === "caja" ? this.arrCajas.find((caja) => caja.is_primary)?.id ?? null : null;
         },
 
+        /** Vuelve a cero lo recibido: era para la otra opción. */
+        elegirPago(pago) {
+            if (pago === this.strPago) {
+                return;
+            }
+            this.strPago = pago;
+            this.strRecibido = "";
+            this.strDestinoMayor = "";
+            if (pago !== "") {
+                this.$nextTick(() => this.$refs.recibido?.focus());
+            }
+        },
+
+        abrirOtraCuenta() {
+            this.abrirCuentas();
+            this.isOtraCuenta = true;
+        },
+
         abrirCuentas() {
+            this.isOtraCuenta = false;
             this.strBuscarCuenta = "";
             this.isModalCuentas = true;
             this.$nextTick(() => this.$refs.buscarCuenta?.focus());
@@ -361,7 +486,16 @@ montar({
                 this.alerta("Esa cuenta no tiene número de cuenta bancaria: complételo en las cuentas bancarias o elija otra.", "warning");
                 return;
             }
-            this.objCuenta = cuenta;
+            const otras = this.isOtraCuenta ? [this.objCuenta, ...this.arrOtrasCuentas] : this.arrOtrasCuentas;
+            if (otras.some((otra) => otra.account === cuenta.account)) {
+                this.alerta("Esa cuenta ya está en el recibo: elija otra.", "warning");
+                return;
+            }
+            if (this.isOtraCuenta) {
+                this.arrOtrasCuentas.push({ ...cuenta, valor: "" });
+            } else {
+                this.objCuenta = cuenta;
+            }
             this.isModalCuentas = false;
         },
 
@@ -373,6 +507,10 @@ montar({
 
         async save() {
             if (this.isRevisando) {
+                return;
+            }
+            if (!this.isPagoListo || !this.isRepartoListo) {
+                this.alerta(!this.isPagoListo ? this.strErrorPago || "Complete cuánto se recibió" + (this.strPago === "mayor" ? " y cómo queda el mayor valor." : ".") : "Escriba cuánto entró a cada cuenta; a la primera le debe quedar algo.", "warning");
                 return;
             }
             const rechazo = await this.guardarDocumento(this.datos());

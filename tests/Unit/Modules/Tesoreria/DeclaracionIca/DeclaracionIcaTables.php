@@ -39,7 +39,7 @@ trait DeclaracionIcaTables
             'CREATE TABLE tesoindustria_san (idsanciones INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_industria DOUBLE NOT NULL, dndescuentos VARCHAR(200) NOT NULL, dporcentajes DOUBLE NOT NULL, ddesvalores DOUBLE NOT NULL)',
             'CREATE TABLE tesoindustria_ciiu (id_industria FLOAT NOT NULL, codigociiu VARCHAR(8) NOT NULL, tarifa DOUBLE NOT NULL, ingreso DOUBLE NOT NULL, valor DOUBLE NOT NULL, PRIMARY KEY (id_industria, codigociiu))',
             'CREATE TABLE codigosciiu (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(10) NOT NULL, nombre VARCHAR(350) NOT NULL, version FLOAT NOT NULL)',
-            'CREATE TABLE tesoreciboscaja (id_recibos FLOAT NOT NULL PRIMARY KEY, id_recaudo DOUBLE NOT NULL, fecha DATE NOT NULL, valor DOUBLE NOT NULL, tipo VARCHAR(10) NOT NULL, estado VARCHAR(1) NOT NULL)',
+            'CREATE TABLE tesoreciboscaja (id_recibos FLOAT NOT NULL PRIMARY KEY, id_recaudo DOUBLE NOT NULL, fecha DATE NOT NULL, valor DOUBLE NOT NULL, tipo VARCHAR(10) NOT NULL, estado VARCHAR(1) NOT NULL, ajuste_tipo VARCHAR(5) NOT NULL DEFAULT \'\', ajuste_valor DOUBLE NOT NULL DEFAULT 0)',
             'CREATE TABLE tesoestablecimiento (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, cedulanit INT NOT NULL, razonsocial VARCHAR(100) NOT NULL, direccion VARCHAR(50) NOT NULL, telefono INT NOT NULL, correo VARCHAR(100) NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE docindentidad (id_tipodocid VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(80) NOT NULL)',
             "CREATE TABLE terceros (cedulanit VARCHAR(30) NOT NULL PRIMARY KEY, tipodoc VARCHAR(4) NOT NULL DEFAULT '13', persona INT NOT NULL DEFAULT 1, nombre1 VARCHAR(50) NOT NULL DEFAULT '', nombre2 VARCHAR(50) NOT NULL DEFAULT '', apellido1 VARCHAR(50) NOT NULL DEFAULT '', apellido2 VARCHAR(50) NOT NULL DEFAULT '', razonsocial VARCHAR(200) NOT NULL DEFAULT '', direccion VARCHAR(80) NOT NULL DEFAULT '', telefono VARCHAR(20) NOT NULL DEFAULT '', celular VARCHAR(20) NOT NULL DEFAULT '', email VARCHAR(80) NOT NULL DEFAULT '')",
@@ -58,7 +58,7 @@ trait DeclaracionIcaTables
             'INSERT INTO tesoindustria_gra (id_industria, formulario_id08, formulario_id16) VALUES (1, 100000, 90000)',
             "INSERT INTO tesoindustria_san (id_industria, dndescuentos, dporcentajes, ddesvalores) VALUES (2, 'EXTEMPORANEIDAD', 5, 30)",
             "INSERT INTO tesoindustria_ciiu VALUES (1, '4711', 5, 60000, 600), (1, '0111', 10, 30000, 300), (2, '4711', 5, 48000, 240), (3, '4711', 5, 10000, 0), (4, '4711', 5, 14000, 70)",
-            "INSERT INTO tesoreciboscaja VALUES (10, 1, '2026-02-02', 1000, '2', 'S'), (20, 2, '2026-02-11', 100, '2', 'S'), (21, 2, '2026-03-11', 100, '2', 'S'), (22, 2, '2026-03-11', 100, '2', 'N'), (30, 3, '2026-03-05', 50, '2', 'S'), (40, 4, '2026-03-06', 70, '2', 'S'), (50, 1, '2026-03-06', 999, '3', 'S')",
+            "INSERT INTO tesoreciboscaja (id_recibos, id_recaudo, fecha, valor, tipo, estado) VALUES (10, 1, '2026-02-02', 1000, '2', 'S'), (20, 2, '2026-02-11', 100, '2', 'S'), (21, 2, '2026-03-11', 100, '2', 'S'), (22, 2, '2026-03-11', 100, '2', 'N'), (30, 3, '2026-03-05', 50, '2', 'S'), (40, 4, '2026-03-06', 70, '2', 'S'), (50, 1, '2026-03-06', 999, '3', 'S')",
         ] as $sql) {
             $con->query($sql);
         }

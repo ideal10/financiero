@@ -49,6 +49,8 @@ del usuario necesita el permiso de lectura.
   queda completo. Un ingreso es de terceros si está marcado de la nación o del
   departamento. Predial e industria y comercio no se descuentan: el recibo no guarda
   cuánto es de cada parte.
+- **Recibos con mayor o menor valor**: el saldo a favor del contribuyente no lleva
+  presupuesto y sale como de terceros. Con menor valor se compara lo que entró.
 - **Retenciones**: se recaudan al pagar, así que se miran en el egreso. Las de los
   años en que pasaban con la obligación (2021 y 2022) se miran en ella. Nunca en las
   dos. Las de terceros no pasan al presupuesto.

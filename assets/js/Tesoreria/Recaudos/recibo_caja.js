@@ -99,6 +99,9 @@ montar({
         },
         textoRecaudadoEn() {
             const recibo = this.objDocumento;
+            if (recibo.bank_accounts.length) {
+                return "Banco, en " + recibo.bank_accounts.length + " cuentas";
+            }
             const partes = recibo.mode === "banco"
                 ? ["Banco", recibo.bank_account_label, recibo.bank_name, recibo.bank_account && "cuenta contable " + recibo.bank_account]
                 : ["Caja", recibo.cash_box_name];

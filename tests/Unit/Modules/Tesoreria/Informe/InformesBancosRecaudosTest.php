@@ -87,6 +87,21 @@ final class InformesBancosRecaudosTest extends TestCase
         $this->assertSame([[1, 10.0]], self::cells($this->report(InformeTesoreria::Recaudos, ['concepto' => 'I-50'])['detalle'], 1, 7));
     }
 
+    public function test_a_receipt_in_two_accounts_has_a_row_for_each_and_its_difference_is_named(): void
+    {
+        $this->collections();
+        $this->con->query("UPDATE tesoreciboscaja SET valor = 99, ajuste_tipo = 'menor', ajuste_valor = 1 WHERE id_recibos = 1");
+        $this->con->query("UPDATE tesoreciboscaja SET valor = 32, ajuste_tipo = 'mayor', ajuste_valor = 2 WHERE id_recibos = 2");
+        $this->con->query("INSERT INTO tesoreciboscaja_cuentas VALUES (1, 1, '111005', 66), (1, 2, '111006', 33)");
+
+        $tables = $this->report(InformeTesoreria::Recaudos, ['tipo' => 'predial']);
+        $this->assertSame([[1, '123-45 - BANCO UNO', 66.0], [1, '678 - BANCO UNO', 33.0]], self::cells($tables['detalle'], 1, 6, 7));
+        $this->assertSame([['123-45', 1.0, 66.0], ['678', 1.0, 33.0]], self::cells($tables['bancos'], 0, 2, 3));
+        $this->assertEqualsCanonicalizing([['P-01 - PREDIAL', 1.0, 90.0], ['I-50 - PAZ Y SALVO', 1.0, 10.0], ['Menor valor pagado', 1.0, -1.0]], self::cells($tables['conceptos'], 1, 2, 3));
+        $this->assertSame([33.0], $this->report(InformeTesoreria::Recaudos, ['tipo' => 'predial', 'cuenta' => '678'])['detalle']->totals);
+        $this->assertContains(['Saldo a favor del contribuyente', 2.0], self::cells($this->report(InformeTesoreria::Recaudos, ['tipo' => 'otros'])['conceptos'], 1, 3));
+    }
+
     public function test_the_collections_can_be_filtered(): void
     {
         $this->collections();
@@ -110,8 +125,9 @@ final class InformesBancosRecaudosTest extends TestCase
             'tesoingresos_ica' => $names,
             'tesoingresos' => [$names[0], ["'07', 'ESTAMPILLA'", "'50', 'PAZ Y SALVO'"]],
             'tesomediodepago' => ['id INT, nombre VARCHAR(50)', ["3, 'REGALIAS'"]],
-            'tesoreciboscaja' => ['id_recibos INT, id_recaudo INT, tipo VARCHAR(1), descripcion VARCHAR(100), recaudado VARCHAR(8), cuentabanco VARCHAR(30), valor DOUBLE, contribuyente VARCHAR(30), fecha DATE, estado VARCHAR(1)',
-                ["1, 11, '1', 'Predial', 'banco', '111005', 100, '', '2026-02-01', 'S'", "2, 12, '3', 'Estampilla', 'caja', '', 30, '900', '2026-02-02', 'P'", "3, 12, '3', 'Anulado', 'caja', '', 30, '900', '2026-02-02', 'N'"]],
+            'tesoreciboscaja' => ['id_recibos INT, id_recaudo INT, tipo VARCHAR(1), descripcion VARCHAR(100), recaudado VARCHAR(8), cuentabanco VARCHAR(30), valor DOUBLE, contribuyente VARCHAR(30), fecha DATE, estado VARCHAR(1), ajuste_tipo VARCHAR(5), ajuste_valor DOUBLE, ajuste_ingreso VARCHAR(5)',
+                ["1, 11, '1', 'Predial', 'banco', '111005', 100, '', '2026-02-01', 'S', '', 0, ''", "2, 12, '3', 'Estampilla', 'caja', '', 30, '900', '2026-02-02', 'P', '', 0, ''", "3, 12, '3', 'Anulado', 'caja', '', 30, '900', '2026-02-02', 'N', '', 0, ''"]],
+            'tesoreciboscaja_cuentas' => ['id_recibo INT, orden INT, cuenta VARCHAR(30), valor DOUBLE', []],
             'tesoreciboscaja_det' => ['id_det INT, id_recibos INT, ingreso VARCHAR(5), valor DOUBLE', ["1, 1, '01', 90", "2, 1, '50', 10", "3, 1, '50', 10", "4, 2, '07', 25", "5, 3, '07', 30"]],
             'tesoliquidapredial' => ['idpredial INT, tercero VARCHAR(30)', ["11, '51'"]],
             'tesoindustria' => ['id_industria INT, tercero VARCHAR(30)', []],

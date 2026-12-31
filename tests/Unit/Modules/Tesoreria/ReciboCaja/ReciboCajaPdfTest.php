@@ -35,7 +35,16 @@ final class ReciboCajaPdfTest extends TestCase
         }
     }
 
-    private function pdf(string $status = 'S', string $mode = 'caja', bool $isAgreement = false, int $lines = 2): ReciboCajaPdf
+    public function test_the_accounts_of_a_split_receipt_are_listed(): void
+    {
+        $account = ['account' => '111005', 'number' => '123-45', 'label' => '123-45 - Cuenta Ahorros', 'bank' => 'BANCO UNO', 'value' => 500.0];
+        $split = $this->pdf(mode: 'banco', bankAccounts: [$account, $account])->render();
+
+        $this->assertSame(1, $split->getNumPages());
+        $this->assertGreaterThan(strlen($this->pdf(mode: 'banco')->render()->Output('', 'S')), strlen($split->Output('', 'S')));
+    }
+
+    private function pdf(string $status = 'S', string $mode = 'caja', bool $isAgreement = false, int $lines = 2, array $bankAccounts = []): ReciboCajaPdf
     {
         $receipt = new ReciboCajaDetail(
             '12',
@@ -61,6 +70,7 @@ final class ReciboCajaPdfTest extends TestCase
             array_fill(0, $lines, new ReciboCajaLine('07', 'ARRIENDOS', '500')),
             [],
             'Caja principal',
+            bankAccounts: $bankAccounts,
         );
         $images = dirname(__DIR__, 5).'/assets/img/';
 

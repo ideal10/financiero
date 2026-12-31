@@ -16,6 +16,12 @@ use Modules\Tesoreria\CambioBanco\TipoRecibo;
  * (ReciboCajaAvisoFecha). tercero is the taxpayer the user put on the receipt,
  * empty for the settlement's (ContribuyenteRecibo). cuenta is only read for banco and cash_box only for caja.
  *
+ * pago, recibido y mayor_destino dicen si entró más o menos de lo liquidado:
+ * 'mayor' o 'menor', cuánto entró y, si fue más, si lo que sobra es un 'ingreso'
+ * o un 'saldo' a favor. cuentas es la lista JSON [{number, value}] de las cuentas
+ * bancarias si fueron varias, la primera la misma de cuenta. Los valores los
+ * revisa PagoRecibo, que conoce la liquidación.
+ *
  * As on the legacy screen, the settlement's lines, value and installments
  * are read again when it is saved; only the taxpayer and the concept the user
  * chose are kept, and the settlement's concept is used when it is empty.
@@ -26,6 +32,12 @@ final readonly class ReciboCaja
 
     public const string BANK = 'banco';
 
+    /**
+     * @param  string  $paymentKind  PagoRecibo::EXCESS, PagoRecibo::SHORT o '' si entró lo liquidado
+     * @param  float  $received  lo que entró; no se lee si entró lo liquidado
+     * @param  bool  $isExcessIncome  si lo que sobra es un ingreso; si no, es un saldo a favor
+     * @param  list<CuentaRecaudo>  $bankAccounts  las cuentas bancarias, si fueron varias
+     */
     public function __construct(
         public TipoRecibo $type,
         public string $settlement,
@@ -39,6 +51,10 @@ final readonly class ReciboCaja
         public ?int $cashBox = null,
         public ?int $acceptedNotice = null,
         public string $thirdParty = '',
+        public string $paymentKind = '',
+        public float $received = 0.0,
+        public bool $isExcessIncome = false,
+        public array $bankAccounts = [],
     ) {
     }
 
@@ -82,6 +98,7 @@ final readonly class ReciboCaja
             $cashBox,
             self::acceptedNotice($text('acepta_aviso')),
             $text('tercero'),
+            ...self::payment($input),
         );
     }
 
@@ -110,7 +127,38 @@ final readonly class ReciboCaja
             throw new InvalidReciboCaja('Elija el tipo de recaudo, la fecha y la vigencia.');
         }
 
-        return new self($type, $text('liquidacion'), $text('fecha'), $text('vigencia'), '', '', '', '', '', thirdParty: $text('tercero'));
+        return new self($type, $text('liquidacion'), $text('fecha'), $text('vigencia'), '', '', '', '', '', null, null, $text('tercero'), ...self::payment($input));
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{string, float, bool, list<CuentaRecaudo>}
+     *
+     * @throws InvalidReciboCaja si no los envió la pantalla
+     */
+    private static function payment(array $input): array
+    {
+        $text = fn (mixed $value): string => is_scalar($value) ? trim((string) $value) : '';
+        $kind = $text($input['pago'] ?? '');
+        $accounts = $text($input['cuentas'] ?? '');
+        $rows = $accounts === '' ? [] : json_decode($accounts, true, 4);
+        if (! in_array($kind, ['', PagoRecibo::EXCESS, PagoRecibo::SHORT], true) || ! is_array($rows) || array_any($rows, static fn (mixed $row): bool => ! is_array($row))) {
+            throw new InvalidReciboCaja('El valor recibido o las cuentas bancarias no son válidos; recargue la pantalla.');
+        }
+
+        return [
+            $kind,
+            self::amount($text($input['recibido'] ?? '')),
+            $text($input['mayor_destino'] ?? '') === 'ingreso',
+            // El número va como lo dio la ventana de cuentas, con sus espacios.
+            array_map(static fn (array $row): CuentaRecaudo => new CuentaRecaudo(is_scalar($row['number'] ?? null) ? (string) $row['number'] : '', self::amount($text($row['value'] ?? ''))), array_values($rows)),
+        ];
+    }
+
+    /** Lo que no es un valor queda en 0, que PagoRecibo no acepta. */
+    private static function amount(string $value): float
+    {
+        return preg_match('/^\d{1,13}(\.\d+)?$/', $value) === 1 ? (float) $value : 0.0;
     }
 
     /**

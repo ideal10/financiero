@@ -39,7 +39,9 @@ Tiene tres pantallas:
      tarjetas y debajo van la caja (propone la principal) o la cuenta bancaria,
      y la fecha: **Ayer** y **Hoy** a un clic, la fecha en palabras, si el
      periodo está abierto y desde cuándo se admite (la de la liquidación). Con una fecha de otro año aparece, bajo la fecha, la
-     vigencia que hay que elegir.
+     vigencia que hay que elegir. Aquí también se dice **cuánto pagó** (lo liquidado,
+     mayor o menor valor) y, por banco, si entró en **varias cuentas** (ver
+     [Mayor valor, menor valor y varias cuentas](#mayor-valor-menor-valor-y-varias-cuentas)).
   3. El concepto, que propone el de la liquidación, y la nota para revelaciones.
 
   A la derecha, el resumen dice el total, el recibo siguiente y lo que falta
@@ -125,6 +127,42 @@ activo.
 Los permisos son los de la opción del menú Recibo de Caja: `r` para abrir,
 buscar, ver, el Excel, el PDF y la nota, `w` para guardar, `u` para cambiar el
 contribuyente, el concepto y la fecha, y `d` para anular.
+
+### Mayor valor, menor valor y varias cuentas
+
+Desde el 2026-12-30 (`PagoRecibo`), para los tres tipos de recaudo. Lo que hace cada
+opción se define en **Parametrización › Parámetros Tesorería**
+([parametros-tesoreria.md](parametros-tesoreria.md#mayor-y-menor-valor-pagado)); viene
+vacío, y mientras lo esté el recibo no deja usarla y dice qué falta.
+
+| Opción | Lo que se recibe | Contabilidad | Presupuesto |
+|---|---|---|---|
+| Lo liquidado | El total | Como siempre | Como siempre |
+| Mayor valor, **ingreso** | Más que el total | Lo que sobra va a la cuenta crédito del concepto del ingreso configurado (no a la que marca como débito, la cuenta por cobrar: nadie la causó) | Lo que sobra suma en los rubros de ese ingreso, si los tiene |
+| Mayor valor, **saldo a favor** | Más que el total | Lo que sobra va a la cuenta de saldos a favor: se le debe al contribuyente | Lo que sobra no pasa |
+| Menor valor | Menos que el total, hasta el tope | Lo que falta se debita a la cuenta de ajuste | Los rubros bajan en proporción: solo pasa lo recibido |
+
+- Con menor valor **la liquidación queda pagada**. Si falta más que el tope, no se guarda.
+- **AMS recibe el pago de la factura completa**, no lo que entró: allá la factura también
+  queda pagada.
+- **Varias cuentas** (solo por banco): la primera es la del recibo y se lleva lo que no
+  esté en las otras. Las cuentas no se repiten, todas llevan valor y suman lo recibido.
+  Los débitos se reparten en el orden de las cuentas; una línea que no cabe se parte.
+- `tesoreciboscaja.valor` es **lo que entró**. La diferencia queda en `ajuste_tipo`
+  (`mayor` o `menor`), `ajuste_valor`, `ajuste_ingreso` y `ajuste_cuenta`, y el reparto en
+  `tesoreciboscaja_cuentas`, que solo tiene los recibos de varias cuentas (migración
+  `2026_12_30_000178`). El ingreso del mayor valor es una línea más de
+  `tesoreciboscaja_det`; en predial va de primera, porque ese detalle repite la última.
+- Ver y el PDF muestran las cuentas con su valor y la diferencia como una línea más. Buscar
+  encuentra el recibo por cualquiera de sus cuentas.
+- Anular lo deshace todo, como en cualquier recibo.
+- A un recibo de varias cuentas no se le puede
+  [cambiar el banco](cambio-banco.md), y uno con diferencia o varias cuentas no se puede
+  [reflejar](../contabilidad/reflejar-recibo-caja.md): se anula y se hace otro.
+
+**Cuidado.** Las páginas viejas que rehacen el presupuesto de los recibos
+(`ccp-recibocaja-reflejarppto.php` y `presu-reflejarrecibosmasivo*.php`) no conocen la
+diferencia: escriben los rubros de lo liquidado. No se deben usar en estos recibos.
 
 ### El contribuyente
 
@@ -257,7 +295,7 @@ la nota y la fecha, lo que tenían antes y después. Las páginas legacy no audi
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/ReciboCaja/`: `ReciboCaja` (lo que se guarda), `ReciboCajaRecorder` (guardar y vista previa), `ContabilizacionPredial`, `ContabilizacionIndustriaComercio`, `ContabilizacionOtrosRecaudos`, `ReciboCajaQueries` (consultas y estado compartido), `ContabilizacionContext`, `ReciboCajaCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `LiquidacionReciboCaja`, `ReciboCajaLine`, `CobroRecibo`, `ReciboCajaRepository` (buscar y ver), `ReciboCajaSearch`, `ReciboCajaAnnulment` (anular), `ReciboCajaDatos` (cambiar contribuyente y concepto), `ContribuyenteRecibo`, `ConceptoRecibo`, `ReciboCajaPdf`, `ReciboCajaFecha`, `ReciboCajaAvisoFecha`, `ReciboCajaNota`, `ReciboCajaDetail`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaAudit`, `InvalidReciboCaja` |
+| Dominio | `modules/Tesoreria/ReciboCaja/`: `ReciboCaja` (lo que se guarda), `PagoRecibo` (mayor o menor valor y cuentas), `CuentaRecaudo`, `ReciboCajaRecorder` (guardar y vista previa), `ContabilizacionPredial`, `ContabilizacionIndustriaComercio`, `ContabilizacionOtrosRecaudos`, `ReciboCajaQueries` (consultas y estado compartido), `ContabilizacionContext`, `ReciboCajaCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `LiquidacionReciboCaja`, `ReciboCajaLine`, `CobroRecibo`, `ReciboCajaRepository` (buscar y ver), `ReciboCajaSearch`, `ReciboCajaAnnulment` (anular), `ReciboCajaDatos` (cambiar contribuyente y concepto), `ContribuyenteRecibo`, `ConceptoRecibo`, `ReciboCajaPdf`, `ReciboCajaFecha`, `ReciboCajaAvisoFecha`, `ReciboCajaNota`, `ReciboCajaDetail`, `ReciboCajaSpreadsheet` (Excel), `ReciboCajaAudit`, `InvalidReciboCaja` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/recibos-caja/…` |
 | Vistas | `Vistas/Tesoreria/Recaudos/ReciboCaja/` |

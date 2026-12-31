@@ -16,6 +16,7 @@ use App\Audit\AuditDetail;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Query;
+use Modules\Tesoreria\ReciboCaja\CuentaRecaudo;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaQueries;
 use mysqli;
 
@@ -40,6 +41,8 @@ final class ReciboCajaReflector
 
     public const string UNKNOWN_TYPE = 'El recibo no tiene un tipo de recaudo que se pueda reflejar.';
 
+    public const string ADJUSTED = 'El recibo tiene mayor o menor valor pagado, o entró en varias cuentas: su comprobante no se puede armar de nuevo desde aquí. Si está mal, anule el recibo y hágalo de nuevo.';
+
     public const string REFLECTED = 'Se reflejó de manera correcta el recibo de caja';
 
     public function __construct(private readonly mysqli $connection)
@@ -57,6 +60,10 @@ final class ReciboCajaReflector
         }
         if (! (new PeriodoCerrado($this->connection))->isOpenFor($userDocument, $receipt->date)) {
             return ['status' => false, 'msg' => self::CLOSED_PERIOD];
+        }
+
+        if ($this->isAdjusted($receipt->number)) {
+            return ['status' => false, 'msg' => self::ADJUSTED];
         }
 
         $ledger = new ReciboCajaQueries($this->connection);
@@ -79,6 +86,19 @@ final class ReciboCajaReflector
         (new AuditLog($this->connection))->record(self::auditEntry($audit, $receipt, $result?->appendedDetail ?? []));
 
         return $response;
+    }
+
+    /**
+     * Si su comprobante no sale solo de la liquidación (PagoRecibo): armarlo de
+     * nuevo perdería la diferencia o el reparto entre cuentas.
+     */
+    private function isAdjusted(int $number): bool
+    {
+        return Query::select(
+            $this->connection,
+            "SELECT 1 FROM tesoreciboscaja r WHERE r.id_recibos = ? AND (r.ajuste_tipo <> '' OR EXISTS (SELECT 1 FROM ".CuentaRecaudo::TABLE.' c WHERE c.id_recibo = r.id_recibos))',
+            [$number],
+        ) !== [];
     }
 
     /**

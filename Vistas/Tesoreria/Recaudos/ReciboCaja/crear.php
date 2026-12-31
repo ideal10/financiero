@@ -95,6 +95,63 @@ require dirname(__DIR__, 2).'/_documento/modal_cuentas.php';
                     <p v-if="isFechaAnterior" class="nota-ayuda nota-ayuda--alerta" role="alert">La fecha del recibo no puede ser anterior a la de la liquidación ({{ fechaCorta(objLiquidacion.date) }}).</p>
 <?php $reciboAviso = 'último recibo';
 require __DIR__.'/_aviso_fecha.php'; ?>
+                    <template v-if="objLiquidacion">
+                        <div class="formulario-fila">
+                            <div class="form-control campo-lg">
+                                <span class="form-label">Cuánto pagó</span>
+                                <div class="segmentado" role="radiogroup" aria-label="Cuánto pagó">
+                                    <button v-for="(nombre, codigo) in pagos" :key="codigo" type="button" role="radio" :aria-checked="strPago === codigo" :class="{ 'segmentado--activo': strPago === codigo }" @click="elegirPago(codigo)">{{ nombre }}</button>
+                                </div>
+                            </div>
+                            <div v-if="strPago" class="form-control campo-md">
+                                <label class="form-label" for="recibido">Valor recibido<span class="text-danger">*</span></label>
+                                <input type="text" id="recibido" ref="recibido" inputmode="decimal" autocomplete="off" class="text-right" placeholder="0.00" :value="strRecibido" @input="strRecibido = enMiles($event)">
+                            </div>
+                            <div v-if="strPago === 'mayor'" class="form-control campo-lg">
+                                <span class="form-label">El mayor valor queda como<span class="text-danger">*</span></span>
+                                <div class="segmentado" role="radiogroup" aria-label="Cómo queda el mayor valor">
+                                    <button v-for="(nombre, codigo) in destinosMayor" :key="codigo" type="button" role="radio" :aria-checked="strDestinoMayor === codigo" :class="{ 'segmentado--activo': strDestinoMayor === codigo }" @click="strDestinoMayor = codigo">{{ nombre }}</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p v-if="strPago" class="nota-ayuda" :class="{ 'nota-ayuda--alerta': strErrorPago }" :role="strErrorPago ? 'alert' : null">{{ strErrorPago || textoPago }}</p>
+                    </template>
+                    <template v-if="strModo === 'banco' && objCuenta && objLiquidacion">
+                        <div v-if="arrOtrasCuentas.length" class="overflow-auto">
+                            <table class="table fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Cuenta bancaria</th>
+                                        <th style="width: 30%">Valor que entró</th>
+                                        <th style="width: 1%"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>{{ objCuenta.number }}<div class="celda-secundaria">{{ objCuenta.holder_name }} · {{ objCuenta.account_name }}</div></td>
+                                        <td class="text-right text-nowrap" :class="{ 'text-danger': dblPrincipal <= 0 }" title="Lo recibido menos lo de las otras cuentas">${{ $formatNumber(dblPrincipal) }}</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr v-for="(cuenta, index) in arrOtrasCuentas" :key="cuenta.account">
+                                        <td>{{ cuenta.number }}<div class="celda-secundaria">{{ cuenta.holder_name }} · {{ cuenta.account_name }}</div></td>
+                                        <td><input type="text" inputmode="decimal" autocomplete="off" class="text-right" placeholder="0.00" :aria-label="'Valor que entró a la cuenta ' + cuenta.number" :value="cuenta.valor" @input="cuenta.valor = enMiles($event)"></td>
+                                        <td><button type="button" class="btn btn-white btn-danger-hover btn-sm" :aria-label="'Quitar la cuenta ' + cuenta.number" @click="arrOtrasCuentas.splice(index, 1)">Quitar</button></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td class="text-right">Total recibido:</td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(dblRecibido) }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <p class="nota-ayuda">
+                            {{ arrOtrasCuentas.length ? 'La primera cuenta se lleva lo que no esté en las otras.' : 'Si el dinero de esta liquidación entró en varias cuentas, agréguelas.' }}
+                            <button type="button" class="btn btn-white btn-sm" @click="abrirOtraCuenta()">Agregar otra cuenta</button>
+                        </p>
+                    </template>
                     <p v-if="strModo === 'caja' && isCargado && !arrCajas.length" class="nota-ayuda nota-ayuda--alerta" role="alert">No hay cajas activas: créelas en Parametrización › Parámetros Tesorería.</p>
 
                     <p class="panel-formulario__paso"><span>3</span>Descripción</p>
@@ -113,7 +170,8 @@ require __DIR__.'/_aviso_fecha.php'; ?>
                 <section class="panel-formulario rp-basico__resumen">
                     <header class="panel-formulario__encabezado"><h2>Resumen</h2></header>
                     <dl class="datos-rubro datos-rubro--fondo">
-                        <div><dt>Total del recibo</dt><dd>${{ $formatNumber(objLiquidacion?.total) }}</dd></div>
+                        <div><dt>Total del recibo</dt><dd>${{ $formatNumber(dblTotal) }}</dd></div>
+                        <div v-if="strPago && isPagoListo"><dt>{{ strPago === 'mayor' ? 'Mayor valor pagado' : 'Menor valor pagado' }}</dt><dd>${{ $formatNumber(dblDiferencia) }}</dd></div>
                         <div><dt>Recibo siguiente</dt><dd>{{ intConsecutivo || '—' }}</dd></div>
                         <div><dt>Vigencia</dt><dd>{{ strVigencia || '—' }}</dd></div>
                         <div v-if="objLiquidacion && strLetras" class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
@@ -153,9 +211,19 @@ require __DIR__.'/_aviso_fecha.php'; ?>
                                 </tr>
                             </tbody>
                             <tfoot>
+                                <template v-if="strPago && isPagoListo">
+                                    <tr>
+                                        <td class="text-right">Liquidado:</td>
+                                        <td class="text-right text-nowrap">${{ $formatNumber(objLiquidacion.total) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-right">{{ strPago === 'mayor' ? 'Mayor valor pagado:' : 'Menor valor pagado:' }}</td>
+                                        <td class="text-right text-nowrap">{{ strPago === 'mayor' ? '' : '-' }}${{ $formatNumber(dblDiferencia) }}</td>
+                                    </tr>
+                                </template>
                                 <tr class="fw-bold">
                                     <td class="text-right">Total:</td>
-                                    <td class="text-right text-nowrap">${{ $formatNumber(objLiquidacion.total) }}</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(dblTotal) }}</td>
                                 </tr>
                             </tfoot>
                         </table>

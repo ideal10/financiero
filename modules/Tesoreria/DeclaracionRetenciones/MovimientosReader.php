@@ -106,9 +106,10 @@ final class MovimientosReader
         $shares = $this->catalog->incomeShares(array_map(strval(...), array_keys($concepts)), $request->until);
         $in = DeclaracionCatalog::marks($concepts);
         $bindings = [$request->from, $request->until, ...array_map(strval(...), array_keys($concepts))];
-        $cash = fn (array $row): CuentaOrigen => $this->accounts->find((string) $row['banco'], $row['recaudado'] === 'caja' ? 'Caja' : 'Sin cuenta bancaria');
+        $cash = fn (array $row): CuentaOrigen => ($row['cuentas'] ?? 0) > 1 ? CuentaOrigen::none('Recaudado en varias cuentas') : $this->accounts->find((string) $row['banco'], $row['recaudado'] === 'caja' ? 'Caja' : 'Sin cuenta bancaria');
 
-        $this->add(DocumentoOrigen::ReciboCaja, "SELECT d.ingreso AS concepto, r.id_recibos AS numero, r.fecha, IF(r.contribuyente <> '', r.contribuyente, l.tercero) AS tercero, l.concepto AS detalle, SUM(d.valor) AS base, SUM(d.valor) AS valor, r.cuentabanco AS banco, r.recaudado
+        $this->add(DocumentoOrigen::ReciboCaja, "SELECT d.ingreso AS concepto, r.id_recibos AS numero, r.fecha, IF(r.contribuyente <> '', r.contribuyente, l.tercero) AS tercero, l.concepto AS detalle, SUM(d.valor) AS base, SUM(d.valor) AS valor, r.cuentabanco AS banco, r.recaudado,
+                    (SELECT COUNT(*) FROM tesoreciboscaja_cuentas c WHERE c.id_recibo = r.id_recibos) AS cuentas
              FROM tesoreciboscaja r INNER JOIN tesorecaudos l ON l.id_recaudo = r.id_recaudo INNER JOIN tesorecaudos_det d ON d.id_recaudo = l.id_recaudo
             WHERE r.fecha BETWEEN ? AND ? AND r.tipo = '3' AND r.estado = 'S' AND l.estado = 'P' AND d.ingreso IN ({$in})
             GROUP BY r.id_recibos, d.ingreso ORDER BY r.id_recibos", $bindings, $concepts, $shares, $cash);

@@ -58,6 +58,7 @@ trait DeclarationTables
             'CREATE TABLE tesopagoterceros_det (id_pago FLOAT NOT NULL, movimiento VARCHAR(4) NOT NULL, tipo VARCHAR(1) NOT NULL, destino VARCHAR(2) NOT NULL, valor DOUBLE NOT NULL)',
             'CREATE TABLE tesorecaudos (id_recaudo FLOAT NOT NULL, tercero VARCHAR(40) NOT NULL, concepto VARCHAR(250) NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE tesorecaudos_det (id_recaudo INT NOT NULL, ingreso VARCHAR(5) NOT NULL, valor DOUBLE NOT NULL)',
+            "CREATE TABLE tesoreciboscaja_cuentas (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recibo INT NOT NULL, orden TINYINT NOT NULL, cuenta VARCHAR(30) NOT NULL, numero VARCHAR(50) NOT NULL, valor DOUBLE NOT NULL)",
             "CREATE TABLE tesoreciboscaja (id_recibos FLOAT NOT NULL, id_recaudo INT NOT NULL, fecha DATE NOT NULL, tipo VARCHAR(2) NOT NULL, estado VARCHAR(1) NOT NULL, recaudado VARCHAR(8) NOT NULL, cuentabanco VARCHAR(30) NOT NULL, contribuyente VARCHAR(40) NOT NULL DEFAULT '')",
             'CREATE TABLE tesosinrecaudos (id_recaudo FLOAT NOT NULL, tercero VARCHAR(40) NOT NULL, concepto VARCHAR(250) NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL)',
             'CREATE TABLE tesosinreciboscaja (id_recibos FLOAT NOT NULL, id_recaudo INT NOT NULL, fecha DATE NOT NULL, tipo_mov VARCHAR(3) NOT NULL, estado VARCHAR(1) NOT NULL, recaudado VARCHAR(8) NOT NULL, cuentabanco VARCHAR(30) NOT NULL)',

@@ -94,6 +94,8 @@ final class LiquidacionRepositoryTest extends TestCase
         $this->assertSame(['number' => 1, 'date' => '2026-03-08', 'account' => '1306', 'account_name' => 'CUENTAS POR COBRAR'], $repository->receipt(1));
         $this->assertSame('4110', $repository->receipt(2)['account'] ?? null);
         $this->assertNull($repository->receipt(null));
+        $con->query("INSERT INTO tesoreciboscaja_cuentas (id_recibo, orden, cuenta, numero, valor) VALUES (1, 2, '111006', '678', 50), (1, 1, '111005', '123-45', 100)");
+        $this->assertSame(['number' => 1, 'date' => '2026-03-08', 'account' => '111005, 111006', 'account_name' => 'Varias cuentas bancarias'], $repository->receipt(1));
 
         $this->assertSame(['Pagada', false], [$repository->find(13)?->toArray()['status_label'], $repository->find(13)->canChange()]);
         $this->assertSame(['2026-03-20', 'Error'], [$repository->find(15)?->reversalDate, $repository->find(15)->reversalConcept]);

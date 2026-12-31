@@ -7,6 +7,7 @@ namespace Tests\Unit\Modules\Tesoreria\ReciboCaja;
 use Modules\Contabilidad\LegacyNames;
 use Modules\Tesoreria\Parametros\CajaRepository;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaCatalog;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaDetail;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaLine;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaRepository;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaSearch;
@@ -239,6 +240,53 @@ final class ReciboCajaRepositoryTest extends TestCase
             ['Predial Cod Catastral No 01020003', 'Liquidacion Industria y Comercio avisos y tableros - 2025', $cut.' 2026'],
             array_map($concept, ['10', '11', '12']),
         );
+    }
+
+    public function test_a_receipt_in_several_accounts_is_found_by_any_and_shows_them(): void
+    {
+        $con = $this->database();
+        $this->insert($con, 'tesobancosctas', ['cuenta' => '111006', 'tercero' => '800', 'ncuentaban' => '678', 'tipo' => 'Corriente', 'estado' => 'S']);
+        foreach (['111005' => ['123-45', 700], '111006' => ['678', 300]] as $account => [$number, $value]) {
+            $this->insert($con, 'tesoreciboscaja_cuentas', ['id_recibo' => 12, 'orden' => $account === 111005 ? 1 : 2, 'cuenta' => (string) $account, 'numero' => $number, 'valor' => $value]);
+        }
+        $repository = $this->repositoryOver($con);
+
+        $this->assertSame(['12'], $this->found($repository, new ReciboCajaSearch(account: '111006')));
+        $this->assertSame(['12'], $this->found($repository, new ReciboCajaSearch(account: '111005')));
+        $this->assertSame('111005, 111006', $repository->search(new ReciboCajaSearch(number: 12))['rows'][0]['account']);
+        $this->assertSame(['111005', '111006'], array_column($repository->accounts(), 'code'));
+        $this->assertSame([
+            ['account' => '111005', 'number' => '123-45', 'label' => '123-45 - Cuenta Ahorros', 'bank' => 'BANCO UNO', 'value' => 700.0],
+            ['account' => '111006', 'number' => '678', 'label' => '678 - Cuenta Corriente', 'bank' => 'BANCO UNO', 'value' => 300.0],
+        ], $repository->find('12', '2026', CobroRecibo::none())?->bankAccounts);
+    }
+
+    public function test_the_difference_is_one_more_line_so_the_total_is_what_came_in(): void
+    {
+        $con = $this->database();
+        $repository = $this->repositoryOver($con);
+        $find = function (string $set, string $number = '12') use ($con, $repository): ReciboCajaDetail {
+            $con->query("UPDATE tesoreciboscaja SET {$set} WHERE id_recibos = {$number}");
+
+            return $repository->find($number, '2026', CobroRecibo::none()) ?? $this->fail('No existe.');
+        };
+
+        $short = $find("valor = 990, ajuste_tipo = 'menor', ajuste_valor = 10, ajuste_cuenta = '580490'");
+        $this->assertSame([['07', 'Arriendos', '1000'], ['', 'Menor valor pagado', '-10']], $this->lines($short->lines));
+        $this->assertSame([990.0, '990', 'menor'], [$short->total(), $short->value, $short->paymentKind]);
+
+        $this->assertSame(['', 'Mayor valor pagado: saldo a favor del contribuyente', '20'], $this->lines($find("valor = 1020, ajuste_tipo = 'mayor', ajuste_valor = 20, ajuste_cuenta = '249039'")->lines)[1]);
+
+        // En predial Valor era lo liquidado (1500); con mayor valor es lo que entró.
+        $income = $find("valor = 1501, ajuste_tipo = 'mayor', ajuste_valor = 1, ajuste_ingreso = '99'", '10');
+        $this->assertSame(['99', 'Mayor valor pagado: Estampilla', '1'], $this->lines($income->lines)[1]);
+        $this->assertSame([1501.0, '1501'], [$income->total(), $income->value]);
+
+        // Industria y comercio lee el detalle guardado, donde el ingreso ya está de último.
+        $this->insert($con, 'tesoingresos_ica', ['codigo' => '01', 'nombre' => 'Industria', 'estado' => 'S']);
+        $this->insert($con, 'tesoreciboscaja_det', ['id_recibos' => 11, 'ingreso' => '01', 'valor' => 500]);
+        $this->insert($con, 'tesoreciboscaja_det', ['id_recibos' => 11, 'ingreso' => '99', 'valor' => 5]);
+        $this->assertSame([['01', 'Industria', '500'], ['99', 'Mayor valor pagado: Estampilla', '5']], $this->lines($find("valor = 505, ajuste_tipo = 'mayor', ajuste_valor = 5, ajuste_ingreso = '99'", '11')->lines));
     }
 
     public function test_an_unknown_receipt_is_null(): void

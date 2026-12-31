@@ -57,6 +57,14 @@ final class ActividadIcaReaderTest extends TestCase
         ], array_column($table->groups[0]['rows'], 'cells'));
     }
 
+    /** Lo que se pagó de más no es de ninguna actividad ni de la declaración. */
+    public function test_the_excess_paid_is_left_out(): void
+    {
+        $this->con->query("UPDATE tesoreciboscaja SET valor = valor + 50, ajuste_tipo = 'mayor', ajuste_valor = 50 WHERE id_recibos = 10");
+
+        $this->assertSame([1320.0], $this->tables()['recibos']->totals);
+    }
+
     public function test_the_receipts_can_be_filtered(): void
     {
         $receipts = fn (array $filters): array => array_column(array_column($this->tables($filters)['recibos']->groups[0]['rows'], 'cells'), 0);
@@ -71,7 +79,7 @@ final class ActividadIcaReaderTest extends TestCase
 
     public function test_a_receipt_without_declared_values_nor_activities_is_not_lost(): void
     {
-        $this->con->query("INSERT INTO tesoreciboscaja VALUES (60, 6, '2026-05-01', 80, '2', 'S')");
+        $this->con->query("INSERT INTO tesoreciboscaja (id_recibos, id_recaudo, fecha, valor, tipo, estado) VALUES (60, 6, '2026-05-01', 80, '2', 'S')");
         $tables = $this->tables(['fecha_inicial' => '2026-05-01']);
 
         $this->assertSame([80.0], $tables['recibos']->totals);

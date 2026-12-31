@@ -32,7 +32,7 @@ final class RevisionRecaudoQueryTest extends TestCase
         $ppto = "(idrecibo INT, cuenta VARCHAR(45), valor DOUBLE, vigencia VARCHAR(4), tipo VARCHAR(10) NOT NULL DEFAULT '')";
         foreach ([
             "CREATE TABLE terceros (cedulanit VARCHAR(20), razonsocial VARCHAR(200), nombre1 VARCHAR(50) DEFAULT '', nombre2 VARCHAR(50) DEFAULT '', apellido1 VARCHAR(50) DEFAULT '', apellido2 VARCHAR(50) DEFAULT '', persona INT NOT NULL DEFAULT 1)",
-            'CREATE TABLE tesoreciboscaja (id_recibos INT, fecha DATE, estado VARCHAR(1), tipo VARCHAR(2), id_recaudo INT, descripcion VARCHAR(200), valor DOUBLE)',
+            "CREATE TABLE tesoreciboscaja (id_recibos INT, fecha DATE, estado VARCHAR(1), tipo VARCHAR(2), id_recaudo INT, descripcion VARCHAR(200), valor DOUBLE, ajuste_tipo VARCHAR(5) NOT NULL DEFAULT '', ajuste_valor DOUBLE NOT NULL DEFAULT 0, ajuste_ingreso VARCHAR(5) NOT NULL DEFAULT '')",
             'CREATE TABLE tesoreciboscaja_det (id_recibos INT, ingreso VARCHAR(5), valor DOUBLE)',
             "CREATE TABLE pptorecibocajappto {$ppto}",
             'CREATE TABLE tesorecaudos (id_recaudo INT, tercero VARCHAR(20))',
@@ -91,6 +91,18 @@ final class RevisionRecaudoQueryTest extends TestCase
             '5' => ['No pasó', 0.0, 0.0, 100.0, 'Está en el presupuesto con otra vigencia'],
             '6' => ['Pasó de más', 0.0, 200.0, -100.0, 'Pasó dos veces'],
             '9' => ['No pasó', 0.0, 0.0, 100.0, ''],
+        ], self::resultados($this->revision('tesoreciboscaja')));
+    }
+
+    /** El saldo a favor no va al presupuesto; con menor valor, solo cuenta la parte que entró. */
+    public function test_un_recibo_con_mayor_o_menor_valor_lleva_lo_que_le_toca(): void
+    {
+        $this->recibo(1, 120, ['19' => 100], [['valor' => 100]], ['ajuste_tipo' => 'mayor', 'ajuste_valor' => 20]);
+        $this->recibo(2, 90, ['19' => 50, '31' => 50], [['valor' => 45]], ['ajuste_tipo' => 'menor', 'ajuste_valor' => 10]);
+
+        $this->assertSame([
+            '1' => ['De terceros', 20.0, 100.0, 0.0, 'Sin rubro: Saldo a favor del contribuyente'],
+            '2' => ['Concepto sin rubro', 45.0, 45.0, 0.0, 'Sin rubro: 31 REINTEGROS'],
         ], self::resultados($this->revision('tesoreciboscaja')));
     }
 

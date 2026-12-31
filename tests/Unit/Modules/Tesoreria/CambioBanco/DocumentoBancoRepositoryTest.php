@@ -61,6 +61,22 @@ final class DocumentoBancoRepositoryTest extends TestCase
         $this->assertNull($this->documents()->find(TipoDocumento::EgresoNomina, 9));
     }
 
+    /** Mover una de las cuentas dejaría el reparto distinto del comprobante. */
+    public function test_a_receipt_in_several_accounts_cannot_change_its_bank(): void
+    {
+        $con = $this->database();
+        $con->query("CREATE TABLE tesoreciboscaja (id_recibos FLOAT NOT NULL PRIMARY KEY, id_recaudo DOUBLE NOT NULL, fecha DATE NOT NULL, tipo VARCHAR(2) NOT NULL, recaudado VARCHAR(8) NOT NULL, cuentacaja VARCHAR(30) NOT NULL, cuentabanco VARCHAR(30) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, descripcion VARCHAR(500) NOT NULL, contribuyente VARCHAR(40) NOT NULL DEFAULT '', tipo_mov VARCHAR(3) NOT NULL DEFAULT '')");
+        $con->query('CREATE TABLE tesoreciboscaja_cuentas (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recibo INT NOT NULL, orden TINYINT NOT NULL, cuenta VARCHAR(30) NOT NULL, numero VARCHAR(50) NOT NULL, valor DOUBLE NOT NULL)');
+        foreach (['tesorecaudos' => 'id_recaudo', 'tesoliquidapredial' => 'idpredial', 'tesoindustria' => 'id_industria'] as $table => $key) {
+            $con->query("CREATE TABLE {$table} ({$key} INT, tercero VARCHAR(30), concepto VARCHAR(100))");
+        }
+        $con->query("INSERT INTO tesoreciboscaja (id_recibos, id_recaudo, fecha, tipo, recaudado, cuentacaja, cuentabanco, valor, estado, descripcion) VALUES (1, 40, '2026-03-10', '3', 'banco', '', '111006', 100, 'S', 'UNO'), (2, 41, '2026-03-10', '3', 'banco', '', '111006', 100, 'S', 'DOS')");
+        $con->query("INSERT INTO tesoreciboscaja_cuentas (id_recibo, orden, cuenta, numero, valor) VALUES (1, 1, '111006', '678', 60), (1, 2, '111017', '999', 40)");
+
+        $this->assertStringContainsString('varias cuentas bancarias', $this->document(TipoDocumento::ReciboCaja, 1)->lockReason());
+        $this->assertStringNotContainsString('varias cuentas', $this->document(TipoDocumento::ReciboCaja, 2)->lockReason());
+    }
+
     public function test_the_migration_copies_the_previous_history_once(): void
     {
         $con = $this->database();

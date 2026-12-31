@@ -107,6 +107,8 @@ conserva tal cual, incluidas sus rarezas:
 - Una liquidación de industria y comercio sin cuotas o sin valor hacía fallar la
   página sin escribir nada; ahora se rechaza con un mensaje.
 - Un recibo que no existe ya no se puede reflejar.
+- Tampoco uno con [mayor o menor valor, o en varias cuentas](../tesoreria/recibo-caja.md#mayor-valor-menor-valor-y-varias-cuentas):
+  esta contabilización no los conoce y perdería la diferencia o el reparto.
 - Al navegar, la página legacy arrastraba por POST el detalle del recibo
   anterior y truncaba textos con apóstrofo en campos ocultos; la pantalla nueva
   lee cada recibo de la base.

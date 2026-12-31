@@ -147,12 +147,14 @@ final readonly class ActividadIcaReader implements LectorInforme
     }
 
     /**
+     * Lo recibido va sin el mayor valor pagado, que no es del impuesto.
+     *
      * @return list<object>
      */
     private function receipts(ConsultaInforme $request): array
     {
         return $this->sources->select(
-            "SELECT d.*, r.id_recibos, r.fecha, r.valor, i.id_industria, i.ageliquidado, i.tercero, i.valortotal, i.ncuotas
+            "SELECT d.*, r.id_recibos, r.fecha, r.valor - IF(r.ajuste_tipo = 'mayor', r.ajuste_valor, 0) AS valor, i.id_industria, i.ageliquidado, i.tercero, i.valortotal, i.ncuotas
                FROM tesoreciboscaja r
                INNER JOIN tesoindustria i ON i.id_industria = r.id_recaudo AND i.tipo_mov <> '401'
                LEFT JOIN tesoindustria_det d ON d.id_industria = i.id_industria

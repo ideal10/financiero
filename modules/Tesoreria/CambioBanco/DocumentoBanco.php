@@ -39,6 +39,7 @@ final readonly class DocumentoBanco
      * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float, moves: bool}>  $entries  moves: la línea está en $account
      * @param  string  $reconciledUntil  Y-m-d hasta donde está conciliado en $account, o ''
      * @param  list<CambioRegistrado>  $changes  del primero al último
+     * @param  bool  $hasSeveralAccounts  si es un recibo de caja que entró en varias cuentas
      */
     public function __construct(
         public TipoDocumento $type,
@@ -62,6 +63,7 @@ final readonly class DocumentoBanco
         public bool $isReconciliationClosed,
         public string $reconciledUntil,
         public array $changes,
+        public bool $hasSeveralAccounts = false,
     ) {
     }
 
@@ -123,6 +125,7 @@ final readonly class DocumentoBanco
                 'I' => 'ya se identificó',
                 default => 'está anulado',
             },
+            $this->hasSeveralAccounts => 'se recaudó en varias cuentas bancarias: si alguna está mal, anúlelo y hágalo de nuevo',
             $this->remainingChanges() === 0 => 'ya se le cambió el banco '.self::MAX_CHANGES.' veces, el máximo permitido',
             $this->isWithoutFunds => 'es sin situación de fondos: no pasó por una cuenta bancaria',
             $needsVoucher && ! $this->hasVoucher => 'no tiene un comprobante contable activo',

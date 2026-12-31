@@ -473,7 +473,7 @@ final class ReciboCajaRecorderTest extends TestCase
                 $seed,
             );
             $this->assertSame(
-                $this->rows($con, 'SELECT cuenta, fuente, seccion_presupuestal, medio_pago, vigencia_gasto, valor FROM pptorecibocajappto ORDER BY id'),
+                $this->rows($con, 'SELECT cuenta, fuente, seccion_presupuestal, medio_pago, vigencia_gasto, valor, productoservicio, tipo, ingreso FROM pptorecibocajappto ORDER BY id'),
                 array_map(array_values(...), $preview['budget']),
                 $seed,
             );
@@ -516,6 +516,202 @@ final class ReciboCajaRecorderTest extends TestCase
         $this->expectExceptionMessage('No hay una liquidación activa número 99.');
 
         $this->recorder($this->database())->preview($this->receipt('3', '99'), CobroRecibo::none());
+    }
+
+    public function test_an_excess_as_income_credits_the_income_and_adds_its_rubro(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->adjustments($con);
+
+        $this->record($con, $this->paid('3', '40', ['pago' => 'mayor', 'recibido' => '1000.5', 'mayor_destino' => 'ingreso']));
+
+        $this->assertSame([['1000.5', 'mayor', '0.5', '109', '']], $this->rows($con, 'SELECT valor, ajuste_tipo, ajuste_valor, ajuste_ingreso, ajuste_cuenta FROM tesoreciboscaja WHERE id_recibos = 8'));
+        // La cuenta crédito del concepto, no la cuenta por cobrar que marca como débito: nadie la causó.
+        $this->assertSame([['410505', '0', '1000'], ['110505', '1000', '0'], ['480825', '0', '0.5'], ['110505', '0.5', '0']], $this->rows($con, 'SELECT cuenta, valdebito, valcredito FROM comprobante_det ORDER BY id_det'));
+        $this->assertSame([['1.1.02', '1000', '07'], ['1.1.02', '0.5', '109']], $this->rows($con, 'SELECT cuenta, valor, ingreso FROM pptorecibocajappto ORDER BY id'));
+        $this->assertSame([['07', '1000'], ['109', '0.5']], $this->rows($con, 'SELECT ingreso, valor FROM tesoreciboscaja_det ORDER BY id_det'));
+    }
+
+    public function test_an_excess_in_favor_of_the_taxpayer_is_a_liability_without_budget(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->adjustments($con);
+
+        $this->record($con, $this->paid('3', '40', ['pago' => 'mayor', 'recibido' => '1200', 'mayor_destino' => 'saldo']), audit: new AuditContext(4, 63, 7, '10.0.0.1', '2026-03-10 09:00:00'));
+
+        $this->assertSame([['1200', 'mayor', '200', '', '249039']], $this->rows($con, 'SELECT valor, ajuste_tipo, ajuste_valor, ajuste_ingreso, ajuste_cuenta FROM tesoreciboscaja WHERE id_recibos = 8'));
+        $this->assertSame([['110505', '1200', '0'], ['249039', '0', '200'], ['410505', '0', '1000']], $this->totals($con));
+        $this->assertSame([['1000']], $this->rows($con, 'SELECT SUM(valor) FROM pptorecibocajappto'));
+        $this->assertSame([['07', '1000']], $this->rows($con, 'SELECT ingreso, valor FROM tesoreciboscaja_det'));
+        $detail = $this->rows($con, 'SELECT detalle FROM auditoria')[0][0];
+        foreach (['Total|$1,000.00', 'Valor recibido|$1,200.00', 'Mayor valor pagado|$200.00', 'Saldo a favor, cuenta 249039'] as $text) {
+            $this->assertStringContainsString($text, $detail);
+        }
+    }
+
+    public function test_a_short_payment_closes_the_settlement_and_only_what_came_in_goes_to_the_budget(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->adjustments($con);
+
+        $this->record($con, $this->paid('3', '40', ['pago' => 'menor', 'recibido' => '999.25']));
+
+        $this->assertSame([['999.25', 'menor', '0.75', '580490']], $this->rows($con, 'SELECT valor, ajuste_tipo, ajuste_valor, ajuste_cuenta FROM tesoreciboscaja WHERE id_recibos = 8'));
+        $this->assertSame([
+            ['410505', '01', 'Ingreso ARRIENDOS', '0', '1000'],
+            ['110505', '01', 'Ingreso ARRIENDOS', '999.25', '0'],
+            ['580490', '01', 'Menor valor pagado: Ingreso ARRIENDOS', '0.75', '0'],
+        ], $this->rows($con, 'SELECT cuenta, centrocosto, detalle, valdebito, valcredito FROM comprobante_det ORDER BY id_det'));
+        $this->assertSame([['999.25']], $this->rows($con, 'SELECT valor FROM pptorecibocajappto'));
+        $this->assertSame([['P']], $this->rows($con, 'SELECT estado FROM tesorecaudos WHERE id_recaudo = 40'));
+    }
+
+    public function test_a_property_tax_receipt_in_two_accounts_pays_the_whole_invoice_in_ams(): void
+    {
+        $con = $this->database();
+        $this->propertyTax($con);
+        $this->adjustments($con);
+
+        $number = $this->record($con, $this->paid('1', '31', ['pago' => 'menor', 'recibido' => '1499', 'cuentas' => [['123-45', '1000'], ['678', '499']]]));
+
+        $this->assertSame([['111005', '1000', '0'], ['111006', '499', '0'], ['410205', '0', '1500'], ['580490', '1', '0']], $this->totals($con));
+        $this->assertSame([['111005', '1499']], $this->rows($con, "SELECT cuentabanco, valor FROM tesoreciboscaja WHERE id_recibos = {$number}"));
+        $this->assertSame([[(string) $number, '1', '111005', '123-45', '1000'], [(string) $number, '2', '111006', '678', '499']], $this->rows($con, 'SELECT id_recibo, orden, cuenta, numero, valor FROM tesoreciboscaja_cuentas ORDER BY orden'));
+        $this->assertSame([['1499']], $this->rows($con, 'SELECT SUM(valor) FROM pptorecibocajappto'));
+        $this->assertSame([['1500', 31]], $this->amsPayments);
+    }
+
+    /** Los informes quitan la última línea del detalle de predial, que se guarda repetida. */
+    public function test_the_excess_of_a_property_tax_receipt_goes_first_in_its_detail(): void
+    {
+        $con = $this->database();
+        $this->propertyTax($con);
+        $this->adjustments($con);
+
+        $this->record($con, $this->paid('1', '31', ['pago' => 'mayor', 'recibido' => '1501', 'mayor_destino' => 'ingreso']));
+
+        $this->assertSame([['109', '1'], ['01', '1500'], ['01', '1500']], $this->rows($con, 'SELECT ingreso, valor FROM tesoreciboscaja_det ORDER BY id_det'));
+    }
+
+    public function test_a_payment_that_does_not_add_up_or_is_not_configured_is_refused_and_nothing_is_saved(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $two = [['123-45', '600'], ['678', '400']];
+        $refused = function (array $payment, string $message) use ($con): void {
+            $before = $this->snapshot($con);
+            try {
+                $this->record($con, $this->paid('3', '40', $payment));
+                $this->fail("It saved: {$message}");
+            } catch (InvalidReciboCaja $e) {
+                $this->assertStringContainsString($message, $e->getMessage());
+            }
+            $this->assertSame($before, $this->snapshot($con));
+            $this->assertStringContainsString($message, $this->recorder($con)->preview($this->paid('3', '40', $payment), CobroRecibo::none())['error']);
+        };
+
+        $refused(['pago' => 'menor', 'recibido' => '990'], 'Falta la cuenta del menor valor pagado');
+        $refused(['pago' => 'mayor', 'recibido' => '1100', 'mayor_destino' => 'ingreso'], 'Falta el ingreso del mayor valor pagado');
+        $refused(['pago' => 'mayor', 'recibido' => '1100', 'mayor_destino' => 'saldo'], 'Falta la cuenta de los saldos a favor');
+        $this->adjustments($con);
+        $refused(['pago' => 'menor', 'recibido' => '949.99'], 'Faltan $50.01 y el tope del menor valor pagado es $50.00.');
+        foreach (['0', '1000', '1000.01', '', 'x'] as $received) {
+            $refused(['pago' => 'menor', 'recibido' => $received], 'más que cero y menos que el total');
+        }
+        foreach (['1000', '999', ''] as $received) {
+            $refused(['pago' => 'mayor', 'recibido' => $received, 'mayor_destino' => 'saldo'], 'debe ser más que el total');
+        }
+        $refused(['cuentas' => [['123-45', '600'], ['678', '300']]], 'suman $900.00 y se recibieron $1,000.00');
+        $refused(['cuentas' => [['123-45', '600'], ['123-45', '400']]], 'está repetida');
+        $refused(['cuentas' => [['123-45', '1000'], ['678', '0']]], 'Escriba cuánto entró a la cuenta 678');
+        $refused(['cuentas' => [['123-45', '600'], ['999', '400']]], 'La cuenta bancaria 999 no existe');
+        $refused(['cuentas' => [['123-45', '600'], ['', '400']]], 'Elija todas las cuentas');
+        $refused(['cuentas' => $two, 'cuenta' => '678'], 'debe ser la primera');
+
+        $con->query("UPDATE conceptoscontables_det SET estado = 'N' WHERE codigo = 'X9' AND credito = 'S'");
+        $refused(['pago' => 'mayor', 'recibido' => '1100', 'mayor_destino' => 'ingreso'], '109');
+    }
+
+    /** La cuota de industria y comercio también se puede repartir; el detalle guarda el ingreso de último. */
+    public function test_an_industry_installment_is_split_and_the_preview_matches_what_is_saved(): void
+    {
+        $con = $this->database();
+        $this->industryAndCommerce($con);
+        $this->adjustments($con);
+        $con->query("INSERT INTO dominios (nombre_dominio, valor_inicial) VALUES ('CUENTA_MILES', '580491')");
+        $receipt = $this->paid('2', '50', ['pago' => 'mayor', 'recibido' => '510', 'mayor_destino' => 'ingreso', 'cuentas' => [['123-45', '10'], ['678', '500']]]);
+
+        $preview = $this->recorder($con)->preview($receipt, CobroRecibo::none());
+        $this->record($con, $receipt);
+
+        $this->assertSame('', $preview['error']);
+        $this->assertSame(
+            array_map(static fn (ComprobanteLine $line): array => [$line->account, (string) (float) $line->debit, (string) (float) $line->credit], $preview['voucher']),
+            $this->rows($con, 'SELECT cuenta, valdebito, valcredito FROM comprobante_det ORDER BY id_det'),
+        );
+        $this->assertSame([['111005', '10', '0'], ['111006', '500', '0'], ['480825', '0', '10'], ['580491', '0', '500']], $this->totals($con));
+        $this->assertSame([['01', '500'], ['109', '10']], $this->rows($con, 'SELECT ingreso, valor FROM tesoreciboscaja_det ORDER BY id_det'));
+    }
+
+    public function test_the_draft_keeps_the_payment_without_a_destination(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->adjustments($con);
+        $draft = ReciboCaja::draft(['tipo' => '3', 'liquidacion' => '40', 'fecha' => '2026-03-10', 'vigencia' => '2026', 'pago' => 'menor', 'recibido' => '990']);
+
+        $preview = $this->recorder($con)->preview($draft, CobroRecibo::none());
+
+        $this->assertSame(['', ['990']], [$preview['error'], array_column($preview['budget'], 'value')]);
+    }
+
+    /**
+     * Los parámetros del mayor y el menor valor (tope 50), el ingreso 109 y dos
+     * cuentas bancarias: 111005 (123-45) y 111006 (678).
+     */
+    private function adjustments(mysqli $con): void
+    {
+        foreach (['CUENTA' => '580490', 'TOPE' => '50'] as $name => $value) {
+            $this->insert($con, 'dominios', ['nombre_dominio' => "RECIBO_MENOR_VALOR_{$name}", 'valor_inicial' => $value]);
+        }
+        $this->insert($con, 'dominios', ['nombre_dominio' => 'RECIBO_MAYOR_VALOR_INGRESO', 'valor_inicial' => '109']);
+        $this->insert($con, 'dominios', ['nombre_dominio' => 'RECIBO_SALDO_FAVOR_CUENTA', 'valor_inicial' => '249039']);
+        $this->insert($con, 'tesoingresos', ['codigo' => '109', 'nombre' => 'Mayor valor', 'tipo' => 'S', 'terceros' => '', 'estado' => 'S']);
+        $this->insert($con, 'tesoingresos_det', ['codigo' => '109', 'concepto' => 'X9', 'porcentaje' => '100', 'cuentapres' => '1.1.02', 'cuenta_clasificadora' => '1.1.02.01', 'fuente' => '1.2.1', 'vigencia' => '2026', 'estado' => 'S']);
+        $this->conceptAccount($con, 'X9', '138490', debit: true);
+        $this->conceptAccount($con, 'X9', '480825', debit: false);
+        $this->banks($con);
+    }
+
+    private function banks(mysqli $con): void
+    {
+        foreach (['111005' => '123-45', '111006' => '678'] as $account => $number) {
+            $this->insert($con, 'tesobancosctas', ['cuenta' => (string) $account, 'tercero' => '800', 'ncuentaban' => $number, 'tipo' => 'Ahorros', 'estado' => 'S']);
+        }
+    }
+
+    /**
+     * Un recibo con lo que diga $payment; cuentas es [[número, valor], …].
+     *
+     * @param  array<string, mixed>  $payment
+     */
+    private function paid(string $type, string $settlement, array $payment): ReciboCaja
+    {
+        $accounts = $payment['cuentas'] ?? [];
+        $payment['cuentas'] = $accounts === [] ? '' : json_encode(array_map(static fn (array $account): array => ['number' => $account[0], 'value' => $account[1]], $accounts));
+
+        return ReciboCaja::fromInput($payment + $this->input($type, $settlement, $accounts === [] ? 'caja' : 'banco', $accounts[0][0] ?? ''));
+    }
+
+    /**
+     * @return list<list<string>> cuenta, débito y crédito del comprobante
+     */
+    private function totals(mysqli $con): array
+    {
+        return $this->rows($con, 'SELECT cuenta, SUM(valdebito), SUM(valcredito) FROM comprobante_det GROUP BY cuenta ORDER BY cuenta');
     }
 
     private function database(): mysqli

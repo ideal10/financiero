@@ -37,6 +37,7 @@ require dirname(__DIR__, 2).'/_documento/identidad.php';
                                 </template>
                                 <div v-if="objDocumento.settled_third_party" class="datos-rubro__completo"><dt>Contribuyente de la liquidación</dt><dd>{{ objDocumento.settled_third_party }}</dd></div>
                                 <div class="datos-rubro__completo"><dt>Recaudado en</dt><dd>{{ textoRecaudadoEn }}</dd></div>
+                                <div v-for="cuenta in objDocumento.bank_accounts" :key="cuenta.account" class="datos-rubro__completo"><dt>{{ [cuenta.label, cuenta.bank, 'cuenta contable ' + cuenta.account].filter((parte) => parte).join(' · ') }}</dt><dd>${{ $formatNumber(cuenta.value) }}</dd></div>
                                 <div v-if="strLetras" class="datos-rubro__completo"><dt>Son</dt><dd>{{ strLetras }}</dd></div>
                             </dl>
                         </div>

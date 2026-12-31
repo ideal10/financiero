@@ -27,6 +27,8 @@ final readonly class ReciboCajaDetail
      * @param  list<array{account: string, name: string, detail: string, debit: float, credit: float}>  $accountingEntries  the lines of its voucher (type 5)
      * @param  string  $cashBoxName  the cash box (`teso_cajas`) whose account a cash receipt debited, '' when none has it
      * @param  string  $settledThirdParty  "documento - nombre" de la liquidación, si el recibo tiene otro contribuyente
+     * @param  string  $paymentKind  PagoRecibo::EXCESS o SHORT si entró más o menos de lo liquidado; su diferencia es la última de $lines
+     * @param  list<array{account: string, number: string, label: string, bank: string, value: float}>  $bankAccounts  las cuentas en que entró, si fueron varias
      */
     public function __construct(
         public string $number,
@@ -54,6 +56,8 @@ final readonly class ReciboCajaDetail
         public string $cashBoxName = '',
         public array $accountingEntries = [],
         public string $settledThirdParty = '',
+        public string $paymentKind = '',
+        public array $bankAccounts = [],
     ) {
     }
 
@@ -97,6 +101,8 @@ final readonly class ReciboCajaDetail
             'bank_account_number' => $this->bankAccountNumber,
             'bank_account_label' => $this->bankAccountLabel,
             'bank_name' => $this->bankName,
+            'bank_accounts' => $this->bankAccounts,
+            'payment_kind' => $this->paymentKind,
             'cash_box_name' => $this->cashBoxName,
             'concept' => $this->concept,
             'third_party' => $this->thirdParty,

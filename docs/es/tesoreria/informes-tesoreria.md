@@ -48,7 +48,8 @@ tenía su pantalla y dice con qué documento se identificó cada consignación.
   los recaudos por clasificar, los que siguen sin identificar y los identificados. El
   contribuyente de un recibo es el del recibo, no el de la liquidación. Lo que las líneas de un documento no
   expliquen sale como "Sin concepto o diferencia con el documento", para que las tres
-  pestañas sumen lo mismo.
+  pestañas sumen lo mismo. Un recibo que entró en varias cuentas tiene una fila por cuenta, y
+  su menor valor o saldo a favor sale con ese nombre en los conceptos.
 - **Líneas repetidas del predial**: esos recibos se guardan con la última línea dos veces. El
   informe no la cuenta.
 - **Pagos**: los egresos, los de nómina, los pagos de recaudo a terceros y los no

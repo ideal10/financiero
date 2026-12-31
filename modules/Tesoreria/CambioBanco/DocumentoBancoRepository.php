@@ -8,6 +8,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Tesoreria\Egreso\EgresoCatalog;
+use Modules\Tesoreria\ReciboCaja\CuentaRecaudo;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 
 /**
@@ -143,6 +144,7 @@ final class DocumentoBancoRepository
             isReconciliationClosed: array_filter($lines, static fn (object $line): bool => $line->conciliacion_cierre !== null) !== [],
             reconciledUntil: (string) $this->db->table('conciliacion')->where('id_comp', $voucher->lineVoucherId())->where('cuenta', $account)->max('periodo2'),
             changes: $this->history->of($type, $number),
+            hasSeveralAccounts: $type === TipoDocumento::ReciboCaja && $this->db->table(CuentaRecaudo::TABLE)->where('id_recibo', $number)->exists(),
         );
     }
 

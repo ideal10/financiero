@@ -75,6 +75,22 @@ final class ReciboCajaReflectorTest extends TestCase
         $this->assertSame([['5', $header], ['6', '49'], ['8', $header]], $this->rows($con, 'SELECT id_recibos, id_comp FROM tesoreciboscaja ORDER BY id_recibos'));
     }
 
+    public function test_a_receipt_with_a_difference_or_several_accounts_is_not_booked_again(): void
+    {
+        $con = $this->database();
+        $this->income($con, '07', 'C7', '100');
+        $this->conceptAccount($con, 'C7', '410505', 'C', debit: true);
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 8, 'id_recaudo' => 40, 'tipo' => '3', 'ajuste_tipo' => 'menor', 'ajuste_valor' => 1]);
+        $receipt = ReciboReflejadoTest::receipt(lines: [new ReciboReflejadoLine('07', 'Arriendos', 1000.0)]);
+        $refused = ['status' => false, 'msg' => ReciboCajaReflector::ADJUSTED];
+
+        $this->assertSame($refused, $this->reflect($con, $receipt));
+        $con->query("UPDATE tesoreciboscaja SET ajuste_tipo = ''");
+        $this->insert($con, 'tesoreciboscaja_cuentas', ['id_recibo' => 8, 'orden' => 1, 'cuenta' => '111005', 'numero' => '1', 'valor' => 1000]);
+        $this->assertSame($refused, $this->reflect($con, $receipt));
+        $this->assertSame([], $this->rows($con, 'SELECT id_comp FROM comprobante_cab'));
+    }
+
     public function test_a_refused_voucher_leaves_the_receipts_as_they_were(): void
     {
         $con = $this->database();

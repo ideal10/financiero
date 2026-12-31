@@ -56,6 +56,9 @@ final class ConceptosSinRubro
     {
         $resultado = [];
         foreach (array_chunk($numeros, 1000) as $lote) {
+            foreach ($clase === self::RECIBO ? $this->saldosAFavor($lote) : [] as $saldo) {
+                $resultado[(string) $saldo->numero] = ['terceros' => (float) $saldo->valor, 'propios' => 0.0, 'conceptos' => ['Saldo a favor del contribuyente']];
+            }
             foreach ($this->lineas($clase, $lote) as $linea) {
                 $concepto = $this->concepto($clase, (string) $linea->concepto, (string) ($linea->vigencia ?? ''));
                 if ($concepto === null || $concepto['parte'] <= 0) {
@@ -74,6 +77,23 @@ final class ConceptosSinRubro
     }
 
     /**
+     * El mayor valor de un recibo que quedó a favor del contribuyente: es un
+     * pasivo y no pasa al presupuesto.
+     *
+     * @param  list<string>  $numeros
+     * @return list<object> con numero y valor
+     */
+    private function saldosAFavor(array $numeros): array
+    {
+        $marcas = implode(', ', array_fill(0, count($numeros), '?'));
+
+        return $this->db->select("SELECT id_recibos AS numero, ajuste_valor AS valor FROM tesoreciboscaja WHERE ajuste_tipo = 'mayor' AND ajuste_ingreso = '' AND id_recibos IN ({$marcas})", $numeros);
+    }
+
+    /**
+     * Los conceptos de cada documento, tengan rubro o no. Los de un recibo con
+     * menor valor pagado, en la proporción en que se recibió.
+     *
      * @param  list<string>  $numeros
      * @return iterable<object> con numero, concepto y valor
      */
@@ -84,7 +104,7 @@ final class ConceptosSinRubro
 
         return match ($clase) {
             // Predial (1) e industria y comercio (2) tienen sus propios conceptos, y todos llevan rubro.
-            self::RECIBO => $leer("SELECT D.id_recibos AS numero, D.ingreso AS concepto, D.valor FROM tesoreciboscaja_det AS D JOIN tesoreciboscaja AS C ON C.id_recibos = D.id_recibos WHERE C.tipo NOT IN ('1', '2') AND D.id_recibos IN (:numeros)"),
+            self::RECIBO => $leer("SELECT D.id_recibos AS numero, D.ingreso AS concepto, D.valor * IF(C.ajuste_tipo = 'menor', C.valor / (C.valor + C.ajuste_valor), 1) AS valor FROM tesoreciboscaja_det AS D JOIN tesoreciboscaja AS C ON C.id_recibos = D.id_recibos WHERE C.tipo NOT IN ('1', '2') AND D.id_recibos IN (:numeros)"),
             self::INTERNOS => $leer('SELECT id_recibos AS numero, ingreso AS concepto, valor FROM tesosinreciboscaja_det WHERE id_recibos IN (:numeros)'),
             self::TRANSFERENCIA => $leer('SELECT id_recaudo AS numero, ingreso AS concepto, valor FROM tesorecaudotransferencia_det WHERE id_recaudo IN (:numeros)'),
             self::NOTA => $leer("SELECT C.id_comp AS numero, D.gastoban AS concepto, D.valor, C.vigencia FROM tesonotasbancarias_det AS D JOIN tesonotasbancarias_cab AS C ON C.id_comp = D.id_notabancab JOIN tesogastosbancarios AS G ON G.codigo = D.gastoban AND G.tipo = 'I' WHERE C.id_comp IN (:numeros)"),

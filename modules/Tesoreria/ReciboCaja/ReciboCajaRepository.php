@@ -24,8 +24,11 @@ final class ReciboCajaRepository
     /** El nombre completo de un tercero (`t`). */
     private const string FULL_NAME = "CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))";
 
-    /** La cuenta contable en que entró el dinero. */
+    /** La cuenta contable en que entró el dinero; la principal, si fueron varias. */
     private const string ACCOUNT = "IF(r.recaudado = 'banco', r.cuentabanco, r.cuentacaja)";
+
+    /** Todas las del recibo, separadas por comas. */
+    private const string ACCOUNTS = "COALESCE((SELECT GROUP_CONCAT(c.cuenta ORDER BY c.orden SEPARATOR ', ') FROM ".CuentaRecaudo::TABLE.' c WHERE c.id_recibo = r.id_recibos), '.self::ACCOUNT.')';
 
     /** @var array<string, string> */
     private array $nameCache = [];
@@ -52,7 +55,7 @@ final class ReciboCajaRepository
             ->select('r.id_recibos', 'r.descripcion', 'r.fecha')
             ->selectRaw('CAST(r.valor AS CHAR) AS valor')
             ->addSelect('r.id_recaudo', 'r.tipo', 'r.estado')
-            ->selectRaw(self::ACCOUNT.' AS cuenta')
+            ->selectRaw(self::ACCOUNTS.' AS cuenta')
             ->selectRaw(ContribuyenteRecibo::SQL.' AS tercero')
             ->orderByDesc('r.id_recibos');
         if ($search->perPage !== null) {
@@ -106,7 +109,8 @@ final class ReciboCajaRepository
      */
     public function accounts(): array
     {
-        $accounts = $this->db->table('tesoreciboscaja as r')->selectRaw('DISTINCT '.self::ACCOUNT.' AS cuenta');
+        $accounts = $this->db->table('tesoreciboscaja as r')->selectRaw(self::ACCOUNT.' AS cuenta')
+            ->union($this->db->table(CuentaRecaudo::TABLE)->select('cuenta'));
 
         return array_map(
             static fn (array $row): array => ['code' => (string) $row['cuenta'], 'name' => (string) $row['nombre']],
@@ -156,7 +160,10 @@ final class ReciboCajaRepository
         return $query->when($search->settlement !== null, fn (Builder $by): Builder => $by->where('r.id_recaudo', $search->settlement))
             ->when($search->type !== '', fn (Builder $by): Builder => $by->where('r.tipo', $search->type))
             ->when($search->value !== null, fn (Builder $by): Builder => $by->whereRaw('ROUND(r.valor, 2) = ROUND(?, 2)', [$search->value]))
-            ->when($search->account !== '', fn (Builder $by): Builder => $by->whereRaw(self::ACCOUNT.' = ?', [$search->account]));
+            ->when($search->account !== '', fn (Builder $by): Builder => $by->whereRaw(
+                '('.self::ACCOUNT.' = ? OR EXISTS (SELECT 1 FROM '.CuentaRecaudo::TABLE.' c WHERE c.id_recibo = r.id_recibos AND c.cuenta = ?))',
+                [$search->account, $search->account],
+            ));
     }
 
     /**
@@ -207,7 +214,8 @@ final class ReciboCajaRepository
             ->selectRaw('CAST(id_recaudo AS CHAR) AS id_recaudo')
             ->addSelect('recaudado', 'cuentacaja', 'cuentabanco')
             ->selectRaw('CAST(valor AS CHAR) AS valor')
-            ->addSelect('estado', 'tipo', 'descripcion', 'usuario', 'contribuyente')
+            ->addSelect('estado', 'tipo', 'descripcion', 'usuario', 'contribuyente', 'ajuste_tipo', 'ajuste_ingreso', 'ajuste_cuenta')
+            ->selectRaw('CAST(ajuste_valor AS CHAR) AS ajuste_valor')
             ->where('id_recibos', $number));
         if ($receipt === null) {
             return null;
@@ -232,9 +240,9 @@ final class ReciboCajaRepository
             }
             $lines = [...$lines, ...match ((string) $receipt['tipo']) {
                 '1' => $header['agreement'] ? $this->agreementLines($number, $settlement) : $this->propertyTaxLines($settlement, $userYear),
-                '2' => $this->industryAndCommerceLines($number),
+                '2' => $this->industryAndCommerceLines($number, (string) $receipt['ajuste_ingreso'] !== ''),
                 default => $this->otherCollectionLines($settlement),
-            }];
+            }, ...$this->differenceLine($receipt)];
         }
 
         [$bankAccountNumber, $bankAccountLabel, $bankName] = $this->bank((string) $receipt['recaudado'], $header['bank_account'], $header['bank_account_number']);
@@ -255,7 +263,8 @@ final class ReciboCajaRepository
             ConceptoRecibo::of((string) $receipt['descripcion'], (string) $voucherConcept, $header['concept']),
             $taxpayer !== '' ? $taxpayer : $header['third_party'],
             $taxpayer !== '' ? $this->names->thirdParty($taxpayer) : $header['third_party_name'],
-            $header['value'],
+            // Con mayor o menor valor, lo que entró y no lo liquidado.
+            (string) $receipt['ajuste_tipo'] === '' ? $header['value'] : (string) $receipt['valor'],
             $header['installment'],
             $header['installments'],
             (string) $receipt['estado'],
@@ -266,6 +275,8 @@ final class ReciboCajaRepository
             (string) $receipt['recaudado'] === ReciboCaja::CASH ? $this->cashBoxes->nameByAccount((string) $receipt['cuentacaja']) : '',
             (new AsientosRecibo($this->db))->accountingEntries(self::VOUCHER_TYPE, (int) $number),
             $taxpayer !== '' && $taxpayer !== $header['third_party'] ? trim($header['third_party'].' - '.$header['third_party_name'], ' -') : '',
+            (string) $receipt['ajuste_tipo'],
+            $this->bankAccounts($number),
         );
     }
 
@@ -437,15 +448,49 @@ final class ReciboCajaRepository
     }
 
     /**
+     * El mayor o el menor valor pagado, como una línea más: así el total del
+     * recibo es lo que entró.
+     *
+     * @param  array<string, mixed>  $receipt
      * @return list<ReciboCajaLine>
      */
-    private function industryAndCommerceLines(string $number): array
+    private function differenceLine(array $receipt): array
     {
+        $income = (string) $receipt['ajuste_ingreso'];
+        $value = (string) $receipt['ajuste_valor'];
+
+        return match ((string) $receipt['ajuste_tipo']) {
+            PagoRecibo::EXCESS => [$income !== '' ? new ReciboCajaLine($income, 'Mayor valor pagado: '.$this->catalog->incomeName($income), $value) : new ReciboCajaLine('', 'Mayor valor pagado: saldo a favor del contribuyente', $value)],
+            PagoRecibo::SHORT => [new ReciboCajaLine('', 'Menor valor pagado', '-'.$value)],
+            default => [],
+        };
+    }
+
+    /**
+     * @return list<array{account: string, number: string, label: string, bank: string, value: float}>
+     */
+    private function bankAccounts(string $number): array
+    {
+        return array_map(function (array $row): array {
+            [$accountNumber, $label, $bank] = $this->bank(ReciboCaja::BANK, (string) $row['cuenta'], (string) $row['numero']);
+
+            return ['account' => (string) $row['cuenta'], 'number' => $accountNumber, 'label' => $label !== '' ? $label : $accountNumber, 'bank' => $bank, 'value' => (float) $row['valor']];
+        }, $this->rows($this->db->table(CuentaRecaudo::TABLE)->where('id_recibo', $number)->orderBy('orden')->select('cuenta', 'numero', 'valor')));
+    }
+
+    /**
+     * @param  bool  $hasExcess  si la última guardada es el mayor valor, que sale aparte
+     * @return list<ReciboCajaLine>
+     */
+    private function industryAndCommerceLines(string $number, bool $hasExcess): array
+    {
+        $saved = $this->rows($this->db->table('tesoreciboscaja_det')->select('ingreso')->selectRaw('CAST(valor AS CHAR) AS valor')->where('id_recibos', $number)->orderBy('id_det'));
+
         return array_map(function (array $row): ReciboCajaLine {
             $income = $this->first($this->db->table('tesoingresos_ica')->select('codigo', 'nombre')->where('estado', 'S')->where('codigo', (string) $row['ingreso'])->limit(1)) ?? [];
 
             return new ReciboCajaLine((string) ($income['codigo'] ?? ''), (string) ($income['nombre'] ?? ''), (string) $row['valor']);
-        }, $this->rows($this->db->table('tesoreciboscaja_det')->select('ingreso')->selectRaw('CAST(valor AS CHAR) AS valor')->where('id_recibos', $number)));
+        }, $hasExcess ? array_slice($saved, 0, -1) : $saved);
     }
 
     /**

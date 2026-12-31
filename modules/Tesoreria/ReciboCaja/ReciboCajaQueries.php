@@ -26,7 +26,7 @@ final class ReciboCajaQueries
     /** @var list<ComprobanteLine> */
     private array $voucherLines = [];
 
-    /** @var list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: string}> */
+    /** @var list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: string, product: string, type: string, income: string}> */
     private array $budgetLines = [];
 
     /**
@@ -124,25 +124,62 @@ final class ReciboCajaQueries
     }
 
     /**
-     * A line of the receipt's budget execution (`pptorecibocajappto`). The
-     * columns a legacy insert left out took their implicit default, an
-     * empty string, which is what they get here.
+     * @param  list<ComprobanteLine>  $lines
+     */
+    public function replaceVoucherLines(array $lines): void
+    {
+        $this->voucherLines = $lines;
+    }
+
+    /**
+     * A line of the receipt's budget execution. It is collected like the
+     * voucher lines, and saveBudget() writes it, so a payment for less than
+     * the settlement can reduce it first (scaleBudget()).
      */
     public function budgetLine(ContabilizacionContext $context, string $account, int|float|string|null $value, string $budgetType, string $income, string $source, string $section, string $productOrService = ''): void
     {
-        $this->budgetLines[] = ['account' => $account, 'source' => $source, 'section' => $section, 'medium' => 'CSF', 'expenseValidity' => '1', 'value' => self::text($value)];
-        $this->insert(
-            "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'CSF', '1')",
-            [$account, $context->number, self::text($value), $context->fiscalYear, $budgetType, $income, $source, $productOrService, $section],
-        );
+        $this->budgetLines[] = ['account' => $account, 'source' => $source, 'section' => $section, 'medium' => 'CSF', 'expenseValidity' => '1', 'value' => self::text($value), 'product' => $productOrService, 'type' => $budgetType, 'income' => $income];
+    }
+
+    /**
+     * Writes the budget lines (`pptorecibocajappto`), in the order they were
+     * added. The columns a legacy insert left out took their implicit
+     * default, an empty string, which is what they get here.
+     */
+    public function saveBudget(ContabilizacionContext $context): void
+    {
+        foreach ($this->budgetLines as $line) {
+            $this->insert(
+                'INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$line['account'], $context->number, $line['value'], $context->fiscalYear, $line['type'], $line['income'], $line['source'], $line['product'], $line['section'], $line['medium'], $line['expenseValidity']],
+            );
+        }
+    }
+
+    /**
+     * Reduce el presupuesto a lo que entró: cada rubro en la misma proporción, al
+     * centavo, y el más grande se lleva el redondeo.
+     */
+    public function scaleBudget(float $received, float $total): void
+    {
+        if ($this->budgetLines === [] || $total <= 0) {
+            return;
+        }
+        $before = array_map(static fn (array $line): float => (float) $line['value'], $this->budgetLines);
+        $after = array_map(static fn (float $value): float => round($value * $received / $total, 2), $before);
+        $largest = (int) array_search(max($before), $before, true);
+        $after[$largest] += round(array_sum($before) * $received / $total, 2) - array_sum($after);
+        foreach ($after as $index => $value) {
+            $this->budgetLines[$index]['value'] = self::text(round($value, 2));
+        }
     }
 
     /**
      * Las filas del presupuesto que se han agregado, como las lee
      * Modules\Tesoreria\IngresosInternos\RubroLiquidacion::budget().
      *
-     * @return list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: string}>
+     * @return list<array{account: string, source: string, section: string, medium: string, expenseValidity: string, value: string, product: string, type: string, income: string}>
      */
     public function budgetLines(): array
     {

@@ -17,6 +17,7 @@ use App\Audit\AuditLog;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
 use Modules\Tesoreria\OtrosTributos\AccountMark;
 use Modules\Tesoreria\OtrosTributos\IngresoParametrizacionCheck;
+use Modules\Tesoreria\Parametros\AjustesRecibo;
 use Closure;
 use mysqli;
 use RuntimeException;
@@ -30,6 +31,10 @@ use Throwable;
  * its note, and marks the settlement as paid. The user may put another
  * taxpayer on it (ContribuyenteRecibo): the receipt keeps it and the voucher
  * takes it, the settlement does not change.
+ *
+ * El recibo también puede recibir más o menos de lo liquidado y repartirse en
+ * varias cuentas bancarias (PagoRecibo): `valor` es lo que entró. En AMS se
+ * registra siempre el pago de la factura completa, porque no recibe parciales.
  *
  * It writes the same rows as the legacy screen, including what the legacy
  * screen got wrong, so a fix is a deliberate change:
@@ -65,6 +70,9 @@ final class ReciboCajaRecorder
      * all the same (it is not checked against the parametrization).
      */
     private const string UNCLASSIFIED_INCOME = 'P64';
+
+    /** El del saldo a favor, que no sale de un concepto: el mismo que usa industria y comercio. */
+    private const string COST_CENTER = '01';
 
     /**
      * @param  Closure(string, int): mixed  $recordPropertyTaxPayment  records the payment of a property tax settlement in AMS (amount, settlement); throws ApiException when AMS refuses it
@@ -128,7 +136,8 @@ final class ReciboCajaRecorder
         try {
             $account = $receipt->mode === '' ? '' : $this->destination($receipt)['account'];
             $this->refuseUnsavable($ledger, $settlement, $fee, $receipt->date);
-            $this->post($ledger, $this->context($receipt, $this->taxpayer($receipt, $settlement) ?: $settlement->thirdParty, $account, '0'), $receipt, $settlement, $fee);
+            $payment = $this->payment($receipt, $settlement);
+            $this->post($ledger, $this->context($receipt, $this->taxpayer($receipt, $settlement) ?: $settlement->thirdParty, $account, '0'), $receipt, $settlement, $fee, $payment);
             $lines = $ledger->voucherLines();
             if ($lines === [] || ! ComprobanteChangeRules::isBalanced($lines)) {
                 $error = $lines === [] ? 'Estos ingresos no tienen cuentas contables para la fecha: revise su concepto en la programación contable.' : ComprobanteChangeRules::UNBALANCED;
@@ -160,11 +169,13 @@ final class ReciboCajaRecorder
         $bankAccount = $isBank ? $debitAccount : '';
 
         $ledger = new ReciboCajaQueries($this->connection);
+        $payment = $this->payment($receipt, $settlement);
         $total = $settlement->total();
+        $value = $payment->kind === '' ? $total : $payment->received;
         $header = fn (string $number): ContabilizacionContext => $this->context($receipt, $taxpayer ?: $settlement->thirdParty, $debitAccount, $number);
         $receiptRow = fn (int|string $voucherId, string $movement): array => [
             $voucherId, $receipt->date, $receipt->fiscalYear, $settlement->number, $receipt->mode, $cashAccount, $bankAccount,
-            ReciboCajaQueries::text($total), $receipt->type->value, $concept, $userNick, $movement, $taxpayer,
+            ReciboCajaQueries::text($value), $receipt->type->value, $concept, $userNick, $movement, $taxpayer,
         ];
         $guard = WriteGuard::forUser($this->closedPeriod, $userId);
 
@@ -179,7 +190,7 @@ final class ReciboCajaRecorder
                 $ledger->update("UPDATE tesoliquidapredial SET estado = 'P' WHERE idpredial = ?", [$settlement->number]);
                 $this->markYearsPaid($ledger, $settlement->number);
                 $context = $header($number);
-                $lines = $this->post($ledger, $context, $receipt, $settlement, $fee);
+                $lines = $this->post($ledger, $context, $receipt, $settlement, $fee, $payment);
                 $this->markYearsPaid($ledger, $settlement->number);
                 $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
                 $ledger->update('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?', [$voucherId, $number]);
@@ -199,7 +210,7 @@ final class ReciboCajaRecorder
                         : 'UPDATE tesoindustria SET pagos = ? WHERE id_industria = ?',
                     [$settlement->installment, $settlement->number],
                 );
-                $lines = $this->post($ledger, $context, $receipt, $settlement, $fee);
+                $lines = $this->post($ledger, $context, $receipt, $settlement, $fee, $payment);
                 $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
                 $ledger->update("UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recaudo = ? AND tipo = '2'", [$voucherId, $settlement->number]);
                 break;
@@ -207,7 +218,7 @@ final class ReciboCajaRecorder
             case TipoRecibo::Other:
                 $number = $this->nextNumber($ledger);
                 $context = $header($number);
-                $lines = $this->post($ledger, $context, $receipt, $settlement, $fee);
+                $lines = $this->post($ledger, $context, $receipt, $settlement, $fee, $payment);
                 $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
                 try {
                     $this->insertReceipt($ledger, $receiptRow($voucherId, '101'), $number);
@@ -218,6 +229,8 @@ final class ReciboCajaRecorder
                 break;
         }
 
+        $ledger->saveBudget($context);
+        $this->savePayment($ledger, $payment, $number);
         foreach ($lines as $line) {
             $ledger->insert("INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')", [$number, $line->code, $line->value]);
         }
@@ -230,7 +243,7 @@ final class ReciboCajaRecorder
         }
 
         if ($audit !== null) {
-            (new AuditLog($this->connection))->record(ReciboCajaAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines, $cashBoxName, $dateNotice, $taxpayer === '' ? '' : (new ContribuyenteRecibo($this->connection))->label($taxpayer)));
+            (new AuditLog($this->connection))->record(ReciboCajaAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines, $cashBoxName, $dateNotice, $taxpayer === '' ? '' : (new ContribuyenteRecibo($this->connection))->label($taxpayer), $payment));
         }
 
         if ($receipt->type === TipoRecibo::PropertyTax) {
@@ -305,11 +318,81 @@ final class ReciboCajaRecorder
 
     /**
      * Pasa al libro las líneas del comprobante y del presupuesto del tipo de
-     * recaudo.
+     * recaudo, y les aplica la diferencia y las cuentas con que se pagó.
      *
      * @return list<ReciboCajaLine> el detalle con que se guarda el recibo
      */
-    private function post(ReciboCajaQueries $ledger, ContabilizacionContext $context, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, CobroRecibo $fee): array
+    private function post(ReciboCajaQueries $ledger, ContabilizacionContext $context, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, CobroRecibo $fee, PagoRecibo $payment): array
+    {
+        $lines = $this->postSettlement($ledger, $context, $receipt, $settlement, $fee);
+        if ($payment->kind === PagoRecibo::SHORT) {
+            $ledger->scaleBudget($payment->received, (float) $settlement->total());
+        } elseif ($payment->kind === PagoRecibo::EXCESS) {
+            $lines = $this->postExcess($ledger, $context, $receipt, $payment, $lines);
+        }
+        // Sin saber dónde entró no hay nada que repartir: es la vista previa.
+        if ($context->debitAccount !== '') {
+            $ledger->replaceVoucherLines($payment->distribute($ledger->voucherLines(), $context->debitAccount));
+        }
+
+        return $lines;
+    }
+
+    /**
+     * El mayor valor. Como ingreso no tiene liquidación que lo haya causado, así
+     * que se acredita la cuenta crédito de su concepto (la del ingreso) y no la
+     * marcada como débito, que es la cuenta por cobrar que cancelan los demás:
+     * igual que el cobro por recibo.
+     *
+     * @param  list<ReciboCajaLine>  $lines
+     * @return list<ReciboCajaLine>  con el ingreso, si lo es
+     */
+    private function postExcess(ReciboCajaQueries $ledger, ContabilizacionContext $context, ReciboCaja $receipt, PagoRecibo $payment, array $lines): array
+    {
+        $value = ReciboCajaQueries::text($payment->difference);
+        if ($payment->income === '') {
+            $ledger->voucherLine($context, $payment->account, self::COST_CENTER, 'Saldo a favor por mayor valor pagado', '0', $value);
+            $ledger->voucherLine($context, $context->debitAccount, self::COST_CENTER, 'Saldo a favor por mayor valor pagado', $value, '0');
+
+            return $lines;
+        }
+        $excess = new ReciboCajaLine($payment->income, $this->catalog->incomeName($payment->income), $value);
+        $asCharge = new CobroRecibo($payment->income, $value, true);
+        $this->refuseUnparametrized([$excess], $asCharge, $receipt->date);
+        (new ContabilizacionOtrosRecaudos($ledger))->post($context, [$excess], $asCharge);
+
+        // En predial va de primero: los informes quitan la última línea, que se guarda repetida.
+        return $receipt->type === TipoRecibo::PropertyTax ? [$excess, ...$lines] : [...$lines, $excess];
+    }
+
+    /**
+     * @throws InvalidReciboCaja
+     */
+    private function payment(ReciboCaja $receipt, LiquidacionReciboCaja $settlement): PagoRecibo
+    {
+        return PagoRecibo::of($receipt, (float) $settlement->total(), AjustesRecibo::load($this->connection), $this->catalog->bankAccount(...));
+    }
+
+    private function savePayment(ReciboCajaQueries $ledger, PagoRecibo $payment, string $number): void
+    {
+        if ($payment->kind !== '') {
+            $ledger->update(
+                'UPDATE tesoreciboscaja SET ajuste_tipo = ?, ajuste_valor = ?, ajuste_ingreso = ?, ajuste_cuenta = ? WHERE id_recibos = ?',
+                [$payment->kind, ReciboCajaQueries::text($payment->difference), $payment->income, $payment->account, $number],
+            );
+        }
+        foreach ($payment->accounts as $index => $account) {
+            $ledger->insert(
+                'INSERT INTO '.CuentaRecaudo::TABLE.' (id_recibo, orden, cuenta, numero, valor) VALUES (?, ?, ?, ?, ?)',
+                [$number, $index + 1, $account->account, $account->number, ReciboCajaQueries::text($account->value)],
+            );
+        }
+    }
+
+    /**
+     * @return list<ReciboCajaLine>
+     */
+    private function postSettlement(ReciboCajaQueries $ledger, ContabilizacionContext $context, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, CobroRecibo $fee): array
     {
         $lines = $settlement->lines;
         switch ($receipt->type) {

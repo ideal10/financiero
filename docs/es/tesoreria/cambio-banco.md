@@ -47,7 +47,7 @@ corrigen desde su propia pantalla. Un recaudo por clasificar ya identificado tam
 - **No se puede cambiar**, y Ver dice por qué: anulado o reversado, sin situación de fondos, sin
   comprobante activo (salvo SGR, que solo lo tiene si hay retenciones), con la fecha en un periodo
   cerrado, en una conciliación cerrada, o marcado en la conciliación de la cuenta anterior: hay que
-  quitar primero esa marca.
+  quitar primero esa marca. Tampoco el de un recibo de caja que entró en varias cuentas.
 - **Pagos**: la cuenta nueva necesita saldo en libros (`SaldoContable`). Un egreso por
   transferencia solo pasa a las cuentas de sus fuentes
   ([Relación fuente - banco](relacion-fuente-banco.md)), y el cheque solo sale de cuentas

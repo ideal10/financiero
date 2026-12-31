@@ -35,6 +35,7 @@ use Modules\Tesoreria\ReciboCaja\ReciboCajaSearch;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaSpreadsheet;
 use Modules\Tesoreria\ReciboCaja\InvalidReciboCaja;
 use Modules\Tesoreria\ReciboCaja\LiquidacionesPendientes;
+use Modules\Tesoreria\Parametros\AjustesRecibo;
 use Modules\Tesoreria\Parametros\Caja;
 use Modules\Tesoreria\Parametros\CajaRepository;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -154,18 +155,21 @@ class ReciboCajaController extends Controller
 
     /**
      * POST: el número del recibo siguiente, las cajas activas (la principal
-     * primero, que es la que se propone) y las cuentas bancarias.
+     * primero, que es la que se propone), las cuentas bancarias y lo que Parámetros
+     * Tesorería dice del mayor y el menor valor pagado.
      */
     public function getDatosIniciales(): void
     {
         $this->requirePermission('r', json: true);
 
         $catalog = $this->catalog();
+        $adjustments = AjustesRecibo::load(Database::mysqli());
         $this->respond([
             'status' => true,
             'consecutivo' => $catalog->nextNumber(),
             'cajas' => array_map(fn (Caja $cashBox): array => $cashBox->toArray(), $catalog->cashBoxes()),
             'cuentas' => $catalog->bankAccounts(),
+            'ajustes' => $adjustments->toArray() + ['excess_income_name' => $catalog->incomeName($adjustments->excessIncome)],
         ]);
     }
 
@@ -201,7 +205,7 @@ class ReciboCajaController extends Controller
         $this->respond([
             'status' => true,
             'liquidacion' => $preview['settlement']->toArray(),
-            'letras' => $this->inWords((float) $preview['settlement']->total()),
+            'letras' => $this->inWords($draft->paymentKind !== '' && $draft->received > 0 ? $draft->received : (float) $preview['settlement']->total()),
             'periodo_abierto' => (new PeriodoCerrado($connection))->isOpenFor((string) ($_SESSION['cedulausu'] ?? ''), $draft->date),
             'aviso_fecha' => (new ReciboCajaAvisoFecha($connection))->notice($draft->date),
             'presupuesto' => (new RubroLiquidacion(Database::connection()))->budget($preview['budget']),

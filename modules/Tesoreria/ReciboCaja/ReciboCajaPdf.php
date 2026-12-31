@@ -67,6 +67,9 @@ final class ReciboCajaPdf extends DocumentPdf
         ]);
         $this->field('Forma de pago', $this->collectedIn());
         $this->Ln(2);
+        if ($receipt->bankAccounts !== []) {
+            $this->bankAccounts($width);
+        }
 
         $this->sectionTitle('Detalle del recaudo');
         $this->table(
@@ -125,9 +128,26 @@ final class ReciboCajaPdf extends DocumentPdf
         return $paid > 0 ? " · cuota {$paid} de {$this->receipt->installments}" : '';
     }
 
+    private function bankAccounts(float $width): void
+    {
+        $this->sectionTitle('Cuentas en que se recibió');
+        $this->table(
+            [
+                ['label' => 'Cuenta', 'width' => 70.0, 'align' => 'L'],
+                ['label' => 'Banco', 'width' => $width - 70.0 - self::AMOUNT_WIDTH, 'align' => 'L'],
+                ['label' => 'Valor', 'width' => self::AMOUNT_WIDTH, 'align' => 'R'],
+            ],
+            array_map(fn (array $account): array => [$account['label'], TitleCase::fromUpperCase($account['bank']), $this->money($account['value'])], $this->receipt->bankAccounts),
+        );
+        $this->Ln(2);
+    }
+
     private function collectedIn(): string
     {
         $receipt = $this->receipt;
+        if ($receipt->bankAccounts !== []) {
+            return 'Banco · '.count($receipt->bankAccounts).' cuentas';
+        }
         if ($receipt->mode !== ReciboCaja::BANK) {
             return implode(' · ', array_filter(['Efectivo', $receipt->cashBoxName]));
         }

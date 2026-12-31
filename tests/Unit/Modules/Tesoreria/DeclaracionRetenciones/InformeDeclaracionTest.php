@@ -62,6 +62,15 @@ final class InformeDeclaracionTest extends TestCase
         $this->assertStringContainsString('I-92 - SIN CUENTA: hay $45.00 que no se incluyen', $report->found->notices[0]);
     }
 
+    /** El recaudo de cada concepto no se puede partir entre las cuentas: el informe lo dice. */
+    public function test_a_receipt_in_several_accounts_does_not_name_just_one(): void
+    {
+        $con = $this->declarationDatabase();
+        $con->query("INSERT INTO tesoreciboscaja_cuentas (id_recibo, orden, cuenta, numero, valor) VALUES (30, 1, '11100501', '123-45', 400), (30, 2, '11100502', '678-90', 100)");
+
+        $this->assertContains('I-90 ReciboCaja 30 500/500 Recaudado en varias cuentas', $this->lines($this->report($con, TipoInforme::Documento, ['clase' => 'I'])));
+    }
+
     public function test_payroll_discounts_are_not_multiplied_by_the_payments_of_the_payroll(): void
     {
         $con = $this->declarationDatabase();

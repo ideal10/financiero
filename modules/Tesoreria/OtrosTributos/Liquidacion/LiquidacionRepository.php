@@ -7,6 +7,7 @@ namespace Modules\Tesoreria\OtrosTributos\Liquidacion;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
+use Modules\Tesoreria\ReciboCaja\CuentaRecaudo;
 
 /**
  * Lee las liquidaciones de otros tributos (`tesorecaudos`) para Buscar, Ver,
@@ -129,13 +130,14 @@ final readonly class LiquidacionRepository
         if ($row === null) {
             return null;
         }
+        $accounts = $this->db->table(CuentaRecaudo::TABLE)->where('id_recibo', $number)->orderBy('orden')->pluck('cuenta')->all();
         $account = (string) ($row->recaudado === 'caja' ? $row->cuentacaja : $row->cuentabanco);
 
         return [
             'number' => (int) $number,
             'date' => (string) $row->fecha,
-            'account' => $account,
-            'account_name' => (string) $this->db->table('cuentasnicsp')->where('cuenta', $account)->value('nombre'),
+            'account' => $accounts === [] ? $account : implode(', ', $accounts),
+            'account_name' => $accounts !== [] ? 'Varias cuentas bancarias' : (string) $this->db->table('cuentasnicsp')->where('cuenta', $account)->value('nombre'),
         ];
     }
 

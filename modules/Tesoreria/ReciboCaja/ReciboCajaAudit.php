@@ -25,8 +25,9 @@ final class ReciboCajaAudit
      * @param  string  $cashBoxName  the cash box a cash receipt went into, '' for a bank one
      * @param  string  $dateNotice  ver ReciboCajaAvisoFecha::answer()
      * @param  string  $taxpayer  "documento - nombre" del contribuyente que se le puso, '' si es el de la liquidación
+     * @param  PagoRecibo|null  $payment  la diferencia y las cuentas, si las hay
      */
-    public static function created(AuditContext $context, int $number, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, string $concept, string $account, array $lines, string $cashBoxName = '', string $dateNotice = '', string $taxpayer = ''): AuditEntry
+    public static function created(AuditContext $context, int $number, ReciboCaja $receipt, LiquidacionReciboCaja $settlement, string $concept, string $account, array $lines, string $cashBoxName = '', string $dateNotice = '', string $taxpayer = '', ?PagoRecibo $payment = null): AuditEntry
     {
         $settled = trim($settlement->thirdParty.' - '.$settlement->thirdPartyName, ' -');
 
@@ -47,7 +48,7 @@ final class ReciboCajaAudit
                     'Contribuyente' => $taxpayer !== '' ? $taxpayer : $settled,
                     'Concepto' => $concept,
                     'Total' => self::money((float) $settlement->total()),
-                ] + ($taxpayer !== '' ? ['Contribuyente de la liquidación' => $settled] : []) + self::notice($dateNotice),
+                ] + ($payment?->auditFields() ?? []) + ($taxpayer !== '' ? ['Contribuyente de la liquidación' => $settled] : []) + self::notice($dateNotice),
                 ['Código', 'Ingreso', 'Valor'],
                 array_map(fn (ReciboCajaLine $line): array => [$line->code, $line->name, self::money((float) $line->value)], $lines),
             ),
