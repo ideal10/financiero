@@ -536,7 +536,7 @@
 						"comando"=>"CHB",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"cont-parametroscierre",
+						"ruta"=>"parametrizacion/contabilidad/parametros-cierre",
 					],
 					[
 						"llave"=>"opciones.legacy.55",
@@ -544,7 +544,7 @@
 						"comando"=>"CHC",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"cont-parametroscierrecostos",
+						"ruta"=>"parametrizacion/contabilidad/parametros-cierre-costos",
 					],
 					[
 						"llave"=>"opciones.legacy.56",
@@ -552,7 +552,7 @@
 						"comando"=>"CHC",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"cont-parametroscierrecostos.php",
+						"ruta"=>"parametrizacion/contabilidad/parametros-cierre-costos",
 					],
 					[
 						"llave"=>"opciones.legacy.57",
@@ -560,7 +560,7 @@
 						"comando"=>"CHD",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"cont-parametroscierrecostos",
+						"ruta"=>"parametrizacion/contabilidad/parametros-cierre-costos",
 					],
 					[
 						"llave"=>"opciones.legacy.58",
@@ -4727,7 +4727,7 @@
 						"comando"=>"PCH",
 						"orden"=>8,
 						"estado"=>1,
-						"ruta"=>"cont-parametroscierre",
+						"ruta"=>"parametrizacion/contabilidad/parametros-cierre",
 					],
 					[
 						"llave"=>"opciones.legacy.422",
@@ -4743,7 +4743,7 @@
 						"comando"=>"PCJ",
 						"orden"=>9,
 						"estado"=>1,
-						"ruta"=>"cont-parametroscierrecostos",
+						"ruta"=>"parametrizacion/contabilidad/parametros-cierre-costos",
 					],
 					[
 						"llave"=>"opciones.legacy.424",

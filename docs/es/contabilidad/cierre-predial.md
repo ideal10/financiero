@@ -19,8 +19,8 @@ vigencia actual, 1305, a la de vigencias anteriores, 1310), tercero por
 tercero. Guarda un comprobante de tipo 13 con fecha 31 de diciembre de la
 vigencia.
 
-Las cuentas salen de `dominios` (se configuran en **Parámetros de Cierre**,
-`cont-parametroscierre.php`):
+Las cuentas salen de `dominios` (se configuran en
+[Parámetros de cierre](parametros-cierre.md)):
 
 | Traslado | Cuenta emisora | Cuenta receptora |
 |---|---|---|

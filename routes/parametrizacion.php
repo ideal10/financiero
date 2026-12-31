@@ -10,6 +10,8 @@ use App\Http\Controllers\Parametrizacion\Contabilidad\CentroCostoController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoCompraController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoSalidaAlmacenController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\EstadosFinancierosController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\ParametrosCierreController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\ParametrosCierreCostosController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\TipoComprobanteController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\UnionCentroCostoController;
 use App\Http\Controllers\Parametrizacion\Mipg\ArchivoAnexoController;
@@ -279,6 +281,16 @@ Route::post('parametrizacion/contabilidad/tipos-comprobantes/getBuscar', [TipoCo
 Route::post('parametrizacion/contabilidad/tipos-comprobantes/getDatos', [TipoComprobanteController::class, 'getDatos']);
 Route::post('parametrizacion/contabilidad/tipos-comprobantes/guardar', [TipoComprobanteController::class, 'guardar']);
 Route::post('parametrizacion/contabilidad/tipos-comprobantes/cambiarEstado', [TipoComprobanteController::class, 'cambiarEstado']);
+
+// Parámetros de los cierres
+Route::get('parametrizacion/contabilidad/parametros-cierre', [ParametrosCierreController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/parametros-cierre/getDatos', [ParametrosCierreController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/parametros-cierre/cuentas', [ParametrosCierreController::class, 'cuentas']);
+Route::post('parametrizacion/contabilidad/parametros-cierre/guardar', [ParametrosCierreController::class, 'guardar']);
+Route::get('parametrizacion/contabilidad/parametros-cierre-costos', [ParametrosCierreCostosController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/parametros-cierre-costos/getDatos', [ParametrosCierreCostosController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/parametros-cierre-costos/cuentas', [ParametrosCierreCostosController::class, 'cuentas']);
+Route::post('parametrizacion/contabilidad/parametros-cierre-costos/guardar', [ParametrosCierreCostosController::class, 'guardar']);
 
 // Destinos de compra y de salida de almacén
 Route::get('parametrizacion/contabilidad/destino-compra/buscar', [DestinoCompraController::class, 'buscar']);

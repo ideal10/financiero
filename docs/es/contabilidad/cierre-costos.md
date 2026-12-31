@@ -18,7 +18,7 @@ traslada el saldo de cada cuenta de cierre a su cuenta de traslado. Guarda dos
 comprobantes de tipo 31 con fecha del último día del mes.
 
 Las cuentas salen de **Parámetros Cierre de Costos**
-(`contparametroscierrecostos`, pantalla `cont-parametroscierrecostos.php`).
+(`contparametroscierrecostos`, [su guía](parametros-cierre-costos.md)).
 Cada fila tiene:
 
 | Columna | Uso |
