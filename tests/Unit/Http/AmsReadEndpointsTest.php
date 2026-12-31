@@ -134,7 +134,7 @@ final class AmsReadEndpointsTest extends TestCase
             'CREATE TABLE dominios (tipo VARCHAR(20), descripcion_valor VARCHAR(50), valor_inicial VARCHAR(20), valor_final VARCHAR(20), nombre_dominio VARCHAR(50))',
             'CREATE TABLE usuarios (cc_usu VARCHAR(20), est_usu VARCHAR(1))',
             "INSERT INTO tesoingresos_predial VALUES ('01'), ('02'), ('03')",
-            "INSERT INTO tesoingresos_predial_det VALUES ('01', 2026, '20', '', ''), ('02', 2026, '22', '', ''), ('03', 2026, '20', '', '')",
+            "INSERT INTO tesoingresos_predial_det VALUES ('01', 2026, '20', '', ''), ('02', 2026, '22', '', ''), ('03', 2026, '28', '', ''), ('01', 2026, '35', '', '')",
             "INSERT INTO conceptoscontables_det VALUES ('20', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01')",
             "INSERT INTO tesoparametros VALUES ('', '110501')",
             "INSERT INTO usuarios VALUES ('1010', '1')",
@@ -157,13 +157,21 @@ final class AmsReadEndpointsTest extends TestCase
             [$body['ok'], $body['outcome'], $body['code'], $body['message'], $body['status'], $body['contract'], $body['database']],
         );
         $this->assertSame(['electronic_reversal', 'ica_tax_posting', 'terceros', 'quality'], $body['capabilities']);
-        $this->assertSame(['código de ingreso predial 04', 'concepto 22', 'concepto 35', 'cuenta puente (tesoparametros)', 'CUENTA_MILES'], $body['accounts']['missing']);
+        $this->assertSame(['predial del código de ingreso predial 03', 'código de ingreso predial 04', 'concepto 22', 'concepto 28', 'concepto 35', 'cuenta puente (tesoparametros)', 'CUENTA_MILES'], $body['accounts']['missing']);
         $this->assertSame(['open_today' => true], $body['period']);
         $this->assertSame(['pending' => 0, 'failed' => 0, 'oldest_at' => null], $body['outbox']);
 
+        // The bookings read concept 35 from the year's income code, so its accounts alone are not enough.
+        $con->query("INSERT INTO conceptoscontables_det VALUES ('35', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01')");
+        $this->assertSame(
+            ['concepto 35 del código de ingreso predial 02', 'concepto 35 del código de ingreso predial 03'],
+            array_values(array_filter($this->call('health')[1]['accounts']['missing'], static fn (string $missing): bool => str_starts_with($missing, 'concepto 35'))),
+        );
+
         foreach ([
             "INSERT INTO tesoingresos_predial VALUES ('04')",
-            "INSERT INTO conceptoscontables_det VALUES ('22', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01'), ('35', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01')",
+            "INSERT INTO tesoingresos_predial_det VALUES ('03', 2026, '20', '', ''), ('04', 2026, '22', '', ''), ('02', 2026, '35', '', ''), ('03', 2026, '35', '', ''), ('04', 2026, '35', '', '')",
+            "INSERT INTO conceptoscontables_det VALUES ('22', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01'), ('28', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01')",
             "UPDATE tesoparametros SET cuentapuente = '290503'",
             "INSERT INTO dominios VALUES ('', '', '470001', '', 'CUENTA_MILES')",
             "UPDATE usuarios SET est_usu = '0'",

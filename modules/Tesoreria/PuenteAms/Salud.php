@@ -27,8 +27,8 @@ final class Salud
 
     private const array INCOME_CODES = ['01', '02', '03', '04'];
 
-    /** The income concepts ContabilizacionReciboCaja books. */
-    private const array CONCEPTS = ['20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '34'];
+    /** The prompt payment discount, the one income concept AMOUNT_BY_CONCEPT leaves out. */
+    private const string DISCOUNT_CONCEPT = '31';
 
     /** The receipt fee AMS may charge (administrative charge). */
     private const string CHARGE_CONCEPT = '35';
@@ -75,16 +75,24 @@ final class Salud
     {
         $missing = [];
         $concepts = [self::CHARGE_CONCEPT => true];
+        $codesWithoutCharge = [];
 
         foreach (self::INCOME_CODES as $code) {
             try {
-                foreach (ContabilizacionReciboCaja::incomeConcepts($this->connection, $code) as $row) {
-                    if (in_array((string) $row['concept'], self::CONCEPTS, true)) {
-                        $concepts[(string) $row['concept']] = true;
-                    }
-                }
+                $found = array_map(strval(...), array_column(ContabilizacionReciboCaja::incomeConcepts($this->connection, $code), 'concept'));
             } catch (MissingAccounts|mysqli_sql_exception) {
                 $missing[] = "código de ingreso predial {$code}";
+
+                continue;
+            }
+
+            $amounts = array_intersect_key(ContabilizacionReciboCaja::AMOUNT_BY_CONCEPT, array_flip($found));
+            $concepts += $amounts + array_fill_keys(array_intersect([self::DISCOUNT_CONCEPT], $found), true);
+            if (! in_array('property', $amounts, true)) {
+                $missing[] = "predial del código de ingreso predial {$code}";
+            }
+            if (! in_array(self::CHARGE_CONCEPT, $found, true)) {
+                $codesWithoutCharge[] = $code;
             }
         }
 
@@ -92,6 +100,13 @@ final class Salud
         foreach (array_keys($concepts) as $concept) {
             if (! $this->isSetUp(fn (): bool => ContabilizacionReciboCaja::conceptAccounts($this->connection, (string) $concept) !== [])) {
                 $missing[] = "concepto {$concept}";
+            }
+        }
+
+        // A booking reads its concepts from the income code, so the accounts alone do not book the charge.
+        if (! in_array('concepto '.self::CHARGE_CONCEPT, $missing, true)) {
+            foreach ($codesWithoutCharge as $code) {
+                $missing[] = 'concepto '.self::CHARGE_CONCEPT." del código de ingreso predial {$code}";
             }
         }
 
