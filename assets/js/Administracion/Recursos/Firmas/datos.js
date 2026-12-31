@@ -1,8 +1,6 @@
-/**
- * A document and who signs it, to read or to edit: the same in Crear and Ver
- * and in the window of Buscar.
- */
-import { PagedLookup, alert, confirm, toDateInput } from "../../../stylebook/index.js";
+/** A document and who signs it, to read or to edit: the same in Crear and Ver. */
+import { alert, confirm, toDateInput } from "../../../stylebook/index.js";
+import { EscogerUsuario } from "./escoger_usuario.js";
 import { ESTADOS, api } from "./firmas.js";
 
 const COLUMNAS = [
@@ -11,12 +9,6 @@ const COLUMNAS = [
     { key: "desde", label: "Firma desde", format: "date", width: "11rem" },
     { key: "hasta", label: "Firma hasta", format: "date", width: "11rem" },
     { key: "orden", label: "Orden", align: "center", width: "6rem" },
-];
-const COLUMNAS_USUARIOS = [
-    { key: "id", label: "Código", align: "center", fit: true },
-    { key: "nombre", label: "Nombre" },
-    { key: "documento", label: "Documento", nowrap: true },
-    { key: "cargo", label: "Cargo" },
 ];
 
 export const firmaVacia = () => ({ nombre: "", modulo: "", fecha: "", estado: "1", firmantes: [] });
@@ -38,7 +30,7 @@ export async function guardarFirma(id, firma) {
 }
 
 export const DatosFirma = {
-    components: { PagedLookup },
+    components: { EscogerUsuario },
     props: {
         /** Reactive: the fields write in it. */
         firma: { type: Object, required: true },
@@ -46,15 +38,12 @@ export const DatosFirma = {
         errores: { type: Object, required: true },
         editable: { type: Boolean, default: false },
     },
-    data: () => ({ COLUMNAS, COLUMNAS_USUARIOS, ESTADOS, api }),
+    data: () => ({ COLUMNAS, ESTADOS }),
     methods: {
-        leer: (usuario) => ({ ...usuario, code: usuario.documento, name: usuario.nombre }),
         /** Signs from today to the end of the year, unless it is changed. */
         agregar(usuario) {
-            if (usuario) {
-                const hoy = toDateInput(new Date());
-                this.firma.firmantes.push(linea({ usuario: usuario.id, nombre: usuario.nombre, documento: usuario.documento, cargo: usuario.cargo, desde: hoy, hasta: `${hoy.slice(0, 4)}-12-31`, orden: "0" }));
-            }
+            const hoy = toDateInput(new Date());
+            this.firma.firmantes.push(linea({ usuario: usuario.id, nombre: usuario.nombre, documento: usuario.documento, cargo: usuario.cargo, desde: hoy, hasta: `${hoy.slice(0, 4)}-12-31`, orden: "0" }));
         },
         async quitar({ clave, nombre }) {
             if (await confirm({ title: `¿Quitar a ${nombre}?`, message: "Deja de firmar este documento cuando guarde.", tone: "danger", confirmText: "Quitar el firmante" })) {
@@ -69,7 +58,7 @@ export const DatosFirma = {
                 <ui-select v-model="firma.modulo" label="Módulo" required placeholder="Seleccione" :options="modulos" :disabled="!editable" :error="errores.modulo" />
                 <ui-date-input v-model="firma.fecha" label="Fecha" required :disabled="!editable" :error="errores.fecha" />
                 <ui-segmented v-if="editable" v-model="firma.estado" label="Estado" :options="ESTADOS" :error="errores.estado" />
-                <paged-lookup v-if="editable" class="ui-span-3" label="Agregar firmante" title="Buscar usuarios" placeholder="Documento del usuario" search-placeholder="Nombre, documento, usuario o perfil" :api="api" route="usuarios" :read="leer" :columns="COLUMNAS_USUARIOS" row-key="id" :model-value="null" @update:model-value="agregar" />
+                <escoger-usuario v-if="editable" class="ui-span-3" @escoger="agregar" />
             </ui-form-grid>
         </ui-panel>
         <ui-panel flush title="Firmantes" :count="firma.firmantes.length">

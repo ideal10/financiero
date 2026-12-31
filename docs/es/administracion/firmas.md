@@ -6,11 +6,13 @@ los documentos que se imprimen firmados y quién los firma entre qué fechas (`a
 ## Qué hace
 
 - **Buscar**: por código (los que empiezan por él), por nombre del documento y por módulo. La lista de módulos trae los
-  activos y los que ya tienen documentos. «Por página» va con los filtros. El doble clic abre el
-  documento en una ventana, para consultarlo, y el lápiz abre la misma ventana para editarlo; sin permiso de
-  actualizar sale el ojo, que la abre para consultar.
-- **Crear, Ver y la ventana**: nombre, módulo, fecha, estado y los firmantes, cada uno con su cargo, desde y hasta cuándo firma
-  y su orden. «Agregar firmante» abre la búsqueda de usuarios activos; entra con su cargo de Planeación, desde hoy
+  activos y los que ya tienen documentos. «Por página» va con los filtros. El doble clic en la
+  fila y el lápiz abren la misma página, Ver; un clic solo no abre nada. Sin permiso de actualizar sale el ojo en vez
+  del lápiz, y en Ver no se puede cambiar nada. No se eliminan documentos, tampoco antes:
+  uno que ya no se usa se deja inactivo.
+- **Crear y Ver**: nombre, módulo, fecha, estado y los firmantes, cada uno con su cargo, desde y hasta cuándo firma
+  y su orden. El doble clic en «Agregar firmante» abre la búsqueda de usuarios activos, y un
+  solo clic en el usuario lo agrega. Entra con su cargo de Planeación, desde hoy
   y hasta el 31 de diciembre, y todo se puede cambiar.
 - Un código que no existe abre el último documento.
 
@@ -54,4 +56,5 @@ lo que cambió, y una línea por cada firmante agregado, retirado o modificado (
 - `app/Http/Controllers/Administracion/Recursos/FirmasController.php`: `busqueda`, `datos`, `usuarios` y `guardar`, por POST.
 - `modules/Administracion/Firma/`: `FirmaForm` y `Firmante` (lo que se escribe), `FirmaRepository` (lo que se lee) y
   `FirmaRecorder` (lo que se guarda). Pruebas en `tests/Unit/Modules/Administracion/Firma/`.
-- `assets/js/Administracion/Recursos/Firmas/`: `datos.js` son los campos, los mismos en la página y en la ventana.
+- `assets/js/Administracion/Recursos/Firmas/`: `datos.js` son los campos, los mismos en Crear y en Ver, y
+  `escoger_usuario.js` la búsqueda de «Agregar firmante» (`<paged-lookup>` se abre con un solo clic).

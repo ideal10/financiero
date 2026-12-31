@@ -169,14 +169,18 @@ mountScreen({
                             <ui-form-grid :columns="4">
                                 <ui-input v-model="usuario.usuario" label="Usuario" required maxlength="50" autocomplete="off" :error="errores.usuario" hint="Con el que inicia sesión." />
                                 <ui-input v-model="usuario.contrasena" type="password" label="Contraseña" :required="isNuevo" autocomplete="new-password" :error="errores.contrasena" :hint="isNuevo ? 'Mínimo 8 caracteres.' : 'Mínimo 8 caracteres. Vacía no la cambia.'" />
-                                <ui-field class="ui-span-2" label="Foto" group for="foto" :error="errores.foto">
-                                    <div class="ui-page__bar">
-                                        <ui-avatar size="lg" :name="usuario.nombre" :src="fotoActual" />
-                                        <!-- Sin v-model: su lista de archivos crece y desalinea la foto. -->
-                                        <ui-file-input :model-value="null" aria-label="Cambiar foto" accept="image/png,image/jpeg,image/gif" :placeholder="foto ? foto.name : 'Cambiar foto'" @update:model-value="foto = $event" />
-                                        <ui-button v-if="foto" icon-only variant="ghost" icon="close" label="Quitar la foto escogida" @click="foto = null" />
-                                    </div>
-                                </ui-field>
+                                <ui-form-grid class="ui-span-2" :columns="5">
+                                    <!-- El primer quinto, libre, separa la foto de la contraseña. -->
+                                    <span aria-hidden="true"></span>
+                                    <ui-field class="ui-span-4" label="Foto" group for="foto" :error="errores.foto">
+                                        <div class="ui-page__bar">
+                                            <ui-avatar size="lg" :name="usuario.nombre" :src="fotoActual" />
+                                            <!-- Sin v-model: su lista de archivos crece y desalinea la foto. -->
+                                            <ui-file-input :model-value="null" aria-label="Cambiar foto" accept="image/png,image/jpeg,image/gif" :placeholder="foto ? foto.name : 'Cambiar foto'" @update:model-value="foto = $event" />
+                                            <ui-button v-if="foto" icon-only variant="ghost" icon="close" label="Quitar la foto escogida" @click="foto = null" />
+                                        </div>
+                                    </ui-field>
+                                </ui-form-grid>
                             </ui-form-grid>
                         </ui-panel>
                         <ui-panel title="Datos del usuario" icon="user">

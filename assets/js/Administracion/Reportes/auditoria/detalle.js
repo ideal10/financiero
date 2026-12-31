@@ -20,6 +20,14 @@ export const DetalleAuditoria = {
         historial: null,
     }),
     computed: {
+        /**
+         * Si no cabe todo, 60 % del alto de la ventana (100vh menos su encabezado y márgenes, 7.5rem) para los datos y
+         * 40 % para el detalle; con pocas filas, los datos no piden más de lo que ocupan.
+         */
+        altoDatos() {
+            const filas = CAMPOS.length + 1 + this.detalle.cabecera.length;
+            return { flexShrink: 1000, minHeight: `min(${filas * 1.75}rem, 60vh - 4.5rem)` };
+        },
         /** Tal como se guardaron: los valores en pesos son del historial. */
         columnas() {
             return columnasDe(this.detalle.columnas, this.detalle.contenido, (_, celda) => celda);
@@ -81,7 +89,7 @@ export const DetalleAuditoria = {
 
             <template v-else>
                 <!-- Los datos y, debajo de la franja, el detalle, que puede traer más de un valor por fila: <ui-table> no une columnas. -->
-                <div class="ui-table-wrap">
+                <div class="ui-table-wrap" :style="altoDatos">
                     <table class="ui-table ui-table--striped">
                         <tbody class="ui-table__body">
                             <tr v-for="[nombre, campo] in CAMPOS" :key="campo" class="ui-table__row"><td class="ui-table__td">{{ nombre }}</td><td class="ui-table__td">{{ registro[campo] }}</td></tr>

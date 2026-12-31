@@ -241,8 +241,7 @@ mountScreen({
                     </div>
                 </ui-panel>
 
-                <!-- Eran opciones-tarjeta: su equivalente en la librería. -->
-                <ui-option-cards v-model="pestana" aria-label="Cómo ver la auditoría" :options="PESTANAS" />
+                <div class="ui-page__bar"><ui-segmented v-model="pestana" aria-label="Cómo ver la auditoría" :options="PESTANAS" /></div>
                 <!-- El tope en vh deja la tabla entera a la vista, con su encabezado, también en pantallas bajas. -->
                 <div v-if="pestana === 'reporte'" class="ui-page__column">
                     <tabla-registros max-height="min(580px, 80vh)" :filas="registros" :cargando="isLoading" @ver="ver" />
