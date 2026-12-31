@@ -1,14 +1,11 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 
-header('Content-Type: application/json;charset=utf8');
-
-ams_require_inbound_token();
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsRequest;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 
 /**
  * Read-only: the otros recaudos (tesorecaudos) a taxpayer can still pay, for
@@ -22,29 +19,19 @@ ams_require_inbound_token();
  * records the electronic payment and staff book the cash receipt in
  * Financiero.
  */
-function respond(int $status, array $body)
-{
-    http_response_code($status);
-    echo json_encode($body);
-    exit;
-}
+AmsEndpoint::get('other-collections-pending', static function (AmsRequest $request): AmsAnswer {
+    $tercero = trim((string) ($request->input['tercero'] ?? ''));
+    $idRecaudo = trim((string) ($request->input['id_recaudo'] ?? ''));
 
-$tercero = trim((string) ($_GET['tercero'] ?? ''));
-$idRecaudo = trim((string) ($_GET['id_recaudo'] ?? ''));
+    if ($tercero === '' && $idRecaudo === '') {
+        throw new InvalidPayloadException('Envíe tercero, id_recaudo o ambos.');
+    }
 
-if ($tercero === '' && $idRecaudo === '') {
-    respond(422, ['error' => 'Provide tercero, id_recaudo or both.']);
-}
+    if ($idRecaudo !== '' && ! ctype_digit($idRecaudo)) {
+        throw new InvalidPayloadException('id_recaudo debe ser un entero positivo.');
+    }
 
-if ($idRecaudo !== '' && ! ctype_digit($idRecaudo)) {
-    respond(422, ['error' => 'id_recaudo must be a positive integer']);
-}
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-try {
-    $linkbd = conectar_v7();
-    $linkbd->set_charset('utf8');
+    $linkbd = $request->mysqli();
 
     $sql = "SELECT id_recaudo, fecha, vigencia, tercero, valortotal, concepto FROM tesorecaudos WHERE estado = 'S'";
     $types = '';
@@ -69,8 +56,6 @@ try {
     $stmt->execute();
     $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-    $linkbd->close();
-
     $collections = array_map(fn (array $row) => [
         'id_recaudo' => (int) $row['id_recaudo'],
         'tercero' => (string) $row['tercero'],
@@ -80,7 +65,5 @@ try {
         'total' => round((float) $row['valortotal'], 2),
     ], $rows);
 
-    respond(200, ['collections' => $collections]);
-} catch (Throwable $e) {
-    respond(500, ['error' => $e->getMessage()]);
-}
+    return AmsAnswer::plain(['collections' => $collections]);
+});

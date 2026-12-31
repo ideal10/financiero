@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Tesoreria\PuenteAms;
+
+use App\Http\AmsAnswer;
+use App\Http\AmsContract;
+use Modules\Contabilidad\Comprobante\MissingAccounts;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
+use Modules\Tesoreria\ParametrosContables;
+use mysqli;
+use mysqli_sql_exception;
+
+/**
+ * What api/health.php tells AMS about the bridge: the contract and the
+ * messages this side speaks, and whether what it needs to book is set up.
+ *
+ * Missing accounts only warn: AMS pauses an entity when a message needs one,
+ * so an entity that never uses a concept is not stopped.
+ */
+final class Salud
+{
+    /** The messages of the contract this side takes. */
+    public const array CAPABILITIES = ['electronic_reversal', 'ica_tax_posting', 'terceros', 'quality'];
+
+    private const array INCOME_CODES = ['01', '02', '03', '04'];
+
+    /** The income concepts ContabilizacionReciboCaja books. */
+    private const array CONCEPTS = ['20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '34'];
+
+    /** The receipt fee AMS may charge (administrative charge). */
+    private const string CHARGE_CONCEPT = '35';
+
+    public function __construct(private readonly mysqli $connection)
+    {
+    }
+
+    /**
+     * @param  mysqli|null  $connection  null when the database cannot be reached
+     */
+    public static function answer(?mysqli $connection): AmsAnswer
+    {
+        $salud = $connection === null ? null : new self($connection);
+        $missing = $salud?->missingAccounts() ?? [];
+
+        $data = [
+            'status' => 'ok',
+            'time' => date('c'),
+            'contract' => AmsContract::VERSION,
+            'capabilities' => self::CAPABILITIES,
+            'database' => $salud !== null,
+            'accounts' => ['missing' => $missing],
+            'period' => ['open_today' => $salud?->isPeriodOpenToday() ?? false],
+            'outbox' => ['pending' => 0, 'failed' => 0, 'oldest_at' => null],
+        ];
+
+        if ($salud === null) {
+            return AmsAnswer::done('ready', 'La base de datos no está disponible.', $data);
+        }
+
+        return $missing === []
+            ? AmsAnswer::done('ready', 'Listo.', $data)
+            : AmsAnswer::done('ready', 'Faltan cuentas.', ['code' => AmsAnswer::ACCOUNTS_MISSING, ...$data]);
+    }
+
+    /**
+     * What is not set up of the concepts and accounts the bookings need, as
+     * staff name it.
+     *
+     * @return list<string>
+     */
+    public function missingAccounts(): array
+    {
+        $missing = [];
+        $concepts = [self::CHARGE_CONCEPT => true];
+
+        foreach (self::INCOME_CODES as $code) {
+            try {
+                foreach (ContabilizacionReciboCaja::incomeConcepts($this->connection, $code) as $row) {
+                    if (in_array((string) $row['concept'], self::CONCEPTS, true)) {
+                        $concepts[(string) $row['concept']] = true;
+                    }
+                }
+            } catch (MissingAccounts|mysqli_sql_exception) {
+                $missing[] = "código de ingreso predial {$code}";
+            }
+        }
+
+        ksort($concepts);
+        foreach (array_keys($concepts) as $concept) {
+            if (! $this->isSetUp(fn (): bool => ContabilizacionReciboCaja::conceptAccounts($this->connection, (string) $concept) !== [])) {
+                $missing[] = "concepto {$concept}";
+            }
+        }
+
+        if (! $this->isSetUp(fn (): bool => ParametrosContables::load($this->connection)->bridgeAccount !== '')) {
+            $missing[] = 'cuenta puente (tesoparametros)';
+        }
+        if (! $this->isSetUp(fn (): bool => ParametrosContables::load($this->connection)->cashAccount !== '')) {
+            $missing[] = 'cuenta de caja (tesoparametros)';
+        }
+        if (! $this->isSetUp(fn (): bool => $this->roundingAccount() !== '')) {
+            $missing[] = 'CUENTA_MILES';
+        }
+
+        return $missing;
+    }
+
+    /**
+     * Periods are closed per user, so this is "open for someone".
+     */
+    public function isPeriodOpenToday(): bool
+    {
+        return $this->isSetUp(fn (): bool => (new PeriodoCerrado($this->connection))->isOpenForAnyone(date('Y-m-d')));
+    }
+
+    /**
+     * @param  \Closure(): bool  $check  false too when its table is not there
+     */
+    private function isSetUp(\Closure $check): bool
+    {
+        try {
+            return $check();
+        } catch (mysqli_sql_exception) {
+            return false;
+        }
+    }
+
+    private function roundingAccount(): string
+    {
+        $row = $this->connection->query("SELECT valor_inicial FROM dominios WHERE nombre_dominio = 'CUENTA_MILES' LIMIT 1")->fetch_assoc();
+
+        return (string) ($row['valor_inicial'] ?? '');
+    }
+}

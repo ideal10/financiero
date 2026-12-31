@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Mipg\Procesos;
 
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Http\OldAnswerKeys;
 
 /**
  * The HTTP contract with AMS, the owner of the processes:
@@ -15,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 final class ProcessesEndpointTest extends TestCase
 {
     use ProcesoTables;
+    use OldAnswerKeys;
 
     private const string TOKEN = 'test-token';
 
@@ -44,9 +46,9 @@ final class ProcessesEndpointTest extends TestCase
 
         $save = 'quality-processes-save';
         $this->assertSame(409, $this->request($save, ['process' => self::process()])[0]);
-        $this->assertSame([200, ['handed_over' => 3]], $this->request($save, ['processes' => self::copies(), 'user_document' => '100']));
-        $this->assertSame([201, ['id' => 10, 'created' => true]], $this->request($save, ['process' => self::process(), 'user_document' => '100']));
-        $this->assertSame([200, ['id' => 10, 'created' => false]], $this->request($save, ['process' => self::process(['name' => 'EVALUACIÓN'])]));
+        $this->assertSame([200, ['ok' => true, 'handed_over' => 3]], $this->request($save, ['processes' => self::copies(), 'user_document' => '100']));
+        $this->assertSame([201, ['ok' => true, 'id' => 10, 'created' => true]], $this->request($save, ['process' => self::process(), 'user_document' => '100']));
+        $this->assertSame([200, ['ok' => true, 'id' => 10, 'created' => false]], $this->request($save, ['process' => self::process(['name' => 'EVALUACIÓN'])]));
         $this->assertSame([422, ['error' => 'Falta el nombre.']], $this->request($save, ['process' => self::process(['name' => ''])]));
         $this->assertSame(409, $this->request($save, ['process' => self::process(['prefix' => 'ARC'])])[0]);
         $this->assertSame('EVALUACIÓN', $this->request('quality-processes')[1]['processes'][3]['name']);
@@ -59,8 +61,8 @@ final class ProcessesEndpointTest extends TestCase
     {
         $this->serve();
 
-        $this->assertSame([403, ['error' => 'Invalid token']], $this->request('quality-processes', token: 'wrong'));
-        $this->assertSame([403, ['error' => 'Invalid token']], $this->request('quality-processes-save', ['processes' => self::copies()], 'wrong'));
+        $this->assertSame([403, ['error' => 'El token no es el de esta entidad.']], $this->request('quality-processes', token: 'wrong'));
+        $this->assertSame([403, ['error' => 'El token no es el de esta entidad.']], $this->request('quality-processes-save', ['processes' => self::copies()], 'wrong'));
         $this->assertSame(422, $this->request('quality-processes-save', [])[0]);
         $this->assertSame(422, $this->request('quality-processes-save', ['processes' => ['x']])[0]);
     }
@@ -70,8 +72,8 @@ final class ProcessesEndpointTest extends TestCase
         $this->serve();
         $this->throwawayConnection()->statement('DROP TABLE calprocesos');
 
-        $this->assertSame([500, ['error' => 'The processes could not be read.']], $this->request('quality-processes'));
-        $this->assertSame([500, ['error' => 'The processes could not be saved.']], $this->request('quality-processes-save', ['process' => self::process()]));
+        $this->assertSame([500, ['error' => 'Error inesperado.']], $this->request('quality-processes'));
+        $this->assertSame([500, ['error' => 'Error inesperado.']], $this->request('quality-processes-save', ['process' => self::process()]));
     }
 
     /**
@@ -89,7 +91,7 @@ final class ProcessesEndpointTest extends TestCase
         $response = (string) file_get_contents("http://{$this->address}/api/{$endpoint}.php", false, $context);
         $headers = http_get_last_response_headers() ?? [];
 
-        return [(int) explode(' ', $headers[0] ?? '0 0')[1], json_decode($response, true) ?? ['body' => $response]];
+        return [(int) explode(' ', $headers[0] ?? '0 0')[1], self::oldKeys(json_decode($response, true) ?? ['body' => $response])];
     }
 
     private function serve(): void

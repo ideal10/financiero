@@ -10,6 +10,7 @@ use mysqli;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Modules\Tesoreria\PagoElectronico\ElectronicPaymentTables;
+use Tests\Unit\Http\OldAnswerKeys;
 
 /**
  * The HTTP contract with AMS's ICA: api/ica-tax-posting.php books a
@@ -20,6 +21,7 @@ use Tests\Unit\Modules\Tesoreria\PagoElectronico\ElectronicPaymentTables;
 final class IcaTaxPostingEndpointTest extends TestCase
 {
     use ElectronicPaymentTables;
+    use OldAnswerKeys;
 
     private const string TOKEN = 'test-token';
 
@@ -82,7 +84,7 @@ final class IcaTaxPostingEndpointTest extends TestCase
         $con = $this->serve();
         $this->post($this->accrual());
 
-        $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'tipo_comp' => 2003, 'numerotipo' => 1]], $this->post($this->void()));
+        $this->assertSame([200, ['ok' => true, 'reversed' => true, 'already_processed' => false, 'tipo_comp' => 2003, 'numerotipo' => 1]], $this->post($this->void()));
         $this->assertSame([200, ['ok' => true, 'already_processed' => true, 'tipo_comp' => 2003, 'numerotipo' => 1]], $this->post($this->void()));
         $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->post($this->void(['posting_key' => 'other'])));
         $this->assertSame([200, ['ok' => true, 'nothing_to_reverse' => true]], $this->post($this->void(['posting_key' => 'unknown', 'reverses_posting_key' => 'never-booked'])));
@@ -95,7 +97,7 @@ final class IcaTaxPostingEndpointTest extends TestCase
         $con = $this->serve();
 
         $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'tipo_comp' => 0, 'numerotipo' => 0]], $this->post($this->accrual(['lines' => [], 'total' => '0.00'])));
-        $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'tipo_comp' => 0, 'numerotipo' => 0]], $this->post($this->void()));
+        $this->assertSame([200, ['ok' => true, 'reversed' => true, 'already_processed' => false, 'tipo_comp' => 0, 'numerotipo' => 0]], $this->post($this->void()));
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
     }
 
@@ -134,11 +136,11 @@ final class IcaTaxPostingEndpointTest extends TestCase
             'lines' => [['code' => null, 'amount' => '-50000.00', 'label' => 'Retenciones']],
         ])));
         $this->assertSame([422, ['error' => 'Las líneas y el ajuste al peso suman 728000.00, no el total 700000.00.']], $this->post($this->accrual(['total' => '700000.00'])));
-        $this->assertSame([422, ['error' => 'El concepto contable 99 (módulo 4) no tiene cuentas al 2025-03-01.']], $this->post($this->accrual([
+        $this->assertSame([422, ['error' => 'El concepto contable 99 (módulo 4) no tiene cuentas al 2025-03-01.', 'missing' => ['concepto 99']]], $this->post($this->accrual([
             'lines' => [['code' => '99', 'amount' => '1000.00', 'label' => 'Otro']],
             'total' => '1000.00',
         ])));
-        $this->assertSame([422, ['error' => 'operation must be one of: '.implode(', ', ContabilizacionIca::OPERATIONS)]], $this->post($this->accrual(['operation' => 'other'])));
+        $this->assertSame([422, ['error' => 'operation debe ser una de: '.implode(', ', ContabilizacionIca::OPERATIONS).'.']], $this->post($this->accrual(['operation' => 'other'])));
 
         $con->query("UPDATE dominios SET valor_final = '2999-01-01' WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC'");
         $this->assertSame([422, ['error' => WriteGuard::CLOSED_PERIOD]], $this->post($this->accrual()));
@@ -249,7 +251,7 @@ final class IcaTaxPostingEndpointTest extends TestCase
         $response = (string) file_get_contents("http://{$this->address}/api/ica-tax-posting.php", false, $context);
         $headers = http_get_last_response_headers() ?? [];
 
-        return [(int) explode(' ', $headers[0] ?? '0 0')[1], json_decode($response, true) ?? ['body' => $response]];
+        return [(int) explode(' ', $headers[0] ?? '0 0')[1], self::oldKeys(json_decode($response, true) ?? ['body' => $response])];
     }
 
     /**

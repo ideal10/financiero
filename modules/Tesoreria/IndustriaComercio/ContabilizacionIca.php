@@ -10,7 +10,9 @@ use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
 use mysqli;
 use mysqli_sql_exception;
 use Throwable;
@@ -75,6 +77,8 @@ final readonly class ContabilizacionIca
      * @return array<string, bool|int>
      *
      * @throws ContabilizacionIcaRefused when the request cannot be booked as it is
+     * @throws AmountMismatch when the lines and the rounding do not add up to the total
+     * @throws MissingAccounts when a concept or the rounding has no account
      * @throws InvalidComprobanteWrite when the period is closed for the user
      */
     public function post(array $input, WriteGuard $guard): array
@@ -82,10 +86,10 @@ final readonly class ContabilizacionIca
         $key = self::text($input, 'posting_key');
         $operation = self::text($input, 'operation');
         if (! in_array($operation, self::OPERATIONS, true)) {
-            throw new ContabilizacionIcaRefused('operation must be one of: '.implode(', ', self::OPERATIONS));
+            throw new ContabilizacionIcaRefused('operation debe ser una de: '.implode(', ', self::OPERATIONS).'.');
         }
         $date = self::date($input);
-        $declaration = is_array($input['declaration'] ?? null) ? $input['declaration'] : throw new ContabilizacionIcaRefused('Missing field: declaration');
+        $declaration = is_array($input['declaration'] ?? null) ? $input['declaration'] : throw new ContabilizacionIcaRefused('Falta el campo declaration.');
 
         $this->createTable();
         $isKnown = $this->find($key) !== null;
@@ -139,7 +143,7 @@ final readonly class ContabilizacionIca
      * @param  list<array{code: string, amount: float, label: string}>  $lines
      * @return list<ComprobanteLine>
      *
-     * @throws ContabilizacionIcaRefused
+     * @throws MissingAccounts
      */
     public function accrualLines(array $lines, float $rounding, string $tercero, string $year, string $date): array
     {
@@ -191,7 +195,7 @@ final readonly class ContabilizacionIca
 
         $sum = round(array_sum(array_column($lines, 'amount')) + $rounding, 2);
         if (abs($sum - round($total, 2)) >= 0.005) {
-            throw new ContabilizacionIcaRefused(sprintf('Las líneas y el ajuste al peso suman %.2f, no el total %.2f.', $sum, $total));
+            throw new AmountMismatch(sprintf('Las líneas y el ajuste al peso suman %.2f, no el total %.2f.', $sum, $total));
         }
 
         $year = (string) ($declaration['fiscal_year'] ?? '');
@@ -259,8 +263,8 @@ final readonly class ContabilizacionIca
 
         $tercero = self::text($input, 'tercero');
         $bank = self::text($input, 'debit_account');
-        $incomeCode = is_scalar($declaration['income_code'] ?? null) && trim((string) $declaration['income_code']) !== '' ? trim((string) $declaration['income_code']) : throw new ContabilizacionIcaRefused('Missing field: declaration.income_code');
-        $slip = is_array($input['slip'] ?? null) && is_numeric($input['slip']['number'] ?? null) ? (int) $input['slip']['number'] : throw new ContabilizacionIcaRefused('Missing field: slip.number');
+        $incomeCode = is_scalar($declaration['income_code'] ?? null) && trim((string) $declaration['income_code']) !== '' ? trim((string) $declaration['income_code']) : throw new ContabilizacionIcaRefused('Falta el campo declaration.income_code.');
+        $slip = is_array($input['slip'] ?? null) && is_numeric($input['slip']['number'] ?? null) ? (int) $input['slip']['number'] : throw new ContabilizacionIcaRefused('Falta el campo slip.number.');
         $lines = self::lines($input);
         $year = (string) ($declaration['fiscal_year'] ?? '');
         $vigencia = (int) substr($date, 0, 4);
@@ -357,7 +361,7 @@ final readonly class ContabilizacionIca
         }
 
         if ($accounts['S'] === null && $accounts['N'] === null) {
-            throw new ContabilizacionIcaRefused("El concepto contable {$concept} (módulo 4) no tiene cuentas al {$date}.");
+            throw new MissingAccounts("El concepto contable {$concept} (módulo 4) no tiene cuentas al {$date}.", ["concepto {$concept}"]);
         }
 
         return $accounts;
@@ -369,14 +373,14 @@ final readonly class ContabilizacionIca
     private function receivable(string $date): array
     {
         return $this->accounts(self::CONCEPTO_CONTRAPARTIDA, $date)['S']
-            ?? throw new ContabilizacionIcaRefused('El concepto contable '.self::CONCEPTO_CONTRAPARTIDA." (módulo 4) no tiene cuenta débito al {$date}.");
+            ?? throw new MissingAccounts('El concepto contable '.self::CONCEPTO_CONTRAPARTIDA." (módulo 4) no tiene cuenta débito al {$date}.", ['concepto '.self::CONCEPTO_CONTRAPARTIDA]);
     }
 
     private function cuentaRedondeo(): string
     {
         $account = Query::select($this->connection, "SELECT valor_inicial FROM dominios WHERE nombre_dominio = 'CUENTA_MILES' LIMIT 1")[0]['valor_inicial'] ?? '';
 
-        return (string) $account !== '' ? (string) $account : throw new ContabilizacionIcaRefused('Falta el dominio CUENTA_MILES para el ajuste de redondeo.');
+        return (string) $account !== '' ? (string) $account : throw new MissingAccounts('Falta el dominio CUENTA_MILES para el ajuste de redondeo.', ['CUENTA_MILES']);
     }
 
     private function createTable(): void
@@ -405,7 +409,7 @@ final readonly class ContabilizacionIca
     private static function lines(array $input): array
     {
         if (! is_array($input['lines'] ?? null) || ! array_is_list($input['lines'])) {
-            throw new ContabilizacionIcaRefused('Missing field: lines');
+            throw new ContabilizacionIcaRefused('Falta el campo lines.');
         }
 
         $lines = [];
@@ -431,7 +435,7 @@ final readonly class ContabilizacionIca
     {
         $value = $input[$field] ?? null;
         if (! is_scalar($value) || trim((string) $value) === '') {
-            throw new ContabilizacionIcaRefused("Missing field: {$field}");
+            throw new ContabilizacionIcaRefused("Falta el campo {$field}.");
         }
 
         return trim((string) $value);
@@ -444,7 +448,7 @@ final readonly class ContabilizacionIca
     {
         $value = $input[$field] ?? $default;
         if (! is_numeric($value)) {
-            throw new ContabilizacionIcaRefused("{$field} must be a number");
+            throw new ContabilizacionIcaRefused("{$field} debe ser un número.");
         }
 
         return (float) $value;
@@ -458,7 +462,7 @@ final readonly class ContabilizacionIca
         $date = self::text($input, 'date');
         $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
         if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
-            throw new ContabilizacionIcaRefused('date must be Y-m-d');
+            throw new ContabilizacionIcaRefused('date debe ser AAAA-MM-DD.');
         }
 
         return $date;

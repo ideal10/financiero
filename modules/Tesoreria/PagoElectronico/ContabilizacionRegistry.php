@@ -66,11 +66,11 @@ final readonly class ContabilizacionRegistry
     {
         $cycle = $input[self::CYCLE_FIELD] ?? $default;
         if ($cycle === null) {
-            throw new InvalidPayloadException('Missing field: '.self::CYCLE_FIELD);
+            throw new InvalidPayloadException('Falta el campo '.self::CYCLE_FIELD.'.');
         }
         $cycle = is_bool($cycle) ? false : filter_var($cycle, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]);
         if ($cycle === false) {
-            throw new InvalidPayloadException(self::CYCLE_FIELD.' must be a non-negative integer');
+            throw new InvalidPayloadException(self::CYCLE_FIELD.' debe ser un entero no negativo.');
         }
 
         return $cycle;

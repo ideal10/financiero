@@ -121,13 +121,13 @@ final readonly class PagoElectronicoReversal
         )[0] ?? null;
 
         if ($row === null || ! in_array($row['estado'], ['S', 'P'], true)) {
-            throw new ReversalRefused("The ICA liquidation {$liquidation} is annulled or does not exist, so installment {$installment} cannot be given back.");
+            throw new ReversalRefused("La liquidación de ICA {$liquidation} está anulada o no existe; no se puede devolver la cuota {$installment}.");
         }
         if ((int) $row['pagos'] > $installment) {
-            throw new ReversalRefused("The ICA liquidation {$liquidation} has later installments paid (it is at {$row['pagos']}); reverse them before installment {$installment}.");
+            throw new ReversalRefused("La liquidación de ICA {$liquidation} tiene cuotas posteriores pagadas (va en la {$row['pagos']}); reviértalas antes que la cuota {$installment}.");
         }
         if ((int) $row['pagos'] < $installment) {
-            throw new ReversalRefused("The ICA liquidation {$liquidation} has {$row['pagos']} installments paid, so installment {$installment} cannot be given back.");
+            throw new ReversalRefused("La liquidación de ICA {$liquidation} tiene {$row['pagos']} cuotas pagadas; no se puede devolver la cuota {$installment}.");
         }
 
         Query::execute(

@@ -7,6 +7,7 @@ namespace Tests\Unit\Modules\Tesoreria\Tercero;
 use Modules\Tesoreria\Tercero\TerceroBridge;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Http\OldAnswerKeys;
 
 /**
  * The HTTP contract of the third-party endpoints AMS calls: the names of
@@ -18,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 final class TercerosEndpointsTest extends TestCase
 {
     use TerceroDatabase;
+    use OldAnswerKeys;
 
     private const string TOKEN = 'test-token';
 
@@ -67,11 +69,11 @@ final class TercerosEndpointsTest extends TestCase
         [$status, $body] = $this->post('terceros-save', ['identification_number' => '1006', 'email' => 'b@x.co', 'expected_fingerprint' => str_repeat('0', 64)]);
         $this->assertSame([409, TerceroBridge::CHANGED, 'a@x.co'], [$status, $body['error'], $body['tercero']['email']]);
 
-        $this->assertSame([422, ['error' => 'Missing field: identification_number']], $this->post('terceros-save', ['email' => 'b@x.co']));
-        $this->assertSame([422, ['error' => 'The request body must be a JSON object.']], $this->post('terceros-save', 'x'));
-        $this->assertSame([422, ['error' => 'after must be a document and limit a positive integer.']], $this->get('terceros-fingerprints', 'limit=-1'));
-        $this->assertSame([403, ['error' => 'Invalid token']], $this->post('terceros-save', $this->input(), 'wrong'));
-        $this->assertSame([403, ['error' => 'Invalid token']], $this->get('terceros-records', 'identification_numbers[]=1006', 'wrong'));
+        $this->assertSame([422, ['error' => 'Falta el campo identification_number.']], $this->post('terceros-save', ['email' => 'b@x.co']));
+        $this->assertSame([422, ['error' => 'El cuerpo de la solicitud debe ser un objeto JSON.']], $this->post('terceros-save', 'x'));
+        $this->assertSame([422, ['error' => 'after debe ser un documento y limit un entero positivo.']], $this->get('terceros-fingerprints', 'limit=-1'));
+        $this->assertSame([403, ['error' => 'El token no es el de esta entidad.']], $this->post('terceros-save', $this->input(), 'wrong'));
+        $this->assertSame([403, ['error' => 'El token no es el de esta entidad.']], $this->get('terceros-records', 'identification_numbers[]=1006', 'wrong'));
         $this->assertSame('a@x.co', $this->db->table('terceros')->value('email'));
     }
 
@@ -154,7 +156,7 @@ final class TercerosEndpointsTest extends TestCase
         $response = (string) file_get_contents("http://{$this->address}{$path}", false, $context);
         $headers = http_get_last_response_headers() ?? [];
 
-        return [(int) explode(' ', $headers[0] ?? '0 0')[1], json_decode($response, true) ?? ['body' => $response]];
+        return [(int) explode(' ', $headers[0] ?? '0 0')[1], self::oldKeys(json_decode($response, true) ?? ['body' => $response])];
     }
 
     /**

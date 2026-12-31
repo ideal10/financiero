@@ -73,7 +73,7 @@ final readonly class WriteGuard
                 ? $this->closedPeriod->isOpenForAnyone($date)
                 : $this->closedPeriod->isOpenFor($this->userDocument, $date);
             if (! $isOpen) {
-                throw new InvalidComprobanteWrite(self::CLOSED_PERIOD);
+                throw new ClosedPeriod(self::CLOSED_PERIOD);
             }
         }
     }

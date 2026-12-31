@@ -39,7 +39,7 @@ final class UsuarioAmsTest extends TestCase
     #[DataProvider('missingDocuments')]
     public function test_a_request_without_a_user_is_refused(array $input): void
     {
-        $this->expectExceptionObject(new InvalidPayloadException('Missing field: user_document'));
+        $this->expectExceptionObject(new InvalidPayloadException('Falta el campo user_document'));
 
         UsuarioAms::document($input);
     }

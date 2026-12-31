@@ -61,7 +61,7 @@ final readonly class TerceroBridge
     {
         $document = is_scalar($input['identification_number'] ?? null) ? trim((string) $input['identification_number']) : '';
         if ($document === '') {
-            throw new InvalidTercero('Missing field: identification_number');
+            throw new InvalidTercero('Falta el campo identification_number.');
         }
         $userDocument = is_scalar($input['user_document'] ?? null) && trim((string) $input['user_document']) !== '' ? trim((string) $input['user_document']) : 'AMS';
         $audit = new AuditoriaTercero(new AuditContext(0, 0, 0, $ipAddress, $now), $userDocument, 'AMS', 'AMS');

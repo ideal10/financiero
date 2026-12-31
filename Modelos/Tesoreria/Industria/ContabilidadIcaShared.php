@@ -22,6 +22,9 @@
  *     of being absorbed by the rounding adjustment.
  */
 
+use Modules\Contabilidad\Comprobante\MissingAccounts;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
+
 const ICA_TIPO_COMP_RECIBO_CAJA = 5;
 const ICA_TIPO_RECIBO = 2;
 const ICA_CENTRO_COSTO = '01';
@@ -229,7 +232,7 @@ function ica_construir_asientos(mysqli $con, array $liq, array $c, string $cuent
         $cuentas = ica_cuentas_del_concepto($con, $concepto, $debito, $fecha);
 
         if ($cuentas === []) {
-            throw new RuntimeException("Falta el concepto contable {$concepto} (modulo 4) para el ingreso ICA {$codigoIngreso}.");
+            throw new MissingAccounts("Falta el concepto contable {$concepto} (módulo 4) para el ingreso ICA {$codigoIngreso}.", ["concepto {$concepto}"]);
         }
 
         foreach ($cuentas as $cuenta) {
@@ -242,7 +245,7 @@ function ica_construir_asientos(mysqli $con, array $liq, array $c, string $cuent
     $diferencia = round($monto - $cobradoEnBanco, 2);
 
     if (abs($diferencia) > ICA_TOLERANCIA_REDONDEO) {
-        throw new RuntimeException("Los asientos ({$cobradoEnBanco}) no concilian con el valor pagado ({$monto}) de la liquidacion {$liq['id_industria']}.");
+        throw new AmountMismatch("Los asientos ({$cobradoEnBanco}) no concilian con el valor pagado ({$monto}) de la liquidación {$liq['id_industria']}.");
     }
 
     if ($diferencia !== 0.0) {
@@ -265,7 +268,7 @@ function ica_cuenta_redondeo(mysqli $con): string
     $row = $con->query("SELECT valor_inicial FROM dominios WHERE nombre_dominio = 'CUENTA_MILES' LIMIT 1")->fetch_assoc();
 
     if (! $row || (string) $row['valor_inicial'] === '') {
-        throw new RuntimeException('Falta el dominio CUENTA_MILES para el ajuste de redondeo.');
+        throw new MissingAccounts('Falta el dominio CUENTA_MILES para el ajuste de redondeo.', ['CUENTA_MILES']);
     }
 
     return (string) $row['valor_inicial'];
@@ -347,14 +350,14 @@ function ica_construir_presupuesto(mysqli $con, string $codigoIngreso, array $c,
 function ica_verificar_balance(array $lineas): void
 {
     if ($lineas === []) {
-        throw new RuntimeException('Los conceptos contables no generaron ningun asiento; revise tesoingresos_ica_det y conceptoscontables_det.');
+        throw new MissingAccounts('Los conceptos contables no generaron ningún asiento; revise tesoingresos_ica_det y conceptoscontables_det.');
     }
 
     $debitos = round(array_sum(array_column($lineas, 'debito')), 2);
     $creditos = round(array_sum(array_column($lineas, 'credito')), 2);
 
     if ($debitos !== $creditos) {
-        throw new RuntimeException("El asiento no cuadra: debitos {$debitos} vs creditos {$creditos}.");
+        throw new MissingAccounts("El asiento no cuadra: débitos {$debitos} y créditos {$creditos}. Revise las cuentas de los conceptos contables.");
     }
 }
 

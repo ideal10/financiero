@@ -5,10 +5,9 @@ namespace Modules\Tesoreria\ImpuestoPredial\Contabilizacion;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\Comprobante\WriteGuard;
-use InvalidArgumentException;
 use mysqli;
-use RuntimeException;
 
 /**
  * Accounting entries for a property tax cash receipt (`tesoreciboscaja`,
@@ -74,6 +73,17 @@ final class ContabilizacionReciboCaja
 
     private const DETAIL_TYPES = ['property', 'environmental', 'fire_department', 'street_lighting'];
 
+    /** How each amount of a fiscal year is named to staff. */
+    private const AMOUNT_LABELS = [
+        'property' => 'predial',
+        'property_interest' => 'interés del predial',
+        'environmental' => 'sobretasa ambiental',
+        'environmental_interest' => 'interés de la sobretasa ambiental',
+        'fire_department' => 'sobretasa bomberil',
+        'fire_department_interest' => 'interés de la sobretasa bomberil',
+        'street_lighting' => 'alumbrado público',
+    ];
+
     /**
      * Checks the assessment list AMS sends: each one needs a fiscal year and a
      * details list whose amounts are numeric.
@@ -82,7 +92,7 @@ final class ContabilizacionReciboCaja
      *
      * @throws InvalidPayloadException
      */
-    public static function validateAssessments(array $assessments, string $noun = 'assessment', bool $detailsRequired = true): void
+    public static function validateAssessments(array $assessments, string $noun = 'vigencia', bool $detailsRequired = true): void
     {
         foreach ($assessments as $assessment) {
             $hasDetails = isset($assessment['fiscal_year'], $assessment['details'])
@@ -90,15 +100,15 @@ final class ContabilizacionReciboCaja
                 && (! $detailsRequired || $assessment['details'] !== []);
 
             if (! $hasDetails) {
-                $list = $detailsRequired ? 'a non-empty details list' : 'a details list';
+                $list = $detailsRequired ? 'una lista details no vacía' : 'una lista details';
 
-                throw new InvalidPayloadException('Every ' . $noun . ' needs fiscal_year and ' . $list . '.');
+                throw new InvalidPayloadException('Cada ' . $noun . ' necesita fiscal_year y ' . $list . '.');
             }
 
             foreach ($assessment['details'] as $detail) {
                 foreach (self::DETAIL_FIELDS as $field) {
                     if (! array_key_exists($field, $detail) || ($field !== 'type' && ! is_numeric($detail[$field]))) {
-                        throw new InvalidPayloadException("Every detail needs a valid {$field}.");
+                        throw new InvalidPayloadException("Cada detalle necesita un {$field} válido.");
                     }
                 }
             }
@@ -149,7 +159,7 @@ final class ContabilizacionReciboCaja
                 $type = $detail['type'];
 
                 if (! in_array($type, self::DETAIL_TYPES, true)) {
-                    throw new InvalidArgumentException("Unknown assessment detail type [{$type}].");
+                    throw new InvalidPayloadException("Tipo de detalle desconocido: {$type}.");
                 }
 
                 $interest = (float) $detail['interest'] - (float) $detail['interest_discount'];
@@ -160,7 +170,7 @@ final class ContabilizacionReciboCaja
                 if ($type === 'street_lighting') {
                     if ($interest != 0.0) {
                         // Street lighting has no interest concept in the chart; refuse rather than drop money.
-                        throw new InvalidArgumentException('Street lighting interest has no accounting concept.');
+                        throw new InvalidPayloadException('El interés del alumbrado público no tiene concepto contable.');
                     }
 
                     continue;
@@ -237,7 +247,10 @@ final class ContabilizacionReciboCaja
         $stmt->execute();
 
         if (! $stmt->get_result()->fetch_assoc()) {
-            throw new RuntimeException("Property tax income code {$incomeCode} does not exist (tesoingresos_predial).");
+            throw new MissingAccounts(
+                "No existe el código de ingreso predial {$incomeCode} (tesoingresos_predial).",
+                ["código de ingreso predial {$incomeCode}"]
+            );
         }
 
         $stmt = $con->prepare(
@@ -644,9 +657,12 @@ final class ContabilizacionReciboCaja
     {
         foreach (array_unique(array_values(self::AMOUNT_BY_CONCEPT)) as $amount) {
             if ($year[$amount] > 0 && empty($booked[$amount])) {
-                throw new RuntimeException(
-                    "Fiscal year {$year['fiscal_year']}: {$amount} ({$year[$amount]}) produced no entry; "
-                    . "the accounting concept or its account is missing for property tax income code {$incomeCode}."
+                $label = self::AMOUNT_LABELS[$amount];
+
+                throw new MissingAccounts(
+                    "Vigencia {$year['fiscal_year']}: {$label} ({$year[$amount]}) no generó asiento; "
+                    . "falta el concepto contable o su cuenta en el código de ingreso predial {$incomeCode}.",
+                    ["{$label} del código de ingreso predial {$incomeCode}"]
                 );
             }
         }
@@ -660,8 +676,8 @@ final class ContabilizacionReciboCaja
     public static function assertBalanced(array $lines): void
     {
         if ($lines === []) {
-            throw new RuntimeException(
-                'The accounting concepts produced no entry; check tesoingresos_predial_det and conceptoscontables_det.'
+            throw new MissingAccounts(
+                'Los conceptos contables no generaron ningún asiento; revise tesoingresos_predial_det y conceptoscontables_det.'
             );
         }
 
@@ -669,7 +685,7 @@ final class ContabilizacionReciboCaja
         $credits = round(array_sum(array_column($lines, 'credit')), 2);
 
         if ($debits !== $credits) {
-            throw new RuntimeException("The entry does not balance: debits {$debits} vs credits {$credits}.");
+            throw new MissingAccounts("El asiento no cuadra: débitos {$debits} y créditos {$credits}. Revise las cuentas de los conceptos contables.");
         }
     }
 

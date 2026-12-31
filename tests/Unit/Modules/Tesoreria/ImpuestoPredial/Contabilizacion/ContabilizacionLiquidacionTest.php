@@ -123,7 +123,7 @@ final class ContabilizacionLiquidacionTest extends TestCase
         $con->query("DELETE FROM conceptoscontables_det WHERE codigo = '06'");
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('concept 06');
+        $this->expectExceptionMessage('concepto contable 06');
 
         ContabilizacionLiquidacion::lines($con, 32, [$this->year(2019, 0.0, 0.0, 50.0)], 'Exoneracion', self::CADASTRAL_CODE);
     }
@@ -219,7 +219,7 @@ final class ContabilizacionLiquidacionTest extends TestCase
         $again = ContabilizacionLiquidacion::reverse($con, 18, 7, $this->guard($con));
 
         $this->assertSame(['ok' => true, 'already_reversed' => false, 'numerotipo' => $booked['numerotipo']], $reversed);
-        $this->assertSame(['ok' => true, 'already_reversed' => true], $again);
+        $this->assertSame(['ok' => true, 'already_reversed' => true, 'numerotipo' => $booked['numerotipo']], $again);
         $this->assertSame(['1000', '0'], $con->query('SELECT total_debito, estado FROM comprobante_cab')->fetch_row());
         $this->assertSame([['1000', '0', '0'], ['0', '1000', '0']], $con->query('SELECT valdebito, valcredito, estado FROM comprobante_det ORDER BY id_det')->fetch_all(MYSQLI_NUM));
     }

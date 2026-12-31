@@ -9,6 +9,7 @@ use Modules\Contabilidad\Comprobante\WriteGuard;
 use mysqli;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Http\OldAnswerKeys;
 
 /**
  * The HTTP contract with AMS: api/electronic-payment-voucher.php (property
@@ -19,6 +20,10 @@ use PHPUnit\Framework\TestCase;
 final class ElectronicPaymentEndpointsTest extends TestCase
 {
     use ElectronicPaymentTables;
+    use OldAnswerKeys;
+
+    /** A voucher for a booking already reversed: it books nothing, so it is not a success. */
+    private const array ALREADY_REVERSED = [409, ['error' => 'La reversión de este registro ya se recibió.', 'already_reversed' => true]];
 
     private const string TOKEN = 'test-token';
 
@@ -61,8 +66,8 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->bookPropertyTax();
         $this->reverse(0);
 
-        $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->bookPropertyTax(), 'A replay without a cycle is of cycle 0.');
-        $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->bookPropertyTax(0));
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(), 'A replay without a cycle is of cycle 0.');
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(0));
         $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'id_recibos' => 2]], $this->bookPropertyTax(1));
         $this->assertSame([200, ['ok' => true, 'already_processed' => true, 'id_recibos' => 2]], $this->bookPropertyTax(0));
 
@@ -70,7 +75,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->assertSame([['1', 'N', 'N', '0', '0', '0'], ['2', 'S', 'S', '1', '1', '1']], $this->rows($con, self::RECEIPTS));
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(1));
-        $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->bookPropertyTax(1));
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(1));
         $this->assertSame([['1', 'N', 'N', '0', '0', '0'], ['2', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
     }
 
@@ -80,7 +85,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->bookPropertyTax(0);
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(1));
-        $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->bookPropertyTax(1));
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(1));
         $this->assertSame([['1', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
     }
 
@@ -104,7 +109,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $con->query('ALTER TABLE ams_ica_payment_vouchers DROP COLUMN booking_cycle, DROP COLUMN reversed_at');
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
-        $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->bookIca(1));
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookIca(1));
         $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'id_recibos' => 2]], $this->bookIca(1, 1));
     }
 
@@ -115,7 +120,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $con->query("UPDATE dominios SET valor_final = '2999-01-01'");
 
         $this->assertSame([422, ['error' => WriteGuard::CLOSED_PERIOD]], $this->reverse(0, ['user_document' => '1010']));
-        $this->assertSame([422, ['error' => 'Missing field: user_document']], $this->reverse(0, ['user_document' => null]));
+        $this->assertSame([422, ['error' => 'Falta el campo user_document.']], $this->reverse(0, ['user_document' => null]));
         $this->assertSame([['1', 'S', 'S', '1', '1', '1']], $this->rows($con, self::RECEIPTS));
         $this->assertSame([200, ['ok' => true, 'already_processed' => true, 'id_recibos' => 1]], $this->bookPropertyTax());
 
@@ -178,7 +183,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->assertSame([['0', 'R']], $this->rows($con, "SELECT pagos, estado FROM tesoindustria WHERE tipo_mov = '401'"));
 
         $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->reverse(0));
-        $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->bookIca(1));
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookIca(1));
         $this->assertSame(['0', 'S'], $this->liquidation($con));
 
         $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'id_recibos' => 2]], $this->bookIca(1, 1));
@@ -207,7 +212,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->bookIca(2, 0, 'P2');
 
         $this->assertSame(
-            [422, ['error' => 'The ICA liquidation 50 has later installments paid (it is at 2); reverse them before installment 1.']],
+            [422, ['error' => 'La liquidación de ICA 50 tiene cuotas posteriores pagadas (va en la 2); reviértalas antes que la cuota 1.']],
             $this->reverse(0, ['electronic_payment_id' => 'P1']),
         );
         $this->assertSame([['1', 'S', 'S', '1', '1', '1'], ['2', 'S', 'S', '1', '1', '1']], $this->rows($con, self::RECEIPTS));
@@ -257,11 +262,11 @@ final class ElectronicPaymentEndpointsTest extends TestCase
     {
         $this->serve();
 
-        $this->assertSame([422, ['error' => 'Missing field: electronic_payment_id']], $this->post('electronic-payment-voucher-reversal', ['booking_cycle' => 0]));
-        $this->assertSame([422, ['error' => 'Missing field: booking_cycle']], $this->post('electronic-payment-voucher-reversal', ['electronic_payment_id' => 'P1']));
-        $this->assertSame([422, ['error' => 'booking_cycle must be a non-negative integer']], $this->bookPropertyTax(-1));
-        $this->assertSame([422, ['error' => 'booking_cycle must be a non-negative integer']], $this->bookIca(1, -1));
-        $this->assertSame([403, ['error' => 'Invalid token']], $this->post('electronic-payment-voucher-reversal', [], 'wrong'));
+        $this->assertSame([422, ['error' => 'Falta el campo electronic_payment_id.']], $this->post('electronic-payment-voucher-reversal', ['booking_cycle' => 0]));
+        $this->assertSame([422, ['error' => 'Falta el campo booking_cycle.']], $this->post('electronic-payment-voucher-reversal', ['electronic_payment_id' => 'P1']));
+        $this->assertSame([422, ['error' => 'booking_cycle debe ser un entero no negativo.']], $this->bookPropertyTax(-1));
+        $this->assertSame([422, ['error' => 'booking_cycle debe ser un entero no negativo.']], $this->bookIca(1, -1));
+        $this->assertSame([403, ['error' => 'El token no es el de esta entidad.']], $this->post('electronic-payment-voucher-reversal', [], 'wrong'));
     }
 
     /**
@@ -322,7 +327,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $response = (string) file_get_contents("http://{$this->address}/api/{$endpoint}.php", false, $context);
         $headers = http_get_last_response_headers() ?? [];
 
-        return [(int) explode(' ', $headers[0] ?? '0 0')[1], json_decode($response, true) ?? ['body' => $response]];
+        return [(int) explode(' ', $headers[0] ?? '0 0')[1], self::oldKeys(json_decode($response, true) ?? ['body' => $response])];
     }
 
     /**

@@ -1,16 +1,12 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 
-use App\Http\JsonResponse;
-
-header('Content-Type: application/json;charset=utf8');
-
-ams_require_inbound_token();
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsFailure;
+use App\Http\AmsRequest;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 
 /**
  * TRANSITIONAL MIRROR (see property-tax-liquidations.php). Moves the mirrored
@@ -22,26 +18,20 @@ ams_require_inbound_token();
  * (teso-recibocaja.php); open and annulled also reach the detail rows.
  * Idempotent, so AMS can retry.
  */
-$input = json_decode(file_get_contents('php://input'), true);
+AmsEndpoint::post('property-tax-liquidation-state', static function (AmsRequest $request): AmsAnswer {
+    $input = $request->input;
 
-if (! is_array($input) || ! isset($input['consecutive']) || ! is_numeric($input['consecutive'])) {
-    JsonResponse::send(422, ['error' => 'consecutive is required and must be numeric.']);
-}
+    if (! isset($input['consecutive']) || ! is_numeric($input['consecutive'])) {
+        throw new InvalidPayloadException('consecutive es obligatorio y debe ser numérico.');
+    }
 
-if (! isset($input['state']) || ! in_array($input['state'], ['S', 'P', 'N'], true)) {
-    JsonResponse::send(422, ['error' => "state must be one of 'S', 'P', 'N'."]);
-}
+    if (! isset($input['state']) || ! in_array($input['state'], ['S', 'P', 'N'], true)) {
+        throw new InvalidPayloadException("state debe ser 'S', 'P' o 'N'.");
+    }
 
-$consecutive = (int) $input['consecutive'];
-$state = $input['state'];
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-$con = null;
-
-try {
-    $con = conectar_v7();
-    $con->set_charset('utf8');
+    $consecutive = (int) $input['consecutive'];
+    $state = $input['state'];
+    $con = $request->mysqli();
     $con->begin_transaction();
 
     $stmt = $con->prepare('SELECT codigocatastral, estado FROM tesoliquidapredial WHERE idpredial = ? FOR UPDATE');
@@ -50,8 +40,7 @@ try {
     $liquidation = $stmt->get_result()->fetch_assoc();
 
     if (! $liquidation) {
-        $con->rollback();
-        JsonResponse::send(404, ['error' => "No liquidation {$consecutive}."]);
+        throw new AmsFailure(AmsAnswer::DOCUMENT_MISSING, "No existe la liquidación {$consecutive}.");
     }
 
     $statements = ['UPDATE tesoliquidapredial SET estado = ? WHERE idpredial = ?'];
@@ -81,11 +70,5 @@ try {
 
     $con->commit();
 
-    JsonResponse::send(200, ['ok' => true, 'consecutive' => $consecutive, 'estado' => $state]);
-} catch (Throwable $e) {
-    if ($con) {
-        $con->rollback();
-    }
-
-    JsonResponse::send(500, ['error' => $e->getMessage()]);
-}
+    return AmsAnswer::done('synced', 'Copia actualizada.', ['consecutive' => $consecutive, 'estado' => $state, 'state' => $state, 'replayed' => false]);
+});

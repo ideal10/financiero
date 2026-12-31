@@ -1,19 +1,17 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 require __DIR__ . '/../Modelos/Tesoreria/Industria/ContabilidadIcaShared.php';
 
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsFailure;
+use App\Http\AmsRequest;
+use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\Comprobante\WriteGuard;
-use Modules\Tesoreria\PagoElectronico\ContabilizacionRegistry;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
-
-header('Content-Type: application/json;charset=utf8');
-
-ams_require_inbound_token();
+use Modules\Tesoreria\PagoElectronico\ContabilizacionRegistry;
 
 /**
  * Records an electronic Industria y Comercio payment (eCollect) as an ICA cash
@@ -28,78 +26,49 @@ ams_require_inbound_token();
  * from the liquidation, and the liquidation must still be open at exactly that
  * installment (checked under a row lock).
  */
-function respond(int $status, array $body)
-{
-    http_response_code($status);
-    echo json_encode($body);
-    exit;
-}
+AmsEndpoint::post('ica-electronic-payment-voucher', static function (AmsRequest $request): AmsAnswer {
+    $input = $request->input;
+    $request->requireFields(['electronic_payment_id', 'id_industria', 'installment', 'amount', 'debit_account']);
 
-$input = json_decode(file_get_contents('php://input'), true);
-
-if (! is_array($input)) {
-    respond(422, ['error' => 'The request body must be a JSON object.']);
-}
-
-foreach (['electronic_payment_id', 'id_industria', 'installment', 'amount', 'debit_account'] as $field) {
-    if (! isset($input[$field]) || $input[$field] === '' || $input[$field] === []) {
-        respond(422, ['error' => "Missing field: {$field}"]);
+    if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
+        throw new InvalidPayloadException('amount debe ser un número positivo.');
     }
-}
 
-if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
-    respond(422, ['error' => 'amount must be a positive number']);
-}
-
-foreach (['id_industria', 'installment'] as $field) {
-    if (! ctype_digit((string) $input[$field]) || (int) $input[$field] <= 0) {
-        respond(422, ['error' => "{$field} must be a positive integer"]);
+    foreach (['id_industria', 'installment'] as $field) {
+        if (! ctype_digit((string) $input[$field]) || (int) $input[$field] <= 0) {
+            throw new InvalidPayloadException("{$field} debe ser un entero positivo.");
+        }
     }
-}
 
-try {
     $cycle = ContabilizacionRegistry::cycle($input, 0);
-} catch (InvalidPayloadException $e) {
-    respond(422, ['error' => $e->getMessage()]);
-}
-
-$paymentId = (string) $input['electronic_payment_id'];
-$idIndustria = (int) $input['id_industria'];
-$cuota = (int) $input['installment'];
-$amount = round((float) $input['amount'], 2);
-$cuentaDebito = (string) $input['debit_account'];
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-try {
-    $linkbd = conectar_v7();
-    $linkbd->set_charset('utf8');
+    $paymentId = (string) $input['electronic_payment_id'];
+    $idIndustria = (int) $input['id_industria'];
+    $cuota = (int) $input['installment'];
+    $amount = round((float) $input['amount'], 2);
+    $cuentaDebito = (string) $input['debit_account'];
+    $linkbd = $request->mysqli();
 
     $write = function () use ($linkbd, $input, $idIndustria, $cuota, $amount, $cuentaDebito): int {
         $cargada = ica_cargar_liquidacion($linkbd, $idIndustria, true);
 
         if ($cargada === null) {
-            $linkbd->rollback();
-            respond(409, ['error' => "The ICA liquidation {$idIndustria} is not open."]);
+            throw new AmsFailure(AmsAnswer::INSTALLMENT_NOT_OPEN, "La liquidación de ICA {$idIndustria} no está abierta.");
         }
 
         ['liq' => $liq, 'det' => $det] = $cargada;
 
         if ((int) $liq['pagos'] + 1 !== $cuota) {
-            $linkbd->rollback();
-            respond(409, ['error' => "The ICA liquidation {$idIndustria} is at installment " . ((int) $liq['pagos'] + 1) . ", not {$cuota}."]);
+            throw new AmsFailure(AmsAnswer::INSTALLMENT_NOT_OPEN, "La liquidación de ICA {$idIndustria} va en la cuota " . ((int) $liq['pagos'] + 1) . ", no en la {$cuota}.");
         }
 
         if ($cuota > (int) $liq['ncuotas']) {
-            $linkbd->rollback();
-            respond(409, ['error' => "The ICA liquidation {$idIndustria} has no installment {$cuota}."]);
+            throw new AmsFailure(AmsAnswer::INSTALLMENT_NOT_OPEN, "La liquidación de ICA {$idIndustria} no tiene la cuota {$cuota}.");
         }
 
         $esperado = ica_valor_cuota($liq);
 
         if (abs($esperado - $amount) > ICA_TOLERANCIA_REDONDEO) {
-            $linkbd->rollback();
-            respond(422, ['error' => "The paid amount {$amount} does not match the installment {$esperado}."]);
+            throw new AmountMismatch("El valor pagado {$amount} no es el de la cuota {$esperado}.");
         }
 
         $parametros = $linkbd->query('SELECT desindustria, desavisos, desbomberil FROM tesoparametros LIMIT 1')->fetch_assoc() ?: [];
@@ -124,12 +93,12 @@ try {
 
     $document = ['id_industria' => $idIndustria, 'installment' => $cuota];
 
-    respond(200, ContabilizacionRegistry::industryAndCommerce($linkbd)->book($paymentId, $document, $cycle, $write));
-} catch (mysqli_sql_exception $e) {
-    respond(500, ['error' => 'Database error: ' . $e->getMessage()]);
-} catch (RuntimeException $e) {
-    // The liquidation cannot be posted automatically (missing chart entries, unreconciled figures).
-    respond(422, ['error' => $e->getMessage()]);
-} catch (Throwable $e) {
-    respond(500, ['error' => $e->getMessage()]);
-}
+    try {
+        return AmsAnswer::booked(ContabilizacionRegistry::industryAndCommerce($linkbd)->book($paymentId, $document, $cycle, $write));
+    } catch (mysqli_sql_exception|MissingAccounts $e) {
+        throw $e;
+    } catch (RuntimeException $e) {
+        // The liquidation cannot be posted automatically (its figures cannot be split into installments).
+        throw new AmsFailure(AmsAnswer::PAYLOAD_INVALID, $e->getMessage(), previous: $e);
+    }
+});

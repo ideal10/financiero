@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\AmsAnswer;
+
 // AMS bridge helpers, built on the general ones in app/Helpers.php. The
 // settings come from the process environment or `.env` like the DB_* ones;
 // the legacy `zxy.inc.php`/`funcion_empalme()` fallback doesn't apply.
@@ -81,36 +83,29 @@ if (! function_exists('ams_service_token')) {
     }
 }
 
-if (! function_exists('ams_require_inbound_token')) {
+if (! function_exists('ams_inbound_token_refusal')) {
     /**
      * Shared bearer-token check for endpoints financiero exposes to AMS
-     * (the `api/*.php` surface). AMS presents the current tenant's
-     * `ams_inbound_token` with TENANCY_ENABLED=true, else, or while that
-     * column is empty, AMS_INBOUND_TOKEN: the counterpart of
-     * ams_service_token() used in the other direction (financiero -> AMS).
+     * (the `api/*.php` surface, through App\Http\AmsEndpoint). AMS presents
+     * the current tenant's `ams_inbound_token` with TENANCY_ENABLED=true,
+     * else, or while that column is empty, AMS_INBOUND_TOKEN: the counterpart
+     * of ams_service_token() used in the other direction (financiero -> AMS).
+     * Null when the token is that one, else the answer that refuses it.
      */
-    function ams_require_inbound_token(): void
+    function ams_inbound_token_refusal(): ?AmsAnswer
     {
         $provided = bearer_token();
 
         if ($provided === null) {
-            http_response_code(401);
-            echo json_encode(['error' => 'Missing bearer token']);
-            exit;
+            return AmsAnswer::failure(AmsAnswer::TOKEN_MISSING);
         }
 
         try {
             $expected = \App\Tenancy::setting('ams_inbound_token') ?? ams_env('AMS_INBOUND_TOKEN');
         } catch (\RuntimeException) {
-            http_response_code(500);
-            echo json_encode(['error' => 'Server misconfigured: AMS_INBOUND_TOKEN not set']);
-            exit;
+            return AmsAnswer::failure(AmsAnswer::TOKEN_INVALID, 'Financiero no tiene configurado el token de AMS.');
         }
 
-        if (! hash_equals($expected, $provided)) {
-            http_response_code(403);
-            echo json_encode(['error' => 'Invalid token']);
-            exit;
-        }
+        return hash_equals($expected, $provided) ? null : AmsAnswer::failure(AmsAnswer::TOKEN_INVALID);
     }
 }

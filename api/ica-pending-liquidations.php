@@ -1,15 +1,12 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 require __DIR__ . '/../Modelos/Tesoreria/Industria/ContabilidadIcaShared.php';
 
-header('Content-Type: application/json;charset=utf8');
-
-ams_require_inbound_token();
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsRequest;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 
 /**
  * Read-only: the Industria y Comercio liquidations a taxpayer can still pay,
@@ -20,29 +17,19 @@ ams_require_inbound_token();
  * A liquidation whose figures cannot be reconciled for an online payment (see
  * ica_calcular_componentes) is left out: the cash desk must handle it.
  */
-function respond(int $status, array $body)
-{
-    http_response_code($status);
-    echo json_encode($body);
-    exit;
-}
+AmsEndpoint::get('ica-pending-liquidations', static function (AmsRequest $request): AmsAnswer {
+    $tercero = trim((string) ($request->input['tercero'] ?? ''));
+    $idIndustria = trim((string) ($request->input['id_industria'] ?? ''));
 
-$tercero = trim((string) ($_GET['tercero'] ?? ''));
-$idIndustria = trim((string) ($_GET['id_industria'] ?? ''));
+    if ($tercero === '' && $idIndustria === '') {
+        throw new InvalidPayloadException('Envíe tercero, id_industria o ambos.');
+    }
 
-if ($tercero === '' && $idIndustria === '') {
-    respond(422, ['error' => 'Provide tercero, id_industria or both.']);
-}
+    if ($idIndustria !== '' && ! ctype_digit($idIndustria)) {
+        throw new InvalidPayloadException('id_industria debe ser un entero positivo.');
+    }
 
-if ($idIndustria !== '' && ! ctype_digit($idIndustria)) {
-    respond(422, ['error' => 'id_industria must be a positive integer']);
-}
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-try {
-    $linkbd = conectar_v7();
-    $linkbd->set_charset('utf8');
+    $linkbd = $request->mysqli();
 
     $sql = "SELECT id_industria FROM tesoindustria WHERE tipo_mov = '201' AND estado = 'S'";
     $types = '';
@@ -105,9 +92,5 @@ try {
         ];
     }
 
-    $linkbd->close();
-
-    respond(200, ['liquidations' => $liquidations]);
-} catch (Throwable $e) {
-    respond(500, ['error' => $e->getMessage()]);
-}
+    return AmsAnswer::plain(['liquidations' => $liquidations]);
+});

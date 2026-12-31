@@ -222,7 +222,7 @@ final class ContabilizacionReciboCajaTest extends TestCase
         unset($accounts['27']);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('fire_department');
+        $this->expectExceptionMessage('sobretasa bomberil');
 
         $this->build(self::RURAL, [$this->year2018()], $accounts);
     }

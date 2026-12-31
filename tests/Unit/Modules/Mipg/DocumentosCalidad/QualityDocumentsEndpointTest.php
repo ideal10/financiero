@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Mipg\DocumentosCalidad;
 
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Http\OldAnswerKeys;
 
 /**
  * The HTTP contract with AMS, which copies the documents:
@@ -15,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 final class QualityDocumentsEndpointTest extends TestCase
 {
     use DocumentoCalidadTables;
+    use OldAnswerKeys;
 
     private const string TOKEN = 'test-token';
 
@@ -40,8 +42,8 @@ final class QualityDocumentsEndpointTest extends TestCase
         [$status, $body] = $this->get('quality-documents');
         $this->assertSame([200, ['entity_code', 'types', 'policies', 'documents'], '50223'], [$status, array_keys($body), $body['entity_code']]);
         $this->assertSame(['GFI-50223-PO-001', 'GFI-50223-PR-007', 'XXX-50223-PR-008'], array_column($body['documents'], 'code'));
-        $this->assertSame([403, ['error' => 'Invalid token']], $this->get('quality-documents', 'wrong'));
-        $this->assertSame([403, ['error' => 'Invalid token']], $this->get('quality-document-file', 'wrong'));
+        $this->assertSame([403, ['error' => 'El token no es el de esta entidad.']], $this->get('quality-documents', 'wrong'));
+        $this->assertSame([403, ['error' => 'El token no es el de esta entidad.']], $this->get('quality-document-file', 'wrong'));
     }
 
     public function test_a_file_that_is_not_there_or_is_outside_its_folder_is_not_found(): void
@@ -49,7 +51,7 @@ final class QualityDocumentsEndpointTest extends TestCase
         $this->serve();
 
         foreach (['', '?name=nada.pdf', '?name=../../../composer.json', '?name[]=x'] as $query) {
-            $this->assertSame([404, ['error' => 'There is no such file.']], $this->get('quality-document-file', self::TOKEN, $query));
+            $this->assertSame([404, ['error' => 'No existe ese archivo.']], $this->get('quality-document-file', self::TOKEN, $query));
         }
     }
 
@@ -58,7 +60,7 @@ final class QualityDocumentsEndpointTest extends TestCase
         $this->serve();
         $this->throwawayConnection()->statement('DROP TABLE calgestiondoc');
 
-        $this->assertSame([500, ['error' => 'The quality documents could not be read.']], $this->get('quality-documents'));
+        $this->assertSame([500, ['error' => 'Error inesperado.']], $this->get('quality-documents'));
     }
 
     /**
@@ -70,7 +72,7 @@ final class QualityDocumentsEndpointTest extends TestCase
         $response = (string) file_get_contents("http://{$this->address}/api/{$endpoint}.php{$query}", false, $context);
         $headers = http_get_last_response_headers() ?? [];
 
-        return [(int) explode(' ', $headers[0] ?? '0 0')[1], json_decode($response, true) ?? ['body' => $response]];
+        return [(int) explode(' ', $headers[0] ?? '0 0')[1], self::oldKeys(json_decode($response, true) ?? ['body' => $response])];
     }
 
     private function serve(): void

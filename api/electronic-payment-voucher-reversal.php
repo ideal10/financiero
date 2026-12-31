@@ -1,24 +1,16 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 
-use Modules\Contabilidad\PeriodoCerrado;
-use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsRequest;
 use Modules\Contabilidad\Comprobante\WriteGuard;
-use App\Http\JsonResponse;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
 use Modules\Tesoreria\PagoElectronico\ContabilizacionRegistry;
 use Modules\Tesoreria\PagoElectronico\PagoElectronicoReversal;
-use Modules\Tesoreria\PagoElectronico\ReversalRefused;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
-
-header('Content-Type: application/json;charset=utf8');
-
-ams_require_inbound_token();
 
 /**
  * Undoes what api/electronic-payment-voucher.php (property tax) or
@@ -31,31 +23,17 @@ ams_require_inbound_token();
  * (`user_document`, see UsuarioAms: staff retrying it), or for at least one user
  * when AMS reverses the payment by itself and names nobody.
  */
-$input = json_decode(file_get_contents('php://input'), true);
+AmsEndpoint::post('electronic-payment-voucher-reversal', static function (AmsRequest $request): AmsAnswer {
+    $input = $request->input;
+    $paymentId = $input['electronic_payment_id'] ?? null;
 
-if (! is_array($input)) {
-    JsonResponse::send(422, ['error' => 'The request body must be a JSON object.']);
-}
+    if ((! is_string($paymentId) && ! is_int($paymentId)) || trim((string) $paymentId) === '') {
+        throw new InvalidPayloadException('Falta el campo electronic_payment_id.');
+    }
 
-$paymentId = $input['electronic_payment_id'] ?? null;
-
-if ((! is_string($paymentId) && ! is_int($paymentId)) || trim((string) $paymentId) === '') {
-    JsonResponse::send(422, ['error' => 'Missing field: electronic_payment_id']);
-}
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-try {
     $cycle = ContabilizacionRegistry::cycle($input);
-
-    $con = conectar_v7();
-    $con->set_charset('utf8');
-
+    $con = $request->mysqli();
     $guard = array_key_exists(UsuarioAms::FIELD, $input) ? UsuarioAms::guard($con, $input) : WriteGuard::forAnyUser(new PeriodoCerrado($con));
 
-    JsonResponse::send(200, (new PagoElectronicoReversal($con))->reverse((string) $paymentId, $cycle, $guard));
-} catch (InvalidPayloadException|InvalidComprobanteWrite|ReversalRefused $e) {
-    JsonResponse::send(422, ['error' => $e->getMessage()]);
-} catch (Throwable $e) {
-    JsonResponse::send(500, ['error' => $e->getMessage()]);
-}
+    return AmsAnswer::reversed((new PagoElectronicoReversal($con))->reverse((string) $paymentId, $cycle, $guard));
+});

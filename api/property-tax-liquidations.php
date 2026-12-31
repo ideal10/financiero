@@ -1,16 +1,12 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 
-use App\Http\JsonResponse;
-
-header('Content-Type: application/json;charset=utf8');
-
-ams_require_inbound_token();
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsRequest;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 
 /**
  * TRANSITIONAL MIRROR. Writes an AMS property-tax invoice into the legacy
@@ -26,30 +22,6 @@ ams_require_inbound_token();
  * Idempotent: AMS retries, so a replay of a still-open ('S') liquidation
  * rewrites its rows, and one that is already paid or annulled is left alone.
  */
-$input = json_decode(file_get_contents('php://input'), true);
-
-if (! is_array($input)) {
-    JsonResponse::send(422, ['error' => 'The request body must be a JSON object.']);
-}
-
-foreach (['consecutive', 'cadastral_code', 'payer_identification', 'issued_at', 'concept', 'total', 'years'] as $field) {
-    if (! isset($input[$field]) || $input[$field] === '' || $input[$field] === []) {
-        JsonResponse::send(422, ['error' => "Missing field: {$field}"]);
-    }
-}
-
-if (! is_numeric($input['consecutive']) || (int) $input['consecutive'] <= 0) {
-    JsonResponse::send(422, ['error' => 'consecutive must be a positive integer']);
-}
-
-if (! is_numeric($input['total'])) {
-    JsonResponse::send(422, ['error' => 'total must be numeric']);
-}
-
-if (! is_array($input['years']) || ! strtotime((string) $input['issued_at'])) {
-    JsonResponse::send(422, ['error' => 'years must be a list and issued_at a valid date']);
-}
-
 const YEAR_AMOUNT_FIELDS = [
     'appraisal', 'rate_per_mille',
     'property', 'property_interest', 'property_interest_discount', 'incentive_discount',
@@ -74,68 +46,78 @@ const PRE_RENAME_YEAR_AMOUNT_FIELDS = [
     'environmental_interest_discount' => 'ambiental_interest_discount',
 ];
 
-$years = [];
+AmsEndpoint::post('property-tax-liquidations', static function (AmsRequest $request): AmsAnswer {
+    $input = $request->input;
+    $request->requireFields(['consecutive', 'cadastral_code', 'payer_identification', 'issued_at', 'concept', 'total', 'years']);
 
-foreach ($input['years'] as $year) {
-    if (! isset($year['fiscal_year']) || ! is_numeric($year['fiscal_year'])) {
-        JsonResponse::send(422, ['error' => 'Every year needs a numeric fiscal_year.']);
+    if (! is_numeric($input['consecutive']) || (int) $input['consecutive'] <= 0) {
+        throw new InvalidPayloadException('consecutive debe ser un entero positivo.');
     }
 
-    $row = ['fiscal_year' => (string) (int) $year['fiscal_year']];
+    if (! is_numeric($input['total'])) {
+        throw new InvalidPayloadException('total debe ser numérico.');
+    }
 
-    foreach (YEAR_AMOUNT_FIELDS as $field) {
-        $value = $year[$field] ?? $year[PRE_RENAME_YEAR_AMOUNT_FIELDS[$field] ?? $field] ?? null;
+    if (! is_array($input['years']) || ! strtotime((string) $input['issued_at'])) {
+        throw new InvalidPayloadException('years debe ser una lista e issued_at una fecha válida.');
+    }
 
-        if (! is_numeric($value)) {
-            JsonResponse::send(422, ['error' => "Year {$row['fiscal_year']} needs a numeric {$field}."]);
+    $years = [];
+
+    foreach ($input['years'] as $year) {
+        if (! isset($year['fiscal_year']) || ! is_numeric($year['fiscal_year'])) {
+            throw new InvalidPayloadException('Cada vigencia necesita un fiscal_year numérico.');
         }
 
-        $row[$field] = round((float) $value, 2);
+        $row = ['fiscal_year' => (string) (int) $year['fiscal_year']];
+
+        foreach (YEAR_AMOUNT_FIELDS as $field) {
+            $value = $year[$field] ?? $year[PRE_RENAME_YEAR_AMOUNT_FIELDS[$field] ?? $field] ?? null;
+
+            if (! is_numeric($value)) {
+                throw new InvalidPayloadException("La vigencia {$row['fiscal_year']} necesita un {$field} numérico.");
+            }
+
+            $row[$field] = round((float) $value, 2);
+        }
+
+        $years[$row['fiscal_year']] = $row;
     }
 
-    $years[$row['fiscal_year']] = $row;
-}
+    $years = array_values($years);
+    $sum = fn (string $field) => round(array_sum(array_column($years, $field)), 2);
 
-$years = array_values($years);
-$sum = fn (string $field) => round(array_sum(array_column($years, $field)), 2);
+    if ($sum('total') !== round((float) $input['total'], 2)) {
+        throw new AmountMismatch("Los totales de las vigencias ({$sum('total')}) no suman el total de la factura {$input['total']}.");
+    }
 
-if ($sum('total') !== round((float) $input['total'], 2)) {
-    JsonResponse::send(422, ['error' => "The yearly totals ({$sum('total')}) do not add up to the invoice total {$input['total']}."]);
-}
+    $consecutive = (int) $input['consecutive'];
+    $cadastralCode = substr((string) $input['cadastral_code'], 0, 30);
+    $payer = substr((string) $input['payer_identification'], 0, 30);
+    $issuedAt = date('Y-m-d', strtotime((string) $input['issued_at']));
+    $issuedYear = substr($issuedAt, 0, 4);
+    $concept = substr((string) $input['concept'], 0, 200);
+    $ownerOrder = sprintf('%03d', (int) ($input['owner_order'] ?? 0));
+    $ownerTotal = sprintf('%03d', (int) ($input['owner_total'] ?? 0));
+    $user = substr((string) ($input['user'] ?? 'AMS'), 0, 50);
+    $moratoriumRate = (float) ($input['moratorium_rate'] ?? 0);
+    $incentiveRate = (float) ($input['incentive_discount_rate'] ?? 0);
+    $taxRate = (float) ($input['property_tax_rate'] ?? 0);
 
-$consecutive = (int) $input['consecutive'];
-$cadastralCode = substr((string) $input['cadastral_code'], 0, 30);
-$payer = substr((string) $input['payer_identification'], 0, 30);
-$issuedAt = date('Y-m-d', strtotime((string) $input['issued_at']));
-$issuedYear = substr($issuedAt, 0, 4);
-$concept = substr((string) $input['concept'], 0, 200);
-$ownerOrder = sprintf('%03d', (int) ($input['owner_order'] ?? 0));
-$ownerTotal = sprintf('%03d', (int) ($input['owner_total'] ?? 0));
-$user = substr((string) ($input['user'] ?? 'AMS'), 0, 50);
-$moratoriumRate = (float) ($input['moratorium_rate'] ?? 0);
-$incentiveRate = (float) ($input['incentive_discount_rate'] ?? 0);
-$taxRate = (float) ($input['property_tax_rate'] ?? 0);
+    $totalInterest = round($sum('property_interest') + $sum('fire_department_interest') + $sum('environmental_interest'), 2);
+    $totalDiscounts = round(
+        $sum('incentive_discount') + $sum('property_interest_discount') + $sum('fire_department_interest_discount') + $sum('environmental_interest_discount'),
+        2
+    );
+    $totalProperty = $sum('property');
+    $totalFireDepartment = $sum('fire_department');
+    $totalEnvironmental = $sum('environmental');
+    $totalInvoice = round((float) $input['total'], 2);
+    $totalPropertyInterest = $sum('property_interest');
+    $totalFireDepartmentInterest = $sum('fire_department_interest');
+    $totalEnvironmentalInterest = $sum('environmental_interest');
 
-$totalInterest = round($sum('property_interest') + $sum('fire_department_interest') + $sum('environmental_interest'), 2);
-$totalDiscounts = round(
-    $sum('incentive_discount') + $sum('property_interest_discount') + $sum('fire_department_interest_discount') + $sum('environmental_interest_discount'),
-    2
-);
-$totalProperty = $sum('property');
-$totalFireDepartment = $sum('fire_department');
-$totalEnvironmental = $sum('environmental');
-$totalInvoice = round((float) $input['total'], 2);
-$totalPropertyInterest = $sum('property_interest');
-$totalFireDepartmentInterest = $sum('fire_department_interest');
-$totalEnvironmentalInterest = $sum('environmental_interest');
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-$con = null;
-
-try {
-    $con = conectar_v7();
-    $con->set_charset('utf8');
+    $con = $request->mysqli();
     $con->begin_transaction();
 
     $stmt = $con->prepare('SELECT estado FROM tesoliquidapredial WHERE idpredial = ? FOR UPDATE');
@@ -145,7 +127,10 @@ try {
 
     if ($existing && $existing['estado'] !== 'S') {
         $con->rollback();
-        JsonResponse::send(200, ['ok' => true, 'consecutive' => $consecutive, 'skipped' => true, 'state' => $existing['estado']]);
+
+        return AmsAnswer::done('synced', 'La copia ya está pagada o anulada; no se cambió.', [
+            'consecutive' => $consecutive, 'skipped' => true, 'state' => $existing['estado'], 'replayed' => false,
+        ]);
     }
 
     if ($existing) {
@@ -236,11 +221,7 @@ try {
 
     $con->commit();
 
-    JsonResponse::send(200, ['ok' => true, 'consecutive' => $consecutive, 'skipped' => false]);
-} catch (Throwable $e) {
-    if ($con) {
-        $con->rollback();
-    }
-
-    JsonResponse::send(500, ['error' => $e->getMessage()]);
-}
+    return AmsAnswer::done('synced', 'Copia actualizada.', [
+        'consecutive' => $consecutive, 'skipped' => false, 'state' => 'S', 'replayed' => false,
+    ]);
+});

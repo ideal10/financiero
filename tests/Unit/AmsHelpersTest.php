@@ -66,9 +66,7 @@ final class AmsHelpersTest extends TestCase
         self::useEnvTokens();
         $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer inbound-env';
 
-        $this->expectOutputString('');
-
-        ams_require_inbound_token();
+        $this->assertNull(ams_inbound_token_refusal());
     }
 
     #[RunInSeparateProcess]
@@ -78,9 +76,7 @@ final class AmsHelpersTest extends TestCase
         self::startTenantRequest(['ams_inbound_token' => 'inbound-tenant']);
         $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer inbound-tenant';
 
-        $this->expectOutputString('');
-
-        ams_require_inbound_token();
+        $this->assertNull(ams_inbound_token_refusal());
     }
 
     #[RunInSeparateProcess]
@@ -90,9 +86,7 @@ final class AmsHelpersTest extends TestCase
         self::startTenantRequest(['ams_inbound_token' => null]);
         $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer inbound-env';
 
-        $this->expectOutputString('');
-
-        ams_require_inbound_token();
+        $this->assertNull(ams_inbound_token_refusal());
     }
 
     private static function useEnvTokens(): void

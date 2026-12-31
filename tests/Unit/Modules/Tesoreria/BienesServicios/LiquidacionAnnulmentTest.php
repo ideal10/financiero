@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\BienesServicios;
 
 use App\Audit\AuditContext;
+use Modules\Contabilidad\Comprobante\ClosedPeriod;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Contabilidad\PeriodoCerrado;
@@ -40,7 +41,7 @@ final class LiquidacionAnnulmentTest extends TestCase
         $con = $this->database();
         $con->query("UPDATE dominios SET valor_final = '2026-04-01'");
 
-        $this->assertRefused($con, '1', InvalidComprobanteWrite::class, WriteGuard::CLOSED_PERIOD);
+        $this->assertRefused($con, '1', ClosedPeriod::class, WriteGuard::CLOSED_PERIOD);
     }
 
     public function test_a_settlement_without_voucher_is_annulled_even_in_a_closed_period(): void

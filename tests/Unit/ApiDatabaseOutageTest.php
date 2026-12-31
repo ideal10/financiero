@@ -41,7 +41,9 @@ final class ApiDatabaseOutageTest extends TestCase
             proc_close($server);
         }
 
-        $this->assertSame([503, ['error' => 'The database is not available.']], [$status, json_decode($answer, true)]);
+        $body = json_decode($answer, true);
+
+        $this->assertSame([503, 'temporary.database_unavailable', 'La base de datos no está disponible.'], [$status, $body['code'], $body['error']]);
     }
 
     /**

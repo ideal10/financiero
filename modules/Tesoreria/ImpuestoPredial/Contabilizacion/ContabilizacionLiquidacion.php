@@ -8,11 +8,11 @@ use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use DateTime;
 use InvalidArgumentException;
 use mysqli;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -110,35 +110,31 @@ final class ContabilizacionLiquidacion
     {
         foreach ([$consecutiveField, 'date', 'assessments'] as $field) {
             if (! isset($input[$field]) || $input[$field] === '') {
-                throw new InvalidPayloadException("Missing field: {$field}");
+                throw new InvalidPayloadException("Falta el campo {$field}.");
             }
         }
 
         if (self::cadastralCode($input) === '') {
-            throw new InvalidPayloadException('Missing field: cadastral_code');
+            throw new InvalidPayloadException('Falta el campo cadastral_code.');
         }
 
         if (! is_numeric($input[$consecutiveField])) {
-            throw new InvalidPayloadException("{$consecutiveField} must be numeric");
+            throw new InvalidPayloadException("{$consecutiveField} debe ser numérico.");
         }
 
         $date = DateTime::createFromFormat('Y-m-d', (string) $input['date']);
 
         if (! $date || $date->format('Y-m-d') !== $input['date']) {
-            throw new InvalidPayloadException('date must be a Y-m-d date');
+            throw new InvalidPayloadException('date debe ser una fecha AAAA-MM-DD.');
         }
 
         if (! is_array($input['assessments']) || $input['assessments'] === []) {
-            throw new InvalidPayloadException('assessments must be a non-empty list');
+            throw new InvalidPayloadException('assessments debe ser una lista no vacía.');
         }
 
         ContabilizacionReciboCaja::validateAssessments($input['assessments'], 'assessment', false);
 
-        try {
-            return ContabilizacionReciboCaja::summarizeAssessments($input['assessments']);
-        } catch (InvalidArgumentException $e) {
-            throw new InvalidPayloadException($e->getMessage(), 0, $e);
-        }
+        return ContabilizacionReciboCaja::summarizeAssessments($input['assessments']);
     }
 
     /**
@@ -227,7 +223,7 @@ final class ContabilizacionLiquidacion
                 $accounts = self::conceptAccounts($con, $concept);
 
                 if ($accounts === []) {
-                    throw new RuntimeException("No accounts are configured for accounting concept {$concept} (tipo PR).");
+                    throw new MissingAccounts("El concepto contable {$concept} (tipo PR) no tiene cuentas.", ["concepto {$concept}"]);
                 }
 
                 $description = strtoupper($label) . ' ' . self::DESCRIPTION_BY_AMOUNT[$amountName]
@@ -331,7 +327,7 @@ final class ContabilizacionLiquidacion
 
         if ($lines === []) {
             throw new InvalidPayloadException(
-                'The assessments carry no property, fire department or environmental principal to book.'
+                'Las vigencias no traen predial, sobretasa bomberil ni ambiental que contabilizar.'
             );
         }
 
@@ -383,7 +379,7 @@ final class ContabilizacionLiquidacion
         }
 
         if ($entry['reversed_at'] !== null) {
-            return ['ok' => true, 'already_reversed' => true];
+            return ['ok' => true, 'already_reversed' => true, 'numerotipo' => $entry['voucher_number']];
         }
 
         $voucherNumber = $entry['voucher_number'];

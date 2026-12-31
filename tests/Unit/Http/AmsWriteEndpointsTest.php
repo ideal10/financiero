@@ -14,7 +14,8 @@ use Tests\Unit\Modules\Tesoreria\PagoElectronico\ElectronicPaymentTables;
  */
 final class AmsWriteEndpointsTest extends TestCase
 {
-    use ElectronicPaymentTables, ServesApiScripts;
+    use ElectronicPaymentTables;
+    use ServesApiScripts;
 
     public function test_an_agreement_payment_is_booked_once_and_reversed_once(): void
     {

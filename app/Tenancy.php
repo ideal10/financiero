@@ -102,7 +102,7 @@ class Tenancy
         $tenant = $statement->fetch();
 
         if (! $tenant) {
-            throw new RuntimeException("Unknown or inactive tenant for domain: {$domain}");
+            throw new UnknownTenant("Unknown or inactive tenant for domain: {$domain}");
         }
 
         return [

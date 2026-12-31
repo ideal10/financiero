@@ -22,13 +22,13 @@ final class UsuarioAms
     /**
      * @param  array<string, mixed>  $input  the request body
      *
-     * @throws InvalidPayloadException when the request names no user
+     * @throws MissingUser when the request names no user
      */
     public static function document(array $input): string
     {
         $document = $input[self::FIELD] ?? null;
         if (! is_scalar($document) || trim((string) $document) === '') {
-            throw new InvalidPayloadException('Missing field: '.self::FIELD);
+            throw new MissingUser('Falta el campo '.self::FIELD.'.');
         }
 
         return trim((string) $document);
@@ -37,7 +37,7 @@ final class UsuarioAms
     /**
      * @param  array<string, mixed>  $input  the request body
      *
-     * @throws InvalidPayloadException when the request names no user
+     * @throws MissingUser when the request names no user
      */
     public static function guard(mysqli $connection, array $input): WriteGuard
     {

@@ -1,14 +1,11 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 
-header('Content-Type: application/json;charset=utf8');
-
-ams_require_inbound_token();
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsRequest;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 
 /**
  * Read-only: the property tax payment agreement installments a taxpayer can
@@ -28,29 +25,19 @@ ams_require_inbound_token();
  * Installment amounts are not checked against the agreement's valor_pago:
  * legacy agreements whose installments do not add up to it are still served.
  */
-function respond(int $status, array $body)
-{
-    http_response_code($status);
-    echo json_encode($body);
-    exit;
-}
+AmsEndpoint::get('property-tax-agreement-installments', static function (AmsRequest $request): AmsAnswer {
+    $tercero = trim((string) ($request->input['tercero'] ?? ''));
+    $idAcuerdo = trim((string) ($request->input['idacuerdo'] ?? ''));
 
-$tercero = trim((string) ($_GET['tercero'] ?? ''));
-$idAcuerdo = trim((string) ($_GET['idacuerdo'] ?? ''));
+    if ($tercero === '' && $idAcuerdo === '') {
+        throw new InvalidPayloadException('Envíe tercero, idacuerdo o ambos.');
+    }
 
-if ($tercero === '' && $idAcuerdo === '') {
-    respond(422, ['error' => 'Provide tercero, idacuerdo or both.']);
-}
+    if ($idAcuerdo !== '' && ! ctype_digit($idAcuerdo)) {
+        throw new InvalidPayloadException('idacuerdo debe ser un entero positivo.');
+    }
 
-if ($idAcuerdo !== '' && ! ctype_digit($idAcuerdo)) {
-    respond(422, ['error' => 'idacuerdo must be a positive integer']);
-}
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-try {
-    $linkbd = conectar_v7();
-    $linkbd->set_charset('utf8');
+    $linkbd = $request->mysqli();
 
     $sql = "SELECT idacuerdo, codcatastral, tercero, cuotas, valor_pago FROM tesoacuerdopredial WHERE estado = 'S'";
     $types = '';
@@ -128,9 +115,5 @@ try {
         }
     }
 
-    $linkbd->close();
-
-    respond(200, ['installments' => $installments]);
-} catch (Throwable $e) {
-    respond(500, ['error' => $e->getMessage()]);
-}
+    return AmsAnswer::plain(['installments' => $installments]);
+});

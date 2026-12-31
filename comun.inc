@@ -57,13 +57,19 @@ function sesion()
     App\Tenancy::guardSession();
 }
 /**
- * Ends the request with a 503, so nobody takes the answer for a success. The
- * api/*.php endpoints announce JSON before connecting and get a JSON body.
+ * Ends the request with a 503, so nobody takes the answer for a success. A
+ * script that announced JSON before connecting gets a JSON body.
  */
 function sin_conexion(RuntimeException $e): never
 {
     if (! headers_sent()) {
         http_response_code(503);
+    }
+    // api/*.php, in the envelope AMS reads.
+    if (App\Http\AmsEndpoint::isServing()) {
+        error_log('no se puede conectar: '.$e->getMessage());
+        App\Http\AmsAnswer::failure(App\Http\AmsAnswer::DATABASE_UNAVAILABLE)->send();
+        exit;
     }
     if (preg_grep('#^content-type:\s*application/json#i', headers_list())) {
         error_log('no se puede conectar: '.$e->getMessage());

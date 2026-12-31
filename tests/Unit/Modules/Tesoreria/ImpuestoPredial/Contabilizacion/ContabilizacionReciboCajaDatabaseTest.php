@@ -52,7 +52,7 @@ final class ContabilizacionReciboCajaDatabaseTest extends TestCase
         $con = $this->chart();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('income code 03');
+        $this->expectExceptionMessage('código de ingreso predial 03');
 
         ContabilizacionReciboCaja::incomeConcepts($con, '03');
     }

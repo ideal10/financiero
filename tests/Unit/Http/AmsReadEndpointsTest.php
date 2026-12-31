@@ -14,7 +14,8 @@ use Tests\Unit\ThrowawayDatabase;
  */
 final class AmsReadEndpointsTest extends TestCase
 {
-    use ServesApiScripts, ThrowawayDatabase;
+    use ServesApiScripts;
+    use ThrowawayDatabase;
 
     public function test_a_cash_receipt_backs_a_clearance_only_while_it_is_an_active_revenue_receipt(): void
     {

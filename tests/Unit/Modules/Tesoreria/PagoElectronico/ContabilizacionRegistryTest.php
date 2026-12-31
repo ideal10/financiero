@@ -28,7 +28,7 @@ final class ContabilizacionRegistryTest extends TestCase
 
     public function test_a_cycle_without_a_default_is_required(): void
     {
-        $this->expectExceptionObject(new InvalidPayloadException('Missing field: booking_cycle'));
+        $this->expectExceptionObject(new InvalidPayloadException('Falta el campo booking_cycle'));
 
         ContabilizacionRegistry::cycle([]);
     }
@@ -36,7 +36,7 @@ final class ContabilizacionRegistryTest extends TestCase
     #[DataProvider('invalidCycles')]
     public function test_a_cycle_that_is_not_a_non_negative_integer_is_refused(mixed $cycle): void
     {
-        $this->expectExceptionObject(new InvalidPayloadException('booking_cycle must be a non-negative integer'));
+        $this->expectExceptionObject(new InvalidPayloadException('booking_cycle debe ser un entero no negativo'));
 
         ContabilizacionRegistry::cycle(['booking_cycle' => $cycle], 0);
     }

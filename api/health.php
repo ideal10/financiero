@@ -1,13 +1,23 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 
-header('Content-Type: application/json;charset=utf8');
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsFailure;
+use App\Http\AmsRequest;
+use Modules\Tesoreria\PuenteAms\Salud;
 
-ams_require_inbound_token();
+/**
+ * Whether AMS can reach this entity with its token, and what it can send (see
+ * Salud). A database failure is still an answer, with `database` false.
+ */
+AmsEndpoint::get('health', static function (AmsRequest $request): AmsAnswer {
+    try {
+        $connection = $request->mysqli();
+    } catch (AmsFailure) {
+        $connection = null;
+    }
 
-echo json_encode(['status' => 'ok', 'time' => date('c')]);
+    return Salud::answer($connection);
+});

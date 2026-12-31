@@ -1,26 +1,19 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 
-use Modules\Contabilidad\PeriodoCerrado;
-use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsRequest;
 use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
-use App\Http\JsonResponse;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
-use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService;
-
-header('Content-Type: application/json;charset=utf8');
-
-ams_require_inbound_token();
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
 
 /**
  * Undoes what api/agreement-payment-voucher.php booked for a payment that AMS
@@ -34,32 +27,21 @@ ams_require_inbound_token();
  * Idempotent: a payment that was never booked, or is already reversed, answers
  * ok without touching anything.
  */
-$input = json_decode(file_get_contents('php://input'), true);
+AmsEndpoint::post('agreement-payment-voucher-reversal', static function (AmsRequest $request): AmsAnswer {
+    $input = $request->input;
 
-if (! is_array($input) || ! isset($input['payment_consecutive']) || ! is_numeric($input['payment_consecutive'])) {
-    JsonResponse::send(422, ['error' => 'payment_consecutive is required and must be numeric.']);
-}
+    if (! isset($input['payment_consecutive']) || ! is_numeric($input['payment_consecutive'])) {
+        throw new InvalidPayloadException('payment_consecutive es obligatorio y debe ser numérico.');
+    }
 
-$paymentConsecutive = (int) $input['payment_consecutive'];
-
-try {
+    $paymentConsecutive = (int) $input['payment_consecutive'];
     $userDocument = UsuarioAms::document($input);
-} catch (InvalidPayloadException $e) {
-    JsonResponse::send(422, ['error' => $e->getMessage()]);
-}
-
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-$con = null;
-
-try {
-    $con = conectar_v7();
-    $con->set_charset('utf8');
+    $con = $request->mysqli();
 
     $table = $con->query("SHOW TABLES LIKE 'ams_agreement_payment_vouchers'")->num_rows;
 
     if ($table === 0) {
-        JsonResponse::send(200, ['ok' => true, 'nothing_to_reverse' => true]);
+        return AmsAnswer::reversed(['nothing_to_reverse' => true]);
     }
 
     $stmt = $con->prepare('SELECT id_recibos, reversed_at FROM ams_agreement_payment_vouchers WHERE payment_consecutive = ?');
@@ -68,14 +50,14 @@ try {
     $voucher = $stmt->get_result()->fetch_assoc();
 
     if (! $voucher) {
-        JsonResponse::send(200, ['ok' => true, 'nothing_to_reverse' => true]);
-    }
-
-    if ($voucher['reversed_at'] !== null) {
-        JsonResponse::send(200, ['ok' => true, 'already_reversed' => true]);
+        return AmsAnswer::reversed(['nothing_to_reverse' => true]);
     }
 
     $receiptIds = json_decode($voucher['id_recibos'], true) ?: [];
+
+    if ($voucher['reversed_at'] !== null) {
+        return AmsAnswer::reversed(['already_reversed' => true, 'id_recibos' => $receiptIds]);
+    }
 
     $guard = WriteGuard::forUser(new PeriodoCerrado($con), $userDocument);
 
@@ -115,17 +97,5 @@ try {
 
     $con->commit();
 
-    JsonResponse::send(200, ['ok' => true, 'already_reversed' => false, 'id_recibos' => $receiptIds]);
-} catch (InvalidComprobanteWrite $e) {
-    if ($con) {
-        $con->rollback();
-    }
-
-    JsonResponse::send(422, ['error' => $e->getMessage()]);
-} catch (Throwable $e) {
-    if ($con) {
-        $con->rollback();
-    }
-
-    JsonResponse::send(500, ['error' => $e->getMessage()]);
-}
+    return AmsAnswer::reversed(['already_reversed' => false, 'id_recibos' => $receiptIds]);
+});

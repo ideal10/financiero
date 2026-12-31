@@ -7,43 +7,37 @@
  * Kept until the retirement cutover, when it is deleted with the other bridge plumbing.
  */
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 
-header('Content-Type: application/json;charset=utf8');
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsRequest;
 
-ams_require_inbound_token();
+AmsEndpoint::get('treasury-parameters', static function (AmsRequest $request): AmsAnswer {
+    $parameters = [
+        'art_predial' => null,
+        'art_notificacion' => null,
+        'treasurer_name' => null,
+        'clearance_certificate_signer_name' => null,
+        'clearance_certificate_signer_title' => null,
+        'ica_minimum_wage_floor' => null,
+    ];
+    $linkbd = $request->mysqli();
 
-$parameters = [
-    'art_predial' => null,
-    'art_notificacion' => null,
-    'treasurer_name' => null,
-    'clearance_certificate_signer_name' => null,
-    'clearance_certificate_signer_title' => null,
-    'ica_minimum_wage_floor' => null,
-];
+    try {
+        $configBasica = $linkbd->query("SELECT art_predial, art_notificacion FROM configbasica WHERE estado = 'S' LIMIT 1")->fetch_assoc();
+        $tesoParametros = $linkbd->query("SELECT nombreteso, tmindustria FROM tesoparametros WHERE estado = 'S' LIMIT 1")->fetch_assoc();
+        $firmaPazYSalvo = $linkbd->query("SELECT funcionario, titulo FROM firmaspdf_det WHERE idfirmas = 8 AND estado = 'S' ORDER BY orden LIMIT 1")->fetch_assoc();
 
-try {
-    $linkbd = conectar_v7();
-    $linkbd->set_charset('utf8');
+        $parameters['art_predial'] = $configBasica['art_predial'] ?? null;
+        $parameters['art_notificacion'] = $configBasica['art_notificacion'] ?? null;
+        $parameters['treasurer_name'] = $tesoParametros['nombreteso'] ?? null;
+        $parameters['clearance_certificate_signer_name'] = $firmaPazYSalvo['funcionario'] ?? null;
+        $parameters['clearance_certificate_signer_title'] = $firmaPazYSalvo['titulo'] ?? null;
+        $parameters['ica_minimum_wage_floor'] = isset($tesoParametros['tmindustria']) ? (float) $tesoParametros['tmindustria'] : null;
+    } catch (\Throwable) {
+        // The tables are not there: report nulls, matching AMS's own graceful-degradation contract.
+    }
 
-    $configBasica = $linkbd->query("SELECT art_predial, art_notificacion FROM configbasica WHERE estado = 'S' LIMIT 1")->fetch_assoc();
-    $tesoParametros = $linkbd->query("SELECT nombreteso, tmindustria FROM tesoparametros WHERE estado = 'S' LIMIT 1")->fetch_assoc();
-    $firmaPazYSalvo = $linkbd->query("SELECT funcionario, titulo FROM firmaspdf_det WHERE idfirmas = 8 AND estado = 'S' ORDER BY orden LIMIT 1")->fetch_assoc();
-
-    $linkbd->close();
-
-    $parameters['art_predial'] = $configBasica['art_predial'] ?? null;
-    $parameters['art_notificacion'] = $configBasica['art_notificacion'] ?? null;
-    $parameters['treasurer_name'] = $tesoParametros['nombreteso'] ?? null;
-    $parameters['clearance_certificate_signer_name'] = $firmaPazYSalvo['funcionario'] ?? null;
-    $parameters['clearance_certificate_signer_title'] = $firmaPazYSalvo['titulo'] ?? null;
-    $parameters['ica_minimum_wage_floor'] = isset($tesoParametros['tmindustria']) ? (float) $tesoParametros['tmindustria'] : null;
-} catch (\Throwable) {
-    // financiero database unavailable: report nulls, matching AMS's own graceful-degradation contract.
-}
-
-echo json_encode($parameters);
+    return AmsAnswer::plain($parameters);
+});

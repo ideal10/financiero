@@ -1,18 +1,13 @@
 <?php
 
-// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
-ini_set('display_errors', '0');
-
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../comun.inc';
 
 use App\Database;
-use App\Http\JsonResponse;
+use App\Http\AmsAnswer;
+use App\Http\AmsEndpoint;
+use App\Http\AmsRequest;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 use Modules\Tesoreria\Tercero\TerceroBridge;
-
-header('Content-Type: application/json;charset=utf8');
-
-ams_require_inbound_token();
 
 /**
  * Every third party's fingerprint (TerceroRecord), one page at a time in
@@ -21,15 +16,13 @@ ams_require_inbound_token();
  * `after` is the previous page's `next_after`; `limit` defaults to 500, at most
  * TerceroBridge::MAX_PAGE.
  */
-$after = $_GET['after'] ?? null;
-$limit = $_GET['limit'] ?? '500';
+AmsEndpoint::get('terceros-fingerprints', static function (AmsRequest $request): AmsAnswer {
+    $after = $request->input['after'] ?? null;
+    $limit = $request->input['limit'] ?? '500';
 
-if (($after !== null && ! is_string($after)) || ! is_string($limit) || preg_match('/^\d+$/', $limit) !== 1) {
-    JsonResponse::send(422, ['error' => 'after must be a document and limit a positive integer.']);
-}
+    if (($after !== null && ! is_string($after)) || ! is_string($limit) || preg_match('/^\d+$/', $limit) !== 1) {
+        throw new InvalidPayloadException('after debe ser un documento y limit un entero positivo.');
+    }
 
-try {
-    JsonResponse::send(200, (new TerceroBridge(Database::connection()))->fingerprints($after, (int) $limit));
-} catch (Throwable $e) {
-    JsonResponse::send(500, ['error' => $e->getMessage()]);
-}
+    return AmsAnswer::plain((new TerceroBridge(Database::connection()))->fingerprints($after, (int) $limit));
+});

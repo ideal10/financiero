@@ -86,7 +86,7 @@ final class TerceroBridgeTest extends TestCase
         $this->storedThirdParty(5, '1006');
 
         $this->expectRefusal(TerceroConflict::class, TerceroBridge::OTHER_DOCUMENT_TYPE, fn () => $this->bridge()->save(['identification_number' => '1006', 'document_type' => '31'], '', self::NOW));
-        $this->expectRefusal(InvalidTercero::class, 'Missing field: identification_number', fn () => $this->bridge()->save([], '', self::NOW));
+        $this->expectRefusal(InvalidTercero::class, 'Falta el campo identification_number.', fn () => $this->bridge()->save([], '', self::NOW));
         $this->expectRefusal(InvalidTercero::class, 'El campo E-mail es obligatorio.', fn () => $this->bridge()->save($this->input(['identification_number' => '7', 'email' => '']), '', self::NOW));
         $this->assertSame(1, $this->db->table('terceros')->count());
     }
