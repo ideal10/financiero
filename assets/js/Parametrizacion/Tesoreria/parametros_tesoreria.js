@@ -5,6 +5,7 @@
  * cash boxes; a saved box cannot be removed, only deactivated.
  */
 import { EstadoFormulario, huella, protegerSalida } from "../../utils/cambios_sin_guardar.js";
+import { enMiles, parseNumber } from "../../utils/numeros.js";
 
 const urlControlador = base_url + "/Parametrizacion/Tesoreria/ParametrosTesoreria";
 
@@ -13,6 +14,8 @@ const camposCuenta = [
     { clave: "transfer_account", etiqueta: "Cuenta traslados bancarios", ayuda: "Se usa al contabilizar los traslados entre cuentas bancarias." },
     { clave: "thousands_account", etiqueta: "Cuenta a miles", ayuda: "Recibe el ajuste por redondeo a los miles en pagos a terceros y recibos de caja." },
     { clave: "bridge_account", etiqueta: "Cuenta puente", ayuda: "Se usa en los abonos a los acuerdos de pago de predial." },
+    { clave: "short_account", etiqueta: "Cuenta menor valor pagado", ayuda: "Recibe lo que falta cuando un recibo de caja se paga por menos de lo liquidado, hasta el tope." },
+    { clave: "credit_account", etiqueta: "Cuenta saldos a favor", ayuda: "Recibe lo que sobra cuando un recibo de caja lo deja a favor del contribuyente." },
 ];
 
 const opcionesRetenciones = [
@@ -33,6 +36,10 @@ const parametrosVacios = () => ({
     transfer_account: "",
     thousands_account: "",
     bridge_account: "",
+    short_account: "",
+    short_limit: 0,
+    excess_income: "",
+    credit_account: "",
     cash_boxes: [],
 });
 
@@ -43,6 +50,10 @@ const huellaParametros = (parametros) => huella({
     transfer_account: parametros.transfer_account,
     thousands_account: parametros.thousands_account,
     bridge_account: parametros.bridge_account,
+    short_account: parametros.short_account,
+    short_limit: parametros.short_limit,
+    excess_income: parametros.excess_income,
+    credit_account: parametros.credit_account,
     cash_boxes: parametros.cash_boxes.map(({ id, name, account, is_primary, is_active }) => ({ id, name: name.trim(), account, is_primary, is_active })),
 });
 
@@ -65,6 +76,10 @@ const app = {
             arrCamposCuenta: camposCuenta,
             arrOpcionesRetenciones: opcionesRetenciones,
             objParametros: parametrosVacios(),
+            /** Los ingresos activos, para el del mayor valor pagado. */
+            arrIngresos: [],
+            /** El tope como se escribe, con comas; el número está en short_limit. */
+            strTope: "",
             objNombresCuentas: {},
             strGuardado: huellaParametros(parametrosVacios()),
         };
@@ -114,6 +129,9 @@ const app = {
         });
     },
     methods: {
+        enMiles,
+        parseNumber,
+
         async post(metodo, datos = {}) {
             const formData = new FormData();
             Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
@@ -136,6 +154,7 @@ const app = {
                 cash_boxes: objData.parametros.cash_boxes.map((caja) => ({ ...caja, key: siguienteClave++ })),
             };
             this.objNombresCuentas = objData.nombres_cuentas;
+            this.strTope = this.objParametros.short_limit ? this.objParametros.short_limit.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "";
             this.strGuardado = huellaParametros(this.objParametros);
             this.isIntentoGuardar = false;
             this.isCargado = true;
@@ -150,6 +169,7 @@ const app = {
                 return;
             }
             this.isPuedeGuardar = objData.puede_guardar;
+            this.arrIngresos = objData.ingresos;
             this.mostrar(objData);
         },
 
@@ -348,6 +368,10 @@ const app = {
                 transfer_account: parametros.transfer_account,
                 thousands_account: parametros.thousands_account,
                 bridge_account: parametros.bridge_account,
+                short_account: parametros.short_account,
+                short_limit: parametros.short_limit || "",
+                excess_income: parametros.excess_income,
+                credit_account: parametros.credit_account,
                 cash_boxes: JSON.stringify(cajas.map(({ id, name, account, is_primary, is_active }) => ({ id, name, account, is_primary, is_active }))),
             });
             this.isLoading = false;

@@ -17,6 +17,9 @@ use JsonException;
  * `teso_cajas`. The property tax and industry and commerce settings the
  * legacy screen also edited are no longer shown, and saving leaves their
  * columns as they are.
+ *
+ * También, lo que se hace cuando un recibo de caja recibe más o menos de lo
+ * liquidado (AjustesRecibo).
  */
 final readonly class ParametrosTesoreria
 {
@@ -33,6 +36,7 @@ final readonly class ParametrosTesoreria
      * @param  string  $treasurerName  the treasurer's name (`nombreteso`)
      * @param  string  $withholdingsPostedIn  `conta_pago`: one of the WITHHOLDINGS_* constants, or '' when not set
      * @param  list<Caja>  $cashBoxes
+     * @param  AjustesRecibo  $receiptAdjustments  qué hacer con el mayor y el menor valor pagado
      */
     public function __construct(
         public string $treasurer,
@@ -42,13 +46,15 @@ final readonly class ParametrosTesoreria
         public string $thousandsAccount,
         public string $bridgeAccount,
         public array $cashBoxes,
+        public AjustesRecibo $receiptAdjustments = new AjustesRecibo(),
     ) {
     }
 
     /**
      * The settings as the screen posts them: treasurer, withholdings_posted_in,
      * transfer_account, thousands_account, bridge_account and cash_boxes (a
-     * JSON list of {id, name, account, is_primary, is_active}). The treasurer's
+     * JSON list of {id, name, account, is_primary, is_active}), y los de
+     * AjustesRecibo::toArray(), el tope como número sin comas. The treasurer's
      * name is left empty: it is read from `terceros` when saving.
      *
      * @param  array<string, mixed>  $input
@@ -72,7 +78,11 @@ final readonly class ParametrosTesoreria
             $text('thousands_account'),
             $text('bridge_account'),
             self::cashBoxesFromJson($text('cash_boxes')),
+            new AjustesRecibo($text('short_account'), self::shortLimit($text('short_limit')), $text('excess_income'), $text('credit_account')),
         );
+        if (($settings->receiptAdjustments->shortAccount === '') !== ($settings->receiptAdjustments->shortLimit <= 0)) {
+            throw new InvalidParametrosTesoreria('Para recibir menor valor pagado hacen falta la cuenta y el tope: complete los dos o deje los dos vacíos.');
+        }
         $settings->validateCashBoxes();
 
         return $settings;
@@ -88,6 +98,7 @@ final readonly class ParametrosTesoreria
             $this->thousandsAccount,
             $this->bridgeAccount,
             $this->cashBoxes,
+            $this->receiptAdjustments,
         );
     }
 
@@ -106,7 +117,7 @@ final readonly class ParametrosTesoreria
     }
 
     /**
-     * @return array{treasurer: string, treasurer_name: string, withholdings_posted_in: string, transfer_account: string, thousands_account: string, bridge_account: string, cash_boxes: list<array<string, mixed>>}
+     * @return array{treasurer: string, treasurer_name: string, withholdings_posted_in: string, transfer_account: string, thousands_account: string, bridge_account: string, short_account: string, short_limit: float, excess_income: string, credit_account: string, cash_boxes: list<array<string, mixed>>}
      */
     public function toArray(): array
     {
@@ -117,8 +128,24 @@ final readonly class ParametrosTesoreria
             'transfer_account' => $this->transferAccount,
             'thousands_account' => $this->thousandsAccount,
             'bridge_account' => $this->bridgeAccount,
+            ...$this->receiptAdjustments->toArray(),
             'cash_boxes' => array_map(fn (Caja $cashBox): array => $cashBox->toArray(), $this->cashBoxes),
         ];
+    }
+
+    /**
+     * @throws InvalidParametrosTesoreria
+     */
+    private static function shortLimit(string $value): float
+    {
+        if ($value === '') {
+            return 0.0;
+        }
+        if (preg_match('/^\d{1,12}(\.\d{1,2})?$/', $value) !== 1) {
+            throw new InvalidParametrosTesoreria('El tope del menor valor pagado no es un valor válido.');
+        }
+
+        return (float) $value;
     }
 
     /**

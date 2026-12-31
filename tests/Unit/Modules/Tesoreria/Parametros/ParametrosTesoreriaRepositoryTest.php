@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Tesoreria\Parametros;
 
 use App\Audit\AuditContext;
 use App\Query;
+use Modules\Tesoreria\Parametros\AjustesRecibo;
 use Modules\Tesoreria\Parametros\Caja;
 use Modules\Tesoreria\Parametros\CajaRepository;
 use Modules\Tesoreria\Parametros\InvalidParametrosTesoreria;
@@ -212,6 +213,69 @@ final class ParametrosTesoreriaRepositoryTest extends TestCase
         $this->assertContains('Tesorero|40341725 - BLEIDY ROJAS CANTOR', $detail['cabecera']);
         $this->assertContains('Contabiliza retenciones|Cuentas por pagar', $detail['cabecera']);
         $this->assertSame(['Caja principal|110505001 - CAJA GENERAL|Sí|Activa', 'Caja antigua|110505009|No|Inactiva'], $detail['detalle']['contenido']);
+    }
+
+    public function test_the_receipt_adjustments_are_saved_read_and_audited(): void
+    {
+        $con = $this->database();
+        $this->income($con);
+
+        $saved = (new ParametrosTesoreriaRepository($con))->save(
+            ParametrosTesoreria::fromInput($this->input(['short_account' => '539595003', 'short_limit' => '1000.50', 'excess_income' => '109', 'credit_account' => '110505002'])),
+            new AuditContext(13, 215, 7, '10.0.0.1', '2026-12-11 09:00:00'),
+        );
+
+        $this->assertEquals(new AjustesRecibo('539595003', 1000.5, '109', '110505002'), $saved->receiptAdjustments);
+        $this->assertEquals($saved->receiptAdjustments, AjustesRecibo::load($con));
+        $detail = json_decode((string) Query::select($con, 'SELECT detalle FROM auditoria')[0]['detalle'], true)['cabecera'];
+        foreach (['Cuenta menor valor pagado|539595003 - REDONDEO NUEVO', 'Tope menor valor pagado|1,000.50', 'Ingreso mayor valor pagado|109 - MAYOR VALOR', 'Cuenta saldos a favor|110505002 - CAJA SEDE NORTE'] as $line) {
+            $this->assertContains($line, $detail);
+        }
+
+        $cleared = (new ParametrosTesoreriaRepository($con))->save(ParametrosTesoreria::fromInput($this->input()));
+        $this->assertEquals(new AjustesRecibo(), $cleared->receiptAdjustments, 'Se pueden dejar vacíos.');
+    }
+
+    public function test_receipt_adjustments_that_could_not_be_posted_are_refused(): void
+    {
+        $con = $this->database();
+        $this->income($con);
+        $con->query("UPDATE conceptoscontables_det SET debito = 'S'");
+
+        foreach ([
+            'hacen falta la cuenta y el tope' => ['short_account' => '539595003'],
+            'complete los dos' => ['short_limit' => '500'],
+            'no es un valor válido' => ['short_account' => '539595003', 'short_limit' => '1,000'],
+            'La cuenta 1105 del menor valor pagado no es una cuenta auxiliar activa' => ['short_account' => '1105', 'short_limit' => '500'],
+            'La cuenta 110599 de los saldos a favor no es una cuenta auxiliar activa' => ['credit_account' => '110599'],
+            'El ingreso del mayor valor pagado no se puede usar. ' => ['excess_income' => '109'],
+        ] as $message => $change) {
+            try {
+                (new ParametrosTesoreriaRepository($con))->save(ParametrosTesoreria::fromInput($this->input($change)));
+                $this->fail("Se guardó: {$message}");
+            } catch (InvalidParametrosTesoreria $e) {
+                $this->assertStringContainsString($message, $e->getMessage());
+            }
+        }
+        $this->assertSame([], $this->rows($con, "SELECT valor_inicial FROM dominios WHERE nombre_dominio LIKE 'RECIBO%'"));
+    }
+
+    /** El ingreso 109, sin rubro, con la cuenta crédito de su concepto. */
+    private function income(mysqli $con): void
+    {
+        foreach ([
+            'CREATE TABLE tesoingresos (codigo VARCHAR(4), nombre VARCHAR(200), estado VARCHAR(1), is_tercero INT, is_cuenta INT)',
+            "CREATE TABLE tesoingresos_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(4), concepto VARCHAR(4), porcentaje VARCHAR(5), cuentapres VARCHAR(40), cuenta_clasificadora VARCHAR(50) NOT NULL DEFAULT '', fuente VARCHAR(30) NOT NULL DEFAULT '', seccion VARCHAR(5) NOT NULL DEFAULT '', vigencia VARCHAR(4), estado VARCHAR(1))",
+            'CREATE TABLE tesoingresos_fuentes (codigo VARCHAR(4), fuente VARCHAR(30), estado VARCHAR(1))',
+            'CREATE TABLE cuentasingresosccpetseleccionadas (codigo VARCHAR(100))',
+            'CREATE TABLE ccpetprogramarclasificadores (cuenta VARCHAR(30), clasificadores VARCHAR(100))',
+            'CREATE TABLE conceptoscontables_det (codigo VARCHAR(5), tipo VARCHAR(2), tipocuenta VARCHAR(3), cuenta VARCHAR(10), cc VARCHAR(2), debito VARCHAR(1), credito VARCHAR(1), estado VARCHAR(1), modulo VARCHAR(2), fechainicial DATE)',
+            "INSERT INTO tesoingresos VALUES ('109', 'MAYOR VALOR', 'S', 0, 0)",
+            "INSERT INTO tesoingresos_det (codigo, concepto, porcentaje, cuentapres, vigencia, estado) VALUES ('109', '117', '100', '', '2026', 'S')",
+            "INSERT INTO conceptoscontables_det VALUES ('117', 'C', 'N', '480825001', '01', 'N', 'S', 'S', '4', '2025-01-01')",
+        ] as $sql) {
+            $con->query($sql);
+        }
     }
 
     public function test_the_receipt_reads_the_active_boxes_and_the_name_of_an_account(): void

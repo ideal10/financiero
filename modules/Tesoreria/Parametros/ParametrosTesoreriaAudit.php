@@ -21,8 +21,9 @@ final class ParametrosTesoreriaAudit
 
     /**
      * @param  Closure(string): string  $accountName  the name of an account of the chart
+     * @param  string  $incomeName  el nombre del ingreso del mayor valor pagado
      */
-    public static function edited(AuditContext $context, ParametrosTesoreria $settings, Closure $accountName): AuditEntry
+    public static function edited(AuditContext $context, ParametrosTesoreria $settings, Closure $accountName, string $incomeName = ''): AuditEntry
     {
         $account = fn (string $code): string => trim($code.' - '.$accountName($code), ' -');
 
@@ -42,6 +43,10 @@ final class ParametrosTesoreriaAudit
                     'Cuenta traslados bancarios' => $account($settings->transferAccount),
                     'Cuenta a miles' => $account($settings->thousandsAccount),
                     'Cuenta puente' => $account($settings->bridgeAccount),
+                    'Cuenta menor valor pagado' => $account($settings->receiptAdjustments->shortAccount),
+                    'Tope menor valor pagado' => $settings->receiptAdjustments->shortLimit > 0 ? AuditDetail::amount($settings->receiptAdjustments->shortLimit) : '',
+                    'Ingreso mayor valor pagado' => trim($settings->receiptAdjustments->excessIncome.' - '.$incomeName, ' -'),
+                    'Cuenta saldos a favor' => $account($settings->receiptAdjustments->creditAccount),
                 ],
                 ['Caja', 'Cuenta', 'Principal', 'Estado'],
                 array_map(fn (Caja $cashBox): array => [

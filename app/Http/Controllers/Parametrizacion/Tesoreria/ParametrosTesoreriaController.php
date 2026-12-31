@@ -15,7 +15,8 @@ use Modules\Tesoreria\Parametros\ParametrosTesoreriaRepository;
 
 /**
  * Parametrización > Parámetros Tesorería: the treasurer, where withholdings are posted, the
- * transfer, thousands-rounding and bridge accounts, and the cash boxes.
+ * transfer, thousands-rounding and bridge accounts, what a cash receipt does
+ * with a payment for more or less than the settlement, and the cash boxes.
  * Replaces teso-parametrosteso.php, without its property tax and industry
  * and commerce tabs; the logic lives in Modules\Tesoreria\Parametros. This
  * controller only reads the request and answers.
@@ -67,6 +68,7 @@ class ParametrosTesoreriaController extends Controller
         $this->respond([
             'status' => true,
             ...$this->settingsResponse($repository, $repository->load()),
+            'ingresos' => $repository->incomes(),
             'puede_guardar' => checkPermiso('w', self::OPTION),
         ]);
     }
@@ -114,7 +116,7 @@ class ParametrosTesoreriaController extends Controller
     private function settingsResponse(ParametrosTesoreriaRepository $repository, ParametrosTesoreria $settings): array
     {
         $names = [];
-        foreach ([$settings->transferAccount, $settings->thousandsAccount, $settings->bridgeAccount] as $account) {
+        foreach ([$settings->transferAccount, $settings->thousandsAccount, $settings->bridgeAccount, $settings->receiptAdjustments->shortAccount, $settings->receiptAdjustments->creditAccount] as $account) {
             $names[$account] = $repository->accountName($account);
         }
 

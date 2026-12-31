@@ -7,6 +7,8 @@ namespace Modules\Tesoreria\Parametros;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Query;
+use Modules\Tesoreria\OtrosTributos\AccountMark;
+use Modules\Tesoreria\OtrosTributos\IngresoParametrizacionCheck;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 use mysqli;
 use Throwable;
@@ -46,6 +48,7 @@ final class ParametrosTesoreriaRepository
             $this->domainAccount('CUENTA_MILES'),
             (string) ($row['cuentapuente'] ?? ''),
             $this->cashBoxes->all(),
+            AjustesRecibo::load($this->connection),
         );
     }
 
@@ -72,16 +75,22 @@ final class ParametrosTesoreriaRepository
         $stored = $this->load();
         $settings = $settings->withTreasurerName($this->treasurerName($settings->treasurer, $stored));
         $this->checkCashBoxes($settings->cashBoxes, $stored->cashBoxes);
+        $this->checkReceiptAdjustments($settings->receiptAdjustments);
 
         $this->connection->begin_transaction();
         try {
             $this->writeParameters($settings);
             $this->writeDomain('CUENTA_TRASLADO', $settings->transferAccount, null, 'TRASLADOS BANCARIOS');
             $this->writeDomain('CUENTA_MILES', $settings->thousandsAccount, $this->accountName($settings->thousandsAccount), 'Cuenta ajuste a los miles');
+            $adjustments = $settings->receiptAdjustments;
+            $this->writeDomain(AjustesRecibo::SHORT_ACCOUNT, $adjustments->shortAccount, $this->accountName($adjustments->shortAccount), 'Cuenta del menor valor pagado en recibos de caja');
+            $this->writeDomain(AjustesRecibo::SHORT_LIMIT, $adjustments->shortLimit > 0 ? (string) $adjustments->shortLimit : '', null, 'Tope del menor valor pagado en recibos de caja');
+            $this->writeDomain(AjustesRecibo::EXCESS_INCOME, $adjustments->excessIncome, $this->incomeName($adjustments->excessIncome), 'Ingreso del mayor valor pagado en recibos de caja');
+            $this->writeDomain(AjustesRecibo::CREDIT_ACCOUNT, $adjustments->creditAccount, $this->accountName($adjustments->creditAccount), 'Cuenta de los saldos a favor en recibos de caja');
             $this->cashBoxes->save($settings->cashBoxes);
             $saved = $this->load();
             if ($audit !== null) {
-                (new AuditLog($this->connection))->record(ParametrosTesoreriaAudit::edited($audit, $saved, $this->accountName(...)));
+                (new AuditLog($this->connection))->record(ParametrosTesoreriaAudit::edited($audit, $saved, $this->accountName(...), $this->incomeName($saved->receiptAdjustments->excessIncome)));
             }
             $this->connection->commit();
         } catch (Throwable $e) {
@@ -141,15 +150,55 @@ final class ParametrosTesoreriaRepository
             if (! $cashBox->isActive) {
                 continue;
             }
-            $isAuxiliary = Query::select(
-                $this->connection,
-                "SELECT 1 FROM cuentasnicsp WHERE cuenta = ? AND estado = 'S' AND tipo = 'Auxiliar' LIMIT 1",
-                [$cashBox->account],
-            ) !== [];
-            if (! $isAuxiliary) {
+            if (! $this->isActiveAuxiliary($cashBox->account)) {
                 throw new InvalidParametrosTesoreria("La cuenta {$cashBox->account} de la caja {$cashBox->name} no es una cuenta auxiliar activa del plan de cuentas.");
             }
         }
+    }
+
+    /**
+     * Los recibos se contabilizan con ellos, así que deben servir desde que se
+     * guardan. El ingreso, además, con la cuenta crédito de su concepto, que es
+     * la que usa el mayor valor (ReciboCajaRecorder).
+     *
+     * @throws InvalidParametrosTesoreria
+     */
+    private function checkReceiptAdjustments(AjustesRecibo $adjustments): void
+    {
+        foreach (['del menor valor pagado' => $adjustments->shortAccount, 'de los saldos a favor' => $adjustments->creditAccount] as $use => $account) {
+            if ($account !== '' && ! $this->isActiveAuxiliary($account)) {
+                throw new InvalidParametrosTesoreria("La cuenta {$account} {$use} no es una cuenta auxiliar activa del plan de cuentas.");
+            }
+        }
+        if ($adjustments->excessIncome !== '') {
+            $refusal = IngresoParametrizacionCheck::forMysqli($this->connection)->refusal([$adjustments->excessIncome], AccountMark::DebitNo, true, null);
+            if ($refusal !== null) {
+                throw new InvalidParametrosTesoreria('El ingreso del mayor valor pagado no se puede usar. '.$refusal);
+            }
+        }
+    }
+
+    private function isActiveAuxiliary(string $account): bool
+    {
+        return Query::select($this->connection, "SELECT 1 FROM cuentasnicsp WHERE cuenta = ? AND estado = 'S' AND tipo = 'Auxiliar' LIMIT 1", [$account]) !== [];
+    }
+
+    /**
+     * Los ingresos activos, para escoger el del mayor valor pagado.
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    public function incomes(): array
+    {
+        return array_map(
+            static fn (array $row): array => ['code' => (string) $row['codigo'], 'name' => trim((string) $row['nombre'])],
+            Query::select($this->connection, "SELECT codigo, nombre FROM tesoingresos WHERE estado = 'S' ORDER BY nombre, codigo"),
+        );
+    }
+
+    public function incomeName(string $code): string
+    {
+        return $code === '' ? '' : trim((string) (Query::select($this->connection, 'SELECT nombre FROM tesoingresos WHERE codigo = ? LIMIT 1', [$code])[0]['nombre'] ?? ''));
     }
 
     private function writeParameters(ParametrosTesoreria $settings): void

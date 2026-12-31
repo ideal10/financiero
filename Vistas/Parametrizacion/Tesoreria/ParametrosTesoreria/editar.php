@@ -127,6 +127,26 @@
     </div>
 
     <section class="border border-radius p-2 mt-2">
+        <h3 class="m-0 fs-3 fw-bold text-black-light">Mayor y menor valor pagado en recibos de caja</h3>
+        <p class="fs-22 text-black-light m-0 mb-2">Qué se hace cuando el contribuyente paga más o menos de lo liquidado. Lo que se deje vacío no se puede usar en el recibo de caja.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <div class="form-control w-40 flex-fill">
+                <label class="form-label fw-bold" for="ingresoMayorValor">Ingreso del mayor valor pagado</label>
+                <select id="ingresoMayorValor" v-model="objParametros.excess_income" :disabled="!isPuedeGuardar">
+                    <option value="">Sin ingreso</option>
+                    <option v-for="ingreso in arrIngresos" :key="ingreso.code" :value="ingreso.code">{{ ingreso.code }} - {{ ingreso.name }}</option>
+                </select>
+                <small class="fs-22 text-black-light">Lo que sobra, cuando el recibo dice que es un ingreso. Suma en su rubro, si lo tiene.</small>
+            </div>
+            <div class="form-control w-40 flex-fill">
+                <label class="form-label fw-bold" for="topeMenorValor">Tope del menor valor pagado</label>
+                <input type="text" id="topeMenorValor" inputmode="decimal" class="text-right" placeholder="0" :value="strTope" @input="strTope = enMiles($event); objParametros.short_limit = parseNumber(strTope)" :disabled="!isPuedeGuardar">
+                <small class="fs-22 text-black-light">Lo más que puede faltar en un recibo. Si falta más, no se guarda.</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="border border-radius p-2 mt-2">
         <div class="d-flex justify-between align-items-center flex-wrap gap-2">
             <div>
                 <h3 class="m-0 fs-3 fw-bold text-black-light">

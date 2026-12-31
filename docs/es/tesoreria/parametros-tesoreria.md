@@ -48,7 +48,21 @@ Esta guía describe la pantalla **Parametrización › Parámetros Tesorería**
 | Cuenta traslados bancarios | `tesoparametros.cuentatraslado` y `dominios` CUENTA_TRASLADO |
 | Cuenta a miles | `dominios` CUENTA_MILES (cuenta y su nombre) |
 | Cuenta puente | `tesoparametros.cuentapuente` |
+| Cuenta menor valor pagado y su tope | `dominios` RECIBO_MENOR_VALOR_CUENTA y RECIBO_MENOR_VALOR_TOPE |
+| Ingreso del mayor valor pagado | `dominios` RECIBO_MAYOR_VALOR_INGRESO |
+| Cuenta saldos a favor | `dominios` RECIBO_SALDO_FAVOR_CUENTA |
 | Cajas | `teso_cajas`; la cuenta de la principal también en `tesoparametros.cuentacaja` |
+
+## Mayor y menor valor pagado
+
+Lo que hace el [recibo de caja](recibo-caja.md#mayor-valor-menor-valor-y-varias-cuentas)
+cuando el contribuyente paga más o menos de lo liquidado (`AjustesRecibo`). Vienen
+vacíos, y lo que esté vacío no se puede usar en el recibo.
+
+- **Menor valor:** la cuenta y el tope van juntos. La cuenta es auxiliar y activa.
+- **Mayor valor como ingreso:** un ingreso de Tesorería activo, bien parametrizado y con
+  cuenta crédito en su concepto contable. Si tiene rubro, suma en él.
+- **Mayor valor como saldo a favor:** una cuenta auxiliar y activa, normalmente del pasivo.
 
 ## Cajas
 
@@ -77,7 +91,7 @@ la cuenta de la caja principal.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/Parametros/`: `ParametrosTesoreria`, `Caja`, `ParametrosTesoreriaRepository`, `CajaRepository`, `ParametrosTesoreriaAudit`, `InvalidParametrosTesoreria` |
+| Dominio | `modules/Tesoreria/Parametros/`: `ParametrosTesoreria`, `AjustesRecibo`, `Caja`, `ParametrosTesoreriaRepository`, `CajaRepository`, `ParametrosTesoreriaAudit`, `InvalidParametrosTesoreria` |
 | Controlador | `app/Http/Controllers/Parametrizacion/Tesoreria/ParametrosTesoreriaController.php` |
 | Ruta | `routes/parametrizacion.php`: `parametrizacion/tesoreria/parametros` |
 | Vista | `Vistas/Parametrizacion/Tesoreria/ParametrosTesoreria/editar.php` |
