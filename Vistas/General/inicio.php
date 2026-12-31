@@ -59,7 +59,7 @@
             <div class="home-panel-viewport" data-ticker>
             <ul class="home-panel-list">
                 <?php if ($index === 0) { foreach (array_slice($tasks, 0, $panelLimit) as $task) { ?>
-                <li><a href="<?=$e($task['url'])?>" target="_blank"><span class="home-panel-date"><?=$e($shortDate($task['date']))?></span><span class="home-panel-text"><?=$e($task['description'])?></span></a></li>
+                <li><a href="<?=$e(URL.'/'.$task['url'])?>" target="_blank"><span class="home-panel-date"><?=$e($shortDate($task['date']))?></span><span class="home-panel-text"><?=$e($task['description'])?></span></a></li>
                 <?php } } elseif ($index === 1) { foreach (array_slice($events, 0, $panelLimit) as $event) { ?>
                 <li data-ends-at="<?=$event->endsAt()->getTimestamp()?>"><a href="<?=URL?>/mipg/procesos/agenda?evento=<?=$event->id?>" target="_blank">
                     <span class="home-panel-date"><?=$e($shortDate($event->date).' '.\Modules\Mipg\Agenda\AgendaFormat::twelveHour($event->startTime))?></span>
