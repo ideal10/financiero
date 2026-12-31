@@ -246,7 +246,8 @@ crossed message safe:
 - **A voucher staff annulled in financiero ends its cycle.** Only a higher
   `booking_cycle` books the document again; its reversal is accepted.
 - **Two requests at once**: the one that loses the race rolls back and answers
-  what the other did.
+  what the other did, also when what stopped it was that booking (the number
+  taken, the ICA installment paid).
 
 With `X-Bridge-Dry-Run: 1`, an endpoint registered with `takesDryRun: true`
 answers `would_book` with the `entries` before any insert, so it takes no

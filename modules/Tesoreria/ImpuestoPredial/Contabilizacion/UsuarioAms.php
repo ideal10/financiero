@@ -11,8 +11,8 @@ use mysqli;
 /**
  * The AMS user behind a voucher request. Every AMS message that writes a
  * voucher, but for the ones AMS may send by itself (guardOrAnyUser()), must
- * bring the document (`user_document`) of the AMS user who made the change, and the voucher is
- * written only if that user's period is open in financiero
+ * bring the document (`user_document`) of the AMS user who made the change, and
+ * the voucher is written only if that user's period is open in financiero
  * (`dominios` PERMISO_MODIFICA_DOC), as for a financiero user.
  */
 final class UsuarioAms

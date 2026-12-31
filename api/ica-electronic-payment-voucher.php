@@ -17,8 +17,9 @@ use Modules\Tesoreria\PuenteAms\RegistroContable;
 /**
  * Records an electronic Industria y Comercio payment (eCollect) as an ICA cash
  * receipt ("recibo de caja" tipo 2) against an open liquidation, paying one
- * installment in full and dated `paid_on` (see FechaPago). AMS may send the same payment more than once, so the
- * call is idempotent on (`electronic_payment_id`, `id_industria`, `installment`).
+ * installment in full and dated `paid_on` (see FechaPago). AMS may send the same
+ * payment more than once, so the call is idempotent on
+ * (`electronic_payment_id`, `id_industria`, `installment`).
  * A booking reversed by api/electronic-payment-voucher-reversal.php is booked
  * again only for a higher `booking_cycle` (0 when AMS sends none; see
  * RegistroContable).

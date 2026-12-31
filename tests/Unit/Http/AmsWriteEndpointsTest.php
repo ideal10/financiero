@@ -73,6 +73,43 @@ final class AmsWriteEndpointsTest extends TestCase
         $this->assertSame([['1', 'N'], ['2', 'S']], $this->rows($con, 'SELECT id_recibos, estado FROM tesoreciboscaja'));
     }
 
+    public function test_an_agreement_payment_does_not_touch_the_annulled_voucher_of_another_with_its_number(): void
+    {
+        $con = $this->serve();
+        // The payments registered at the desk (tesoabono) number their type 34 vouchers on their own.
+        $con->query("INSERT INTO comprobante_cab (tipo_comp, numerotipo, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (34, 12, '1999-05-01', 'Abono de caja', 0, 70, 70, 0, '0')");
+        $desk = "SELECT fecha, concepto, estado FROM comprobante_cab WHERE tipo_comp = 34 ORDER BY fecha";
+
+        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => false], $this->call('agreement-payment-voucher', $this->agreementPayment()));
+
+        $this->assertSame([['1999-05-01', 'Abono de caja', '0'], [date('Y-m-d'), 'Abono acuerdo 3', '1']], $this->rows($con, $desk));
+    }
+
+    public function test_the_desk_reversal_with_the_number_of_an_agreement_payment_is_not_its_own(): void
+    {
+        $con = $this->serve();
+        // A payment that settles no year has only its type 34 voucher.
+        $payment = $this->agreementPayment(['settled_assessments' => []]);
+        $this->assertAnswer(200, ['outcome' => 'booked', 'id_recibos' => []], $this->call('agreement-payment-voucher', $payment));
+        $con->query("INSERT INTO comprobante_cab (tipo_comp, numerotipo, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (2034, 12, '2026-01-10', 'Reversion del abono 7', 0, 70, 70, 0, '1')");
+
+        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => true], $this->call('agreement-payment-voucher', $payment));
+        $this->assertAnswer(200, ['outcome' => 'reversed', 'replayed' => false], $this->call('agreement-payment-voucher-reversal', ['payment_consecutive' => 12, 'user_document' => '1010']));
+        $this->assertSame([['34', '0'], ['2034', '1']], $this->rows($con, 'SELECT tipo_comp, estado FROM comprobante_cab ORDER BY tipo_comp'));
+    }
+
+    public function test_a_receipt_staff_reversed_with_a_voucher_is_not_annulled_on_top(): void
+    {
+        $con = $this->serve();
+        $this->call('electronic-payment-voucher', $this->propertyTaxPayment());
+        $con->query("INSERT INTO comprobante_cab (tipo_comp, numerotipo, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (2005, 1, '2026-01-10', 'Reversion', 0, 1000, 1000, 0, '1')");
+
+        $this->assertAnswer(200, ['outcome' => 'reversed', 'replayed' => false], $this->call('electronic-payment-voucher-reversal', ['electronic_payment_id' => 'P1', 'booking_cycle' => 0]));
+
+        $this->assertSame([['5', '1'], ['2005', '1']], $this->rows($con, 'SELECT tipo_comp, estado FROM comprobante_cab ORDER BY tipo_comp'), 'The pair adds up to zero.');
+        $this->assertSame([['N', '0']], $this->rows($con, 'SELECT estado, (SELECT COUNT(*) FROM pptorecibocajappto) FROM tesoreciboscaja'));
+    }
+
     public function test_the_vouchers_of_an_agreement_payment_are_of_the_day_it_was_paid(): void
     {
         $con = $this->serve();

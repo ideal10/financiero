@@ -274,7 +274,7 @@ final class ContabilizacionLiquidacion
         return AmsAnswer::reversed((new RegistroContable($con, $request))->reverse([$document], static function (DocumentoContable $document, array $reference) use ($con, $request): void {
             $guard = UsuarioAms::guard($con, $request->input);
             foreach ($document->vouchers($reference) as $voucher) {
-                (new ComprobanteStore($con))->annulIfActive($voucher, $guard);
+                (new ComprobanteStore($con))->annulIfStanding($voucher, $guard);
             }
         }));
     }

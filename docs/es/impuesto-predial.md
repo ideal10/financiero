@@ -208,7 +208,11 @@ electrónico lo exige) y `RegistroContable` guarda una fila por ciclo (ver
 
 El comprobante tipo 34 de un abono lleva el número del abono, así que
 contabilizarlo de nuevo reemplaza el anulado (`ComprobanteStore::rewrite()`): los
-informes contables unen cabeceras y líneas por número y sumarían las dos.
+informes contables unen cabeceras y líneas por número y sumarían las dos. Los
+abonos registrados en caja (`tesoabono`) numeran por su cuenta sus comprobantes
+34 y 2034: un 34 anulado de caja se conserva, un 2034 con el número de un abono
+de AMS no es su reversión (`ComprobanteReader::stands()`), y un 34 activo con ese
+número impide contabilizar el abono de AMS (422).
 
 `tesoindustria.pagos` solo cuenta las cuotas, así que una cuota de ICA se
 devuelve únicamente mientras sea la última pagada. Si hay cuotas posteriores

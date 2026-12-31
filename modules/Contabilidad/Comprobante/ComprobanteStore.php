@@ -184,14 +184,14 @@ final class ComprobanteStore
     }
 
     /**
-     * Annuls the voucher when it is active: one staff already annulled, or
-     * that is not there, is left as it is.
+     * Annuls the voucher when it stands: one staff already annulled or
+     * reversed, or that is not there, is left as it is.
      *
      * @throws InvalidComprobanteWrite when its period is closed or it is in a closed bank reconciliation
      */
-    public function annulIfActive(ComprobanteKey $key, WriteGuard $guard): void
+    public function annulIfStanding(ComprobanteKey $key, WriteGuard $guard): void
     {
-        if ($this->reader->activeHeaderExists($key)) {
+        if ($this->reader->stands($key)) {
             $this->annul($key, $guard);
         }
     }

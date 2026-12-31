@@ -39,7 +39,7 @@ AmsEndpoint::post('agreement-payment-voucher-reversal', static function (AmsRequ
 
     return AmsAnswer::reversed((new RegistroContable($con, $request))->reverse([$document], static function (DocumentoContable $document, array $reference) use ($con, $input): void {
         $guard = UsuarioAms::guard($con, $input);
-        (new ComprobanteStore($con))->annulIfActive(new ComprobanteKey(AbonoAcuerdoService::VOUCHER_TYPE, (int) $document->id), $guard);
+        (new ComprobanteStore($con))->annulIfStanding(new ComprobanteKey(AbonoAcuerdoService::VOUCHER_TYPE, (int) $document->id), $guard);
         foreach ($reference['id_recibos'] as $receiptId) {
             ContabilizacionReciboCaja::voidReceipt($con, (int) $receiptId, $guard);
         }

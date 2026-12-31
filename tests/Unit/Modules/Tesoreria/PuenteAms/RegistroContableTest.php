@@ -245,6 +245,31 @@ final class RegistroContableTest extends TestCase
         $this->assertSame([['7']], $this->rows($con, 'SELECT numerotipo FROM comprobante_cab'));
     }
 
+    /**
+     * What the first booked can also stop the second: its number is taken, or
+     * its installment paid. AMS reads a `data.*` answer as proof that nothing
+     * is booked, so that one must not be the answer.
+     */
+    public function test_a_booking_that_fails_because_the_same_one_was_made_meanwhile_answers_it(): void
+    {
+        $con = $this->database();
+        $other = $this->secondConnection();
+        $book = function (int $cycle, bool $isMadeMeanwhile) use ($con, $other): AmsAnswer {
+            return (new RegistroContable($con, $this->request("key-{$cycle}")))->book($this->payment($cycle), function () use ($other, $cycle, $isMadeMeanwhile): never {
+                if ($isMadeMeanwhile) {
+                    $this->book($other, $cycle, 7);
+                }
+
+                throw new AmsFailure(AmsAnswer::INSTALLMENT_NOT_OPEN);
+            });
+        };
+
+        $this->assertRefused(AmsAnswer::INSTALLMENT_NOT_OPEN, fn (): AmsAnswer => $book(0, false));
+        $this->assertBooked(true, 7, $book(0, true));
+        $this->reverse($con, 0);
+        $this->assertRefused(AmsAnswer::INSTALLMENT_NOT_OPEN, fn (): AmsAnswer => $book(1, false));
+    }
+
     public function test_a_booking_an_earlier_release_makes_meanwhile_is_answered(): void
     {
         $con = $this->database();

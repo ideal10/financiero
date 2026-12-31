@@ -9,7 +9,6 @@ use App\Http\AmsFailure;
 use App\Http\AmsRequest;
 use App\Query;
 use Closure;
-use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use mysqli;
 use mysqli_sql_exception;
@@ -66,7 +65,7 @@ final readonly class RegistroContable
     /**
      * Books the document once per cycle.
      *
-     * @param  Closure(): AsientoContable  $prepare  checks the message and builds its voucher, writing nothing
+     * @param  Closure(bool): AsientoContable  $prepare  checks the message and builds its voucher, writing nothing; it is told whether an earlier cycle of the document was booked
      *
      * @throws AmsFailure when the key has another content, or the booking was already reversed
      */
@@ -84,7 +83,7 @@ final readonly class RegistroContable
                     return $earlier;
                 }
 
-                $entry = $prepare();
+                $entry = $prepare(array_any($this->rows($document), fn (FilaRegistro $row): bool => $row->reference !== null));
                 if ($this->request->isDryRun) {
                     return AmsAnswer::wouldBook($entry->entries());
                 }
@@ -95,15 +94,16 @@ final readonly class RegistroContable
 
                 return AmsAnswer::booked(['already_processed' => false, ...$reference]);
             });
-        } catch (mysqli_sql_exception $race) {
-            if ($race->getCode() !== self::DUPLICATE_KEY) {
-                throw $race;
+        } catch (Throwable $failure) {
+            if ($failure instanceof mysqli_sql_exception && $failure->getCode() !== self::DUPLICATE_KEY) {
+                throw $failure;
             }
 
-            // Another request for the document may have booked or reversed it meanwhile: that is the answer.
+            // Another request for the document may have booked or reversed it meanwhile, and that be what
+            // stopped this one (its number is taken, its installment paid): then that is the answer.
             $known = $this->known($document);
 
-            return $this->transaction(fn (): AmsAnswer => $this->earlierBooking($document, $hash, $known) ?? throw $race);
+            return $this->transaction(fn (): AmsAnswer => $this->earlierBooking($document, $hash, $known) ?? throw $failure);
         }
     }
 
@@ -301,18 +301,14 @@ final readonly class RegistroContable
     }
 
     /**
-     * Whether any of the booking's vouchers is still active: not annulled,
-     * nor with a reversal voucher of its own.
+     * Whether staff left any of the booking's vouchers standing.
      */
     private function stands(DocumentoContable $document, FilaRegistro $row): bool
     {
         $vouchers = $document->vouchers($row->reference ?? []);
         $reader = new ComprobanteReader($this->connection);
 
-        return $vouchers === [] || array_any(
-            $vouchers,
-            fn (ComprobanteKey $voucher): bool => $reader->activeHeaderExists($voucher) && ! $reader->activeHeaderExists($voucher->reversal()),
-        );
+        return $vouchers === [] || array_any($vouchers, $reader->stands(...));
     }
 
     /**

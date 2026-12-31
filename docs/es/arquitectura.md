@@ -260,7 +260,8 @@ repetido, tardío o cruzado:
   `booking_cycle` mayor vuelve a contabilizar el documento; su reversión se
   acepta.
 - **Dos solicitudes a la vez**: la que pierde deshace lo suyo y responde lo que
-  hizo la otra.
+  hizo la otra, también si lo que la detuvo fue ese registro (el número ya usado,
+  la cuota de ICA ya pagada).
 
 Con `X-Bridge-Dry-Run: 1`, un endpoint registrado con `takesDryRun: true`
 responde `would_book` con los asientos (`entries`) antes de insertar nada, así

@@ -49,7 +49,7 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
     $con = $request->mysqli();
     $document = DocumentoContable::agreementPayment($paymentConsecutive, DocumentoContable::cycle($input, 0));
 
-    return (new RegistroContable($con, $request))->book($document, static function () use ($con, $request, $input, $paymentConsecutive): AsientoContable {
+    return (new RegistroContable($con, $request))->book($document, static function (bool $isBookedBefore) use ($con, $request, $input, $paymentConsecutive): AsientoContable {
         $request->requireFields(['agreement_consecutive', 'cadastral_code', 'payer_identification', 'amount', 'paid_on', 'concept', 'payment_method']);
 
         if (! is_numeric($input['agreement_consecutive'])) {
@@ -113,17 +113,18 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
             ['account' => $bridgeAccount, 'debit' => 0.0, 'credit' => $amount],
         ];
 
-        return new AsientoContable([...$bridgeLines, ...$entries['lines'] ?? []], $amount, $paidOn, static function () use ($con, $paymentConsecutive, $paidOn, $concept, $bridgeLines, $payerIdentification, $guard, $years, $entries, $debitAccount): array {
+        return new AsientoContable([...$bridgeLines, ...$entries['lines'] ?? []], $amount, $paidOn, static function () use ($con, $isBookedBefore, $paymentConsecutive, $paidOn, $concept, $bridgeLines, $payerIdentification, $guard, $years, $entries, $debitAccount): array {
             // Stage 1: the collected money enters the bridge account. The voucher has the payment's number,
             // so a payment booked again takes the place of its annulled one: the accounting reports
-            // join lines and headers by number, and would add the lines of both.
+            // join lines and headers by number, and would add the lines of both. Any other annulled voucher
+            // with that number is of a payment registered at the desk (tesoabono), and stays.
             $store = new ComprobanteStore($con);
             $key = new ComprobanteKey(AbonoAcuerdoService::VOUCHER_TYPE, $paymentConsecutive);
             $lines = array_map(
                 fn (array $line): ComprobanteLine => ComprobanteLine::of($line['account'], $payerIdentification, ContabilizacionReciboCaja::COST_CENTER, $concept, $line['debit'], $line['credit']),
                 $bridgeLines
             );
-            $store->reader()->headerDates($key) !== [] && ! $store->reader()->activeHeaderExists($key)
+            $isBookedBefore && ! $store->reader()->activeHeaderExists($key)
                 ? $store->rewrite($key, $paidOn, $concept, $lines, CabeceraTotals::Full, $guard)
                 : $store->create($key->type, $key->number, $paidOn, $concept, $lines, CabeceraTotals::Full, $guard);
 

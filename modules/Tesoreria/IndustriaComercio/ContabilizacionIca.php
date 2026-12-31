@@ -208,7 +208,7 @@ final readonly class ContabilizacionIca
         $concept = sprintf('Anulación de la declaración de industria y comercio n.° %s, versión %s%s', $declaration['number'] ?? '', $declaration['version'] ?? 1, $reason === '' ? '' : ": {$reason}");
 
         foreach ($document->vouchers($reference) as $voucher) {
-            if ($store->reader()->activeHeaderExists($voucher) && ! $store->reader()->activeHeaderExists($voucher->reversal())) {
+            if ($store->reader()->stands($voucher)) {
                 $store->addReversal($voucher, $date, mb_substr($concept, 0, 500), CabeceraTotals::DebitCredit, $this->guard());
             }
         }

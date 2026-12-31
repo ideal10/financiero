@@ -790,7 +790,7 @@ final class ContabilizacionReciboCaja
      */
     public static function voidReceipt(mysqli $con, int $receiptId, WriteGuard $guard): void
     {
-        (new ComprobanteStore($con))->annulIfActive(new ComprobanteKey(self::VOUCHER_TYPE, $receiptId), $guard);
+        (new ComprobanteStore($con))->annulIfStanding(new ComprobanteKey(self::VOUCHER_TYPE, $receiptId), $guard);
 
         Query::execute($con, "UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = ?", [$receiptId]);
         Query::execute($con, "UPDATE tesoreciboscaja_det SET estado = 'N' WHERE id_recibos = ?", [$receiptId]);

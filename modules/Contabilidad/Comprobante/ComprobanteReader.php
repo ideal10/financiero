@@ -15,6 +15,12 @@ use mysqli;
  */
 final class ComprobanteReader
 {
+    /**
+     * The payments of agreements number their reversals (type 2034) on their
+     * own, so the one with a payment's number is of another payment.
+     */
+    private const int AGREEMENT_PAYMENT = 34;
+
     public function __construct(private readonly mysqli $connection)
     {
     }
@@ -37,6 +43,16 @@ final class ComprobanteReader
     public function activeHeaderExists(ComprobanteKey $key): bool
     {
         return $this->activeHeader($key) !== null;
+    }
+
+    /**
+     * Whether the voucher still counts: it is active and no reversal voucher
+     * of its own offsets it.
+     */
+    public function stands(ComprobanteKey $key): bool
+    {
+        return $this->activeHeaderExists($key)
+            && ($key->type === self::AGREEMENT_PAYMENT || ! $this->activeHeaderExists($key->reversal()));
     }
 
     /**

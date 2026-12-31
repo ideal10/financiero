@@ -212,7 +212,11 @@ electronic payment requires it), and `RegistroContable` keeps a row per cycle
 
 The type 34 voucher of an agreement payment has the payment's number, so booking
 it again replaces the annulled one (`ComprobanteStore::rewrite()`): the
-accounting reports join headers and lines by number and would add both.
+accounting reports join headers and lines by number and would add both. The
+payments registered at the desk (`tesoabono`) number their type 34 and 2034
+vouchers on their own: an annulled 34 of theirs stays, a 2034 with the number of
+an AMS payment is not its reversal (`ComprobanteReader::stands()`), and an
+active 34 with that number keeps the AMS payment from being booked (422).
 
 `tesoindustria.pagos` only counts installments, so an ICA installment can be
 given back only while it is the last one paid. With later ones paid the
