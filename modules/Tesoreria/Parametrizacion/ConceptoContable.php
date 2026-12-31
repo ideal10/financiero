@@ -5,29 +5,29 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\Parametrizacion;
 
 use Illuminate\Database\Connection;
+use Modules\Contabilidad\ProgramacionContable\MenuProgramacion;
 
 /**
  * Lo que tiene parametrizado un concepto contable de Tesorería
  * (`conceptoscontables_det`, módulo 4), para mostrarlo a quien lo escoge en un
  * ingreso, una retención o una nota bancaria, y las páginas donde se crea y se modifica.
  *
- * Es solo informativo: cada proceso busca sus cuentas por su lado. Las páginas
- * de Programación contable se van a rediseñar; sus direcciones están solo aquí.
+ * Es solo informativo: cada proceso busca sus cuentas por su lado.
  */
 final readonly class ConceptoContable
 {
     /** La opción del menú de la que cuelgan esas páginas, con sus permisos. */
-    public const string MENU_OPTION = 'cont-programacioncontable';
+    public const string MENU_OPTION = MenuProgramacion::RUTA.'/menu';
 
     public const string MENU_PATH = 'Parametrización › Contabilidad › Programación contable › Tesorería';
 
-    /** tipo => cómo se llama, para qué sirve y el final de sus páginas (`cont-programacionTesoreria…`). */
+    /** tipo => cómo se llama, para qué sirve y su TipoConcepto::$ruta. */
     private const array TYPES = [
-        'C' => ['Concepto de ingresos', 'Cuentas con las que se liquida y se recauda el ingreso.', 'C'],
-        'RI' => ['Concepto de ingreso', 'Cuenta donde queda lo que se descuenta en el pago.', 'Ri'],
-        'RE' => ['Concepto de causación', 'Cuenta con la que se reconoce el ingreso propio de la entidad.', 'Re'],
-        'SR' => ['Concepto SGR', 'Cuenta que se usa con los recursos de regalías.', 'Sr'],
-        'GB' => ['Concepto de notas bancarias', 'Cuenta contra la que se contabiliza lo que cobra o abona el banco.', 'Gb'],
+        'C' => ['Concepto de ingresos', 'Cuentas con las que se liquida y se recauda el ingreso.', 'tesoreria-ingresos'],
+        'RI' => ['Concepto de ingreso', 'Cuenta donde queda lo que se descuenta en el pago.', 'tesoreria-retencion-ingresos'],
+        'RE' => ['Concepto de causación', 'Cuenta con la que se reconoce el ingreso propio de la entidad.', 'tesoreria-retencion-causacion'],
+        'SR' => ['Concepto SGR', 'Cuenta que se usa con los recursos de regalías.', 'tesoreria-retencion-sgr'],
+        'GB' => ['Concepto de notas bancarias', 'Cuenta contra la que se contabiliza lo que cobra o abona el banco.', 'tesoreria-notas-bancarias'],
     ];
 
     /**
@@ -47,8 +47,8 @@ final readonly class ConceptoContable
     {
         $described = [];
         foreach ($types as $type) {
-            [$name, $purpose, $page] = self::TYPES[$type];
-            $described[$type] = ['name' => $name, 'purpose' => $purpose, 'create' => 'cont-programacionTesoreriaCrear'.$page, 'edit' => 'cont-programacionTesoreriaEditar'.$page.'?id='];
+            [$name, $purpose, $concept] = self::TYPES[$type];
+            $described[$type] = ['name' => $name, 'purpose' => $purpose, 'create' => MenuProgramacion::RUTA."/conceptos/{$concept}/crear", 'edit' => MenuProgramacion::RUTA."/conceptos/{$concept}/ver/"];
         }
 
         return $described;

@@ -185,7 +185,7 @@ Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales wit
 their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
 Solicitudes and Aprobar solicitudes); Administración > Recursos (Firmas pdf, Iniciar
 año, Bloqueo año and Vigencias usuarios); Parametrización > Nómina (its eight options) and
-Contabilidad (all but Programación contable);
+Contabilidad (all its options);
 Gestión Humana > Contratos laborales; Contratación > Tablero, Seguimiento de contratos and
 Reportes. Add each new one here.
 

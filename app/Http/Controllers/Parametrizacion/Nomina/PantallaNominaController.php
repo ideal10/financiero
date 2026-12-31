@@ -25,7 +25,7 @@ abstract class PantallaNominaController extends PantallaParametroController
     /** Es un solo registro: no se crea ni se busca. */
     protected const bool UNICA = false;
 
-    /** A dónde vuelve la pantalla única que se abre desde otra: el final de su ruta. */
+    /** A dónde vuelve la pantalla única, o la de buscar, que se abre desde otra: el final de su ruta. */
     protected const string ATRAS = '';
 
     /**
@@ -34,7 +34,7 @@ abstract class PantallaNominaController extends PantallaParametroController
      */
     protected function page(string $name, int $type, string $view, array $buttons, array $extra): void
     {
-        $id = (int) ($extra['consecutivo'] ?? 0);
+        $id = $this->identificador($extra['consecutivo'] ?? '');
         $editable = $extra['editable'] ?? false;
         $cambiaEstado = $view === 'ver' && static::PERMISO_ESTADO !== '' && $this->can(static::PERMISO_ESTADO);
         $conBuscar = $view !== 'buscar' && ! static::UNICA;
@@ -46,8 +46,8 @@ abstract class PantallaNominaController extends PantallaParametroController
             ->link('search', 'buscar', $conBuscar)
             ->windows(self::MODULO)
             ->link('back', $view === 'ver' ? 'buscar?documento='.$id : 'buscar', $conBuscar)
-            ->link('back', static::ATRAS, static::ATRAS !== '');
-        $titulo = ($view === 'ver' && $editable ? 'Editar' : $name).' '.mb_strtolower($view === 'buscar' || static::UNO === '' ? $this->titulo() : static::UNO);
+            ->link('back', static::ATRAS, static::ATRAS !== '' && ! $conBuscar);
+        $titulo = ($view === 'ver' && $editable ? 'Editar' : $name).' '.mb_lcfirst($view === 'buscar' || static::UNO === '' ? $this->titulo() : static::UNO);
 
         $this->view->getView($this, 'Templates/stylebook', [
             'titulo_pagina' => $titulo,
@@ -61,6 +61,12 @@ abstract class PantallaNominaController extends PantallaParametroController
     protected function titulo(): string
     {
         return static::TITULO;
+    }
+
+    /** El de la ruta de Ver, como lo recibe el Vue: un número, salvo donde el código puede llevar letras. */
+    protected function identificador(string $consecutivo): int|string
+    {
+        return (int) $consecutivo;
     }
 
     /**

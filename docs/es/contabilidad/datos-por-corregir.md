@@ -26,7 +26,8 @@ pero el nombre y el porcentaje no cambiaron. Eso no deja rastro que se pueda
 consultar.
 
 Afectaba a Tesorería, Almacén, Gestión Humana y Tránsito
-(`contabilidad_vue/parametros_contables/`). Los tres de Activos tenían el mismo
+(`contabilidad_vue/parametros_contables/`, que ya se eliminó: ver
+[Programación contable](programacion-contable.md)). Los tres de Activos tenían el mismo
 error, pero su columna `id_cab` es numérica y las filas quedarían con
 `id_cab = 0`. Se corrigió en `fc042bb168`.
 

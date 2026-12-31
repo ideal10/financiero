@@ -58,6 +58,7 @@ final class RoutingTest extends TestCase
         'cont-librosoficiales' => 'contabilidad/reportes/libros-oficiales/menu',
         'cont-nivelcuentas' => 'contabilidad/herramientas/nivel-cuentas',
         'cont-parametrosexogena' => 'informes/contabilidad/informacion-exogena',
+        'cont-programacioncontable' => 'parametrizacion/contabilidad/programacion-contable/menu',
         'gestion-humana/procesos/contratos/menu' => 'gestion-humana/procesos/contratos/contratos-laborales/buscar',
         'parametrizacion/presupuesto/parametros/menu' => 'parametrizacion/presupuesto/parametros/rubro',
         'planeacion/procesos/certificado-proyecto/buscar' => 'planeacion/procesos/certificado-proyecto/crear',

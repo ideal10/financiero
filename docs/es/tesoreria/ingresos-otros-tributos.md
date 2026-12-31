@@ -184,7 +184,7 @@ con su nombre, centro de costo y fecha, y en "Otras fechas" las anteriores y las
 que empiezan después. Avisa si no tiene cuentas vigentes o si una no está en el
 plan de cuentas. También muestra los conceptos de los detalles ya agregados.
 
-Con permiso de escritura en Programación contable, los botones **Modificar** y
+Con permiso de escritura en [Programación contable](../contabilidad/programacion-contable.md), los botones **Modificar** y
 **Crear** abren el concepto en otra pestaña; al volver, el panel y la lista de
 conceptos se actualizan sin perder lo escrito. Sin ese permiso, el aviso dice a
 quién pedirlo.

@@ -51,9 +51,9 @@ final class PantallasParametrosContabilidadTest extends TestCase
         $menu = (string) file_get_contents(self::RAIZ.'Librerias/services/Navegacion/Utiles/Variables.php');
         preg_match_all('#"ruta"=>"(parametrizacion/contabilidad/[^"]+)"#', $menu, $opciones);
 
-        $this->assertCount(8, array_unique($opciones[1]));
+        $this->assertCount(9, array_unique($opciones[1]));
         $this->assertSame([], array_values(array_diff(array_unique($opciones[1]), array_column(self::rutas(), 1))));
-        $this->assertDoesNotMatchRegularExpression('#"cont-(buscacentrocosto|categorias|buscatipodoc|crearUnionCCySP|parametroscierre)#', $menu);
+        $this->assertDoesNotMatchRegularExpression('#"cont-(buscacentrocosto|categorias|buscatipodoc|crearUnionCCySP|parametroscierre|programacioncontable)#', $menu);
     }
 
     /**

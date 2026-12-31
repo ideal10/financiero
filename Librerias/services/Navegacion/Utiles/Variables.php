@@ -608,7 +608,7 @@
 						"comando"=>"CHK",
 						"orden"=>2,
 						"estado"=>0,
-						"ruta"=>"cont-programacioncontable",
+						"ruta"=>"parametrizacion/contabilidad/programacion-contable/menu",
 					],
 				]
 			],
@@ -4753,7 +4753,7 @@
 						"comando"=>"PCG",
 						"orden"=>7,
 						"estado"=>1,
-						"ruta"=>"cont-programacioncontable",
+						"ruta"=>"parametrizacion/contabilidad/programacion-contable/menu",
 					],
 					[
 						"llave"=>"opciones.legacy.421",

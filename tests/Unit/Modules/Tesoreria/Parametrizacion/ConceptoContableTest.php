@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\Parametrizacion;
 
+use Modules\Contabilidad\ProgramacionContable\TipoConcepto;
 use Modules\Tesoreria\Parametrizacion\ConceptoContable;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
@@ -66,10 +67,11 @@ final class ConceptoContableTest extends TestCase
 
     public function test_las_paginas_donde_se_crean_y_modifican_existen(): void
     {
-        foreach (ConceptoContable::types(['C', 'RI', 'RE', 'SR', 'GB']) as $type) {
-            foreach (['create', 'edit'] as $page) {
-                $this->assertFileExists(dirname(__DIR__, 5).'/'.explode('?', $type[$page])[0].'.php');
-            }
+        foreach (ConceptoContable::types(['C', 'RI', 'RE', 'SR', 'GB']) as $tipo => $type) {
+            $this->assertMatchesRegularExpression('#^parametrizacion/contabilidad/programacion-contable/conceptos/([a-z-]+)/crear$#', $type['create']);
+            $ruta = explode('/', $type['create'])[4];
+            $this->assertSame(['modulo' => '4', 'tipo' => $tipo], TipoConcepto::fromRuta($ruta)?->llave());
+            $this->assertSame("parametrizacion/contabilidad/programacion-contable/conceptos/{$ruta}/ver/", $type['edit']);
         }
     }
 

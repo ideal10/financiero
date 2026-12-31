@@ -40,9 +40,8 @@ Decreto 1848 de 1969 y Ley 1527 de 2012.
 - **La fecha no decide qué cuenta se usa.** La aprobación y el egreso de nómina toman la
   cuenta crédito de fecha **más antigua**, no la vigente ese día. Con dos o más, la
   pantalla lo avisa; para que use otra hay que quitar las anteriores.
-- Contabilidad tiene otra pantalla que escribe las mismas tablas
-  (`cont-programacionHumanaTercerosBuscar`, desde Programación contable). No aplica
-  estas reglas ni deja detalle en Auditoría.
+- [Programación contable](../contabilidad/programacion-contable.md) abre esta misma pantalla.
+  La que tenía Contabilidad para las mismas tablas, que no aplicaba estas reglas, se eliminó.
 
 ## Diferencias con la pantalla anterior
 

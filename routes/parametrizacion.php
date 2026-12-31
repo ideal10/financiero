@@ -5,13 +5,18 @@ use App\Http\Controllers\Almacen\Inventario\GruposController;
 use App\Http\Controllers\Parametrizacion\Almacen\BodegaController;
 use App\Http\Controllers\Parametrizacion\Almacen\GrupoInventarioController;
 use App\Http\Controllers\Parametrizacion\Almacen\TipoMovimientoController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\ActivosContablesController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\CategoriaComprobanteController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\CentroCostoController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\ConceptosCcpetController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\ConceptosContablesController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\CuentasSectorController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoCompraController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoSalidaAlmacenController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\EstadosFinancierosController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\ParametrosCierreController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\ParametrosCierreCostosController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\ProgramacionContableController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\TipoComprobanteController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\UnionCentroCostoController;
 use App\Http\Controllers\Parametrizacion\Mipg\ArchivoAnexoController;
@@ -49,6 +54,8 @@ use App\Http\Controllers\Parametrizacion\Tesoreria\ParametrosTesoreriaController
 use App\Http\Controllers\Parametrizacion\Tesoreria\TercerosController;
 use Illuminate\Support\Facades\Route;
 use Modules\Contabilidad\ParametroEstadoFinanciero\EstadoFinanciero;
+use Modules\Contabilidad\ProgramacionContable\TipoActivo;
+use Modules\Contabilidad\ProgramacionContable\TipoConcepto;
 
 /* MIPG */
 //Caracterización de cargos
@@ -314,6 +321,34 @@ Route::post('parametrizacion/contabilidad/destino-salida-almacen/getDatos', [Des
 Route::post('parametrizacion/contabilidad/destino-salida-almacen/cuentas', [DestinoSalidaAlmacenController::class, 'cuentas']);
 Route::post('parametrizacion/contabilidad/destino-salida-almacen/guardar', [DestinoSalidaAlmacenController::class, 'guardar']);
 Route::post('parametrizacion/contabilidad/destino-salida-almacen/cambiarEstado', [DestinoSalidaAlmacenController::class, 'cambiarEstado']);
+
+// Programación contable: qué cuentas mueve cada concepto
+Route::get('parametrizacion/contabilidad/programacion-contable/menu', [ProgramacionContableController::class, 'menu']);
+Route::get('parametrizacion/contabilidad/programacion-contable/ccpet', [ConceptosCcpetController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/programacion-contable/ccpet/getDatos', [ConceptosCcpetController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/programacion-contable/ccpet/guardar', [ConceptosCcpetController::class, 'guardar']);
+Route::get('parametrizacion/contabilidad/programacion-contable/sectores', [CuentasSectorController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/programacion-contable/sectores/getDatos', [CuentasSectorController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/programacion-contable/sectores/guardar', [CuentasSectorController::class, 'guardar']);
+$tiposConcepto = TipoConcepto::rutas();
+Route::get('parametrizacion/contabilidad/programacion-contable/conceptos/{tipo}/buscar', [ConceptosContablesController::class, 'buscar'])->whereIn('tipo', $tiposConcepto);
+Route::get('parametrizacion/contabilidad/programacion-contable/conceptos/{tipo}/crear', [ConceptosContablesController::class, 'crear'])->whereIn('tipo', $tiposConcepto);
+Route::get('parametrizacion/contabilidad/programacion-contable/conceptos/{tipo}/ver/{codigo?}', [ConceptosContablesController::class, 'ver'])->whereIn('tipo', $tiposConcepto);
+Route::post('parametrizacion/contabilidad/programacion-contable/conceptos/{tipo}/getDatosIniciales', [ConceptosContablesController::class, 'getDatosIniciales'])->whereIn('tipo', $tiposConcepto);
+Route::post('parametrizacion/contabilidad/programacion-contable/conceptos/{tipo}/getBuscar', [ConceptosContablesController::class, 'getBuscar'])->whereIn('tipo', $tiposConcepto);
+Route::post('parametrizacion/contabilidad/programacion-contable/conceptos/{tipo}/getDatos', [ConceptosContablesController::class, 'getDatos'])->whereIn('tipo', $tiposConcepto);
+Route::post('parametrizacion/contabilidad/programacion-contable/conceptos/{tipo}/cuentas', [ConceptosContablesController::class, 'cuentas'])->whereIn('tipo', $tiposConcepto);
+Route::post('parametrizacion/contabilidad/programacion-contable/conceptos/{tipo}/guardar', [ConceptosContablesController::class, 'guardar'])->whereIn('tipo', $tiposConcepto);
+$tiposActivo = array_column(TipoActivo::cases(), 'value');
+Route::get('parametrizacion/contabilidad/programacion-contable/activos/{tipo}/buscar', [ActivosContablesController::class, 'buscar'])->whereIn('tipo', $tiposActivo);
+Route::get('parametrizacion/contabilidad/programacion-contable/activos/{tipo}/crear', [ActivosContablesController::class, 'crear'])->whereIn('tipo', $tiposActivo);
+Route::get('parametrizacion/contabilidad/programacion-contable/activos/{tipo}/ver/{consecutivo?}', [ActivosContablesController::class, 'ver'])->whereIn('tipo', $tiposActivo);
+Route::post('parametrizacion/contabilidad/programacion-contable/activos/{tipo}/getDatosIniciales', [ActivosContablesController::class, 'getDatosIniciales'])->whereIn('tipo', $tiposActivo);
+Route::post('parametrizacion/contabilidad/programacion-contable/activos/{tipo}/getBuscar', [ActivosContablesController::class, 'getBuscar'])->whereIn('tipo', $tiposActivo);
+Route::post('parametrizacion/contabilidad/programacion-contable/activos/{tipo}/getDatos', [ActivosContablesController::class, 'getDatos'])->whereIn('tipo', $tiposActivo);
+Route::post('parametrizacion/contabilidad/programacion-contable/activos/{tipo}/cuentas', [ActivosContablesController::class, 'cuentas'])->whereIn('tipo', $tiposActivo);
+Route::post('parametrizacion/contabilidad/programacion-contable/activos/{tipo}/guardar', [ActivosContablesController::class, 'guardar'])->whereIn('tipo', $tiposActivo);
+Route::post('parametrizacion/contabilidad/programacion-contable/activos/{tipo}/cambiarEstado', [ActivosContablesController::class, 'cambiarEstado'])->whereIn('tipo', $tiposActivo);
 
 /* PRESUPUESTO */
 

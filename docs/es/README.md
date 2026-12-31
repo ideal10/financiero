@@ -71,6 +71,7 @@ entradas, salidas, traslados, Kardex y existencias).
 [parametros-cierre.md](contabilidad/parametros-cierre.md) (Parametrización),
 [parametros-cierre-costos.md](contabilidad/parametros-cierre-costos.md) (Parametrización),
 [parametros-estados-financieros.md](contabilidad/parametros-estados-financieros.md) (Parametrización),
+[programacion-contable.md](contabilidad/programacion-contable.md) (Parametrización),
 [comprobantes-descuadrados.md](contabilidad/comprobantes-descuadrados.md),
 [comprobantes-descuadrados-centro-costo.md](contabilidad/comprobantes-descuadrados-centro-costo.md),
 [comprobantes-incompletos-completos.md](contabilidad/comprobantes-incompletos-completos.md),
