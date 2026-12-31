@@ -14,7 +14,7 @@ headerAdmin($data);
 <div class="pantalla-paneles">
     <p class="nota-ayuda">
         Los rubros salen del plan indicativo del plan de desarrollo y de los proyectos inscritos en el banco de proyectos, con las fuentes que
-        Planeación les asignó en la vigencia. Haga clic en un rubro para escribir su valor inicial en cada situación de fondos y sus atributos CUIPO.
+        Planeación les asignó en la vigencia. Haga clic en un rubro para escribir su valor inicial en cada situación de fondos y vigencia del gasto, y sus atributos CUIPO.
     </p>
     <p v-if="strFinalizado" class="nota-ayuda nota-ayuda--alerta">{{ strFinalizado }}</p>
 
@@ -182,7 +182,7 @@ headerAdmin($data);
                                 <input id="inversion-valor" ref="valor" type="text" v-model="objEdicion.valor" inputmode="decimal" placeholder="0.00"
                                     :disabled="!blnPuedeEditar" @input="escribirValor()" @keyup.enter="guardar()">
                             </label>
-                            <small v-if="!blnGuardado" class="celda-secundaria">Sin valor guardado en esta situación: se propone el de planeación.</small>
+                            <small v-if="!blnGuardado" class="celda-secundaria">Sin valor guardado en esta situación y vigencia del gasto: se propone lo de planeación.</small>
                             <small v-if="objErrores.valor" class="text-danger">{{ objErrores.valor[0] }}</small>
                         </div>
                     </div>
@@ -191,9 +191,13 @@ headerAdmin($data);
                     <div class="panel-formulario__rejilla">
                         <div class="form-control campo-doble">
                             <label class="form-label" for="inversion-vigencia-gasto">Vigencia del gasto<span class="text-danger">*</span></label>
-                            <select id="inversion-vigencia-gasto" v-model="objEdicion.vigencia_gasto" :disabled="!blnPuedeEditar">
+                            <select id="inversion-vigencia-gasto" :value="objEdicion.vigencia_gasto" @change="cambiarVigenciaGasto($event)">
                                 <option v-for="v in arrVigenciasGasto" :key="v.codigo" :value="v.codigo">{{ v.codigo }} - {{ v.nombre }}</option>
                             </select>
+                            <small v-if="otrasVigencias.length" class="celda-secundaria">
+                                También tiene guardado: <template v-for="(v, i) in otrasVigencias" :key="v.codigo">{{ i ? ', ' : '' }}vigencia {{ v.codigo }} por ${{ formato(v.valor) }}</template>.
+                                Cada una se suma; para quitar una, escójala y deje su valor en 0.
+                            </small>
                             <small v-if="objErrores.vigencia_gasto" class="text-danger">{{ objErrores.vigencia_gasto[0] }}</small>
                         </div>
                         <div class="form-control campo-doble">

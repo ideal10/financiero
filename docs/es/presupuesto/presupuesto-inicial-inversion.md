@@ -34,7 +34,8 @@ para abrir la pantalla.
    meta, fuente, dependencia, valor de planeación), la **situación de
    fondos** (con / sin), el **valor**, la **vigencia del gasto**, la
    **política pública**, el **detalle sectorial** y el **sectorial del
-   gasto**. Cambiar la situación carga lo guardado en ella. Sin nada guardado
+   gasto**. Cambiar la situación o la vigencia del gasto carga lo guardado en
+   ella; si el rubro tiene valor en otra vigencia del gasto, se avisa. Sin nada guardado
    se propone el valor de planeación y los atributos por defecto, con un
    aviso. Se avisa al cerrar con cambios sin guardar. Sin permiso `w`, los
    campos se ven pero no se editan.
@@ -78,14 +79,15 @@ Se conservan de la pantalla legacy (cada una con su prueba):
 - Guardar:
   - usa el proyecto de presupuesto activo de la dependencia del proyecto, el
     BPIN y la vigencia, o lo crea con el objeto del proyecto, sin aprobar;
-  - reemplaza las filas del proyecto, la fuente y la situación de fondos cuyo
+  - reemplaza las filas del proyecto, la fuente, la situación de fondos y la
+    vigencia del gasto cuyo
     indicador es el del rubro **o su producto**, con meta vacía o `0` (con
     metas, también las de la meta del rubro); la nueva lleva el valor en
     `valorcsf` o `valorssf`;
   - agrega el indicador a `ccpproyectospresupuesto_productos` si el proyecto
     no lo tiene;
   - un valor cero también se guarda, salvo que el rubro ya tenga ejecución
-    en esa situación de fondos: adiciones o reducciones de gasto,
+    en esa situación de fondos y vigencia del gasto: adiciones o reducciones de gasto,
     traslados, disponibilidades o compromisos (201), órdenes de pago no
     anuladas ni reversadas o egresos de nómina activos del año, de la
     dependencia del proyecto, el BPIN, la fuente y el indicador o su
@@ -95,6 +97,13 @@ Se conservan de la pantalla legacy (cada una con su prueba):
 
 Diferencias deliberadas:
 
+- **Cada vigencia del gasto tiene su valor.** La legacy (y esta pantalla hasta
+  el 2026-12-30) reemplazaba las filas sin mirar la vigencia del gasto: al
+  guardar la parte de vigencia futura (4) de un rubro se borraba la de la
+  vigencia actual (1). Ahora se guardan las dos y se suman. Para pasar un valor
+  de una vigencia del gasto a otra se guarda en la nueva y se deja en 0 la
+  anterior. Lo guardado sin vigencia del gasto (139 filas en la base local)
+  cuenta como de la vigencia actual. En la base local ningún rubro tenía dos.
 - Un plan indicativo en dos líneas estratégicas, o un proyecto inscrito dos
   veces, daba el mismo rubro dos veces en la pantalla, y el PDF y el Excel lo
   sumaban dos veces. Ahora cada rubro va una vez, con sus líneas juntas. En la
@@ -156,7 +165,7 @@ opcionales).
 | GET | `excel?pdt=&vigencia=&seccion=&dependencia=` | el Excel, con las mismas filas |
 | POST | `datos` | listas de la pantalla, vigencia actual, si usa metas y si el usuario puede guardar |
 | POST | `rubros` | filtro → rubros con su planeación y presupuesto |
-| POST | `presupuesto` | `vigencia`, `bpin`, `indicador`, `meta`, `fuente`, `medio_pago`, `sector` → lo guardado y las listas sectoriales |
+| POST | `presupuesto` | `vigencia`, `bpin`, `indicador`, `meta`, `fuente`, `medio_pago`, `vigencia_gasto` (vacía: la primera guardada), `sector` → lo guardado, las vigencias del gasto con valor y las listas sectoriales |
 | POST | `guardar` | `pdt`, `vigencia`, `bpin`, `indicador`, `meta`, `fuente`, `medio_pago`, `valor`, `vigencia_gasto`, `politica_publica`, `detalle_sectorial`, `sectorial_gasto` |
 
 ## Enlaces viejos

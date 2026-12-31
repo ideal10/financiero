@@ -51,6 +51,8 @@ final class InversionInicialQuery
 
     private ?bool $usaMeta = null;
 
+    private const string VIGENCIA_ACTUAL = '1';
+
     public function __construct(private readonly Connection $db)
     {
     }
@@ -217,17 +219,18 @@ final class InversionInicialQuery
     }
 
     /**
-     * Lo guardado de un rubro en una situación de fondos, como
-     * getValorPresupuestoInversion(): la suma del valor y los atributos de
-     * la última fila; null si no tiene filas.
+     * Lo guardado de un rubro en una situación de fondos y una vigencia del
+     * gasto, como getValorPresupuestoInversion(): la suma del valor y los
+     * atributos de la última fila; null si no tiene filas.
      *
      * @return array{valor: float, vigencia_gasto: string, politica_publica: string, detalle_sectorial: string, sectorial_gasto: string}|null
      */
-    public function presupuesto(string $vigencia, string $bpin, string $indicador, string $meta, string $fuente, string $medioPago): ?array
+    public function presupuesto(string $vigencia, string $bpin, string $indicador, string $meta, string $fuente, string $medioPago, string $vigenciaGasto): ?array
     {
         $columna = $medioPago === 'CSF' ? 'det.valorcsf' : 'det.valorssf';
         $fila = $this->filasPresupuesto($vigencia, $bpin, $fuente, $meta)
             ->where('det.indicador_producto', $indicador)->where('det.medio_pago', $medioPago)
+            ->whereIn('det.vigencia_gasto', self::codigosVigenciaGasto($vigenciaGasto))
             ->havingRaw('COUNT(*) > 0')
             ->selectRaw("SUM({$columna}) AS valor, MAX(det.vigencia_gasto) AS vigencia_gasto, MAX(det.politicas_publicas) AS politica_publica,
                 MAX(det.detalle_sectorial) AS detalle_sectorial, MAX(det.sectorial_gasto) AS sectorial_gasto")
@@ -235,11 +238,42 @@ final class InversionInicialQuery
 
         return $fila === null ? null : [
             'valor' => (float) $fila->valor,
-            'vigencia_gasto' => (string) $fila->vigencia_gasto,
+            'vigencia_gasto' => $vigenciaGasto,
             'politica_publica' => (string) $fila->politica_publica,
             'detalle_sectorial' => (string) $fila->detalle_sectorial,
             'sectorial_gasto' => (string) $fila->sectorial_gasto,
         ];
+    }
+
+    /**
+     * Las vigencias del gasto en que un rubro tiene valor guardado en una
+     * situación de fondos, con su valor, en orden de código.
+     *
+     * @return list<array{codigo: string, valor: float}>
+     */
+    public function vigenciasGuardadas(string $vigencia, string $bpin, string $indicador, string $meta, string $fuente, string $medioPago): array
+    {
+        $columna = $medioPago === 'CSF' ? 'valorcsf' : 'valorssf';
+        $valores = [];
+        foreach ($this->filasPresupuesto($vigencia, $bpin, $fuente, $meta)->where('det.indicador_producto', $indicador)->where('det.medio_pago', $medioPago)
+            ->get(['det.vigencia_gasto', "det.{$columna} AS valor"]) as $fila) {
+            $codigo = (string) $fila->vigencia_gasto === '' ? self::VIGENCIA_ACTUAL : (string) $fila->vigencia_gasto;
+            $valores[$codigo] = ($valores[$codigo] ?? 0.0) + (float) $fila->valor;
+        }
+        ksort($valores);
+
+        return array_map(static fn (int|string $codigo): array => ['codigo' => (string) $codigo, 'valor' => $valores[$codigo]], array_keys($valores));
+    }
+
+    /**
+     * Los códigos con que está guardada una vigencia del gasto: lo viejo sin
+     * vigencia del gasto es de la vigencia actual.
+     *
+     * @return list<string>
+     */
+    public static function codigosVigenciaGasto(string $vigenciaGasto): array
+    {
+        return $vigenciaGasto === self::VIGENCIA_ACTUAL ? [self::VIGENCIA_ACTUAL, ''] : [$vigenciaGasto];
     }
 
     /**
@@ -397,18 +431,19 @@ final class InversionInicialQuery
      * adiciones y reducciones de gasto, traslados, disponibilidades y
      * compromisos (201), órdenes de pago no anuladas ni reversadas y
      * egresos de nómina activos del año, de la dependencia, el BPIN, la
-     * fuente y la situación de fondos, por el indicador o su producto (y la
-     * meta, si la entidad maneja metas).
+     * fuente, la situación de fondos y la vigencia del gasto, por el
+     * indicador o su producto (y la meta, si la entidad maneja metas).
      *
      * @return list<string> cada clase de documento con su cantidad, p. ej. "Disponibilidades / CDP (2)"
      */
-    public function ejecucion(string $vigencia, string $dependencia, string $bpin, string $indicador, string $producto, string $meta, string $fuente, string $medioPago): array
+    public function ejecucion(string $vigencia, string $dependencia, string $bpin, string $indicador, string $producto, string $meta, string $fuente, string $medioPago, string $vigenciaGasto): array
     {
         $indicadores = array_values(array_unique(array_filter([$indicador, $producto], fn (string $codigo): bool => $codigo !== '')));
         $meta = $this->usaMeta() ? $meta : '';
-        $rubro = function (Builder $query, string $columnaBpin, string $columnaIndicador) use ($dependencia, $bpin, $indicadores, $meta, $fuente, $medioPago): Builder {
+        $rubro = function (Builder $query, string $columnaBpin, string $columnaIndicador, string $columnaVigencia = 'codigo_vigenciag') use ($dependencia, $bpin, $indicadores, $meta, $fuente, $medioPago, $vigenciaGasto): Builder {
             $query->where('det.seccion_presupuestal', $dependencia)->where("det.{$columnaBpin}", $bpin)->where('det.fuente', $fuente)
-                ->whereIn("det.{$columnaIndicador}", $indicadores)->where('det.medio_pago', $medioPago);
+                ->whereIn("det.{$columnaIndicador}", $indicadores)->where('det.medio_pago', $medioPago)
+                ->whereIn("det.{$columnaVigencia}", self::codigosVigenciaGasto($vigenciaGasto));
             if ($meta !== '') {
                 $query->where('det.meta', $meta);
             }
@@ -428,7 +463,7 @@ final class InversionInicialQuery
             'Órdenes de pago' => $rubro($this->db->table('tesoordenpago_det AS det')->join('tesoordenpago AS cab', 'cab.id_orden', '=', 'det.id_orden')
                 ->where('det.vigencia', $vigencia)->whereNotIn('cab.estado', ['R', 'N']), 'bpim', 'indicador_producto'),
             'Egresos de nómina' => $rubro($this->db->table('tesoegresosnomina_det AS det')->join('tesoegresosnomina AS cab', 'cab.id_egreso', '=', 'det.id_egreso')
-                ->whereYear('cab.fecha', $vigencia)->where('cab.estado', 'S'), 'bpin', 'indicador_producto'),
+                ->whereYear('cab.fecha', $vigencia)->where('cab.estado', 'S'), 'bpin', 'indicador_producto', 'vigencia_gasto'),
         ];
         $ejecucion = [];
         foreach ($consultas as $nombre => $consulta) {

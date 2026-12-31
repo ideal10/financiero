@@ -21,14 +21,15 @@ use Modules\Presupuesto\LiquidacionPresupuesto\CierrePresupuestoInicial;
  *   la dependencia del proyecto, el BPIN y la vigencia; si no hay, se crea
  *   con el objeto del proyecto como nombre y descripción, sin aprobar;
  * - el valor reemplaza las filas de `ccpproyectospresupuesto_presupuesto`
- *   del proyecto, la fuente y la situación de fondos cuyo indicador es el
- *   del rubro o su producto, con la meta vacía o 0 (con metas, también las
+ *   del proyecto, la fuente, la situación de fondos y la vigencia del gasto
+ *   cuyo indicador es el del rubro o su producto, con la meta vacía o 0 (con metas, también las
  *   de la meta del rubro); la nueva lleva el indicador y el valor en
  *   `valorcsf` o `valorssf`;
  * - si el proyecto no tiene el indicador en `ccpproyectospresupuesto_productos`,
  *   se agrega con su sector, programa, subprograma y producto;
  * - un valor cero también se guarda, salvo que el rubro ya tenga ejecución
- *   presupuestal en esa situación de fondos (InversionInicialQuery::ejecucion()).
+ *   presupuestal en esa situación de fondos y vigencia del gasto
+ *   (InversionInicialQuery::ejecucion()).
  *
  * Diferencias deliberadas (en docs/es/presupuesto/presupuesto-inicial-inversion.md):
  * - el rubro se busca otra vez en el plan (la legacy guardaba lo que
@@ -37,6 +38,8 @@ use Modules\Presupuesto\LiquidacionPresupuesto\CierrePresupuestoInicial;
  * - solo en una vigencia abierta, con una vigencia del gasto y una política
  *   pública que existen (o la 1 de la legacy, "sin definir"), y el detalle
  *   sectorial y el sectorial del gasto que admite el sector;
+ * - cada vigencia del gasto tiene su valor: la legacy borraba el de la
+ *   vigencia actual al guardar el de la vigencia futura del mismo rubro;
  * - la auditoría guarda lo creado o lo que cambió;
  * - no guarda en una vigencia cuyo presupuesto inicial está finalizado
  *   (CierrePresupuestoInicial).
@@ -72,17 +75,18 @@ final readonly class InversionInicialRecorder
             $usaMeta = $this->query->usaMeta();
             $meta = $usaMeta ? $nuevo->meta : '';
             if ($nuevo->valor == 0.0) {
-                $ejecucion = $this->query->ejecucion($nuevo->vigencia, $rubro['dependencia'], $rubro['bpin'], $rubro['indicador'], $rubro['producto'], $meta, $rubro['fuente'], $nuevo->medioPago);
+                $ejecucion = $this->query->ejecucion($nuevo->vigencia, $rubro['dependencia'], $rubro['bpin'], $rubro['indicador'], $rubro['producto'], $meta, $rubro['fuente'], $nuevo->medioPago, $nuevo->vigenciaGasto);
                 if ($ejecucion !== []) {
                     throw new InvalidCapturaInicial(
-                        "No es posible dejar en \$0 el rubro en situación {$nuevo->medioPago} porque ya registra ejecución presupuestal: ".implode(', ', $ejecucion).'.',
-                        ['valor' => ['El rubro ya tiene ejecución presupuestal en esta situación de fondos.']],
+                        "No es posible dejar en \$0 el rubro en situación {$nuevo->medioPago} y vigencia del gasto {$nuevo->vigenciaGasto} porque ya registra ejecución presupuestal: ".implode(', ', $ejecucion).'.',
+                        ['valor' => ['El rubro ya tiene ejecución presupuestal en esta situación de fondos y vigencia del gasto.']],
                     );
                 }
             }
             $proyecto = $this->proyecto($rubro, $nuevo->vigencia);
             $filas = fn (): Builder => $this->db->table('ccpproyectospresupuesto_presupuesto')
                 ->where('codproyecto', $proyecto)->where('id_fuente', $nuevo->fuente)->where('medio_pago', $nuevo->medioPago)
+                ->whereIn('vigencia_gasto', InversionInicialQuery::codigosVigenciaGasto($nuevo->vigenciaGasto))
                 ->whereIn('indicador_producto', [$rubro['indicador'], $rubro['producto']])
                 ->where(fn (Builder $q) => $q->whereIn('metas', $usaMeta ? [$meta, '0', ''] : ['0', ''])->orWhereNull('metas'));
             $antes = $filas()->orderBy('id')->get()->all();

@@ -94,21 +94,21 @@ trait InversionInicialDatabase
             'CREATE TABLE configbasica (meta INT)',
             ...array_map(
                 fn (string $tabla): string => "CREATE TABLE {$tabla} (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, vigencia VARCHAR(4), seccion_presupuestal VARCHAR(5),
-                bpim VARCHAR(50), fuente VARCHAR(50), programatico VARCHAR(20), meta VARCHAR(20) NOT NULL DEFAULT '', medio_pago VARCHAR(3), tipo_cuenta VARCHAR(1) NOT NULL DEFAULT 'G')",
+                bpim VARCHAR(50), fuente VARCHAR(50), programatico VARCHAR(20), meta VARCHAR(20) NOT NULL DEFAULT '', medio_pago VARCHAR(3), codigo_vigenciag VARCHAR(5) NOT NULL DEFAULT '1', tipo_cuenta VARCHAR(1) NOT NULL DEFAULT 'G')",
                 ['ccpet_adiciones', 'ccpet_reducciones', 'ccpet_traslados']
             ),
             ...array_map(fn (string $tabla): string => "CREATE TABLE {$tabla} (consvigencia INT, vigencia VARCHAR(4), tipo_mov VARCHAR(3))", ['ccpetcdp', 'ccpetrp']),
             ...array_map(
                 fn (string $tabla): string => "CREATE TABLE {$tabla} (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, consvigencia INT, vigencia VARCHAR(4), tipo_mov VARCHAR(3),
-                seccion_presupuestal VARCHAR(5), bpim VARCHAR(50), fuente VARCHAR(50), indicador_producto VARCHAR(20), meta VARCHAR(20) NOT NULL DEFAULT '', medio_pago VARCHAR(3))",
+                seccion_presupuestal VARCHAR(5), bpim VARCHAR(50), fuente VARCHAR(50), indicador_producto VARCHAR(20), meta VARCHAR(20) NOT NULL DEFAULT '', medio_pago VARCHAR(3), codigo_vigenciag VARCHAR(5) NOT NULL DEFAULT '1')",
                 ['ccpetcdp_detalle', 'ccpetrp_detalle']
             ),
             'CREATE TABLE tesoordenpago (id_orden INT PRIMARY KEY, estado VARCHAR(1))',
             "CREATE TABLE tesoordenpago_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_orden INT, vigencia VARCHAR(4), seccion_presupuestal VARCHAR(5), bpim VARCHAR(50),
-                fuente VARCHAR(50), indicador_producto VARCHAR(20), meta VARCHAR(20) NOT NULL DEFAULT '', medio_pago VARCHAR(3))",
+                fuente VARCHAR(50), indicador_producto VARCHAR(20), meta VARCHAR(20) NOT NULL DEFAULT '', medio_pago VARCHAR(3), codigo_vigenciag VARCHAR(5) NOT NULL DEFAULT '1')",
             'CREATE TABLE tesoegresosnomina (id_egreso INT PRIMARY KEY, fecha DATE, estado VARCHAR(1))',
             "CREATE TABLE tesoegresosnomina_det (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_egreso INT, seccion_presupuestal VARCHAR(5), bpin VARCHAR(50),
-                fuente VARCHAR(50), indicador_producto VARCHAR(20), meta VARCHAR(20) NOT NULL DEFAULT '', medio_pago VARCHAR(3))",
+                fuente VARCHAR(50), indicador_producto VARCHAR(20), meta VARCHAR(20) NOT NULL DEFAULT '', medio_pago VARCHAR(3), vigencia_gasto VARCHAR(5) NOT NULL DEFAULT '1')",
             $cuentas('cuentasccpet'),
             $cuentas('cuentasingresosccpet'),
         ] as $sql) {

@@ -61,6 +61,24 @@ final class InversionInicialRecorderTest extends TestCase
         $this->assertSame([1000.0], array_column($this->filas(2), 'csf'), 'El proyecto inactivo no cambia.');
     }
 
+    /** La legacy borraba el valor de la vigencia actual al guardar el de la vigencia futura. */
+    public function test_cada_vigencia_del_gasto_conserva_su_valor(): void
+    {
+        $this->db->table('ccpet_vigenciadelgasto')->insert(['codigo' => '4', 'nombre' => 'VIGENCIAS FUTURAS']);
+        $this->db->table('ccpproyectospresupuesto_presupuesto')->where('id', 1)->update(['vigencia_gasto' => '']);
+        $valores = fn (): array => $this->db->table('ccpproyectospresupuesto_presupuesto')->where('codproyecto', 1)->where('medio_pago', 'CSF')->where('metas', '')
+            ->orderBy('vigencia_gasto')->get()->map(fn (object $f): array => [$f->vigencia_gasto, (float) $f->valorcsf])->all();
+
+        $this->recorder()->guardar(self::valor(['valor' => '357']), self::auditoria(), 'Inicial de inversión');
+        $this->recorder()->guardar(self::valor(['valor' => '100', 'vigencia_gasto' => '4']), self::auditoria(), 'Inicial de inversión');
+        $this->assertSame([['1', 357.0], ['4', 100.0]], $valores(), 'La guardada sin vigencia del gasto es de la actual y se reemplaza.');
+        $this->assertSame(0, $this->db->table('ccpproyectospresupuesto_presupuesto')->where('id', 1)->count());
+
+        $this->recorder()->guardar(self::valor(['valor' => '120', 'vigencia_gasto' => '4']), self::auditoria(), 'Inicial de inversión');
+        $this->assertSame([['1', 357.0], ['4', 120.0]], $valores());
+        $this->assertSame(['editar', 'crear', 'editar'], $this->db->table('auditoria')->orderBy('id')->pluck('accion')->all());
+    }
+
     public function test_agrega_el_indicador_al_proyecto_una_sola_vez(): void
     {
         $this->recorder()->guardar(self::valor(), self::auditoria(), 'Inicial de inversión');
@@ -177,7 +195,7 @@ final class InversionInicialRecorderTest extends TestCase
             $this->fail('Dejó en cero un rubro con ejecución.');
         } catch (InvalidCapturaInicial $error) {
             $this->assertArrayHasKey('valor', $error->errors);
-            $this->assertStringContainsString('situación CSF porque ya registra ejecución presupuestal: Compromisos / RP (1).', $error->getMessage());
+            $this->assertStringContainsString('situación CSF y vigencia del gasto 1 porque ya registra ejecución presupuestal: Compromisos / RP (1).', $error->getMessage());
         }
         $this->assertCount(5, $this->filas(1));
         $this->assertSame(0, $this->db->table('auditoria')->count());

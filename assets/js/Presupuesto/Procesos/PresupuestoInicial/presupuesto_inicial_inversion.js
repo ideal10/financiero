@@ -53,6 +53,7 @@ const app = {
             objRubro: null,
             objEdicion: {},
             blnGuardado: false,
+            arrVigenciasGuardadas: [],
             arrDetallesSectorial: [],
             arrSectorialesGasto: [],
             objErrores: {},
@@ -106,6 +107,10 @@ const app = {
                 grupos.get(clave).rubros.push(r);
             });
             return [...grupos.values()];
+        },
+        /** Lo guardado del rubro en la misma situación de fondos y otra vigencia del gasto. */
+        otrasVigencias() {
+            return this.arrVigenciasGuardadas.filter((v) => v.codigo !== this.objEdicion.vigencia_gasto && Number(v.valor) !== 0);
         },
         hayCambios() {
             return this.blnModal && this.blnPuedeEditar && huella(this.objEdicion) !== this.huellaInicial;
@@ -187,15 +192,16 @@ const app = {
         },
 
         /**
-         * Lo guardado del rubro en una situación de fondos. Sin nada guardado
-         * se propone el valor de planeación y los atributos por defecto, como
-         * la pantalla anterior.
+         * Lo guardado del rubro en una situación de fondos y una vigencia del
+         * gasto (sin ella, la primera que tenga). Sin nada guardado se propone
+         * el valor de planeación y los atributos por defecto, como la pantalla
+         * anterior; en otra vigencia del gasto, lo que falta de la planeación.
          */
-        async cargarSituacion(medioPago) {
+        async cargarSituacion(medioPago, vigenciaGasto = "") {
             const rubro = this.objRubro;
             const respuesta = await this.post("presupuesto", {
                 vigencia: this.objFiltro.vigencia, bpin: rubro.bpin, indicador: rubro.indicador, meta: rubro.meta,
-                fuente: rubro.fuente, medio_pago: medioPago, sector: rubro.sector,
+                fuente: rubro.fuente, medio_pago: medioPago, vigencia_gasto: vigenciaGasto, sector: rubro.sector,
             });
             if (!respuesta.status) {
                 alerta(respuesta.msg, "error");
@@ -205,10 +211,12 @@ const app = {
             this.arrSectorialesGasto = respuesta.sectoriales_gasto;
             const guardado = respuesta.presupuesto;
             this.blnGuardado = guardado !== null;
+            this.arrVigenciasGuardadas = respuesta.vigencias_guardadas;
+            const propuesto = vigenciaGasto ? Math.max(0, Number(rubro.valor_planeacion || 0) - Number(rubro.valor_presupuesto || 0)) : rubro.valor_planeacion;
             this.objEdicion = {
                 medio_pago: medioPago,
-                valor: formato(guardado ? guardado.valor : rubro.valor_planeacion),
-                vigencia_gasto: guardado?.vigencia_gasto || "1",
+                valor: formato(guardado ? guardado.valor : propuesto),
+                vigencia_gasto: guardado?.vigencia_gasto || vigenciaGasto || "1",
                 politica_publica: guardado?.politica_publica || "1",
                 detalle_sectorial: guardado?.detalle_sectorial || "0",
                 sectorial_gasto: guardado?.sectorial_gasto || "0",
@@ -223,6 +231,25 @@ const app = {
             }
             this.objErrores = {};
             await this.cargarSituacion(medioPago);
+        },
+
+        /**
+         * Cada vigencia del gasto tiene su valor. Si ni la que estaba ni la
+         * escogida tienen algo guardado, se conserva lo escrito.
+         */
+        async cambiarVigenciaGasto(evento) {
+            const anterior = this.objEdicion.vigencia_gasto;
+            const nueva = evento.target.value;
+            const estaGuardada = this.arrVigenciasGuardadas.some((v) => v.codigo === nueva);
+            if (!this.blnGuardado && !estaGuardada) {
+                this.objEdicion.vigencia_gasto = nueva;
+                return;
+            }
+            if (!(await confirmarDescartar(this.hayCambios)) || !(await this.cargarSituacion(this.objEdicion.medio_pago, nueva))) {
+                evento.target.value = anterior;
+                return;
+            }
+            this.objErrores = {};
         },
 
         async cerrarRubro() {

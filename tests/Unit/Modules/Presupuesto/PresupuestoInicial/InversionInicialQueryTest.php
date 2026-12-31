@@ -71,7 +71,7 @@ final class InversionInicialQueryTest extends TestCase
         $query = $this->query();
 
         $this->assertSame(280.0, $query->rubros(new FiltroInversionInicial(1, '2026'))[1]['valor_presupuesto']);
-        $this->assertSame(250.0, $query->presupuesto('2026', 'B2', '459903100', '', '1.2.1', 'CSF')['valor'] ?? null);
+        $this->assertSame(250.0, $query->presupuesto('2026', 'B2', '459903100', '', '1.2.1', 'CSF', '1')['valor'] ?? null);
     }
 
     /**
@@ -107,10 +107,10 @@ final class InversionInicialQueryTest extends TestCase
 
         $this->assertSame(
             ['Adiciones (2)', 'Disponibilidades / CDP (1)', 'Egresos de nómina (1)'],
-            $query->ejecucion('2026', '16', 'B2', '459903100', '4599031', '', '1.2.1', 'CSF'),
+            $query->ejecucion('2026', '16', 'B2', '459903100', '4599031', '', '1.2.1', 'CSF', '1'),
         );
-        $this->assertSame(['Adiciones (1)'], $query->ejecucion('2026', '16', 'B2', '459903100', '4599031', '', '1.2.1', 'SSF'));
-        $this->assertSame([], $query->ejecucion('2026', '16', 'B1', '190500100', '1905001', '', '1.2.1', 'CSF'));
+        $this->assertSame(['Adiciones (1)'], $query->ejecucion('2026', '16', 'B2', '459903100', '4599031', '', '1.2.1', 'SSF', '1'));
+        $this->assertSame([], $query->ejecucion('2026', '16', 'B1', '190500100', '1905001', '', '1.2.1', 'CSF', '1'));
     }
 
     public function test_los_rubros_se_filtran_por_seccion_y_dependencia(): void
@@ -138,10 +138,34 @@ final class InversionInicialQueryTest extends TestCase
 
         $this->assertSame(
             ['valor' => 250.0, 'vigencia_gasto' => '1', 'politica_publica' => '1000', 'detalle_sectorial' => '0', 'sectorial_gasto' => '0'],
-            $query->presupuesto('2026', 'B2', '459903100', '', '1.2.1', 'CSF'),
+            $query->presupuesto('2026', 'B2', '459903100', '', '1.2.1', 'CSF', '1'),
         );
-        $this->assertSame(30.0, $query->presupuesto('2026', 'B2', '459903100', '', '1.2.1', 'SSF')['valor'] ?? null);
-        $this->assertNull($query->presupuesto('2026', 'B1', '190500100', '', '1.2.1', 'CSF'));
+        $this->assertSame(30.0, $query->presupuesto('2026', 'B2', '459903100', '', '1.2.1', 'SSF', '1')['valor'] ?? null);
+        $this->assertNull($query->presupuesto('2026', 'B1', '190500100', '', '1.2.1', 'CSF', '1'));
+    }
+
+    /** Lo viejo sin vigencia del gasto es de la vigencia actual. */
+    public function test_cada_vigencia_del_gasto_tiene_su_presupuesto(): void
+    {
+        $fila = (array) $this->db->table('ccpproyectospresupuesto_presupuesto')->where('id', 1)->first();
+        unset($fila['id']);
+        $this->db->table('ccpproyectospresupuesto_presupuesto')->insert([['valorcsf' => 40, 'vigencia_gasto' => '4'] + $fila, ['valorcsf' => 8, 'vigencia_gasto' => ''] + $fila]);
+        $rubro = ['2026', 'B2', '459903100', '', '1.2.1', 'CSF'];
+
+        $this->assertSame([['codigo' => '1', 'valor' => 258.0], ['codigo' => '4', 'valor' => 40.0]], $this->query()->vigenciasGuardadas(...$rubro));
+        $this->assertSame([258.0, '1'], array_slice(array_values($this->query()->presupuesto(...[...$rubro, '1']) ?? []), 0, 2));
+        $this->assertSame([40.0, '4'], array_slice(array_values($this->query()->presupuesto(...[...$rubro, '4']) ?? []), 0, 2));
+        $this->assertNull($this->query()->presupuesto(...[...$rubro, '2']));
+        $this->assertSame([], $this->query()->vigenciasGuardadas('2026', 'B1', '190500100', '', '1.2.1', 'CSF'));
+    }
+
+    public function test_la_ejecucion_se_mira_en_su_vigencia_del_gasto(): void
+    {
+        $rubro = ['vigencia' => '2026', 'seccion_presupuestal' => '16', 'bpim' => 'B2', 'fuente' => '1.2.1', 'medio_pago' => 'CSF', 'programatico' => '459903100'];
+        $this->db->table('ccpet_adiciones')->insert([['codigo_vigenciag' => '4'] + $rubro, ['codigo_vigenciag' => ''] + $rubro, ['codigo_vigenciag' => ''] + $rubro]);
+        $ejecucion = fn (string $vigenciaGasto): array => $this->query()->ejecucion('2026', '16', 'B2', '459903100', '4599031', '', '1.2.1', 'CSF', $vigenciaGasto);
+
+        $this->assertSame([['Adiciones (2)'], ['Adiciones (1)'], []], [$ejecucion('1'), $ejecucion('4'), $ejecucion('2')]);
     }
 
     public function test_las_listas_sectoriales_dependen_del_sector(): void

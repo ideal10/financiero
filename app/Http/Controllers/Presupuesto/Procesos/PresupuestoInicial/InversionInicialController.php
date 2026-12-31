@@ -118,17 +118,17 @@ final class InversionInicialController extends Controller
     {
         $this->requirePermission('r', json: true);
         $query = $this->query();
+        $rubro = [$this->texto('vigencia', 4), $this->texto('bpin', 50), $this->texto('indicador', 11), $this->texto('meta', 20), $this->texto('fuente', 20), $this->texto('medio_pago', 3)];
+        $guardadas = $query->vigenciasGuardadas(...$rubro);
+        $vigenciaGasto = $this->texto('vigencia_gasto', 5);
+        if ($vigenciaGasto === '') {
+            $vigenciaGasto = $guardadas[0]['codigo'] ?? '1';
+        }
 
         $this->respond([
             'status' => true,
-            'presupuesto' => $query->presupuesto(
-                $this->texto('vigencia', 4),
-                $this->texto('bpin', 50),
-                $this->texto('indicador', 11),
-                $this->texto('meta', 20),
-                $this->texto('fuente', 20),
-                $this->texto('medio_pago', 3),
-            ),
+            'presupuesto' => $query->presupuesto(...[...$rubro, $vigenciaGasto]),
+            'vigencias_guardadas' => $guardadas,
             ...$query->listasSectoriales($this->texto('sector', 5)),
         ]);
     }
