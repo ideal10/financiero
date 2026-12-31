@@ -6657,7 +6657,7 @@ tr:hover > td > .ejecucion-ingresos-dependencia__copiar,
     margin-top: 1rem;
 }
 
-/* Reporte de contratos (informes/contratacion/contratos): usa los estilos de las ejecuciones; aquí, los filtros en dos filas, los conteos que filtran, las alertas y el detalle que se abre bajo cada contrato. */
+/* Reporte de contratos (contratacion/reportes/contratos/buscar): usa los estilos de las ejecuciones; aquí, los filtros en dos filas, los conteos que filtran, las alertas y el detalle que se abre bajo cada contrato. */
 .reporte-contratos__conteos{
     display: grid;
     gap: 0.5rem;

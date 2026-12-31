@@ -1,16 +1,16 @@
-# Reporte de contratos (Informes)
+# Reporte de contratos (Contratación)
 
-Informes > Contratacion > Reporte Contratos: cada contrato con
-sus adiciones, lo comprometido, ejecutado y pagado, en qué va y lo que conviene
+Contratación > Reportes > Reporte Contratos: cada contrato con sus adiciones, lo comprometido, ejecutado y pagado, en qué va y lo que conviene
 revisar.
 
-| Pantalla | Antes | Ruta nueva |
+| Pantalla | Antes | Ruta |
 |---|---|---|
-| Reporte Contratos | `/ccpet-reporteContratos.php` | `/informes/contratacion/contratos` |
+| Reporte Contratos | `/ccpet-reporteContratos.php`, `/informes/contratacion/contratos` | `/contratacion/reportes/contratos/buscar` |
 
-La URL vieja redirige a la nueva. La opción del menú apunta a la nueva y
-conserva su llave (`opciones.legacy.395`), y con ella los permisos
-ya dados. Pide permiso `r` de esa opción (la legacy no pedía ninguno).
+Estaba en Informes > Contratacion y pasó a Contratación en diciembre de 2026. Las URL
+viejas redirigen a la nueva. La opción del menú conserva su llave
+(`opciones.legacy.395`), y con ella los permisos ya dados: quien la veía en Informes la ve
+en Contratación, aunque no tenga otra opción de ese módulo. Pide permiso `r` de esa opción (la legacy no pedía ninguno).
 
 ## Qué hace
 
@@ -92,9 +92,9 @@ número en el RP; tampoco salían en la legacy.
   `AgrupadorContratos`, `ContratoReportado` (una fila), `EstadoContrato`,
   `AlertaContrato`, `ReporteContratos` (totales y gráficas),
   `ReporteContratosPdf` y `ReporteContratosSpreadsheet`.
-- `app/Http/Controllers/Informes/Contratacion/ReporteContratosController.php`.
-- `Vistas/Informes/Contratacion/reporte-contratos.php` y, en
-  `assets/js/Informes/Contratacion/`, `reporte_contratos.js` y
+- `app/Http/Controllers/Contratacion/ReporteContratosController.php`.
+- `Vistas/Contratacion/ReporteContratos/buscar.php` y, en
+  `assets/js/Contratacion/ReporteContratos/`, `reporte_contratos.js` y
   `graficas_contratos.js`. Estilos: "Reporte de contratos" de `css/style.css`.
 - Tests: `tests/Unit/Modules/Contratacion/ReporteContratos/`.
 - Se borraron `ccpet-reporteContratos.php` y, de `presupuesto_ccpet/contrato/`,
@@ -105,15 +105,16 @@ número en el RP; tampoco salían en la legacy.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `informes/contratacion/contratos` | la pantalla |
-| POST | `…/opciones` | las listas de los filtros y las fechas por defecto |
+| GET | `contratacion/reportes/contratos/buscar` | la pantalla |
+| POST | `contratacion/reportes/contratos/opciones` | las listas de los filtros y las fechas por defecto |
 | POST | `…/datos` | `fecha_inicial`, `fecha_final`, `texto`, `clase` (`contratos`, `actos`, `todos`), `tipo[]`, `modalidad[]`, `estado[]`, `alerta[]`, `supervisor[]`, `dependencia[]` → contratos, totales, contratistas, conteos y gráficas |
 | POST | `…/movimientos` | `rps[]` ("vigencia\|número") y `fecha_final` → órdenes de pago y egresos |
 | GET | `…/pdf`, `…/excel` | los archivos, con los parámetros de `datos` |
 
 ## Enlaces viejos
 
-`ccpet-reporteContratos` (con o sin `.php`) redirige a la nueva pantalla.
+`ccpet-reporteContratos` (con o sin `.php`) e `informes/contratacion/contratos` redirigen a la
+nueva pantalla.
 
 ## Cómo se verificó
 

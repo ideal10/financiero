@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Contratacion\ContratosController;
+use App\Http\Controllers\Contratacion\ReporteContratosController;
 use App\Http\Controllers\Contratacion\ReportesController;
 use App\Http\Controllers\Contratacion\TableroController;
 use Illuminate\Support\Facades\Route;
@@ -25,3 +26,11 @@ Route::get('contratacion/reportes', [ReportesController::class, 'ver']);
 Route::post('contratacion/reportes/datos', [ReportesController::class, 'datos']);
 Route::post('contratacion/reportes/pdf', [ReportesController::class, 'pdf']);
 Route::post('contratacion/reportes/excel', [ReportesController::class, 'excel']);
+
+// Reporte de contratos
+Route::get('contratacion/reportes/contratos/buscar', [ReporteContratosController::class, 'buscar']);
+Route::post('contratacion/reportes/contratos/opciones', [ReporteContratosController::class, 'getOpciones']);
+Route::post('contratacion/reportes/contratos/datos', [ReporteContratosController::class, 'getDatos']);
+Route::post('contratacion/reportes/contratos/movimientos', [ReporteContratosController::class, 'getMovimientos']);
+Route::get('contratacion/reportes/contratos/pdf', [ReporteContratosController::class, 'pdf']);
+Route::get('contratacion/reportes/contratos/excel', [ReporteContratosController::class, 'excel']);

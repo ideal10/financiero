@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Informes\Contratacion;
+namespace App\Http\Controllers\Contratacion;
 
 use App\Database;
 use App\Http\Controllers\Controller;
@@ -21,16 +21,14 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
 
 /**
- * Informes > Contratacion > Reporte Contratos: cada contrato con
- * sus adiciones, su ejecución, su estado y lo que conviene revisar. Reemplaza
- * ccpet-reporteContratos.php, que ahora redirige aquí (ver
- * docs/es/informes/reporte-contratos.md).
+ * Contratación > Reportes > Reporte Contratos: cada contrato con sus
+ * adiciones, su ejecución, su estado y lo que conviene revisar. Estaba en
+ * Informes > Contratacion; esa ruta y ccpet-reporteContratos.php redirigen
+ * aquí (ver docs/es/contratacion/reporte-contratos.md).
  */
 final class ReporteContratosController extends Controller
 {
-    private const string OPTION = 'informes/contratacion/contratos';
-
-    private const string BASE_URL = '/informes/contratacion/contratos';
+    private const string OPTION = 'contratacion/reportes/contratos/buscar';
 
     public function __construct()
     {
@@ -38,7 +36,7 @@ final class ReporteContratosController extends Controller
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:informes/contratacion/contratos');
+        $this->middleware('menu:'.self::OPTION);
         if (! isset($_SESSION['login'])) {
             header('location: '.URL);
             die();
@@ -48,23 +46,23 @@ final class ReporteContratosController extends Controller
     /**
      * GET: la pantalla. La legacy no pedía permiso; ahora pide `r`.
      */
-    public function reporte(): void
+    public function buscar(): void
     {
         $this->requirePermission();
         $data['botones'] = [
-            'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/informes'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/principal/modulo/contratacion'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.'/'.self::OPTION],
             'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
             'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
         ];
         $data['titulo_pagina'] = ReporteContratos::TITULO;
         $data['nombre_tipo_pagina'] = 'Reportes';
         $data['tipo_pagina'] = 3;
-        $data['modulo'] = 'INFORMES';
+        $data['modulo'] = 'CONTRATACIÓN';
         $data['cargando'] = true;
         $data['vue'] = true;
-        $data['js'] = 'Informes/Contratacion/reporte_contratos.js';
-        $this->view->getView($this, 'Informes/Contratacion/reporte-contratos', $data, true);
+        $data['js'] = 'Contratacion/ReporteContratos/reporte_contratos.js';
+        $this->view->getView($this, 'Contratacion/ReporteContratos/buscar', $data, true);
     }
 
     /**

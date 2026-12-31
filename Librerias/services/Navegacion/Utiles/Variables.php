@@ -2953,6 +2953,22 @@
 					],
 				]
 			],
+			[
+				"llave"=>"menus.contratacion.2",
+				"nombre"=>"Reportes",
+				"estado"=>1,
+				"orden"=>2,
+				"opciones"=>[
+					[
+						"llave"=>"opciones.legacy.395",
+						"nombre"=>"Reporte Contratos",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"contratacion/reportes/contratos/buscar",
+					],
+				]
+			],
 		]
 	];
 
@@ -4386,18 +4402,10 @@
 				"estado"=>1,
 				"opciones"=>[
 					[
-						"llave"=>"opciones.legacy.395",
-						"nombre"=>"Reporte Contratos",
-						"comando"=>"",
-						"orden"=>1,
-						"estado"=>1,
-						"ruta"=>"informes/contratacion/contratos",
-					],
-					[
 						"llave"=>"opciones.legacy.396",
 						"nombre"=>"Formato F26 CDM",
 						"comando"=>"",
-						"orden"=>2,
+						"orden"=>1,
 						"estado"=>1,
 						"ruta"=>"info-contratacion_f26",
 					],
@@ -4405,7 +4413,7 @@
 						"llave"=>"opciones.legacy.397",
 						"nombre"=>"Formato F26D CDM",
 						"comando"=>"",
-						"orden"=>3,
+						"orden"=>2,
 						"estado"=>1,
 						"ruta"=>"info-contratacion_f26D",
 					],

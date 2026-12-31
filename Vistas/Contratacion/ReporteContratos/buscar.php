@@ -1,10 +1,10 @@
 <?php
 /**
- * Informes > Contratacion > Reporte Contratos: los contratos con
+ * Contratación > Reportes > Reporte Contratos: los contratos con
  * sus adiciones, su ejecución y sus alertas; lo contratado con cada tercero y
  * las gráficas. Estilos: "Pantallas en paneles", los de las ejecuciones y
  * "Reporte de contratos" de css/style.css; datos y métodos:
- * assets/js/Informes/Contratacion/reporte_contratos.js.
+ * assets/js/Contratacion/ReporteContratos/reporte_contratos.js.
  */
 headerAdmin($data);
 ?>

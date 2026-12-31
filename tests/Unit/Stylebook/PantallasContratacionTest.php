@@ -16,7 +16,7 @@ final class PantallasContratacionTest extends TestCase
         preg_match_all('#"ruta"=>"(contratacion/[^"]+)"#', self::leer('Librerias/services/Navegacion/Utiles/Variables.php'), $opciones);
         preg_match_all("#Route::get\('([^']+)'#", self::leer('routes/contratacion.php'), $rutas);
 
-        $this->assertSame(['contratacion/tablero', 'contratacion/contratos/buscar', 'contratacion/reportes'], $opciones[1]);
+        $this->assertSame(['contratacion/tablero', 'contratacion/contratos/buscar', 'contratacion/reportes', 'contratacion/reportes/contratos/buscar'], $opciones[1]);
         $this->assertSame([], array_values(array_diff($opciones[1], $rutas[1])));
     }
 

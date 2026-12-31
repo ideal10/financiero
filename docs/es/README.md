@@ -31,7 +31,7 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 Cada pantalla migrada tiene su guía, en la carpeta de su módulo
 ([administracion/](administracion/), [almacen/](almacen/), [contabilidad/](contabilidad/),
 [contratacion/](contratacion/),
-[gestion-humana/](gestion-humana/), [informes/](informes/), [mipg/](mipg/),
+[gestion-humana/](gestion-humana/), [mipg/](mipg/),
 [presupuesto/](presupuesto/),
 [tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
 verificó contra la página legacy y qué se conservó a propósito. Ábrala antes de
@@ -136,7 +136,8 @@ bases de las entidades que hay que arreglar a mano (pendiente).
 ### Contratación
 
 [seguimiento.md](contratacion/seguimiento.md) (el tablero, la hoja de vida de cada
-contrato con sus novedades, y los reportes de contratación).
+contrato con sus novedades, y los reportes de contratación),
+[reporte-contratos.md](contratacion/reporte-contratos.md).
 
 ### Gestión Humana
 
@@ -162,10 +163,6 @@ contrato con sus novedades, y los reportes de contratación).
 [descuentos.md](gestion-humana/descuentos.md),
 [contratos.md](gestion-humana/contratos.md),
 [certificado-laboral.md](gestion-humana/certificado-laboral.md).
-
-### Informes
-
-[reporte-contratos.md](informes/reporte-contratos.md).
 
 ### MIPG
 

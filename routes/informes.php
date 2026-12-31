@@ -22,7 +22,6 @@ use App\Http\Controllers\Informes\Contabilidad\SaldosMovimientosChipController;
 use App\Http\Controllers\Informes\Contabilidad\ValidarCuentasChipController;
 use App\Http\Controllers\Informes\Contabilidad\ValidarSaldosChipController;
 use App\Http\Controllers\Informes\Contabilidad\VariacionesTrimestralesChipController;
-use App\Http\Controllers\Informes\Contratacion\ReporteContratosController;
 use App\Http\Controllers\Informes\Presupuesto\AsignacionParametrosIngresoController;
 use App\Http\Controllers\Informes\Presupuesto\FormatoFutController;
 use App\Http\Controllers\Informes\Presupuesto\InformesFutController;
@@ -51,14 +50,9 @@ Route::any('informes/tesoreria/informe-liquidacion-contratos/reporte', [InformeL
 
 /* Contratacion */
 
-// El reporte de contratos. Reemplaza ccpet-reporteContratos.
-Route::redirect('ccpet-reporteContratos', 'informes/contratacion/contratos');
-Route::get('informes/contratacion/contratos', [ReporteContratosController::class, 'reporte']);
-Route::post('informes/contratacion/contratos/opciones', [ReporteContratosController::class, 'getOpciones']);
-Route::post('informes/contratacion/contratos/datos', [ReporteContratosController::class, 'getDatos']);
-Route::post('informes/contratacion/contratos/movimientos', [ReporteContratosController::class, 'getMovimientos']);
-Route::get('informes/contratacion/contratos/pdf', [ReporteContratosController::class, 'pdf']);
-Route::get('informes/contratacion/contratos/excel', [ReporteContratosController::class, 'excel']);
+// El reporte de contratos está en Contratación > Reportes (routes/contratacion.php).
+Route::redirect('ccpet-reporteContratos', 'contratacion/reportes/contratos/buscar');
+Route::redirect('informes/contratacion/contratos', 'contratacion/reportes/contratos/buscar');
 
 /* Contabilidad */
 

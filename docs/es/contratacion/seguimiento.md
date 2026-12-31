@@ -11,7 +11,7 @@ plan de desarrollo le aporta y lo que ha pasado mientras se ejecuta.
 | Reportes de contratación | `/contratacion/reportes` | Ocho reportes, en pantalla, PDF y Excel |
 
 El contrato **no se crea aquí**: se sigue registrando en Presupuesto > Registro de
-contratos, y Informes > Reporte de contratos sigue igual. Este módulo lee lo mismo que
+contratos, y Contratación > Reportes > Reporte Contratos sigue aparte. Este módulo lee lo mismo que
 ese reporte (`ReporteContratosQuery`), así que sus cifras coinciden.
 
 ## Permisos
@@ -53,7 +53,7 @@ Abrir una adición abre su contrato. Todo se lee al día de hoy.
 | Liquidación | "Liquidado" |
 
 - Son del **seguimiento**: no cambian el registro del contrato ni el Reporte de
-  contratos de Informes. Una adición de valor se sigue registrando en Presupuesto.
+  contratos. Una adición de valor se sigue registrando en Presupuesto.
 - La terminación es la última que fijó una prórroga o un reinicio, o la del registro con
   sus adiciones si va más lejos.
 - No se acepta una fecha futura ni anterior al inicio, reiniciar lo que no está

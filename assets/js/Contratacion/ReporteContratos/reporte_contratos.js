@@ -1,8 +1,8 @@
 /**
- * Informes > Contratacion > Reporte Contratos. Los datos, el PDF
+ * Contratación > Reportes > Reporte Contratos. Los datos, el PDF
  * y el Excel vienen de
- * app/Http/Controllers/Informes/Contratacion/ReporteContratosController.php
- * (ver docs/es/informes/reporte-contratos.md).
+ * app/Http/Controllers/Contratacion/ReporteContratosController.php
+ * (ver docs/es/contratacion/reporte-contratos.md).
  */
 import { Grafica } from "../../Presupuesto/Reportes/Ejecuciones/graficas/grafica.js";
 import { parametros, tomarDeUrl } from "../../Presupuesto/Reportes/Ejecuciones/parametros.js";
@@ -10,7 +10,7 @@ import { SelectorMultiple } from "../../Presupuesto/Reportes/Ejecuciones/selecto
 import { cargarChart } from "../../Presupuesto/Reportes/Otros/expedidos_por_mes.js";
 import { barras, iniciosYFinales } from "./graficas_contratos.js";
 
-const URL_REPORTE = "informes/contratacion/contratos/";
+const URL_REPORTE = "contratacion/reportes/contratos/";
 const PESTANAS = { contratos: "Contratos", contratistas: "Por contratista", graficas: "Gráficas" };
 const LISTAS = [
     { clave: "tipo", nombre: "Tipo de contrato", vacio: "Todos" },

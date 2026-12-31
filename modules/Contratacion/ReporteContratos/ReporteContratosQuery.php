@@ -20,7 +20,7 @@ use Modules\Presupuesto\ConsolidadoRp\RepartoRubros;
  * Como la legacy, un RP es del contrato registrado con su CDP y su vigencia.
  * Lo comprometido, obligado y pagado lo calcula el reporte de compromisos
  * (ConsolidadoRpQuery::valores()), para que los dos digan lo mismo. Las
- * diferencias están en docs/es/presupuesto/reporte-contratos.md.
+ * diferencias están en docs/es/contratacion/reporte-contratos.md.
  */
 final readonly class ReporteContratosQuery
 {
