@@ -2,7 +2,8 @@
  * Crear y Ver de las pantallas de Nómina. Cada una pone:
  *
  * - `parametro`, sus datos y reglas: api, el ("el periodo"), plural, icono, femenino, vacio(),
- *   desdeServidor(registro), paraServidor(form) y faltantesDe(form);
+ *   desdeServidor(registro), paraServidor(form), faltantesDe(form) y conCero, si el 0 es un
+ *   registro (el destino de compra 00) y no "ninguno";
  * - `Formulario` y, si lleva algo al lado, `Lateral`: componentes con propsFormulario.
  *
  * Los datos vienen de los hijos de PantallaNominaController, que también da el título.
@@ -58,7 +59,7 @@ export function montarCrear(parametro, { Formulario, Lateral = null, nota }) {
             return {
                 form, opciones, cambios, errores, nota, titulo: page.screen.titulo, icono: parametro.icono,
                 async crear() {
-                    const respuesta = await guardar(0);
+                    const respuesta = await guardar("");
                     if (respuesta) {
                         await alert({ title: respuesta.msg, tone: "success" });
                         cambios.leaveTo(api.urlOf(`ver/${respuesta.id}`));
@@ -87,6 +88,7 @@ export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLec
     const { api, el, femenino } = parametro;
     const { id } = page.screen;
     const isEditable = can("save");
+    const vecino = (numero) => (numero || (parametro.conCero && numero === 0) ? numero : null);
 
     mountScreen({
         components: componentes(Formulario, Lateral),
@@ -149,7 +151,7 @@ export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLec
             onMounted(cargar);
 
             return {
-                form, ...Vue.toRefs(guardado), cambios, errores, irA, isEditable, etiqueta: etiqueta ?? "",
+                form, ...Vue.toRefs(guardado), cambios, errores, irA, isEditable, vecino, etiqueta: etiqueta ?? "",
                 titulo: page.screen.titulo, icono: parametro.icono, numero: etiqueta === null ? null : id,
                 estado: computed(() => (guardado.registro?.estado ? { label: (isActivo.value ? "Activ" : "Inactiv") + (femenino ? "a" : "o"), tone: isActivo.value ? "success" : "danger" } : null)),
                 tarjeta: computed(() => (guardado.registro ? datos(guardado.registro, guardado.usos) : [])),
@@ -159,7 +161,7 @@ export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLec
         },
         template: `
             <app-frame @action="hacer">
-                <ui-form-page :title="titulo" :icon="icono" :dirty="cambios.isDirty" :label="etiqueta" :number="numero" :previous="vecinos.anterior || null" :next="vecinos.siguiente || null" :status="estado" :data="tarjeta" :note="notaVisible" @go="irA">
+                <ui-form-page :title="titulo" :icon="icono" :dirty="cambios.isDirty" :label="etiqueta" :number="numero" :previous="vecino(vecinos.anterior)" :next="vecino(vecinos.siguiente)" :status="estado" :data="tarjeta" :note="notaVisible" @go="irA">
                     <formulario ${atributos} />
                     ${lateral(Lateral, atributos)}
                 </ui-form-page>

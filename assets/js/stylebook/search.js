@@ -36,7 +36,9 @@ export function useSearch(api, { one, many, numbers = [], lists = [], dateTo = t
         ...start,
     });
     const ignoresDates = (values) => ["texto", ...numbers].some((name) => String(values[name] ?? "").trim() !== "");
-    const marked = Number(new URLSearchParams(window.location.search).get("documento")) || null;
+    const asked = new URLSearchParams(window.location.search).get("documento");
+    // 0 is a record in some catalogs: the purchase destination 00.
+    const marked = /^\d+$/.test(asked ?? "") ? Number(asked) : null;
     const kept = marked === null ? null : readKept(key);
 
     const filters = reactive({ ...blank(), ...kept?.filters });

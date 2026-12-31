@@ -12,7 +12,8 @@ use Closure;
  * Las pantallas de Parametrización > Nómina hechas con el stylebook
  * (docs/stylebook.md): los permisos y las respuestas de siempre, sin vistas
  * propias. Los archivos de cada una están en
- * assets/js/Parametrizacion/Nomina/<SCRIPT>/.
+ * assets/js/Parametrizacion/<CARPETA>/<SCRIPT>/. También la usan las de
+ * Parametrización > Contabilidad, que son iguales a ellas.
  */
 abstract class PantallaNominaController extends PantallaParametroController
 {
@@ -23,6 +24,9 @@ abstract class PantallaNominaController extends PantallaParametroController
 
     /** Es un solo registro: no se crea ni se busca. */
     protected const bool UNICA = false;
+
+    /** A dónde vuelve la pantalla única que se abre desde otra: el final de su ruta. */
+    protected const string ATRAS = '';
 
     /**
      * @param  array<string, array<string, mixed>>  $buttons  los de la barra anterior, que aquí no se usan
@@ -41,15 +45,32 @@ abstract class PantallaNominaController extends PantallaParametroController
             ->custom('reactivar', 'Reactivar', 'power', $cambiaEstado)
             ->link('search', 'buscar', $conBuscar)
             ->windows(self::MODULO)
-            ->link('back', $id > 0 ? 'buscar?documento='.$id : 'buscar', $conBuscar);
-        $titulo = ($view === 'ver' && $editable ? 'Editar' : $name).' '.mb_strtolower($view === 'buscar' || static::UNO === '' ? static::TITULO : static::UNO);
+            ->link('back', $view === 'ver' ? 'buscar?documento='.$id : 'buscar', $conBuscar)
+            ->link('back', static::ATRAS, static::ATRAS !== '');
+        $titulo = ($view === 'ver' && $editable ? 'Editar' : $name).' '.mb_strtolower($view === 'buscar' || static::UNO === '' ? $this->titulo() : static::UNO);
 
         $this->view->getView($this, 'Templates/stylebook', [
             'titulo_pagina' => $titulo,
             'js' => 'Parametrizacion/'.static::CARPETA.'/'.static::SCRIPT."/{$view}.js",
             'acciones' => $barra->toArray(),
-            'pantalla' => ['id' => $id, 'titulo' => $titulo],
+            'menu_option' => $this->opcion(),
+            'pantalla' => ['id' => $id, 'titulo' => $titulo] + $this->pantalla(),
         ], true);
+    }
+
+    protected function titulo(): string
+    {
+        return static::TITULO;
+    }
+
+    /**
+     * Lo demás que necesita el Vue de la pantalla.
+     *
+     * @return array<string, mixed>
+     */
+    protected function pantalla(): array
+    {
+        return [];
     }
 
     /**

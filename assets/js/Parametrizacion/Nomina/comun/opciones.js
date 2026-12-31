@@ -27,9 +27,11 @@ export const CampoOpcion = {
         lista: { type: Array, default: () => [] },
         escribir: { type: Function, default: texto },
         required: { type: Boolean, default: false },
+        /** Lo que dice vacío; en un filtro, "Todas". */
+        placeholder: { type: String, default: "" },
     },
     emits: ["update:modelValue"],
     methods: { opcionesDe },
     template: `
-        <ui-combobox v-bind="$attrs" :required="required" :clearable="!required" :placeholder="required ? 'Seleccione' : 'Ninguno'" :model-value="modelValue" :options="opcionesDe(lista, modelValue, escribir)" @update:model-value="$emit('update:modelValue', $event ?? '')" />`,
+        <ui-combobox v-bind="$attrs" :required="required" :clearable="!required" :placeholder="placeholder || (required ? 'Seleccione' : 'Ninguno')" :model-value="modelValue" :options="opcionesDe(lista, modelValue, escribir)" @update:model-value="$emit('update:modelValue', $event ?? '')" />`,
 };

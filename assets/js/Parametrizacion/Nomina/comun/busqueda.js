@@ -1,6 +1,6 @@
 /**
  * <pantalla-buscar :parametro :columnas>: el Buscar de las pantallas de Nómina, con sus
- * filtros. El espacio `filtros` agrega los de cada una ({filtros}) y `nota`, un aviso;
+ * filtros. El espacio `filtros` agrega los de cada una ({filtros, buscar}) y `nota`, un aviso;
  * los `cell-…` dibujan una celda, como en <ui-table>.
  */
 import { PAGE_SIZES, useSearch } from "../../../stylebook/index.js";
@@ -57,7 +57,7 @@ export const PantallaBuscar = {
             @search="busqueda.run()" @clear="busqueda.clear" @status="busqueda.setStatus" @open="abrir" @page="busqueda.run" @per-page="busqueda.setPerPage">
             <template #note><slot name="nota" /></template>
             <template #filters>
-                <slot name="filtros" :filtros="busqueda.filters" />
+                <slot name="filtros" :filtros="busqueda.filters" :buscar="() => busqueda.run()" />
                 <ui-input v-model="busqueda.filters.texto" class="ui-span-2" label="Buscar" type="search" icon="search" :placeholder="ejemplo" />
             </template>
             <template v-for="nombre in celdas" :key="nombre" #[nombre]="celda"><slot :name="nombre" v-bind="celda" /></template>

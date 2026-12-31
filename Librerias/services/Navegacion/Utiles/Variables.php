@@ -408,7 +408,7 @@
 						"comando"=>"AAF",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"inve-buscadestinocompra",
+						"ruta"=>"parametrizacion/contabilidad/destino-compra/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.41",
@@ -4679,7 +4679,7 @@
 						"comando"=>"PCA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"inve-buscadestinocompra",
+						"ruta"=>"parametrizacion/contabilidad/destino-compra/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.416",

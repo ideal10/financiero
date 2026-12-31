@@ -5,6 +5,8 @@ use App\Http\Controllers\Almacen\Inventario\GruposController;
 use App\Http\Controllers\Parametrizacion\Almacen\BodegaController;
 use App\Http\Controllers\Parametrizacion\Almacen\GrupoInventarioController;
 use App\Http\Controllers\Parametrizacion\Almacen\TipoMovimientoController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoCompraController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoSalidaAlmacenController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\EstadosFinancierosController;
 use App\Http\Controllers\Parametrizacion\Mipg\ArchivoAnexoController;
 use App\Http\Controllers\Parametrizacion\Mipg\AreasController;
@@ -241,6 +243,26 @@ foreach (['inventario-bodegas' => BodegasController::class, 'inventario-grupos' 
 Route::any('parametrizacion/contabilidad/estados-financieros/menu', [EstadosFinancierosController::class, 'menu']);
 Route::any('parametrizacion/contabilidad/estados-financieros/situacion-financiera', [EstadosFinancierosController::class, 'situacionFinanciera']);
 Route::any('parametrizacion/contabilidad/estados-financieros/resultados', [EstadosFinancierosController::class, 'resultados']);
+
+// Destinos de compra y de salida de almacén
+Route::get('parametrizacion/contabilidad/destino-compra/buscar', [DestinoCompraController::class, 'buscar']);
+Route::get('parametrizacion/contabilidad/destino-compra/crear', [DestinoCompraController::class, 'crear']);
+Route::get('parametrizacion/contabilidad/destino-compra/ver/{consecutivo?}', [DestinoCompraController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/destino-compra/getDatosIniciales', [DestinoCompraController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/contabilidad/destino-compra/getBuscar', [DestinoCompraController::class, 'getBuscar']);
+Route::post('parametrizacion/contabilidad/destino-compra/getDatos', [DestinoCompraController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/destino-compra/cuentas', [DestinoCompraController::class, 'cuentas']);
+Route::post('parametrizacion/contabilidad/destino-compra/guardar', [DestinoCompraController::class, 'guardar']);
+Route::post('parametrizacion/contabilidad/destino-compra/cambiarEstado', [DestinoCompraController::class, 'cambiarEstado']);
+Route::get('parametrizacion/contabilidad/destino-salida-almacen/buscar', [DestinoSalidaAlmacenController::class, 'buscar']);
+Route::get('parametrizacion/contabilidad/destino-salida-almacen/crear', [DestinoSalidaAlmacenController::class, 'crear']);
+Route::get('parametrizacion/contabilidad/destino-salida-almacen/ver/{consecutivo?}', [DestinoSalidaAlmacenController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/destino-salida-almacen/getDatosIniciales', [DestinoSalidaAlmacenController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/contabilidad/destino-salida-almacen/getBuscar', [DestinoSalidaAlmacenController::class, 'getBuscar']);
+Route::post('parametrizacion/contabilidad/destino-salida-almacen/getDatos', [DestinoSalidaAlmacenController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/destino-salida-almacen/cuentas', [DestinoSalidaAlmacenController::class, 'cuentas']);
+Route::post('parametrizacion/contabilidad/destino-salida-almacen/guardar', [DestinoSalidaAlmacenController::class, 'guardar']);
+Route::post('parametrizacion/contabilidad/destino-salida-almacen/cambiarEstado', [DestinoSalidaAlmacenController::class, 'cambiarEstado']);
 
 /* PRESUPUESTO */
 

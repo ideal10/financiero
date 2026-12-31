@@ -51,6 +51,7 @@ entradas, salidas, traslados, Kardex y existencias).
 [reflejar-recibo-caja.md](contabilidad/reflejar-recibo-caja.md),
 [reflejar-traslados-bancarios.md](contabilidad/reflejar-traslados-bancarios.md),
 [radicar-destino-compra.md](contabilidad/radicar-destino-compra.md),
+[parametros-destino-compra.md](contabilidad/parametros-destino-compra.md) (Parametrización),
 [comprobantes-descuadrados.md](contabilidad/comprobantes-descuadrados.md),
 [comprobantes-descuadrados-centro-costo.md](contabilidad/comprobantes-descuadrados-centro-costo.md),
 [comprobantes-incompletos-completos.md](contabilidad/comprobantes-incompletos-completos.md),
