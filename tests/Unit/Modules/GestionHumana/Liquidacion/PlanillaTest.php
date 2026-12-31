@@ -22,13 +22,11 @@ final class PlanillaTest extends TestCase
 
     public function test_la_entidad_paga_lo_que_falta_despues_de_lo_descontado_al_empleado(): void
     {
-        [$sueldo, $total] = Planilla::filas([$this->renglon([])], $this->pagado(163_500, 163_600, 40_900));
+        [$sueldo] = Planilla::filas([$this->renglon([])], $this->pagado(163_500, 163_600, 40_900));
 
         $this->assertEquals([163_500, 347_500, 511_000], [$sueldo['valor_salud_empleado'], $sueldo['valor_salud_empresa'], $sueldo['valor_total_salud']]);
         $this->assertEquals([163_600, 490_500, 40_900, 695_000], [$sueldo['valor_pension_empleado'], $sueldo['valor_pension_empresa'], $sueldo['valor_fondo'], $sueldo['valor_total_pension']]);
-        $this->assertEquals([1_305_800, 368_000], [$sueldo['valor_neto'], $sueldo['valor_empleado']]);
-        $this->assertEquals($sueldo['valor_neto'] + $sueldo['valor_empleado'], $total['total']['total_resultado']);
-        $this->assertEquals(['10', 'total', 4_087_631], [$total['documento'], $total['type'], $total['total']['total_base_ibc']]);
+        $this->assertEquals([1_305_800, 368_000, 1_673_800], [$sueldo['valor_neto'], $sueldo['valor_empleado'], $sueldo['resultado']]);
     }
 
     /** Antes sumaba los aportes pero dejaba la base de la primera liquidación y lo descontado en ella. */
@@ -42,16 +40,24 @@ final class PlanillaTest extends TestCase
     /** Antes tomaba dos veces lo descontado en el primer cargo, y la entidad pagaba la diferencia. */
     public function test_lo_descontado_a_quien_ascendio_se_cuenta_una_vez(): void
     {
-        [$pago] = Planilla::filas([$this->renglon(['dias' => 21]), $this->renglon(['dias' => 9])], $this->pagado(123_100, 123_100, 0));
+        [$pago] = Planilla::filas([$this->renglon(['dias' => 21, 'salario' => 2_640_939]), $this->renglon(['dias' => 9])], $this->pagado(123_100, 123_100, 0));
 
-        $this->assertEquals([123_100, 898_900], [$pago['valor_salud_empleado'], $pago['valor_salud_empresa']]);
+        $this->assertEquals([123_100, 898_900, 30, 4_087_631], [$pago['valor_salud_empleado'], $pago['valor_salud_empresa'], $pago['dias'], $pago['salario']]);
+    }
+
+    /** Antes quedaban juntos, con el presupuesto y la ARL del primero. */
+    public function test_dos_contratos_en_el_mes_van_aparte(): void
+    {
+        $filas = Planilla::filas([$this->renglon(['dias' => 10]), $this->renglon(['dias' => 20, 'contrato_id' => 2])], static fn (array $renglon): array => ['salud' => $renglon['contrato_id'] * 1000.0, 'pension' => 0.0, 'fondo' => 0.0]);
+
+        $this->assertEquals([[1, 1000, 510_000], [2, 2000, 509_000]], array_map(static fn (array $fila): array => [$fila['contrato_id'], $fila['valor_salud_empleado'], $fila['valor_salud_empresa']], $filas));
     }
 
     public function test_el_pago_de_las_vacaciones_no_va_y_sus_dias_llevan_el_fondo(): void
     {
         $filas = Planilla::filas([$this->renglon(['tipo_pago' => '40']), $this->renglon(['nombre' => 'VACACIONES - SUELDO PERSONAL DE NOMINA', 'fondo_vacaciones' => 40_900])], $this->pagado(0, 0, 0));
 
-        $this->assertCount(2, $filas);
+        $this->assertCount(1, $filas);
         $this->assertEquals([40_900, 511_000], [$filas[0]['valor_fondo'], $filas[0]['valor_salud_empresa']]);
     }
 
@@ -77,7 +83,7 @@ final class PlanillaTest extends TestCase
     private function renglon(array $cambios): array
     {
         return [
-            'type' => 'det', 'liquidacion_id' => 1, 'documento' => '10', 'tipo_pago' => '01', 'nombre' => 'SUELDO PERSONAL DE NOMINA', 'dias' => 30, 'total' => 4_087_631,
+            'type' => 'det', 'liquidacion_id' => 1, 'contrato_id' => 1, 'documento' => '10', 'tipo_pago' => '01', 'nombre' => 'SUELDO PERSONAL DE NOMINA', 'salario' => 4_087_631, 'dias' => 30, 'total' => 4_087_631,
             'valor_ibc' => 4_087_631, 'valor_ibc_para' => 4_087_631, 'valor_ibc_arl' => 4_087_631, 'valor_total_salud' => 511_000, 'valor_salud_empresa' => 347_400,
             'valor_total_pension' => 654_100, 'valor_pension_empresa' => 490_500, 'fondo_vacaciones' => 0, 'valor_arl' => 99_600, 'valor_aporte_ccf' => 163_600,
             'valor_aporte_sena' => 20_500, 'valor_aporte_icbf' => 122_700, 'valor_aporte_inst' => 40_900, 'valor_aporte_esap' => 20_500, ...$cambios,

@@ -21,6 +21,8 @@ final class Planilla
 
     private const string SUELDO = '01';
 
+    public const int DIAS_MES = 30;
+
     /**
      * Junta los renglones de cada empleado, cada uno con su liquidación, para
      * calcular los aportes sobre todos.
@@ -49,11 +51,13 @@ final class Planilla
     }
 
     /**
-     * Los renglones y el total de cada empleado. La entidad paga lo que falta
+     * Los renglones de cada empleado. La entidad paga lo que falta
      * después de lo que de verdad se le descontó, aunque se haya digitado. El
      * pago de las vacaciones no va: sus días están en la nómina del mes.
      * Quien ascendió tiene dos sueldos en la misma liquidación: lo descontado en
-     * ambos se pide junto y se cuenta una vez.
+     * ambos se pide junto y se cuenta una vez, y queda en una fila con los días de
+     * los dos y el salario mayor. Dos contratos en el mes van aparte:
+     * cada uno tiene su presupuesto y su ARL.
      *
      * @param  list<array<string, mixed>>  $renglones  de CalculoLiquidacion::filas(), con su liquidacion_id
      * @param  callable(array<string, mixed>): array{salud: float, pension: float, fondo: float}  $pagado  lo guardado en el pago con ese nombre
@@ -68,24 +72,25 @@ final class Planilla
             if ((string) $renglon['tipo_pago'] === RenglonNomina::VACACIONES) {
                 continue;
             }
-            $guardado = implode('|', [$renglon['liquidacion_id'], $documento, $renglon['tipo_pago'], $renglon['nombre']]);
+            $guardado = implode('|', [$renglon['liquidacion_id'], $renglon['contrato_id'], $documento, $renglon['tipo_pago'], $renglon['nombre']]);
             $pago = isset($contados[$guardado]) ? ['salud' => 0.0, 'pension' => 0.0, 'fondo' => 0.0] : $pagado($renglon);
             $contados[$guardado] = true;
             $renglon = [...$renglon, 'pagado_salud' => $pago['salud'], 'pagado_pension' => $pago['pension'], 'pagado_fondo' => $pago['fondo']];
-            $clave = $renglon['tipo_pago'].'|'.$renglon['nombre'];
+            $clave = implode('|', [$renglon['contrato_id'], $renglon['tipo_pago'], $renglon['nombre']]);
             if (isset($empleados[$documento][$clave])) {
                 foreach (self::SUMAS as $campo) {
                     $empleados[$documento][$clave][$campo] += $renglon[$campo];
                 }
+                $empleados[$documento][$clave]['dias'] = min(self::DIAS_MES, $empleados[$documento][$clave]['dias'] + $renglon['dias']);
+                $empleados[$documento][$clave]['salario'] = max($empleados[$documento][$clave]['salario'], $renglon['salario']);
             } else {
                 $empleados[$documento][$clave] = $renglon;
             }
         }
 
         $filas = [];
-        foreach ($empleados as $documento => $grupo) {
-            $grupo = array_map(self::fila(...), self::hastaTreintaDias(array_values($grupo)));
-            $filas = [...$filas, ...$grupo, ['documento' => substr((string) $documento, 1), 'type' => 'total', 'total' => self::total($grupo)]];
+        foreach ($empleados as $grupo) {
+            $filas = [...$filas, ...array_map(self::fila(...), self::hastaTreintaDias(array_values($grupo)))];
         }
 
         return $filas;
@@ -97,8 +102,9 @@ final class Planilla
      * @param  array<string, mixed>  $fila  con lo del empleado y lo de la entidad
      * @return array<string, mixed>
      */
-    public static function conSumas(array $fila, float $salud, float $pension, float $fondo): array
+    public static function conSumas(array $fila): array
     {
+        [$salud, $pension, $fondo] = [$fila['valor_salud_empleado'], $fila['valor_pension_empleado'], $fila['valor_fondo']];
         $entidad = $fila['valor_arl'] + $fila['valor_salud_empresa'] + $fila['valor_pension_empresa'];
         foreach (self::PARAFISCALES as $campo) {
             $entidad += $fila[$campo];
@@ -120,15 +126,14 @@ final class Planilla
      */
     private static function fila(array $renglon): array
     {
-        $fondo = $renglon['pagado_fondo'] + $renglon['fondo_vacaciones'];
         foreach (['salud', 'pension'] as $aporte) {
             $entidad = (float) $renglon['valor_'.$aporte.'_empresa'];
             $renglon['valor_'.$aporte.'_empresa'] = $entidad > 0 ? max(0.0, $renglon['valor_total_'.$aporte] - $renglon['pagado_'.$aporte]) : 0.0;
             $renglon['valor_'.$aporte.'_empleado'] = $renglon['pagado_'.$aporte];
         }
-        $renglon['valor_fondo'] = $fondo;
+        $renglon['valor_fondo'] = $renglon['pagado_fondo'] + $renglon['fondo_vacaciones'];
 
-        return self::conSumas($renglon, $renglon['pagado_salud'], $renglon['pagado_pension'], $fondo);
+        return self::conSumas($renglon);
     }
 
     /**
@@ -140,42 +145,10 @@ final class Planilla
     private static function hastaTreintaDias(array $grupo): array
     {
         $sueldo = array_keys(array_filter($grupo, static fn (array $fila): bool => (string) $fila['tipo_pago'] === self::SUELDO));
-        if (count($sueldo) > 1 && $grupo[$sueldo[0]]['dias'] + $grupo[$sueldo[1]]['dias'] > 30) {
+        if (count($sueldo) > 1 && $grupo[$sueldo[0]]['dias'] + $grupo[$sueldo[1]]['dias'] > self::DIAS_MES) {
             $grupo[$sueldo[1]]['dias']--;
         }
 
         return $grupo;
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $grupo
-     * @return array<string, float|int>
-     */
-    private static function total(array $grupo): array
-    {
-        $suma = static fn (string $campo): float|int => array_sum(array_column($grupo, $campo));
-
-        return [
-            'total_aporte_ccf' => $suma('valor_aporte_ccf'),
-            'total_aporte_esap' => $suma('valor_aporte_esap'),
-            'total_aporte_icbf' => $suma('valor_aporte_icbf'),
-            'total_aporte_inst' => $suma('valor_aporte_inst'),
-            'total_aporte_sena' => $suma('valor_aporte_sena'),
-            'total_arl' => $suma('valor_arl'),
-            'total_fondo' => $suma('valor_fondo'),
-            'total_pension_empresa' => $suma('valor_pension_empresa'),
-            'total_salud_empresa' => $suma('valor_salud_empresa'),
-            'total_pension_empleado' => $suma('valor_pension_empleado'),
-            'total_salud_empleado' => $suma('valor_salud_empleado'),
-            'total_salud' => $suma('valor_salud_empresa') + $suma('valor_salud_empleado'),
-            'total_pension' => $suma('valor_pension_empresa') + $suma('valor_pension_empleado'),
-            'total_neto' => $suma('valor_neto'),
-            'total_valor' => $suma('total'),
-            'total_base_ibc' => $suma('valor_ibc'),
-            'total_base_para' => $suma('valor_ibc_para'),
-            'total_base_arl' => $suma('valor_ibc_arl'),
-            'total_empleado' => $suma('valor_empleado'),
-            'total_resultado' => $suma('resultado'),
-        ];
     }
 }

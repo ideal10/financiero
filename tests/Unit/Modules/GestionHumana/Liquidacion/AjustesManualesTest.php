@@ -29,7 +29,6 @@ final class AjustesManualesTest extends TestCase
             ['10 - ANA', 'SUELDO PERSONAL DE NOMINA', 'Salud', '120,000', '0'],
             ['10 - ANA', 'SUELDO PERSONAL DE NOMINA', 'FSP', '0', '63,800'],
         ], $ajustes->cambios);
-        $this->assertSame('2,756,200', $ajustes->suma('valor_neto'));
     }
 
     public function test_sin_digitar_nada_no_hay_cambios(): void
@@ -44,15 +43,15 @@ final class AjustesManualesTest extends TestCase
         $this->assertSame(0, AjustesManuales::aplicar([$fila], [$fila], false)->filas[0]['valor_neto']);
     }
 
-    /** Guardada trae lo del empleado aparte; en ella valor_salud_empleado es cero. */
-    public function test_una_planilla_guardada_suma_lo_del_empleado_y_lo_de_la_entidad(): void
+    /** Lo del empleado viene del pago: aunque llegue otro valor, no cambia. */
+    public function test_una_planilla_suma_lo_del_empleado_y_lo_de_la_entidad(): void
     {
         $fila = [
-            ...self::PAGO, 'valor_salud_empleado' => 0, 'valor_pension_empleado' => 0, 'salud_empleado' => 120_000, 'pension_empleado' => 120_000, 'fondo_empleado' => 30_000,
+            ...self::PAGO, 'valor_fondo' => 30_000,
             'valor_arl' => 15_700, 'valor_salud_empresa' => 255_000, 'valor_pension_empresa' => 360_000, 'valor_aporte_ccf' => 120_000, 'valor_aporte_sena' => 15_000, 'valor_aporte_icbf' => 90_000, 'valor_aporte_inst' => 30_000, 'valor_aporte_esap' => 15_000,
         ];
 
-        $ajustes = AjustesManuales::aplicar([$fila], [[...$fila, 'valor_arl' => 0, 'salud_empleado' => 5]], true);
+        $ajustes = AjustesManuales::aplicar([$fila], [[...$fila, 'valor_arl' => 0, 'valor_salud_empleado' => 5]], true);
 
         $this->assertEquals([885_000, 270_000, 1_155_000, 375_000, 510_000], [
             $ajustes->filas[0]['valor_neto'], $ajustes->filas[0]['valor_empleado'], $ajustes->filas[0]['resultado'], $ajustes->filas[0]['valor_total_salud'], $ajustes->filas[0]['valor_total_pension'],

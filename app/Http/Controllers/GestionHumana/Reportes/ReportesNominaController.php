@@ -5,19 +5,14 @@ namespace App\Http\Controllers\GestionHumana\Reportes;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\NominaController;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\Pagos\DocumentoPago;
-use HelperVarios;
-use LiquidacionModel;
-
-HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/LiquidacionModel");
+use App\Http\Controllers\GestionHumana\Procesos\Nomina\Planillas\DocumentoPlanilla;
+use DateTimeImmutable;
+use DateTimeZone;
 
 class ReportesNominaController extends Controller
 {
-    private $liquidacion;
-
     public function __construct()
     {
-        $this->liquidacion = new LiquidacionModel();
-
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
@@ -44,52 +39,37 @@ class ReportesNominaController extends Controller
         }
     }
 
+    /** El de un pago (POST tipo 1) o el de una planilla. */
     public function excel(string $id = '')
     {
-        if (checkPermiso("r", "gestion-humana/reportes/reportes-nomina")) {
-            $intId = intval($id);
-            $documento = intval($_POST['tipo']) === 1 ? DocumentoPago::de($intId) : null;
-            if ($documento !== null) {
-                NominaController::descargar($documento->excel((new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota')))->format('d/m/Y H:i')), "liquidacion_$intId.xlsx");
-            }
-
-            $request = $this->liquidacion->selectLiquidacion($intId);
-            $liquidacion = $this->liquidacion->ordenarLiquidacion($request);
-
-            $data['liquidacion'] = $liquidacion;
-            $data['modulo'] = "GESTIÓN HUMANA";
-            $data['titulo_pagina'] = "PLANILLA";
-            $data['nombre_archivo'] = "liquidacion_planilla_".random_int(0, mt_getrandmax()) * 1000;
-            $this->view->getView($this, "GestionHumana/Procesos/Nomina/Liquidacion/planilla-excel", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        NominaController::descargar(
+            $this->documento((int) $id)->excel((new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i')),
+            ($this->esPago() ? 'liquidacion_' : 'planilla_').(int) $id.'.xlsx',
+        );
     }
 
+    /** El de un pago (POST tipo 1) o el de una planilla. */
     public function pdf(string $id = '')
     {
-        if (checkPermiso("r", "gestion-humana/reportes/reportes-nomina")) {
-            $intId = intval($id);
-            $documento = intval($_POST['tipo']) === 1 ? DocumentoPago::de($intId) : null;
-            if ($documento !== null) {
-                $documento->pdf((string) ($_SESSION['nickusu'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
-                die();
-            }
+        $this->documento((int) $id)->pdf((string) ($_SESSION['nickusu'] ?? ''), (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+        die();
+    }
 
-            $request = $this->liquidacion->selectLiquidacion($intId);
-            $liquidacion = $this->liquidacion->ordenarLiquidacion($request);
-
-            $data['liquidacion'] = $liquidacion;
-            $data['modulo'] = "GESTIÓN HUMANA";
-
-            $data['titulo_pagina'] = "PLANILLA";
-            $data['nombre_archivo'] = "liquidacion_planilla_".random_int(0, mt_getrandmax()) * 1000;
-            $this->view->getView($this, "GestionHumana/Procesos/Nomina/Liquidacion/planilla-pdf", $data, true);
-        } else {
+    /** Sin permiso, o si no existe, vuelve al inicio. */
+    private function documento(int $id): DocumentoPago|DocumentoPlanilla
+    {
+        $documento = checkPermiso("r", "gestion-humana/reportes/reportes-nomina") ? ($this->esPago() ? DocumentoPago::de($id) : DocumentoPlanilla::de($id)) : null;
+        if ($documento === null) {
             header("location: ".URL);
             die();
         }
+
+        return $documento;
+    }
+
+    private function esPago(): bool
+    {
+        return intval($_POST['tipo'] ?? 0) === 1;
     }
 
     public function getBuscar()

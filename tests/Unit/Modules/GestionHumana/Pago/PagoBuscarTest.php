@@ -88,11 +88,11 @@ final class PagoBuscarTest extends TestCase
         $this->assertSame([['LIBRANZA', 'LIBRANZAS', true]], array_map(static fn (array $uno): array => [$uno['descripcion'], $uno['nombre_tipo'], $uno['restado']], $pago['descuentos']));
         $this->assertSame(['anterior' => 1, 'siguiente' => 3], $pagos->vecinos(2));
         $this->assertSame([null, false, false], [$pagos->leer(70), $pagos->existe(71), $pagos->existe(70)]);
-        $this->assertSame([1 => 'AUXILIAR / JEFE', 2 => 'AUXILIAR', 5 => 'AUXILIAR'], $pagos->cargos($pago));
+        $this->assertSame([1 => 'AUXILIAR / JEFE', 2 => 'AUXILIAR', 5 => 'AUXILIAR'], $pagos->cargos(array_column($pago['filas'], 'contrato_id'), [$pago['preliquidacion']], $pago['mes']));
         // Sin el cargo guardado, el que tenía al terminar el mes.
         $this->db->statement('UPDATE hum_novedadespagos SET cargo_id = NULL');
-        $this->assertSame('JEFE', $pagos->cargos($pago)[1]);
-        $this->assertSame('AUXILIAR', $pagos->cargos(['mes' => '2026-05'] + $pago)[1]);
+        $this->assertSame('JEFE', $pagos->cargos(array_column($pago['filas'], 'contrato_id'), [$pago['preliquidacion']], $pago['mes'])[1]);
+        $this->assertSame('AUXILIAR', $pagos->cargos([1], [60], '2026-05')[1]);
     }
 
     public function test_ofrece_las_que_faltan_y_para_retroactivo_las_pagadas(): void
@@ -150,6 +150,6 @@ final class PagoBuscarTest extends TestCase
         $pagos = new PagoReader($this->db);
         $pago = $pagos->leer(2);
 
-        return PersonaPagada::todas($pago['filas'], $pagos->cargos($pago));
+        return PersonaPagada::todas($pago['filas'], $pagos->cargos(array_column($pago['filas'], 'contrato_id'), [$pago['preliquidacion']], $pago['mes']));
     }
 }

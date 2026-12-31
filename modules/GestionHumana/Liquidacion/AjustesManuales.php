@@ -16,7 +16,8 @@ final readonly class AjustesManuales
         'valor_salud_empleado' => 'Salud', 'valor_pension_empleado' => 'Pensión', 'valor_fondo' => 'FSP',
     ];
 
-    private const array PLANILLA = [
+    /** Los de la planilla: lo del empleado viene del pago. */
+    public const array PLANILLA = [
         'valor_arl' => 'ARL', 'valor_salud_empresa' => 'Salud empresa', 'valor_pension_empresa' => 'Pensión empresa', 'valor_aporte_ccf' => 'CCF',
         'valor_aporte_sena' => 'SENA', 'valor_aporte_icbf' => 'ICBF', 'valor_aporte_inst' => 'Inst. Técnico', 'valor_aporte_esap' => 'ESAP',
     ];
@@ -61,16 +62,10 @@ final readonly class AjustesManuales
                     $fila[$campo] = (float) $valor;
                 }
             }
-            $filas[] = $esPlanilla ? self::planilla($fila) : self::pago($fila);
+            $filas[] = $esPlanilla ? Planilla::conSumas($fila) : self::pago($fila);
         }
 
         return new self($filas, $cambios);
-    }
-
-    /** Lo que suma un campo, para la auditoría. */
-    public function suma(string $campo): string
-    {
-        return self::pesos((float) array_sum(array_column($this->filas, $campo)));
     }
 
     /** @param  array<string, mixed>  $fila */
@@ -94,22 +89,6 @@ final readonly class AjustesManuales
             'valor_total_descuentos' => $descuentos,
             'valor_neto' => $fila['nombre'] === AportesDelMesRepository::VACACIONES ? 0 : $fila['total'] - $descuentos,
         ];
-    }
-
-    /**
-     * Una planilla guardada trae lo del empleado en otros campos.
-     *
-     * @param  array<string, mixed>  $fila
-     * @return array<string, mixed>
-     */
-    private static function planilla(array $fila): array
-    {
-        return Planilla::conSumas(
-            $fila,
-            (float) ($fila['salud_empleado'] ?? $fila['valor_salud_empleado']),
-            (float) ($fila['pension_empleado'] ?? $fila['valor_pension_empleado']),
-            (float) ($fila['fondo_empleado'] ?? $fila['valor_fondo']),
-        );
     }
 
     private static function pesos(float $valor): string

@@ -46,12 +46,12 @@ final class PagoRecorderTest extends TestCase
     public function test_la_planilla_recibe_lo_descontado_en_todos_los_cargos(): void
     {
         $id = $this->crear();
-        [$dos] = array_values(array_filter($this->db->select('SELECT cedulanit, tipopago, detalle, COUNT(*) n, SUM(salud) salud, SUM(pension) pension FROM humnomina_det WHERE id_nom = ? GROUP BY 1, 2, 3', [$id]), static fn (object $fila): bool => $fila->n > 1));
+        [$dos] = array_values(array_filter($this->db->select('SELECT cedulanit, idfuncionario, tipopago, detalle, COUNT(*) n, SUM(salud) salud, SUM(pension) pension FROM humnomina_det WHERE id_nom = ? GROUP BY 1, 2, 3, 4', [$id]), static fn (object $fila): bool => $fila->n > 1));
 
-        $descontado = (new PagoReader($this->db))->descontado($id, $dos->cedulanit, $dos->tipopago, $dos->detalle);
+        $descontado = (new PagoReader($this->db))->descontado($id, (int) $dos->idfuncionario, $dos->cedulanit, $dos->tipopago, $dos->detalle);
 
         $this->assertEquals(['salud' => $dos->salud, 'pension' => $dos->pension, 'fondo' => 0], $descontado);
-        $this->assertSame(0.0, (new PagoReader($this->db))->descontado($id, 'nadie', '01', 'X')['salud']);
+        $this->assertSame(0.0, (new PagoReader($this->db))->descontado($id, 1, 'nadie', '01', 'X')['salud']);
     }
 
     public function test_solo_guarda_los_descuentos_que_resta(): void

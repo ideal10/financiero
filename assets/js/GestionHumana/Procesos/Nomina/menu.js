@@ -28,7 +28,7 @@ const GRUPOS = [
             opcion("preliquidacion/buscar", "Preliquidación", "calculator", "Los días y los valores que gana cada persona."),
             opcion("retenciones/buscar", "Retenciones", "chart", "La retención en la fuente, si alguien la tiene.", cuantos(pendientes.retenciones, "preliquidación sin retención", "preliquidaciones sin retención")),
             opcion("pagos/buscar", "Pago de empleados y descuentos", "money", "Lo que recibe cada persona, con sus aportes y descuentos, y los retroactivos.", cuantos(pendientes.pagos, "preliquidación por pagar", "preliquidaciones por pagar")),
-            opcion("planilla/buscar", "Planilla", "list", "Los aportes a seguridad social y parafiscales.", cuantos(pendientes.planilla, "liquidación con sueldo sin planilla", "liquidaciones con sueldo sin planilla")),
+            opcion("planilla/buscar", "Planilla", "list", "Los aportes a seguridad social y parafiscales, y su comparación con el archivo del operador.", cuantos(pendientes.planilla, "liquidación con sueldo sin planilla", "liquidaciones con sueldo sin planilla")),
         ],
     },
     {
@@ -41,8 +41,6 @@ const GRUPOS = [
     {
         titulo: "Otras opciones",
         opciones: [
-            opcion("/hum-ams-raw_planillas", "Carga de planilla", "upload", "El archivo del operador de la planilla."),
-            opcion("validar", "Validar liquidación", "search", "La liquidación frente al archivo del operador."),
             opcion("/hum-bancosbuscar.php", "Bancos", "building", "Los bancos de las cuentas de los empleados."),
             opcion("/hum-nivelesarlbuscar.php", "Tarifas ARL", "settings", "El porcentaje de cada nivel de riesgo."),
         ],

@@ -1,14 +1,13 @@
-# Pago de empleados y planilla (Gestión Humana)
+# Pago de empleados (Gestión Humana)
 
 Gestión Humana > Procesos > Nómina: el **pago** liquida una preliquidación (lo que recibe
-y lo que se le descuenta a cada empleado) y la **planilla** une varios pagos para los
+y lo que se le descuenta a cada empleado) y la **[planilla](planilla.md)** une varios pagos para los
 aportes de la entidad. Tablas `humnomina`, `humnomina_det`, `humnomina_det_desc` y
 `humnomina_planilla_det`, con la misma forma de antes: las leen CDP, RP, egreso y exógena.
 
 | Pantalla | Ruta | Permiso |
 |---|---|---|
 | Pagos | `/gestion-humana/procesos/nomina/pagos/{buscar,crear,ver/{id}}` | `r`, `w` para guardar |
-| Planilla | `/gestion-humana/procesos/nomina/planilla/{buscar,crear,ver/{id}}` | `r`, `w` para guardar |
 
 ## El pago
 
@@ -26,7 +25,7 @@ aportes de la entidad. Tablas `humnomina`, `humnomina_det`, `humnomina_det_desc`
   con sus aportes, y una fila por persona.
 
 Los botones **Norma** explican la base, la salud, la pensión, el fondo de solidaridad y el
-redondeo; en la planilla, también los riesgos y los parafiscales.
+redondeo.
 
 ## Cómo se calculan los aportes
 
@@ -97,8 +96,7 @@ Un retroactivo tiene sus reglas en [retroactivos.md](retroactivos.md).
 - Pago: `app/Http/Controllers/GestionHumana/Procesos/Nomina/Pagos/` y
   `assets/js/GestionHumana/Procesos/Nomina/Pagos/`. POST `busqueda`, `excel`, `opciones`, `datos`,
   `calcular`, `guardar`, `anular`, `pdf` y `detalle` en `gestion-humana/procesos/nomina/pagos/`.
-- Planilla, todavía en el estilo anterior: `…/Liquidacion/LiquidacionController.php`,
-  `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/planilla-*.php` y `liquidacion.js`.
+- Planilla: ver [planilla.md](planilla.md).
 - Norma del redondeo: migración `2026_12_30_000153_insert_hum_normas_redondeo`.
 - Pruebas: `tests/Unit/Modules/GestionHumana/{Liquidacion,Pago}/` y `tests/Unit/Stylebook/PagosTest.php`.
 

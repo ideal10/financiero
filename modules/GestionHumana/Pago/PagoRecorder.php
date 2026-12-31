@@ -21,13 +21,13 @@ use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
  */
 final readonly class PagoRecorder
 {
-    private const string FUNCION = 'Liquidaciones de nomina';
+    public const string FUNCION = 'Liquidaciones de nomina';
 
-    /** Lo que caben en `detalle`. */
-    private const int MAX_DETALLE = 100;
+    /** Lo que cabe en `detalle`. */
+    public const int MAX_DETALLE = 100;
 
-    /** Columnas obligatorias que un pago no usa: son de la planilla o de versiones anteriores. */
-    private const array SIN_USO = [
+    /** Columnas obligatorias que un pago no usa: son de la planilla, que escribe las suyas, o de versiones anteriores. */
+    public const array SIN_USO = [
         'auxalim' => 0, 'auxtran' => 0, 'valhorex' => 0, 'totaldev' => 0, 'saludemp' => 0, 'pensionemp' => 0, 'vac' => '', 'diasarl' => '', 'cajacf' => 0, 'sena' => 0, 'icbf' => 0, 'instecnicos' => 0, 'esap' => 0,
         'basepara' => 0, 'basearp' => 0, 'arp' => 0, 'totalsalud' => 0, 'totalpension' => 0, 'prima_navi' => 0, 'productoservicio' => '', 'medio_pago' => 'CSF', 'codigo_politicap' => '', 'tipo_mov' => '', 'proyecto' => '', 'cuenta_presu' => '',
     ];

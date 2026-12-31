@@ -84,7 +84,7 @@ the repo now (`office/…`, see the last section).
 
 | financiero page | AMS path | Reached from |
 |---|---|---|
-| `hum-ams-raw_planillas.php` | `office/human_resources/payroll_sheets` | `hum-nomina-menu.php:81` and `assets/js/GestionHumana/Procesos/Nomina/menu.js`, "Carga de planilla". No `Variables.php` entry |
+| `hum-ams-raw_planillas.php` | `office/human_resources/payroll_sheets` | `hum-nomina-menu.php:81` and Nómina > Planilla (`…/Nomina/Planillas/comparacion.js`), "Cargar el archivo del operador". No `Variables.php` entry |
 
 ### Menu entries with no page
 
@@ -127,7 +127,7 @@ AMS modules (`PrivateNavigation::modules()`): `treasury`, `human_resources`,
 | Administración | "Administración AMS" | `administration` (`office/administration`) | nothing embedded today (`AmsBridge` stays as the connection settings page) |
 | Tesorería | "Predial" | `treasury` Predial section | the 13 `teso-*` pages above and their Predial menu entries |
 | Parametrización | link into the same Predial module | `treasury` settings (`…/property_tax/settings/…`) | `teso-ams-estatutos` |
-| Gestión humana | link into `human_resources` | `human_resources` | `hum-ams-raw_planillas` and the "Carga de planilla" menu items |
+| Gestión humana | link into `human_resources` | `human_resources` | `hum-ams-raw_planillas` and the "Cargar el archivo del operador" button of Planilla |
 
 ## 5. What the replacement has to cover
 

@@ -6,9 +6,10 @@ Gestión Humana > Procesos > Nómina: las opciones, en el orden en que se hace u
 2. **Liquidación:** Preliquidación, Retenciones, Pago de empleados y descuentos, Planilla.
 3. **Presupuesto y contabilidad:** Solicitud de CDP, Aprobar liquidación.
 
-**Otras opciones** reúne las que van a pasar a otra pantalla: Carga de planilla,
-Validar liquidación, Bancos y Tarifas ARL. Siguen ahí hasta que cada una tenga su reemplazo.
-Retroactivos ya es un tipo de pago de [Pago de empleados](liquidacion.md).
+**Otras opciones** reúne las que van a pasar a otra pantalla: Bancos y Tarifas ARL. Siguen
+ahí hasta que cada una tenga su reemplazo. Retroactivos es un tipo de pago de
+[Pago de empleados](liquidacion.md). Carga de planilla y Validar liquidación están en
+[Planilla](planilla.md), en **Comparar con el operador**.
 
 Todas usan el permiso de `gestion-humana/procesos/nomina/menu`.
 

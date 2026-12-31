@@ -156,13 +156,13 @@ final readonly class PagoReader
     }
 
     /**
-     * Lo descontado al empleado por un pago, en todos sus renglones: quien ascendió tiene dos sueldos.
+     * Lo descontado por un pago de un contrato, en todos sus renglones: quien ascendió tiene dos sueldos.
      *
      * @return array{salud: float, pension: float, fondo: float}
      */
-    public function descontado(int $id, string $documento, string $tipo, string $nombre): array
+    public function descontado(int $id, int $contrato, string $documento, string $tipo, string $nombre): array
     {
-        $suma = $this->db->table('humnomina_det')->where(['id_nom' => $id, 'cedulanit' => $documento, 'tipopago' => $tipo, 'detalle' => $nombre])
+        $suma = $this->db->table(self::DETALLE)->where(['id_nom' => $id, 'idfuncionario' => (string) $contrato, 'cedulanit' => $documento, 'tipopago' => $tipo, 'detalle' => $nombre])
             ->selectRaw('SUM(valor_salud_empleado) salud, SUM(valor_pension_empleado) pension, SUM(valor_fondo) fondo')->first();
 
         return ['salud' => (float) $suma?->salud, 'pension' => (float) $suma?->pension, 'fondo' => (float) $suma?->fondo];
@@ -171,19 +171,20 @@ final readonly class PagoReader
     /**
      * El cargo que tenía cada contrato en el mes que se pagó, y no el de hoy.
      *
-     * @param  array<string, mixed>  $pago  de leer()
+     * @param  list<int>  $contratos
+     * @param  list<int>  $preliquidaciones  las que se pagaron
+     * @param  string  $mes  AAAA-MM
      * @return array<int, string>  por contrato; con dos cargos en el mes, los dos
      */
-    public function cargos(array $pago): array
+    public function cargos(array $contratos, array $preliquidaciones, string $mes): array
     {
-        $contratos = array_values(array_unique(array_column($pago['filas'], 'contrato_id')));
+        $contratos = array_values(array_unique($contratos));
         $nombres = $this->db->table('planaccargos')->pluck('nombrecargo', 'codcargo');
-        $pagados = $this->db->table('hum_novedadespagos')->where('codigo', $pago['preliquidacion'])->whereNotNull('cargo_id')->orderBy('id')->get(['idfun', 'cargo_id'])
+        $pagados = $this->db->table('hum_novedadespagos')->whereIn('codigo', $preliquidaciones)->whereNotNull('cargo_id')->orderBy('id')->get(['idfun', 'cargo_id'])
             ->groupBy(static fn (object $fila): int => (int) $fila->idfun)->map(static fn (Collection $filas): array => $filas->pluck('cargo_id')->map(static fn (mixed $cargo): int => (int) $cargo)->unique()->values()->all())->all();
         $historial = (new CargoRepository($this->db))->todos();
         $actuales = $this->db->table('hum_contratos')->whereIn('id', $contratos)->pluck('cargo_id', 'id');
-        [$anio, $mes] = array_map(intval(...), explode('-', $pago['mes']));
-        $ultimo = (new Mes($anio, $mes))->ultimoDia()->format('Y-m-d');
+        $ultimo = (new Mes(...array_map(intval(...), explode('-', $mes))))->ultimoDia()->format('Y-m-d');
 
         $cargos = [];
         foreach ($contratos as $contrato) {

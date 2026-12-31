@@ -28,7 +28,7 @@ final readonly class DocumentoPago
         $pagos = new PagoReader(Database::connection());
         $pago = $pagos->leer($id);
 
-        return $pago === null ? null : new self($pago, PersonaPagada::todas($pago['filas'], $pagos->cargos($pago)));
+        return $pago === null ? null : new self($pago, PersonaPagada::todas($pago['filas'], $pagos->cargos(array_column($pago['filas'], 'contrato_id'), [$pago['preliquidacion']], $pago['mes'])));
     }
 
     /** Lo abre en el navegador, firmado por quien diga "Firmas pdf" en la fecha del pago. */
