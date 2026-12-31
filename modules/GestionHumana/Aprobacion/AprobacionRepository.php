@@ -26,13 +26,7 @@ final readonly class AprobacionRepository
      */
     public function porAprobar(int $nomina): ?LiquidacionPorAprobar
     {
-        $fila = $this->db->table('hum_nom_cdp_rp as l')
-            ->join('humnomina as n', 'n.id_nom', '=', 'l.nomina')
-            ->join('ccpetcdp as c', static fn ($join) => $join->on('c.consvigencia', '=', 'l.cdp')->on('c.vigencia', '=', 'l.vigencia'))
-            ->join('ccpet_solicitudnomina_cdp_cab as s', static fn ($join) => $join->on('s.consecutivo', '=', 'l.solicitud')->on('s.vigencia', '=', 'l.vigencia'))
-            ->where('l.nomina', $nomina)->where('l.estado', 'S')->where('n.estado', 'S')->where('s.estado', 'S')
-            ->where('c.tipo_mov', self::MOVIMIENTO)
-            ->whereNotExists(static fn (Builder $query) => $query->selectRaw('1')->from('humnomina_aprobado as a')->whereColumn('a.id_nom', 'l.nomina')->where('a.estado', 'S'))
+        $fila = $this->sinAprobar()->where('l.nomina', $nomina)
             ->orderBy('l.id')
             ->first(['l.nomina', 'l.vigencia', 'l.solicitud', 'l.cdp', 'n.tipo', 'n.descripcion', 'n.mes', 's.total as total_solicitud', 'c.valor as total_cdp']);
         if ($fila === null) {
@@ -62,6 +56,12 @@ final readonly class AprobacionRepository
         );
     }
 
+    /** Cuántas liquidaciones se pueden aprobar. */
+    public function pendientes(): int
+    {
+        return $this->sinAprobar()->distinct()->count('l.nomina');
+    }
+
     /**
      * Una aprobación activa, para anularla.
      *
@@ -73,5 +73,17 @@ final readonly class AprobacionRepository
             ->where('tipo_mov', self::MOVIMIENTO)->where('estado', 'S')->first(['id_nom', 'fecha', 'tercero']);
 
         return $fila === null ? null : ['nomina' => (int) $fila->id_nom, 'fecha' => (string) $fila->fecha, 'tercero' => (string) $fila->tercero];
+    }
+
+    /** Las liquidaciones activas con solicitud y CDP que no tienen aprobación. */
+    private function sinAprobar(): Builder
+    {
+        return $this->db->table('hum_nom_cdp_rp as l')
+            ->join('humnomina as n', 'n.id_nom', '=', 'l.nomina')
+            ->join('ccpetcdp as c', static fn ($join) => $join->on('c.consvigencia', '=', 'l.cdp')->on('c.vigencia', '=', 'l.vigencia'))
+            ->join('ccpet_solicitudnomina_cdp_cab as s', static fn ($join) => $join->on('s.consecutivo', '=', 'l.solicitud')->on('s.vigencia', '=', 'l.vigencia'))
+            ->where('l.estado', 'S')->where('n.estado', 'S')->where('s.estado', 'S')
+            ->where('c.tipo_mov', self::MOVIMIENTO)
+            ->whereNotExists(static fn (Builder $query) => $query->selectRaw('1')->from('humnomina_aprobado as a')->whereColumn('a.id_nom', 'l.nomina')->where('a.estado', 'S'));
     }
 }

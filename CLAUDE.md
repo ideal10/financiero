@@ -183,13 +183,9 @@ destino de compra, the three Cierres, Balance de prueba, Nivel de cuentas, Infor
 conciliación, the menu of Reflejar documentos (not its screens), and the menus of
 Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales with all
 their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
-Solicitudes and Aprobar solicitudes); Administración > Recursos (Firmas pdf, Iniciar
-año, Bloqueo año and Vigencias usuarios); Parametrización > Nómina (its eight options) and
-Contabilidad (all its options);
-Gestión Humana > Contratos laborales; Contratación > Tablero, Seguimiento de contratos and
-Reportes; Informes > Información exógena, with its seven screens, Saldos y movimientos CHIP, with
-its eleven, Informes Contraloría Departamental, with its three, and Formatos exógena Tesorería,
-with all its screens. Add each new one here.
+Solicitudes and Aprobar solicitudes); Parametrización > Nómina (its eight options);
+Gestión Humana > Contratos laborales, the menu of Nómina (not all its screens) and
+Nómina > Descuentos. Add each new one here.
 
 ### Screens still on the old style
 

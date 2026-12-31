@@ -149,6 +149,7 @@ contrato con sus novedades, y los reportes de contratación).
 [periodos.md](gestion-humana/periodos.md),
 [normas.md](gestion-humana/normas.md),
 [liquidacion.md](gestion-humana/liquidacion.md),
+[menu-nomina.md](gestion-humana/menu-nomina.md),
 [retroactivos.md](gestion-humana/retroactivos.md),
 [aprobar-nomina.md](gestion-humana/aprobar-nomina.md),
 [retencion.md](gestion-humana/retencion.md),

@@ -19,16 +19,20 @@ final class NominaMenuTest extends TestCase
         }
     }
 
-    /** Bancos y Tarifas ARL solo se editan en estas páginas, y las usan los contratos. */
+    /** Mientras un paso no reemplace una opción, sigue en el menú. */
     public function test_el_menu_de_nomina_abre_paginas_que_existen(): void
     {
-        $vista = $this->file('Vistas/GestionHumana/Procesos/Nomina/nomina-menu.php');
+        $menu = $this->file('assets/js/GestionHumana/Procesos/Nomina/menu.js');
+        $rutas = $this->file('routes/gestion_humana.php');
 
-        $this->assertStringContainsString('/gestion-humana/procesos/nomina/aprobar/buscar', $vista);
-        $this->assertSame(2, preg_match_all('#/(hum-[a-z]+\.php)#', $vista, $paginas));
-        $this->assertSame(['hum-bancosbuscar.php', 'hum-nivelesarlbuscar.php'], $paginas[1]);
-        foreach ($paginas[1] as $pagina) {
-            $this->assertFileExists(dirname(__DIR__, 3).'/'.$pagina);
+        $this->assertSame(14, preg_match_all('#opcion\("([^"]+)"#', $menu, $opciones));
+        $this->assertContains('aprobar/buscar', $opciones[1]);
+        foreach ($opciones[1] as $opcion) {
+            if (str_starts_with($opcion, '/')) {
+                $this->assertFileExists(dirname(__DIR__, 3).$opcion.(str_ends_with($opcion, '.php') ? '' : '.php'));
+            } else {
+                $this->assertMatchesRegularExpression("#'gestion-humana/procesos/nomina/{$opcion}(/\\{id\\?\\})?'#", $rutas);
+            }
         }
     }
 

@@ -84,7 +84,7 @@ the repo now (`office/…`, see the last section).
 
 | financiero page | AMS path | Reached from |
 |---|---|---|
-| `hum-ams-raw_planillas.php` | `office/human_resources/payroll_sheets` | `hum-nomina-menu.php:81` and `Vistas/GestionHumana/Procesos/Nomina/nomina-menu.php:16`, "Carga de planilla". No `Variables.php` entry |
+| `hum-ams-raw_planillas.php` | `office/human_resources/payroll_sheets` | `hum-nomina-menu.php:81` and `assets/js/GestionHumana/Procesos/Nomina/menu.js`, "Carga de planilla". No `Variables.php` entry |
 
 ### Menu entries with no page
 
