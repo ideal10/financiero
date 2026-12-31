@@ -6,7 +6,7 @@ namespace Modules\GestionHumana\Descuento;
 
 use App\Search\FilterLabel;
 use App\Search\SearchInput;
-use Illuminate\Support\Str;
+use App\Search\TextMatch;
 
 /**
  * Los filtros de Descuentos > Buscar, como en todos los Buscar: el número exacto encuentra
@@ -71,7 +71,7 @@ final readonly class DescuentoSearch
             && ($this->valor === null || abs($descuento->valor - (float) $this->valor) < 0.005)
             && ($this->aviso === null || $descuento->aviso() === $this->aviso)
             && ($this->sinFechas() || $this->enFechas($descuento->fecha))
-            && ($this->texto === '' || $this->conTexto("{$descuento->documento} {$descuento->nombre} {$descuento->descripcion}"));
+            && TextMatch::allWords($this->texto, "{$descuento->documento} {$descuento->nombre} {$descuento->descripcion}");
     }
 
     /** El estado, que el número exacto no mira. */
@@ -110,14 +110,5 @@ final readonly class DescuentoSearch
     private function enFechas(string $fecha): bool
     {
         return ($this->desde === '' || $fecha >= $this->desde) && ($this->hasta === '' || $fecha <= $this->hasta);
-    }
-
-    /** Todas las palabras, sin importar el orden, las tildes ni las mayúsculas. */
-    private function conTexto(string $donde): bool
-    {
-        $simple = static fn (string $texto): string => Str::lower(Str::ascii($texto));
-        $donde = $simple($donde);
-
-        return array_all(preg_split('/\s+/', $simple($this->texto)) ?: [], static fn (string $palabra): bool => str_contains($donde, $palabra));
     }
 }

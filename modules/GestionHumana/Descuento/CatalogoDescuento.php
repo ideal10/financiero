@@ -6,9 +6,8 @@ namespace Modules\GestionHumana\Descuento;
 
 use DateTimeImmutable;
 use Illuminate\Database\Connection;
-use Modules\GestionHumana\Contrato\RetiroRepository;
+use Modules\GestionHumana\Contrato\ContratoNomina;
 use Modules\GestionHumana\VariableDescuento\VariableDescuentoRepository;
-use Modules\Tesoreria\Tercero\TerceroRecord;
 
 /** Lo que se puede escoger en un descuento. */
 final readonly class CatalogoDescuento
@@ -32,7 +31,7 @@ final readonly class CatalogoDescuento
     public function listas(DateTimeImmutable $hoy): array
     {
         return [
-            'contratos' => $this->contratos($hoy),
+            'contratos' => (new ContratoNomina($this->db))->elegibles($hoy),
             'variables' => array_map(fn (array $tabla): array => $this->lista(...$tabla), self::VARIABLES),
             'pagos' => $this->lista('ccpethumvariables', 'codigo'),
         ];
@@ -66,24 +65,6 @@ final readonly class CatalogoDescuento
     public function tipoPago(string $codigo): string
     {
         return $this->activo($this->lista('ccpethumvariables', 'codigo'), $codigo) ?? throw new InvalidDescuento("El tipo de pago «{$codigo}» no existe o está inactivo.", 'cuotas');
-    }
-
-    /**
-     * Los contratos vigentes y los que se retiraron hace menos de un año, que pueden tener
-     * un último pago.
-     *
-     * @return list<array{code: string, name: string, documento: string, retiro: string|null}>
-     */
-    private function contratos(DateTimeImmutable $hoy): array
-    {
-        $retiros = (new RetiroRepository($this->db))->pagables((int) $hoy->format('Y'), (int) $hoy->format('n'));
-
-        return array_values($this->db->table('hum_contratos as c')->join('terceros as t', 't.cedulanit', '=', 'c.tercero')
-            ->where(static fn ($query) => $query->where('c.estado', '<>', 'TERMINADO')->orWhereIn('c.id', array_keys($retiros)))
-            ->orderByDesc('c.id')->get(['c.id', 'c.tercero', 'c.estado', ...array_map(static fn (string $columna): string => "t.$columna", TerceroRecord::NAME_COLUMNS)])
-            ->map(static fn (object $fila): array => [
-                'code' => (string) $fila->id, 'name' => TerceroRecord::name($fila), 'documento' => (string) $fila->tercero, 'retiro' => $fila->estado === 'TERMINADO' ? $retiros[$fila->id] ?? null : null,
-            ])->all());
     }
 
     /** @return list<array{codigo: string, nombre: string, activo: bool}> */

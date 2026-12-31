@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Modules\GestionHumana\Descuento;
 
 use Illuminate\Database\Connection;
+use Modules\GestionHumana\Contrato\ContratoNomina;
 use Modules\GestionHumana\Liquidacion\CalculadoraAportes;
 use Modules\GestionHumana\Liquidacion\FondoSolidaridad;
 use Modules\GestionHumana\Liquidacion\Registro;
 use Modules\GestionHumana\Liquidacion\RenglonNomina;
-use Modules\GestionHumana\NivelSalarial\NivelSalarialRepository;
 use Modules\GestionHumana\Parafiscal\ParafiscalRepository;
 use Modules\GestionHumana\ParametrosNomina\ParametrosNominaRepository;
 use Modules\GestionHumana\Retencion\CalculadoraRetencion;
@@ -41,7 +41,7 @@ final readonly class CupoRepository
     public function de(int $contrato, string $mes, int $excepto = 0): ?CupoDescuento
     {
         $vigencia = (int) substr($mes, 0, 4);
-        $salario = $this->salario($contrato, $vigencia);
+        $salario = (new ContratoNomina($this->db))->salario($contrato, "$mes-31");
         if ($salario <= 0) {
             return null;
         }
@@ -49,23 +49,6 @@ final readonly class CupoRepository
         $minimo = $variables?->valores['salario'] ?? 0.0;
 
         return new CupoDescuento($salario, $this->deLey($contrato, $salario, $minimo, $variables?->valores['uvt'] ?? 0.0), $this->otros($contrato, $mes, $excepto), $minimo);
-    }
-
-    /** El del nivel del cargo; en un contrato renovado, el cargo de la última renovación. */
-    private function salario(int $contrato, int $vigencia): float
-    {
-        $fila = $this->db->table('hum_contratos')->where('id', $contrato)->first(['cargo_id', 'estado']);
-        if ($fila === null) {
-            return 0.0;
-        }
-        $cargo = $fila->cargo_id;
-        if ($fila->estado === 'RENOVADO') {
-            $cargo = $this->db->table('hum_contratos_renovacion as r')->join('hum_contratos_novedades as n', 'n.id', '=', 'r.novedad_id')
-                ->where('n.contrato_id', $contrato)->orderByDesc('r.fecha_inicial')->orderByDesc('r.id')->value('r.cargo_id') ?? $cargo;
-        }
-
-        return (float) $this->db->table('planaccargos as c')->where('c.codcargo', $cargo)
-            ->selectRaw(NivelSalarialRepository::valorSql($vigencia, 'c.clasificacion').' AS salario')->value('salario');
     }
 
     private function variables(int $vigencia): ?VariablesGenerales

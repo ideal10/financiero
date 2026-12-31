@@ -39,7 +39,7 @@ Junto a cada cuota sin pagar del sueldo (tipo de pago 01) se ve cuánto cabe ese
     cupo = mitad del neto − otros descuentos del mes
     neto = básico − salud − pensión − fondo de solidaridad − retención en la fuente
 
-- El básico es el del nivel salarial del cargo en ese año. Si faltan los parámetros del
+- El básico es el del nivel salarial del cargo que tiene ese mes. Si faltan los parámetros del
   año, usa los del último que haya.
 - La retención es una estimación: procedimiento 1, solo con el básico y sin deducciones. La
   definitiva se calcula en [Aplicar retenciones](retencion.md).
