@@ -22,12 +22,14 @@ sus permisos pasan a esta (migración `…000143`).
   `FiltroMovimientos`, `Saldos`, `PlanCuentas`, `RangoChip`, `SaldosCargados`,
   `EntidadChip`) y una carpeta por informe.
 - Controladores `app/Http/Controllers/Informes/Contabilidad/*ChipController.php`
-  y `PeriodoReporteChip`; vistas `Vistas/Informes/Contabilidad/Chip/`; Vue
-  `assets/js/Informes/Contabilidad/chip_*.js`; rutas en `routes/informes.php`.
+  y `PeriodoReporteChip`; rutas en `routes/informes.php`.
+- Pantallas `assets/js/Informes/Contabilidad/Chip/`, sobre el stylebook y sin
+  vistas propias; lo común de los informes está en `comun/informe.js`, sobre
+  `assets/js/Informes/Contabilidad/comun/informe.js`, que comparte con Contraloría.
 - Pruebas: `tests/Unit/Modules/Contabilidad/Chip/BalanceChipTest.php` y
   `VariacionesReciprocasChipTest.php`.
 
-Cada pantalla tiene `…/datos` (POST `vigencia`, `periodo` = id de
+Cada pantalla tiene `…/getReporte` (POST `vigencia`, `periodo` = id de
 `chip_periodos`) y sus exportaciones por POST (`excel`, `pdf`, `csv`, `txt`).
 Los informes suman las bases de la red de la entidad: las de la consolidación
 contable, salvo **Razonabilidad** y **Recíprocas acumuladas**, que suman toda la
@@ -72,7 +74,8 @@ signos contrarios, la diferencia los suma.
 
 Marca las cuentas de detalle con saldo contrario a su naturaleza: clases 2, 3 y 4
 de naturaleza crédito con saldo positivo mayor que 0,1; las demás de naturaleza
-débito con saldo menor que -0,1. Doble clic abre el auxiliar de la cuenta.
+débito con saldo menor que -0,1. Doble clic en una cuenta de seis dígitos abre su
+auxiliar con las fechas del periodo.
 El **Excel** (el mismo de Validar saldos) muestra el **saldo inicial**, no el
 final de la pantalla, y el CHIP sin signo.
 
@@ -138,6 +141,20 @@ cambia ningún dato guardado: para volver atrás basta con revertir el commit
 enviados mientras el sistema corría en PHP 8 pueden llevar los valores
 triplicados.
 
+## Cambios al pasar al stylebook (2026-12-31)
+
+El cálculo, los permisos y los archivos no cambiaron. En las pantallas:
+
+- La dirección guarda la vigencia y el periodo del informe, así que se puede
+  volver a abrir con ellos.
+- Las exportaciones van en un solo menú y aparecen cuando hay informe. En Saldos
+  y movimientos, el Excel, el CSV y el TXT aparecen cuando hay una clasificación
+  guardada.
+- Los valores se escriben con los separadores que escoge el usuario. Validar
+  saldos usaba siempre punto para los miles.
+- El doble clic de Razonabilidad abría el auxiliar en blanco, porque ese auxiliar
+  ya no lee la dirección anterior; ahora lo abre con la cuenta y el periodo.
+
 ## Diferencias deliberadas
 
 - "Generar archivo" se caía en PHP 8 con cualquier cuenta no corriente; ya
@@ -170,3 +187,7 @@ Comparación fila por fila contra las páginas anteriores sobre copias de
 (2025-2026), y byte a byte de los CSV y TXT. Para poder comparar se parcharon
 copias de las páginas anteriores donde se caían (división por cero y
 `array_push`).
+
+Las pantallas del stylebook se montaron fuera del navegador con los datos de
+`san_juan_alcal`, con las respuestas de guardar simuladas. Falta revisarlas en el
+navegador.

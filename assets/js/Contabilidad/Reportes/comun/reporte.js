@@ -21,6 +21,9 @@ export function escribir({ format, decimals }, valor) {
     if (valor === undefined || valor === null) {
         return "";
     }
+    if (typeof format === "function") {
+        return format(valor);
+    }
     if (format === "money") {
         return formatMoney(valor);
     }
@@ -40,21 +43,22 @@ export const cuantos = (cantidad, uno, muchos) => `${cantidad} ${cantidad === 1 
  * @param {object} opciones
  * @param {string} opciones.ruta  the page, under `base`
  * @param {string} [opciones.base]  contabilidad/reportes when it is not given
- * @param {Object<string, string>} [opciones.fijos]  what goes to the server with the filters and is not in the address
+ * @param {Object<string, string>} [opciones.fijos]  what goes to the server with the filters and is not in the address; reactive when it changes
  * @param {() => Object<string, string>} opciones.leerFiltros  the filters as the server reads them
  * @param {(respuesta: object, filtros: Object<string, string>) => {lineas: object[], totales: object}} opciones.leer
  * @param {{inicial: string, generado: (reporte: object) => string}} opciones.notas
  * @param {string[]} opciones.formatos  the buttons of the toolbar that need a report
  * @param {(formato: string) => string} [opciones.rutaDe]  the endpoint of each file
+ * @param {(formato: string, reporte: object) => boolean} [opciones.isDisponible]  whether the report has that file; all of them when it is not given
  */
-export function useReporte(api, { ruta, base = URL_REPORTES, fijos = {}, leerFiltros, leer, notas, formatos, rutaDe = () => "exportar" }) {
+export function useReporte(api, { ruta, base = URL_REPORTES, fijos = {}, leerFiltros, leer, notas, formatos, rutaDe = () => "exportar", isDisponible = () => true }) {
     /** {filtros, lineas, totales…}: the filters it was made with and what `leer` gives; null while there is none. */
     const reporte = shallowRef(null);
     const isGenerando = ref(false);
     const { visible: visibles, showMore: mostrarMas } = useRowBlocks(() => reporte.value?.lineas ?? []);
     const isDesactualizado = computed(() => reporte.value !== null && Object.entries(leerFiltros()).some(([clave, valor]) => reporte.value.filtros[clave] !== valor));
 
-    useToolbar(() => Object.fromEntries(formatos.map((formato) => [formato, reporte.value !== null])));
+    useToolbar(() => Object.fromEntries(formatos.map((formato) => [formato, reporte.value !== null && isDisponible(formato, reporte.value)])));
 
     return {
         reporte, isGenerando, isDesactualizado, visibles, mostrarMas,

@@ -72,8 +72,9 @@ no se migraron.
 - Controladores: `app/Http/Controllers/Informes/Contabilidad/`
   (`ChipController`, `ImportacionesChipController`,
   `ValidarCuentasChipController`, `CuentasReciprocasController`).
-- Rutas: `routes/informes.php`. Vistas: `Vistas/Informes/Contabilidad/Chip/`.
-  Vue: `assets/js/Informes/Contabilidad/chip_*.js`.
+- Rutas: `routes/informes.php`. Pantallas:
+  `assets/js/Informes/Contabilidad/Chip/`, sobre el stylebook y sin vistas
+  propias; lo común de las tres cargas está en `comun/carga.js`.
 - Pruebas: `tests/Unit/Modules/Contabilidad/Chip/`.
 
 ## 4. Peticiones
@@ -86,7 +87,7 @@ Todas bajo `informes/contabilidad/saldos-movimientos-chip/`, por POST.
 | `importar-saldos/datos` | `vigencia`, `trimestre` | las filas del trimestre |
 | `…/revisar` | `archivo` (y `vigencia`, `trimestre`) | registros, omitidas, actuales |
 | `…/cargar` | igual | anteriores, cargados, rechazados |
-| `validar-cuentas/datos` | `vigencia`, `periodo` | líneas, totales, faltantes |
+| `validar-cuentas/getReporte` | `vigencia`, `periodo` | líneas, totales, faltantes |
 | `cuentas-reciprocas/datos` | | líneas, cuentas, entidades |
 | `cuentas-reciprocas/nombres` | `cuenta`, `entidad` | sus nombres |
 | `cuentas-reciprocas/guardar` | `lineas` (JSON) | mensaje |
@@ -108,7 +109,21 @@ datos reales (mismas filas) y con archivos con casos raros (solo cambian las
 diferencias de abajo); la lista y el guardado de las cuentas recíprocas. La
 interfaz no se probó en un navegador real.
 
-## 7. Diferencias con la pantalla anterior
+## 7. Cambios al pasar al stylebook (2026-12-31)
+
+Las reglas, los permisos y lo que se guarda no cambiaron. En las pantallas:
+
+- El índice agrupa las once opciones en Catálogos y cargas, Validaciones y
+  Formularios para la CGN. Se corrigieron dos nombres mal escritos
+  («AUTOMATIVAS», «ACUMULAS»).
+- El archivo se carga desde una ventana, con el botón Cargar archivo; la lista
+  ocupa el resto de la pantalla. Los saldos también se pueden buscar.
+- Cuentas recíprocas pregunta antes de quitar una cuenta.
+
+Se montaron fuera del navegador con los datos de `san_juan_alcal`, con las
+respuestas de guardar simuladas. Falta revisarlas en el navegador.
+
+## 8. Diferencias con la pantalla anterior
 
 - Antes se borraba la tabla y luego se leía el archivo: uno vacío o equivocado
   la dejaba vacía. Ahora se rechaza sin borrar nada (tampoco se aceptan

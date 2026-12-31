@@ -17,8 +17,6 @@ class InformesContraloriaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->render('menu', 'Informes Contraloría Departamental', 'Menú', 1, ['js' => 'menu.js', 'vue' => false, 'cargando' => false, 'botones' => [
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL],
-        ]]);
+        $this->screen('Informes Contraloría Departamental', 'menu.js', $this->toolbar()->windows(self::MODULE_URL));
     }
 }

@@ -18,8 +18,10 @@ const ESPERA = 300;
  * @param {string} catalogo.codigo  the name of the code
  * @param {string} catalogo.vacio
  * @param {(item: object) => {code: string, name: string, isMayor?: boolean}} catalogo.leer
+ * @param {object[]} [catalogo.columnas]  of the window, after the code and the name
+ * @param {string|((fila: object) => string)} [catalogo.clave]  what tells its rows apart
  */
-const campoCodigo = ({ ruta, titulo, codigo, vacio, leer }) => ({
+export const campoCodigo = ({ ruta, titulo, codigo, vacio, leer, columnas = [], clave = "code" }) => ({
     props: {
         /** What server() gives. */
         api: { type: Object, required: true },
@@ -59,8 +61,8 @@ const campoCodigo = ({ ruta, titulo, codigo, vacio, leer }) => ({
         });
 
         return {
-            COLUMNAS: [{ key: "code", label: codigo, nowrap: true, fit: true }, { key: "name", label: "Nombre" }],
-            titulo, codigo, vacio, isAbierta, isBuscando, texto, problema, visibles, mostrarMas, buscar,
+            COLUMNAS: [{ key: "code", label: codigo, nowrap: true, fit: true }, { key: "name", label: "Nombre" }, ...columnas],
+            clave, titulo, codigo, vacio, isAbierta, isBuscando, texto, problema, visibles, mostrarMas, buscar,
             isApagada: ({ isMayor }) => props.soloAuxiliares && isMayor,
             abrir() {
                 isAbierta.value = true;
@@ -85,7 +87,7 @@ const campoCodigo = ({ ruta, titulo, codigo, vacio, leer }) => ({
             <template #after>
                 <ui-modal v-model="isAbierta" size="xl" :title="titulo" :description="soloAuxiliares ? 'Clic en una cuenta auxiliar para elegirla.' : 'Clic en una fila para elegirla.'">
                     <ui-input v-model="texto" type="search" icon="search" autofocus autocomplete="off" label="Buscar" :placeholder="codigo + ' o nombre'" @keydown.enter.prevent="buscar" />
-                    <ui-table clickable dense row-key="code" max-height="50vh" :caption="titulo" :columns="COLUMNAS" :rows="visibles" :row-disabled="isApagada" :loading="isBuscando" :empty="problema || vacio" @row-click="elegir" @end="mostrarMas">
+                    <ui-table clickable dense :row-key="clave" max-height="50vh" :caption="titulo" :columns="COLUMNAS" :rows="visibles" :row-disabled="isApagada" :loading="isBuscando" :empty="problema || vacio" @row-click="elegir" @end="mostrarMas">
                         <template v-for="{ key } in COLUMNAS" #[\`cell-\${key}\`]="{ row, value }"><strong v-if="row.isMayor">{{ value }}</strong><template v-else>{{ value }}</template></template>
                     </ui-table>
                 </ui-modal>

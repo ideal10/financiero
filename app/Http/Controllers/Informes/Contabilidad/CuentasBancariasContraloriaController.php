@@ -26,13 +26,7 @@ class CuentasBancariasContraloriaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->render('f03', 'F03 AGR - Cuentas bancarias', 'Reporte', 1, [
-            'js' => 'Informes/Contabilidad/contraloria_f03.js',
-            'botones' => $this->reportButtons('f03-cuentas-bancarias') + [
-                'excel' => ['mostrar' => true, 'funcion' => 'exportarExcel()'],
-                'csv' => ['mostrar' => true, 'funcion' => 'exportarTxt()', 'nombre' => 'Exportar TXT'],
-            ],
-        ]);
+        $this->reportScreen('F03 AGR - Cuentas bancarias', 'f03-cuentas-bancarias', 'f03.js', ['excel', ['key' => 'txt', 'label' => 'Exportar TXT', 'icon' => 'document']]);
     }
 
     /**

@@ -26,7 +26,7 @@ class ImportacionesChipController extends Controller
 
     public function cuentas(): void
     {
-        $this->page('importar-cuentas', 'importar-cuentas', 'Importar cuentas CGN', ['protocolo' => $this->template('FMT_PLAN_DE_CUENTAS_CGR.csv')]);
+        $this->page('importar-cuentas', 'Importar cuentas CGN', ['protocolo' => $this->template('FMT_PLAN_DE_CUENTAS_CGR.csv')]);
     }
 
     public function getCuentas(): void
@@ -54,7 +54,7 @@ class ImportacionesChipController extends Controller
 
     public function entidades(): void
     {
-        $this->page('entidades-reciprocas', 'entidades-reciprocas', 'Código único de entidades recíprocas', ['protocolo' => $this->template('FMT_CODIGO_UNICO_INST_CUIN.csv')]);
+        $this->page('entidades-reciprocas', 'Código único de entidades recíprocas', ['protocolo' => $this->template('FMT_CODIGO_UNICO_INST_CUIN.csv')]);
     }
 
     public function getEntidades(): void
@@ -82,8 +82,8 @@ class ImportacionesChipController extends Controller
 
     public function saldos(): void
     {
-        $this->page('importar-saldos', 'importar-saldos', 'Importar saldos del trimestre anterior', [
-            'anio' => (int) self::now()->format('Y'),
+        $this->page('importar-saldos', 'Importar saldos del trimestre anterior', [
+            'vigencias' => range((int) self::now()->format('Y'), (int) self::now()->format('Y') - 3),
             'trimestres' => SaldosTrimestre::QUARTERS,
             'protocolo' => $this->template('FMT_PLAN_DE_CUENTAS_CGR.csv'),
         ]);
@@ -124,22 +124,14 @@ class ImportacionesChipController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $screen
      */
-    private function page(string $view, string $path, string $title, array $data): void
+    private function page(string $path, string $title, array $screen): void
     {
         $this->requirePermission('r');
 
-        $url = URL.self::BASE_URL.'/'.$path;
-        $this->render($view, $title, 'Cargar', 1, $data + [
-            'js' => 'Informes/Contabilidad/chip_'.str_replace('-', '_', $view).'.js',
-            'puede_cargar' => $this->can('w'),
-            'botones' => [
-                'nuevo' => ['mostrar' => true, 'url' => $url],
-                'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
-                'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL],
-            ],
-        ]);
+        $toolbar = $this->toolbar()->windows(self::MODULE_URL)->link('back', '');
+        $this->screen($title, str_replace('-', '_', $path).'.js', $toolbar, $screen + ['puedeCargar' => $this->can('w')]);
     }
 
     /**

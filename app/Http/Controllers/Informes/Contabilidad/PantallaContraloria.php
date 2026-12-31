@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Informes\Contabilidad;
 
 use App\Database;
-use App\Http\Controllers\Informes\PantallaInforme;
+use App\Http\Controllers\Informes\PantallaInformeStylebook;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use Modules\Contabilidad\BalancePrueba\BalancePruebaPdf;
@@ -17,7 +17,7 @@ use Modules\Contabilidad\Contraloria\Fecha;
  */
 trait PantallaContraloria
 {
-    use PantallaInforme;
+    use PantallaInformeStylebook;
 
     private const string OPTION = 'informes/contabilidad/informes-contraloria';
 
@@ -25,33 +25,27 @@ trait PantallaContraloria
 
     private const string BASE_URL = '/informes/contabilidad/informes-contraloria';
 
-    private const string VIEWS = 'Informes/Contabilidad/Contraloria/';
+    private const string SCRIPTS = 'Informes/Contabilidad/Contraloria/';
 
     /**
-     * The buttons every screen under the index has.
-     *
-     * @return array<string, array<string, mixed>>
+     * @param  string  $path  the report's route under the index
+     * @param  list<string|array{key: string, label: string, icon: string}>  $exports  its files, as Toolbar::menu() takes them
+     * @param  array<string, mixed>  $screen  what only this report needs
      */
-    private function reportButtons(string $slug): array
+    private function reportScreen(string $title, string $path, string $script, array $exports, array $screen = []): void
     {
-        $url = URL.self::BASE_URL.'/'.$slug;
+        $toolbar = self::exports($this->toolbar()->link('new', '/'.$path)->windows(self::MODULE_URL), $exports)->link('back', '');
 
-        return [
-            'nuevo' => ['mostrar' => true, 'url' => $url],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
-            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL],
-        ];
+        $this->screen($title, $script, $toolbar, ['ruta' => $path] + $screen);
     }
 
     /**
-     * The balance for the table, with each amount also as the legacy page
-     * showed it (number_format), so the half cents round as PHP rounds them.
+     * The balance for the table.
      *
-     * @return array{filas: list<array<string, mixed>>, totales: array<string, string>}
+     * @return array{filas: list<array<string, mixed>>, totales: array<string, mixed>}
      */
     private static function balanceJson(BalancePruebaResult $balance): array
     {
-        $format = static fn (float $value): string => number_format($value, 2);
         $data = $balance->toArray();
 
         return [
@@ -59,18 +53,23 @@ trait PantallaContraloria
                 'codigo' => $line['code'],
                 'nombre' => $line['name'],
                 'detalle' => $line['detail'],
-                'saldo_anterior' => $format($line['opening_balance']),
-                'debitos' => $format($line['debits']),
-                'creditos' => $format($line['credits']),
-                'saldo_final' => $format($line['closing_balance']),
-            ], $data['lines']),
-            'totales' => [
-                'saldo_anterior' => $format($data['totals']['opening_balance']),
-                'debitos' => $format($data['totals']['debits']),
-                'creditos' => $format($data['totals']['credits']),
-                'saldo_final' => $format($data['totals']['closing_balance']),
-            ],
+            ] + self::amounts($line), $data['lines']),
+            'totales' => self::amounts($data['totals']),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    private static function amounts(array $row): array
+    {
+        return array_map(self::cents(...), [
+            'saldo_anterior' => $row['opening_balance'],
+            'debitos' => $row['debits'],
+            'creditos' => $row['credits'],
+            'saldo_final' => $row['closing_balance'],
+        ]);
     }
 
     /**

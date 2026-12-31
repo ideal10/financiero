@@ -30,13 +30,13 @@ class SaldosMovimientosChipController extends Controller
 
     public function index(): void
     {
-        $this->renderReport('saldos-movimientos', 'CGN2005_001 Saldos y movimientos', 'saldos-movimientos', ['pdf' => 'Exportar PDF', 'excel' => 'Exportar Excel', 'csv' => 'Exportar CSV']);
+        $this->reportScreen('CGN2005_001 Saldos y movimientos', 'saldos-movimientos', 'saldos_movimientos.js', ['pdf', 'excel', 'csv', ['key' => 'txt', 'label' => 'Exportar TXT', 'icon' => 'document']]);
     }
 
     /**
      * POST vigencia, periodo: the computed balance and the saved one.
      */
-    public function getDatos(): void
+    public function getReporte(): void
     {
         $this->requirePermission('r', json: true);
 

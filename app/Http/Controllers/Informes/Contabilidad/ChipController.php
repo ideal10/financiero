@@ -16,8 +16,6 @@ class ChipController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->render('menu', 'Informes contables CGN', 'Menú', 1, ['js' => 'menu.js', 'vue' => false, 'cargando' => false, 'botones' => [
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL],
-        ]]);
+        $this->screen('Informes contables CGN', 'menu.js', $this->toolbar()->windows(self::MODULE_URL));
     }
 }

@@ -26,13 +26,13 @@ class ReciprocasChipController extends Controller
     public function index(string $variante): void
     {
         $title = 'CGN2005_002 Operaciones recíprocas '.($variante === self::ACCUMULATED ? 'acumuladas' : 'automáticas');
-        $this->renderReport('reciprocas', $title, $variante, ['excel' => 'Exportar Excel', 'csv' => 'Exportar CGN']);
+        $this->reportScreen($title, $variante, 'reciprocas.js', ['excel', ['key' => 'csv', 'label' => 'Exportar CGN', 'icon' => 'csv']]);
     }
 
     /**
      * POST vigencia, periodo.
      */
-    public function getDatos(string $variante): void
+    public function getReporte(string $variante): void
     {
         $this->requirePermission('r', json: true);
 

@@ -63,8 +63,8 @@ final class ImportarSaldosTest extends TestCase
         $this->assertSame(['previous' => 1, 'inserted' => 2, 'rejected' => []], $result);
         $this->assertSame(['9|9|9', '1|1234567.5|10', '||11'], $this->dump($con, 'SELECT cuenta, saldofinal, id FROM cuentasaldos ORDER BY id'));
         $this->assertSame([
-            ['code' => '', 'name' => '', 'balance' => '0,00'],
-            ['code' => '1', 'name' => 'DEPÓSITOS', 'balance' => '1.234.567,50'],
+            ['code' => '', 'name' => '', 'balance' => 0.0],
+            ['code' => '1', 'name' => 'DEPÓSITOS', 'balance' => 1234567.5],
         ], $balances->of(2026, 1));
         $this->assertStringContainsString('Trimestre|Enero - Marzo', $this->lastAudit($con));
     }

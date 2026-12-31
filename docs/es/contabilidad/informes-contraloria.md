@@ -125,20 +125,34 @@ texto).
 
 - Dominio: `modules/Contabilidad/Contraloria/`.
 - Controladores: `app/Http/Controllers/Informes/Contabilidad/*Contraloria*.php`.
-- Vistas: `Vistas/Informes/Contabilidad/Contraloria/`.
-- Vue: `assets/js/Informes/Contabilidad/contraloria_*.js`.
+- Pantallas: `assets/js/Informes/Contabilidad/Contraloria/`, sobre el stylebook y
+  sin vistas propias. La tabla, los filtros y las exportaciones son de
+  `assets/js/Informes/Contabilidad/comun/informe.js`, el mismo de los informes CHIP.
 - Rutas: `routes/informes.php`.
 
 | Método | Ruta | Entrada | Salida |
 |---|---|---|---|
-| POST | `f01-agr/datos` | `fecha`, `fecha2` | balance |
+| POST | `f01-agr/getReporte` | `fecha`, `fecha2` | balance |
 | POST | `f01-agr/clasificar` | `fecha`, `fecha2` | cuentas clasificadas (guarda) |
 | POST | `f01-agr/txt` | `fecha`, `fecha2`, `reglas` | TXT |
 | POST | `f01-agr/pdf` | `fecha`, `fecha2` | PDF |
-| POST | `anexo-6/opciones` | | vigencias y periodos |
-| POST | `anexo-6/datos`, `excel`, `pdf` | `vigencia`, `periodo`, `cuenta1`, `cuenta2` | balance o archivo |
-| POST | `anexo-6/cuentas` | `buscar` | cuentas |
-| POST | `f03-cuentas-bancarias/datos`, `txt`, `excel` | `fecha`, `fecha2` | filas o archivo |
+| POST | `anexo-6/getReporte`, `excel`, `pdf` | `vigencia`, `periodo`, `cuenta1`, `cuenta2` | balance o archivo |
+| POST | `anexo-6/getCuentas` | `buscar` | cuentas |
+| POST | `f03-cuentas-bancarias/getReporte`, `txt`, `excel` | `fecha`, `fecha2` | filas o archivo |
+
+## Cambios al pasar al stylebook (2026-12-31)
+
+El cálculo, los permisos, lo que se guarda y los archivos no cambiaron. En las
+pantallas:
+
+- El menú muestra el nombre de cada informe en vez del nombre de su archivo
+  (`FORMATO_ANIO_MES_F01_AGR`…).
+- La dirección guarda los filtros del informe, así que se puede volver a abrir
+  con ellos.
+- Las exportaciones van en un solo menú, aparecen cuando hay informe y salen con
+  los filtros de lo que está en la tabla. El TXT del F01 aparece si hay cuentas.
+- Los valores se escriben con los separadores que escoge el usuario.
+- La vigencia y los periodos del Anexo 6 llegan con la página.
 
 ## Diferencias con las pantallas anteriores
 
@@ -168,4 +182,6 @@ Comparando la página anterior y la nueva sobre copias de las bases:
 - Clasificar y TXT del F01: 8 combinaciones en dos bases. Lo guardado en
   `chipcarga_cab` y `chipcarga_det` y el archivo son iguales, y solo cambia la
   vigencia y el periodo escogidos.
-- Las pantallas no se probaron en el navegador.
+- Las pantallas del stylebook se montaron fuera del navegador con los datos de
+  `san_juan_alcal`, con la respuesta de Clasificar simulada. Falta revisarlas en
+  el navegador.

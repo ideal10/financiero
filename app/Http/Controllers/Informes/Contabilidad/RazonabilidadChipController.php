@@ -20,21 +20,20 @@ class RazonabilidadChipController extends Controller
 
     public function index(): void
     {
-        $this->renderReport('razonabilidad', 'Razonabilidad del saldo', 'razonabilidad', ['excel' => 'Exportar Excel']);
+        $this->reportScreen('Razonabilidad del saldo', 'razonabilidad', 'razonabilidad.js', ['excel']);
     }
 
     /**
      * POST vigencia, periodo. `from` and `to` are the dates the auxiliar de cuenta takes.
      */
-    public function getDatos(): void
+    public function getReporte(): void
     {
         $this->requirePermission('r', json: true);
 
         $this->save(function (): array {
             $range = $this->range();
-            $dmy = static fn (string $date): string => implode('/', array_reverse(explode('-', $date)));
 
-            return ['lines' => self::forScreen($this->calculate($range)), 'from' => $dmy($range->from()), 'to' => $dmy($range->to())];
+            return ['lines' => self::forScreen($this->calculate($range)), 'from' => $range->from(), 'to' => $range->lastDay()];
         });
     }
 

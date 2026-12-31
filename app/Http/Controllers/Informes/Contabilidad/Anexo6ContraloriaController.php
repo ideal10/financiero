@@ -32,27 +32,12 @@ class Anexo6ContraloriaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->render('anexo6', 'Anexo 6 - Balance de prueba', 'Reporte', 1, [
-            'js' => 'Informes/Contabilidad/contraloria_anexo6.js',
-            'botones' => $this->reportButtons('anexo-6') + [
-                'pdf' => ['mostrar' => true, 'funcion' => 'exportarPdf()'],
-                'excel' => ['mostrar' => true, 'funcion' => 'exportarExcel()'],
-            ],
-        ]);
-    }
-
-    /**
-     * The three years up to the user's and the half-year periods.
-     */
-    public function getOpciones(): void
-    {
-        $this->requirePermission('r', json: true);
-
         $db = Database::mysqli();
-        $year = (int) (new VigenciaUsuario($db))->of((string) ($_SESSION['cedulausu'] ?? ''));
-        $year = $year > 0 ? $year : (int) self::now()->format('Y');
-
-        $this->respond(['status' => true, 'vigencias' => [$year, $year - 1, $year - 2], 'periodos' => (new PeriodosAnexo6($db))->all()]);
+        $year = (int) ((new VigenciaUsuario($db))->of((string) ($_SESSION['cedulausu'] ?? '')) ?: self::now()->format('Y'));
+        $this->reportScreen('Anexo 6 - Balance de prueba', 'anexo-6', 'anexo6.js', ['pdf', 'excel'], [
+            'vigencias' => [$year, $year - 1, $year - 2],
+            'periodos' => (new PeriodosAnexo6($db))->all(),
+        ]);
     }
 
     /**

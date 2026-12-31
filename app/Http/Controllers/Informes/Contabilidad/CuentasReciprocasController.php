@@ -19,16 +19,8 @@ class CuentasReciprocasController extends Controller
     {
         $this->requirePermission('r');
 
-        $url = URL.self::BASE_URL.'/cuentas-reciprocas';
-        $this->render('cuentas-reciprocas', 'Marcar cuentas entidad recíproca', 'Editar', 1, [
-            'js' => 'Informes/Contabilidad/chip_cuentas_reciprocas.js',
-            'puede_guardar' => $this->can('u'),
-            'botones' => [
-                'guardar' => ['mostrar' => $this->can('u'), 'funcion' => 'guardar()'],
-                'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
-                'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL],
-            ],
-        ]);
+        $toolbar = $this->toolbar()->action('save', $this->can('u'))->windows(self::MODULE_URL)->link('back', '');
+        $this->screen('Marcar cuentas entidad recíproca', 'cuentas_reciprocas.js', $toolbar);
     }
 
     public function getDatos(): void

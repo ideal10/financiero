@@ -24,13 +24,13 @@ class ValidarSaldosChipController extends Controller
 
     public function index(): void
     {
-        $this->renderReport('validar-saldos', 'Validar saldos', 'validar-saldos', ['pdf' => 'Exportar PDF', 'excel' => 'Exportar Excel'], later: 1);
+        $this->reportScreen('Validar saldos', 'validar-saldos', 'validar_saldos.js', ['pdf', 'excel'], later: 1);
     }
 
     /**
      * POST vigencia, periodo.
      */
-    public function getDatos(): void
+    public function getReporte(): void
     {
         $this->requirePermission('r', json: true);
 

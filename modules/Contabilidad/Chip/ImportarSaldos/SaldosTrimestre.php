@@ -40,10 +40,9 @@ final readonly class SaldosTrimestre
     }
 
     /**
-     * The quarter's rows by account, with the balance as the legacy list
-     * showed it (dot thousands, comma decimals).
+     * The quarter's rows by account.
      *
-     * @return list<array{code: string, name: string, balance: string}>
+     * @return list<array{code: string, name: string, balance: float}>
      */
     public function of(int $year, int $quarter): array
     {
@@ -51,7 +50,7 @@ final readonly class SaldosTrimestre
             ->map(static fn (object $row): array => [
                 'code' => (string) $row->cuenta,
                 'name' => (string) $row->nommbre,
-                'balance' => number_format((float) $row->saldofinal, 2, ',', '.'),
+                'balance' => (float) $row->saldofinal,
             ])
             ->all();
     }

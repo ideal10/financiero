@@ -187,7 +187,8 @@ Solicitudes and Aprobar solicitudes); Administración > Recursos (Firmas pdf, In
 año, Bloqueo año and Vigencias usuarios); Parametrización > Nómina (its eight options) and
 Contabilidad (all its options);
 Gestión Humana > Contratos laborales; Contratación > Tablero, Seguimiento de contratos and
-Reportes; Informes > Información exógena, with its seven screens. Add each new one here.
+Reportes; Informes > Información exógena, with its seven screens, Saldos y movimientos CHIP, with
+its eleven, and Informes Contraloría Departamental, with its three. Add each new one here.
 
 ### Screens still on the old style
 

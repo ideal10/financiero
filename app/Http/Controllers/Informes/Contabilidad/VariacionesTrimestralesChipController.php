@@ -27,13 +27,13 @@ class VariacionesTrimestralesChipController extends Controller
 
     public function index(): void
     {
-        $this->renderReport('variaciones-trimestrales', 'CGN2016_01 Variaciones trimestrales significativas', 'variaciones-trimestrales', ['excel' => 'Exportar Excel', 'csv' => 'Exportar CSV']);
+        $this->reportScreen('CGN2016_01 Variaciones trimestrales significativas', 'variaciones-trimestrales', 'variaciones_trimestrales.js', ['excel', 'csv', ['key' => 'txt', 'label' => 'Exportar TXT', 'icon' => 'document']]);
     }
 
     /**
      * POST vigencia, periodo.
      */
-    public function getDatos(): void
+    public function getReporte(): void
     {
         $this->requirePermission('r', json: true);
 

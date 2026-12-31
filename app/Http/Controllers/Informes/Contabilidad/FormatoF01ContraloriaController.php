@@ -32,14 +32,10 @@ class FormatoF01ContraloriaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->render('f01', 'F01 AGR - Administración central y regalías', 'Reporte', 1, [
-            'js' => 'Informes/Contabilidad/contraloria_f01.js',
-            'entidad' => Entidad::current(Database::mysqli()),
-            'puede_clasificar' => $this->can('w'),
-            'botones' => $this->reportButtons('f01-agr') + [
-                'pdf' => ['mostrar' => true, 'funcion' => 'exportarPdf()'],
-                'csv' => ['mostrar' => true, 'funcion' => 'exportarTxt()', 'nombre' => 'Exportar TXT'],
-            ],
+        $entity = Entidad::current(Database::mysqli());
+        $this->reportScreen('F01 AGR - Administración central y regalías', 'f01-agr', 'f01.js', ['pdf', ['key' => 'txt', 'label' => 'Exportar TXT', 'icon' => 'document']], [
+            'entidad' => ['codigo' => $entity->contaduriaCode, 'nit' => $entity->nit, 'nombre' => $entity->name],
+            'puedeClasificar' => $this->can('w'),
         ]);
     }
 
@@ -141,13 +137,13 @@ class FormatoF01ContraloriaController extends Controller
      * The saved accounts with the column of the closing balance and the totals
      * of the 6-digit ones.
      *
-     * @return array{clasificadas: list<array<string, mixed>>, totales_clasificadas: array<string, string>}
+     * @return array{clasificadas: list<array<string, mixed>>, totales_clasificadas: array<string, float>}
      */
     private function classification(FiltrosF01 $filters): array
     {
         $totals = ['saldo_anterior' => 0.0, 'debitos' => 0.0, 'creditos' => 0.0, 'saldo_final' => 0.0];
-        $format = static fn (string|float $value): string => number_format((float) $value, 2);
-        $rows = array_map(static function (FilaClasificacion $row) use (&$totals, $format): array {
+        $cents = static fn (string|float $value): mixed => self::cents((float) $value);
+        $rows = array_map(static function (FilaClasificacion $row) use (&$totals, $cents): array {
             if ($row->isDetail()) {
                 $totals['saldo_anterior'] += (float) $row->opening;
                 $totals['debitos'] += (float) $row->debits;
@@ -160,13 +156,13 @@ class FormatoF01ContraloriaController extends Controller
                 'nombre' => str_replace(',', '', $row->name),
                 'detalle' => $row->isDetail(),
                 'corriente' => $row->isDetail() ? ($row->isNonCurrent() ? 'No corriente' : 'Corriente') : '',
-                'saldo_anterior' => $format($row->opening),
-                'debitos' => $format($row->debits),
-                'creditos' => $format($row->credits),
-                'saldo_final' => $format($row->closing),
+                'saldo_anterior' => $cents($row->opening),
+                'debitos' => $cents($row->debits),
+                'creditos' => $cents($row->credits),
+                'saldo_final' => $cents($row->closing),
             ];
         }, (new ClasificacionRepository(Database::mysqli()))->rows($filters->year(), $filters->period()));
 
-        return ['clasificadas' => $rows, 'totales_clasificadas' => array_map($format, $totals)];
+        return ['clasificadas' => $rows, 'totales_clasificadas' => array_map($cents, $totals)];
     }
 }

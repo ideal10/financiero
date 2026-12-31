@@ -19,28 +19,24 @@ trait PeriodoReporteChip
     use PantallaChip;
 
     /**
-     * @param  array<string, string>  $exports  toolbar button => label
+     * @param  string  $path  the report's route under the index
+     * @param  list<string|array{key: string, label: string, icon: string}>  $exports  its files, as Toolbar::menu() takes them
      * @param  int  $later  how many years after the user's one the screen offers
      */
-    private function renderReport(string $view, string $title, string $path, array $exports = [], int $later = 0): void
+    private function reportScreen(string $title, string $path, string $script, array $exports = [], int $later = 0): void
     {
         $this->requirePermission('r');
 
         $db = Database::connection();
         $year = (int) ((new VigenciaUsuario(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? '')) ?: self::now()->format('Y'));
-        $here = ['mostrar' => true, 'url' => URL.self::BASE_URL.'/'.$path];
-        $botones = ['nuevo' => $here, 'duplicar_ventana' => $here, 'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL]];
-        foreach ($exports as $button => $label) {
-            $botones[$button] = ['mostrar' => true, 'funcion' => "exportar('{$button}')", 'nombre' => $label];
-        }
+        $toolbar = self::exports($this->toolbar()->link('new', '/'.$path)->windows(self::MODULE_URL), $exports);
 
-        $this->render($view, $title, 'Reporte', 1, [
-            'js' => 'Informes/Contabilidad/chip_'.str_replace('-', '_', $view).'.js',
-            'entidad' => EntidadChip::current($db),
+        $this->screen($title, $script, $toolbar->link('back', ''), [
+            'ruta' => $path,
+            'entidad' => get_object_vars(EntidadChip::current($db)),
             'vigencias' => range($year + $later, $year - 2),
             'vigencia' => $year,
             'periodos' => array_map(static fn (PeriodoChip $period): array => $period->toArray(), PeriodoChip::active($db)),
-            'botones' => $botones,
         ]);
     }
 
@@ -100,15 +96,6 @@ trait PeriodoReporteChip
         header('Content-Length: '.strlen($content));
         echo $content;
         die();
-    }
-
-    /**
-     * An amount as the legacy screens printed it: rounded to cents by PHP,
-     * which the browser's formatter does not do the same way, and without "-0".
-     */
-    private static function cents(mixed $value): mixed
-    {
-        return is_float($value) ? round($value, 2) + 0.0 : $value;
     }
 
     /**
