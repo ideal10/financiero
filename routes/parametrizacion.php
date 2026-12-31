@@ -48,6 +48,7 @@ use App\Http\Controllers\Parametrizacion\Tesoreria\MediosPagoController;
 use App\Http\Controllers\Parametrizacion\Tesoreria\ParametrosTesoreriaController;
 use App\Http\Controllers\Parametrizacion\Tesoreria\TercerosController;
 use Illuminate\Support\Facades\Route;
+use Modules\Contabilidad\ParametroEstadoFinanciero\EstadoFinanciero;
 
 /* MIPG */
 //Caracterización de cargos
@@ -246,9 +247,11 @@ foreach (['inventario-bodegas' => BodegasController::class, 'inventario-grupos' 
 /* CONTABILIDAD */
 
 //Parametrización de estados financieros
-Route::any('parametrizacion/contabilidad/estados-financieros/menu', [EstadosFinancierosController::class, 'menu']);
-Route::any('parametrizacion/contabilidad/estados-financieros/situacion-financiera', [EstadosFinancierosController::class, 'situacionFinanciera']);
-Route::any('parametrizacion/contabilidad/estados-financieros/resultados', [EstadosFinancierosController::class, 'resultados']);
+$estados = array_map(static fn (EstadoFinanciero $estado): string => $estado->ruta(), EstadoFinanciero::cases());
+Route::get('parametrizacion/contabilidad/estados-financieros/menu', [EstadosFinancierosController::class, 'menu']);
+Route::get('parametrizacion/contabilidad/estados-financieros/{estado}', [EstadosFinancierosController::class, 'ver'])->whereIn('estado', $estados);
+Route::post('parametrizacion/contabilidad/estados-financieros/{estado}/getDatos', [EstadosFinancierosController::class, 'getDatos'])->whereIn('estado', $estados);
+Route::post('parametrizacion/contabilidad/estados-financieros/{estado}/guardar', [EstadosFinancierosController::class, 'guardar'])->whereIn('estado', $estados);
 
 // Centros de costo y con qué sección presupuestal van
 Route::get('parametrizacion/contabilidad/centro-costo/buscar', [CentroCostoController::class, 'buscar']);

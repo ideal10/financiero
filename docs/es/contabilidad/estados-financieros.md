@@ -15,7 +15,8 @@ Las tres piden el permiso de lectura (`r`) de la opción
 Muestran el saldo de cada grupo de cuentas (dos dígitos) y el del año
 anterior, con los totales en negrilla. Qué cuentas son corrientes,
 operacionales o de costo se define en **Parametrización › Contabilidad ›
-Parámetros estados financieros** (`param_cuentas_reporte`).
+Parámetros estados financieros** (`param_cuentas_reporte`,
+[su guía](parametros-estados-financieros.md)).
 
 - **Situación financiera:** activos a la izquierda; pasivos, patrimonio y
   cuentas de orden a la derecha. La utilidad del ejercicio, que sale del estado

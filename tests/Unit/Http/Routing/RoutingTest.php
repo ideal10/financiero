@@ -218,11 +218,13 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoRecaudoTransferenciaController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::ver',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoIngresoInternoController::buscar' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::buscar',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoIngresoInternoController::ver' => 'App\\Http\\Controllers\\Tesoreria\\Herramientas\\CambioBancoController::ver',
+        'App\\Http\\Controllers\\Parametrizacion\\Contabilidad\\EstadosFinancierosController::situacionfinanciera' => 'App\\Http\\Controllers\\Parametrizacion\\Contabilidad\\EstadosFinancierosController::ver',
+        'App\\Http\\Controllers\\Parametrizacion\\Contabilidad\\EstadosFinancierosController::resultados' => 'App\\Http\\Controllers\\Parametrizacion\\Contabilidad\\EstadosFinancierosController::ver',
     ];
 
     /**
      * De las pantallas reescritas, las que ahora reciben de primero la parte de
-     * la ruta que las distingue: clase antes => ese argumento.
+     * la ruta que las distingue: clase o clase::método antes => ese argumento.
      */
     private const array ADDED_ARGUMENT = [
         'App\\Http\\Controllers\\Tesoreria\\Pagos\\CambioBancoEgresoController' => 'egresos',
@@ -230,6 +232,8 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoReciboController' => 'recibos-caja',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoRecaudoTransferenciaController' => 'recaudos-transferencia',
         'App\\Http\\Controllers\\Tesoreria\\Recaudos\\CambioBancoIngresoInternoController' => 'ingresos-internos',
+        'App\\Http\\Controllers\\Parametrizacion\\Contabilidad\\EstadosFinancierosController::situacionfinanciera' => 'situacion-financiera',
+        'App\\Http\\Controllers\\Parametrizacion\\Contabilidad\\EstadosFinancierosController::resultados' => 'resultados',
     ];
 
     /**
@@ -269,6 +273,9 @@ final class RoutingTest extends TestCase
         'App\\Http\\Controllers\\Tesoreria\\Pagos\\Obligaciones\\ObligacionesController::pdf' => 'tesoreria/pagos/obligaciones/crear',
         'App\\Http\\Controllers\\Presupuesto\\Reportes\\Otros\\ConsolidadoRpController::reporte' => 'presupuesto/reportes/otros/consolidado-rp',
         'App\\Http\\Controllers\\Contabilidad\\Reportes\\MovimientosPeriodoController::reporte' => 'contabilidad/reportes/auxiliares/menu',
+        // La revisa el controlador, sin el middleware `menu:` (PantallaNominaController).
+        'App\\Http\\Controllers\\Parametrizacion\\Contabilidad\\EstadosFinancierosController::situacionfinanciera' => [null],
+        'App\\Http\\Controllers\\Parametrizacion\\Contabilidad\\EstadosFinancierosController::resultados' => [null],
     ];
 
     #[RunInSeparateProcess]
@@ -349,7 +356,7 @@ final class RoutingTest extends TestCase
 
         $rewritten = $before['outcome'] === 'controller' && $now['outcome'] === 'controller'
             && in_array($now['class'].'::'.$now['method'], (array) (self::REWRITTEN[$before['class'].'::'.$before['method']] ?? []), true)
-            && array_map(strtolower(...), $now['args']) === [...(array) (self::ADDED_ARGUMENT[$before['class']] ?? []), ...$before['args']]
+            && array_map(strtolower(...), $now['args']) === [...(array) (self::ADDED_ARGUMENT[$before['class'].'::'.$before['method']] ?? self::ADDED_ARGUMENT[$before['class']] ?? []), ...$before['args']]
             && (in_array($now['permisos'], (array) (self::REWRITTEN_OPTIONS[$before['class'].'::'.$before['method']] ?? $before['permisos']), true) || $before['permisos'] === null);
 
         return match (true) {
