@@ -56,6 +56,120 @@ final class AmsWriteEndpointsTest extends TestCase
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
     }
 
+    public function test_an_agreement_payment_booked_again_takes_the_place_of_its_annulled_voucher(): void
+    {
+        $con = $this->serve();
+        $this->call('agreement-payment-voucher', $this->agreementPayment());
+        $this->call('agreement-payment-voucher-reversal', ['payment_consecutive' => 12, 'booking_cycle' => 0, 'user_document' => '1010']);
+
+        $this->assertAnswer(409, ['code' => 'data.booking_reversed'], $this->call('agreement-payment-voucher', $this->agreementPayment()));
+        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => false, 'id_recibos' => [2]], $this->call('agreement-payment-voucher', $this->agreementPayment(['booking_cycle' => 1])));
+
+        // Joined by number as the accounting reports do: the annulled lines must not count twice.
+        $this->assertSame(
+            [['111005', '1000', '0'], ['290503', '0', '1000']],
+            $this->rows($con, "SELECT d.cuenta, SUM(d.valdebito), SUM(d.valcredito) FROM comprobante_cab c JOIN comprobante_det d ON d.tipo_comp = c.tipo_comp AND d.numerotipo = c.numerotipo WHERE c.tipo_comp = 34 AND c.estado = '1' GROUP BY d.cuenta ORDER BY d.cuenta"),
+        );
+        $this->assertSame([['1', 'N'], ['2', 'S']], $this->rows($con, 'SELECT id_recibos, estado FROM tesoreciboscaja'));
+    }
+
+    public function test_the_vouchers_of_an_agreement_payment_are_of_the_day_it_was_paid(): void
+    {
+        $con = $this->serve();
+        [$year, $paidOn] = $this->lastYearEnd();
+
+        $payment = $this->agreementPayment(['paid_on' => $paidOn]);
+        $payment['settled_assessments'][0]['fiscal_year'] = $year;
+        $this->assertAnswer(200, ['outcome' => 'booked'], $this->call('agreement-payment-voucher', $payment));
+
+        $this->assertSame([[$paidOn, '2']], $this->rows($con, 'SELECT fecha, COUNT(*) FROM comprobante_cab GROUP BY fecha'));
+        $this->assertSame([[$paidOn, (string) $year]], $this->rows($con, 'SELECT fecha, vigencia FROM tesoreciboscaja'));
+    }
+
+    public function test_an_electronic_payment_of_the_contract_is_booked_the_day_it_was_paid(): void
+    {
+        $con = $this->serve();
+        [$year, $paidOn] = $this->lastYearEnd();
+        $property = $this->propertyTaxPayment(['paid_on' => $paidOn], $year);
+        $ica = ['electronic_payment_id' => 'P2', 'id_industria' => 50, 'installment' => 1, 'amount' => '300', 'debit_account' => '111005', 'paid_on' => $paidOn];
+
+        $this->assertAnswer(200, ['outcome' => 'booked', 'id_recibos' => 1], $this->send('electronic-payment-voucher', $property, 'electronic_payment:P1:voucher:0'));
+        $this->assertAnswer(200, ['outcome' => 'booked', 'id_recibos' => 2], $this->send('ica-electronic-payment-voucher', $ica, 'electronic_payment:P2:voucher:0'));
+        $this->assertSame([[$paidOn, '2']], $this->rows($con, 'SELECT fecha, COUNT(*) FROM comprobante_cab GROUP BY fecha'));
+        $this->assertSame([[$paidOn, (string) $year, '2']], $this->rows($con, 'SELECT fecha, vigencia, COUNT(*) FROM tesoreciboscaja GROUP BY fecha, vigencia'));
+
+        foreach (['electronic-payment-voucher' => $property, 'ica-electronic-payment-voucher' => ['installment' => 2, ...$ica]] as $endpoint => $payment) {
+            $this->assertAnswer(422, ['code' => 'data.payload_invalid', 'message' => 'paid_on debe ser una fecha AAAA-MM-DD.'], $this->send($endpoint, [...$payment, 'electronic_payment_id' => 'P3', 'paid_on' => null], 'k'));
+        }
+    }
+
+    public function test_the_period_of_an_electronic_payment_of_the_contract_must_be_open(): void
+    {
+        $con = $this->serve();
+        $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '2020', '2999-01-01')");
+        $con->query("INSERT INTO usuarios (cc_usu, est_usu) VALUES ('2020', '1')");
+        $payment = $this->propertyTaxPayment();
+        $send = fn (array $overrides = []): array => $this->send('electronic-payment-voucher', [...$payment, ...$overrides], 'k');
+
+        $this->assertAnswer(422, ['code' => 'data.period_closed'], $send(['user_document' => '2020']));
+        $con->query("UPDATE dominios SET valor_final = '2999-01-01' WHERE valor_inicial = '1010'");
+        $this->assertAnswer(422, ['code' => 'data.period_closed'], $send());
+        $this->assertSame([['0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM tesoreciboscaja), (SELECT COUNT(*) FROM ams_registro_contable)'));
+
+        $con->query("UPDATE dominios SET valor_final = '2000-01-01' WHERE valor_inicial = '1010'");
+        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => false], $send(), 'Open for someone.');
+        $con->query('DELETE FROM dominios');
+        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => true], $send(), 'It is booked: no period stops a repeat.');
+        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => true], $send(['user_document' => '2020']));
+        $this->assertAnswer(409, ['code' => 'data.idempotency_conflict', 'message' => 'Este mensaje ya se recibió con otro contenido.'], $send(['payer_identification' => '901']));
+    }
+
+    public function test_a_dry_run_answers_the_entries_and_writes_nothing(): void
+    {
+        $con = $this->serve();
+        $documents = [
+            'electronic-payment-voucher' => $this->propertyTaxPayment(),
+            'agreement-payment-voucher' => $this->agreementPayment(),
+            'forgiveness-vouchers' => ['forgiveness_consecutive' => 4, ...$this->settlement()],
+            'exemption-vouchers' => ['exemption_consecutive' => 4, 'kind' => 'exemption', ...$this->settlement()],
+        ];
+        $count = 'SELECT (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM tesoreciboscaja), (SELECT COUNT(*) FROM ams_registro_contable)';
+
+        foreach ($documents as $endpoint => $document) {
+            [$status, $body] = $this->send($endpoint, $document, 'k', ['X-Bridge-Dry-Run: 1']);
+            $this->assertSame([200, 'would_book', 'No se guardó nada.'], [$status, $body['outcome'], $body['message']], $endpoint);
+            $this->assertSame(['account', 'debit', 'credit'], array_keys($body['entries'][0]));
+            $this->assertSame(array_sum(array_column($body['entries'], 'debit')), array_sum(array_column($body['entries'], 'credit')), $endpoint);
+            $this->assertSame([['0', '0', '0']], $this->rows($con, $count), $endpoint);
+        }
+        // What stops the booking stops its dry run.
+        $con->query("UPDATE dominios SET valor_final = '2999-01-01' WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC'");
+        foreach ($documents as $endpoint => $document) {
+            $this->assertAnswer(422, ['code' => 'data.period_closed'], $this->send($endpoint, $document, 'k', ['X-Bridge-Dry-Run: 1']));
+        }
+        $con->query("UPDATE dominios SET valor_final = '2000-01-01' WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC'");
+
+        // It took no receipt number.
+        $this->assertAnswer(200, ['outcome' => 'booked', 'id_recibos' => 1], $this->send('electronic-payment-voucher', $documents['electronic-payment-voucher'], 'k'));
+        $this->assertAnswer(422, ['message' => 'Este mensaje no admite simulación.'], $this->call('ica-electronic-payment-voucher', [], headers: ['X-Bridge-Dry-Run: 1']));
+        $this->assertAnswer(422, ['message' => 'Este mensaje no admite simulación.'], $this->call('forgiveness-voucher-reversal', [], headers: ['X-Bridge-Dry-Run: 1']));
+    }
+
+    public function test_a_settlement_restored_in_ams_is_booked_again(): void
+    {
+        $con = $this->serve();
+        $forgiveness = ['forgiveness_consecutive' => 4, 'booking_cycle' => 0, ...$this->settlement()];
+        $reversal = ['forgiveness_consecutive' => 4, 'booking_cycle' => 0, 'user_document' => '1010'];
+
+        $this->assertAnswer(200, ['outcome' => 'nothing_to_reverse', 'message' => 'No había nada contabilizado; queda anotada la reversión.'], $this->call('forgiveness-voucher-reversal', $reversal));
+        $this->assertAnswer(409, ['code' => 'data.booking_reversed', 'already_reversed' => true], $this->call('forgiveness-vouchers', $forgiveness));
+        $this->assertAnswer(200, ['outcome' => 'booked', 'numerotipo' => 1], $this->call('forgiveness-vouchers', [...$forgiveness, 'booking_cycle' => 1]));
+        $this->assertAnswer(200, ['outcome' => 'reversed', 'numerotipo' => 1], $this->call('forgiveness-voucher-reversal', [...$reversal, 'booking_cycle' => 1]));
+        $this->assertAnswer(200, ['outcome' => 'booked', 'numerotipo' => 2], $this->call('forgiveness-vouchers', [...$forgiveness, 'booking_cycle' => 2]));
+        $this->assertSame([['1', '0'], ['2', '1']], $this->rows($con, 'SELECT numerotipo, estado FROM comprobante_cab ORDER BY numerotipo'));
+        $this->assertSame([['2', '2']], $this->rows($con, 'SELECT numerotipo, booking_cycle FROM ams_settlement_vouchers'));
+    }
+
     public function test_an_ica_installment_that_cannot_be_booked_is_refused_with_its_code(): void
     {
         $con = $this->serve();
@@ -92,8 +206,11 @@ final class AmsWriteEndpointsTest extends TestCase
         $this->assertAnswer(200, ['ok' => true, 'outcome' => 'reversed', 'replayed' => false, 'reversed' => true, 'already_reversed' => false, 'numerotipo' => 1], $this->call('forgiveness-voucher-reversal', $reversal));
         $this->assertAnswer(200, ['ok' => true, 'outcome' => 'reversed', 'replayed' => true, 'already_reversed' => true], $this->call('forgiveness-voucher-reversal', $reversal));
         $this->assertAnswer(200, ['ok' => true, 'outcome' => 'nothing_to_reverse', 'replayed' => false, 'nothing_to_reverse' => true], $this->call('forgiveness-voucher-reversal', ['forgiveness_consecutive' => 99, 'user_document' => '1010']));
-        $this->assertSame(422, $this->call('forgiveness-voucher-reversal', ['forgiveness_consecutive' => 4])[0]);
         $this->assertSame(422, $this->call('forgiveness-vouchers', ['user_document' => '1010'])[0]);
+        $this->assertAnswer(422, ['code' => 'data.user_missing'], $this->call('forgiveness-vouchers', [...$forgiveness, 'forgiveness_consecutive' => 5, 'user_document' => '']));
+
+        $this->assertAnswer(200, ['outcome' => 'booked'], $this->call('forgiveness-vouchers', ['forgiveness_consecutive' => 5, ...$this->settlement()]));
+        $this->assertAnswer(422, ['code' => 'data.user_missing'], $this->call('forgiveness-voucher-reversal', ['forgiveness_consecutive' => 5]));
     }
 
     public function test_an_exemption_and_an_exoneration_are_booked_and_reversed(): void
@@ -143,6 +260,74 @@ final class AmsWriteEndpointsTest extends TestCase
             $this->rows($con, 'SELECT a.id, f.nombre, a.accion, a.cedula, a.usuario, a.consecutivo FROM hum_auditoria a JOIN hum_funciones f ON f.id = a.hum_funciones_id'),
         );
         $this->assertSame(422, $this->call('payroll-sheet-audit', ['accion' => 'crear'])[0]);
+    }
+
+    public function test_a_payroll_sheet_is_audited_once_when_uploaded_and_once_when_voided(): void
+    {
+        $con = $this->serve();
+        $audit = ['accion' => 'Create', 'payroll_sheet_id' => 41, 'username' => 'ana', 'ip' => '192.0.2.10', 'occurred_at' => '2026-12-30T20:04:05+00:00'];
+        $create = fn (array $overrides = []): array => $this->send('payroll-sheet-audit', [...$audit, ...$overrides], 'payroll_sheet:41:audit:0');
+
+        $this->assertAnswer(200, ['outcome' => 'recorded', 'message' => 'Auditoría guardada.', 'id' => 1, 'replayed' => false], $create());
+        $this->assertAnswer(200, ['outcome' => 'recorded', 'message' => 'Auditoría guardada.', 'id' => 1, 'replayed' => true], $create());
+        $this->assertAnswer(409, ['code' => 'data.idempotency_conflict'], $create(['ip' => '192.0.2.11']));
+        $this->assertAnswer(422, ['code' => 'data.payload_invalid'], $create(['occurred_at' => 'someday']));
+        $this->assertAnswer(200, ['id' => 2, 'replayed' => false], $this->send('payroll-sheet-audit', [...$audit, 'accion' => 'Void'], 'payroll_sheet:41:audit:1'));
+
+        $this->assertSame([['1', 'Create', '2026-12-30 15:04:05.000'], ['2', 'Void', '2026-12-30 15:04:05.000']], $this->rows($con, 'SELECT id, accion, fecha_hora FROM hum_auditoria ORDER BY id'));
+    }
+
+    public function test_a_payroll_audit_an_earlier_release_wrote_is_not_written_again(): void
+    {
+        $con = $this->serve();
+        $con->query("INSERT INTO hum_funciones VALUES (3, 'Payroll sheet upload'), (4, 'Other')");
+        $con->query("INSERT INTO hum_auditoria (id, hum_funciones_id, accion, consecutivo) VALUES (6, 4, 'Create', '41'), (8, 3, 'Create', '41')");
+        $audit = ['accion' => 'Create', 'payroll_sheet_id' => 41, 'username' => 'ana', 'ip' => '192.0.2.10', 'occurred_at' => '2026-12-30T15:04:05-05:00'];
+
+        $this->assertAnswer(200, ['id' => 8, 'replayed' => true], $this->send('payroll-sheet-audit', $audit, 'k'));
+        $this->assertAnswer(200, ['id' => 8, 'replayed' => true], $this->send('payroll-sheet-audit', $audit, 'k'));
+        $this->assertSame([['2']], $this->rows($con, 'SELECT COUNT(*) FROM hum_auditoria'));
+    }
+
+    /**
+     * A call as an AMS that speaks the contract makes it.
+     *
+     * @param  array<string, mixed>  $body
+     * @param  list<string>  $headers
+     * @return array{0: int, 1: array<mixed>}
+     */
+    private function send(string $endpoint, array $body, string $key, array $headers = []): array
+    {
+        return $this->call($endpoint, $body, headers: ["Idempotency-Key: {$key}", 'X-Bridge-Contract: 1', ...$headers]);
+    }
+
+    /**
+     * The last day of last year: a payment booked today that was made in the
+     * year of its assessment, which was the current one then.
+     *
+     * @return array{int, string}
+     */
+    private function lastYearEnd(): array
+    {
+        $year = (int) date('Y') - 1;
+
+        return [$year, "{$year}-12-31"];
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function propertyTaxPayment(array $overrides = [], ?int $year = null): array
+    {
+        $detail = ['type' => 'property', 'net_value' => '1000', 'interest' => '0', 'interest_discount' => '0', 'incentive_discount' => '0', 'total' => '1000'];
+
+        return [
+            'electronic_payment_id' => 'P1', 'booking_cycle' => 0, 'payable_type' => 'invoice', 'payable_consecutive' => 31, 'cadastral_code' => '010200030000',
+            'payer_identification' => '900', 'amount' => '1000', 'paid_on' => date('Y-m-d'), 'debit_account' => '111005',
+            'assessments' => [['fiscal_year' => $year ?? (int) date('Y'), 'details' => [$detail]]],
+            ...$overrides,
+        ];
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Http;
 
 use App\Http\AmsContract;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +39,34 @@ final class AmsContractTest extends TestCase
         $this->assertSame(AmsContract::VERSION, $manifest['contract']);
         $this->assertSame(AmsContract::EXAMPLES_DIGEST, $manifest['digest']);
         $this->assertSame(AmsContract::EXAMPLES_DIGEST, hash('sha256', $lines));
+    }
+
+    public function test_the_content_hash_is_the_one_of_every_example(): void
+    {
+        $hashes = 0;
+        foreach (glob(self::EXAMPLES.'/*.json') ?: [] as $path) {
+            $example = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+            if (isset($example['content_hash'])) {
+                $this->assertSame($example['content_hash'], AmsContract::hash($example['request']), basename($path));
+                $hashes++;
+            }
+        }
+        $this->assertGreaterThan(0, $hashes);
+    }
+
+    public function test_the_content_is_the_same_whoever_sends_it_and_whatever_the_order_of_its_keys(): void
+    {
+        $hash = AmsContract::hash(['a' => ['c' => 'ñ/', 'b' => [2, 1]], 'user_document' => '1']);
+
+        $this->assertSame($hash, AmsContract::hash(['a' => ['b' => [2, 1], 'c' => 'ñ/']]));
+        $this->assertNotSame($hash, AmsContract::hash(['a' => ['b' => [1, 2], 'c' => 'ñ/']]));
+    }
+
+    public function test_an_amount_as_a_json_decimal_has_no_hash(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        AmsContract::hash(['lines' => [['amount' => 1.5]]]);
     }
 
     /**

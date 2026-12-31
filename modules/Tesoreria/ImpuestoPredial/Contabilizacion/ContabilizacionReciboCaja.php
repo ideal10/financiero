@@ -2,9 +2,12 @@
 
 namespace Modules\Tesoreria\ImpuestoPredial\Contabilizacion;
 
+use App\Query;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use mysqli;
@@ -696,7 +699,7 @@ final class ContabilizacionReciboCaja
      * `$sourceConsecutive` is what the receipt collected (`id_recaudo`): the
      * AMS invoice or payment consecutive. Every NOT NULL column is given a
      * value, so the inserts do not depend on the server running without strict
-     * SQL mode. The type 5 voucher, numbered as the receipt and dated today,
+     * SQL mode. The type 5 voucher, numbered as the receipt and with its date,
      * is written through ComprobanteStore, and the receipt keeps its id
      * (`id_comp`).
      *
@@ -714,17 +717,18 @@ final class ContabilizacionReciboCaja
         string $payerIdentification,
         string $bankAccount,
         int $sourceConsecutive,
-        int $currentYear,
+        string $date,
         WriteGuard $guard
     ): int {
+        $year = self::fiscalYear($date);
         $movementType = self::MOVEMENT_TYPE;
         $description = mb_substr($concept, 0, 100);
         $stmt = $con->prepare(
             "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor,
                 estado, tipo, descripcion, usuario, tipo_mov)
-             VALUES (0, NOW(), ?, ?, 'banco', '', ?, ?, 'S', 1, ?, 'AMS', ?)"
+             VALUES (0, ?, ?, ?, 'banco', '', ?, ?, 'S', 1, ?, 'AMS', ?)"
         );
-        $stmt->bind_param('iisdss', $currentYear, $sourceConsecutive, $bankAccount, $total, $description, $movementType);
+        $stmt->bind_param('siisdss', $date, $year, $sourceConsecutive, $bankAccount, $total, $description, $movementType);
         $stmt->execute();
         $receiptId = (int) $con->insert_id;
 
@@ -740,7 +744,7 @@ final class ContabilizacionReciboCaja
             $entries['lines']
         );
         $voucherId = (new ComprobanteStore($con))
-            ->create(self::VOUCHER_TYPE, $receiptId, date('Y-m-d'), $concept, $voucherLines, CabeceraTotals::Full, $guard)
+            ->create(self::VOUCHER_TYPE, $receiptId, $date, $concept, $voucherLines, CabeceraTotals::Full, $guard)
             ->headerId;
         $stmt = $con->prepare('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?');
         $stmt->bind_param('ii', $voucherId, $receiptId);
@@ -774,5 +778,28 @@ final class ContabilizacionReciboCaja
         }
 
         return $receiptId;
+    }
+
+    /**
+     * Undoes recordReceipt(), or an ICA receipt, which writes the same
+     * tables: the voucher is annulled, unless staff already did, the receipt
+     * and its lines are marked 'N' and its budget lines deleted. The caller
+     * owns the transaction.
+     *
+     * @throws InvalidComprobanteWrite when the voucher may not be annulled (closed period or bank reconciliation)
+     */
+    public static function voidReceipt(mysqli $con, int $receiptId, WriteGuard $guard): void
+    {
+        (new ComprobanteStore($con))->annulIfActive(new ComprobanteKey(self::VOUCHER_TYPE, $receiptId), $guard);
+
+        Query::execute($con, "UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = ?", [$receiptId]);
+        Query::execute($con, "UPDATE tesoreciboscaja_det SET estado = 'N' WHERE id_recibos = ?", [$receiptId]);
+        Query::execute($con, 'DELETE FROM pptorecibocajappto WHERE idrecibo = ?', [$receiptId]);
+    }
+
+    /** The year that is current for a receipt of the date (Y-m-d). */
+    public static function fiscalYear(string $date): int
+    {
+        return (int) substr($date, 0, 4);
     }
 }

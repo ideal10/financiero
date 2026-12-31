@@ -23,15 +23,13 @@ se escribe nada.
      `WriteGuard::forUser(new PeriodoCerrado($con), $cedula)`.
    - Los endpoints que llama AMS exigen `user_document` (la cédula del
      usuario de AMS) y responden 422 si falta (`UsuarioAms::guard()`).
-   - La **única excepción** son los pagos electrónicos de AMS
-     (`api/electronic-payment-voucher.php`,
-     `api/ica-electronic-payment-voucher.php`):
-     `WriteGuard::amsElectronicPayment()`. Su reversión
-     (`api/electronic-payment-voucher-reversal.php`) sí lo revisa, porque cambia
-     un comprobante de una fecha anterior: si AMS envía `user_document`, ese
-     usuario debe tener abierta la fecha; si no lo envía, debe tenerla abierta
-     al menos un usuario activo con fecha de bloqueo
-     (`WriteGuard::forAnyUser()`).
+   - Lo que AMS envía por su cuenta (pagos electrónicos, su reversión e ICA)
+     puede no traerlo: si lo trae, ese usuario debe tener abierta la fecha; si
+     no, debe tenerla abierta al menos un usuario activo con fecha de bloqueo
+     (`UsuarioAms::guardOrAnyUser()`, `WriteGuard::forAnyUser()`).
+   - La **única excepción** son los pagos electrónicos de un AMS anterior al
+     contrato del puente, que no dice cuándo se pagaron: llevan la fecha de hoy y
+     no revisan el cierre (`WriteGuard::amsElectronicPayment()`).
 2. **Débitos = créditos**, redondeado a centavos.
 3. **Tipo + número único entre cabeceras activas.** Crear rechaza un número ya
    usado por una cabecera activa; reflejar y editar trabajan sobre la

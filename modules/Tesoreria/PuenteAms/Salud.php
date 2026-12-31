@@ -23,7 +23,7 @@ use mysqli_sql_exception;
 final class Salud
 {
     /** The messages of the contract this side takes. */
-    public const array CAPABILITIES = ['electronic_reversal', 'ica_tax_posting', 'terceros', 'quality'];
+    public const array CAPABILITIES = ['booking_cycles', 'dry_run', 'electronic_reversal', 'ica_tax_posting', 'terceros', 'quality'];
 
     private const array INCOME_CODES = ['01', '02', '03', '04'];
 

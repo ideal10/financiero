@@ -69,7 +69,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(), 'A replay without a cycle is of cycle 0.');
         $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(0));
         $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'id_recibos' => 2]], $this->bookPropertyTax(1));
-        $this->assertSame([200, ['ok' => true, 'already_processed' => true, 'id_recibos' => 2]], $this->bookPropertyTax(0));
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(0), 'Nor with cycle 1 booked.');
 
         $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->reverse(0), 'A late reversal of cycle 0 leaves cycle 1 alone.');
         $this->assertSame([['1', 'N', 'N', '0', '0', '0'], ['2', 'S', 'S', '1', '1', '1']], $this->rows($con, self::RECEIPTS));
@@ -94,9 +94,11 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $con = $this->serve();
 
         $this->assertSame([200, ['ok' => true, 'nothing_to_reverse' => true]], $this->reverse(0));
-        $this->assertSame([], $this->rows($con, "SHOW TABLES LIKE 'ams\\_%'"));
+        $this->assertSame([['electronic_payment', '0', null, '1']], $this->rows($con, 'SELECT tipo_documento, ciclo, referencia, reversado_en IS NOT NULL FROM ams_registro_contable'));
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(0), 'A booking that arrives after its reversal is over.');
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookIca(1), 'AMS does not say which kind of payment it reversed.');
 
-        $this->bookPropertyTax();
+        $this->bookPropertyTax(1);
         $this->assertSame([200, ['ok' => true, 'nothing_to_reverse' => true]], $this->reverse(0, ['electronic_payment_id' => 'OTHER']));
         $this->assertSame([['S']], $this->rows($con, 'SELECT estado FROM tesoreciboscaja'));
     }
@@ -233,6 +235,29 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
         $this->assertSame(['0', 'S'], $this->liquidation($con));
         $this->assertSame([['N', '3']], $this->rows($con, 'SELECT estado, COUNT(*) FROM tesoreciboscaja GROUP BY estado'));
+    }
+
+    public function test_a_payment_whose_receipt_was_annulled_on_its_screen_is_over(): void
+    {
+        $con = $this->serve();
+        $this->bookPropertyTax(0);
+        $con->query("UPDATE comprobante_cab SET estado = '0'");
+        $con->query("UPDATE tesoreciboscaja SET estado = 'N'");
+
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(0));
+        $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'id_recibos' => 2]], $this->bookPropertyTax(1));
+        $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(1));
+    }
+
+    public function test_an_installment_that_arrives_after_the_reversal_of_its_payment_is_refused(): void
+    {
+        $con = $this->serve();
+        $this->bookIca(1);
+        $this->reverse(0);
+
+        $this->assertSame(self::ALREADY_REVERSED, $this->bookIca(2), 'It was never booked, but its payment is over.');
+        $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'id_recibos' => 2]], $this->bookIca(1, 1));
+        $this->assertSame(['1', 'S'], $this->liquidation($con));
     }
 
     public function test_the_installment_of_an_annulled_ica_liquidation_is_refused(): void

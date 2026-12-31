@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Contabilizacion;
 
-use Modules\Contabilidad\PeriodoCerrado;
+use App\Http\AmsAnswer;
+use App\Http\AmsRequest;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
@@ -163,9 +164,7 @@ final class ContabilizacionLiquidacionTest extends TestCase
 
     public function test_a_voucher_is_written_with_every_required_column_and_the_next_number_of_its_type(): void
     {
-        $con = $this->seededConnection();
-        $this->createVoucherTables($con);
-        ContabilizacionLiquidacion::ensureRegistry($con);
+        $con = $this->voucherConnection();
         $con->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
         // The legacy screen already numbered vouchers of this type.
         $con->query(
@@ -173,10 +172,7 @@ final class ContabilizacionLiquidacionTest extends TestCase
              VALUES (692, 18, '2026-09-09', 'PRESCRIPCION', 0, 0, 0, 0, '1')"
         );
 
-        $lines = ContabilizacionLiquidacion::lines($con, 18, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Prescripcion', self::CADASTRAL_CODE);
-        $voucherNumber = ContabilizacionLiquidacion::record($con, 18, 7, $lines, 'PRESCRIPCION No. 7', '2026-11-04', '17300000', self::CADASTRAL_CODE, $this->guard($con));
-
-        $this->assertSame(693, $voucherNumber);
+        $this->assertSame(693, $this->book($con)->body['numerotipo']);
         $this->assertSame(
             [
                 ['419510002', '1000', '0', '1', '2026', '18', '693', self::CADASTRAL_CODE],
@@ -191,7 +187,10 @@ final class ContabilizacionLiquidacionTest extends TestCase
             ['1000', '1000', '0', '1'],
             $con->query('SELECT total_debito, total_credito, diferencia, estado FROM comprobante_cab WHERE tipo_comp = 18 AND numerotipo = 693')->fetch_row()
         );
-        $this->assertSame(['voucher_number' => 693, 'reversed_at' => null], ContabilizacionLiquidacion::registryEntry($con, 18, 7));
+        $this->assertSame(
+            ['forgiveness', '7', '0', '{"tipo_comp":18,"numerotipo":693}', '1000.00', '2026-11-04', null],
+            $con->query('SELECT tipo_documento, documento, ciclo, referencia, valor, fecha, reversado_en FROM ams_registro_contable')->fetch_row()
+        );
     }
 
     public function test_a_voucher_in_a_period_closed_to_the_ams_user_is_not_booked(): void
@@ -200,26 +199,27 @@ final class ContabilizacionLiquidacionTest extends TestCase
         $con->query("UPDATE dominios SET valor_final = '2027-01-01'");
 
         try {
-            ContabilizacionLiquidacion::book($con, $this->forgiveness(), 'forgiveness_consecutive', 18, 'Prescripcion', $this->guard($con));
+            $this->book($con);
             $this->fail('A voucher was booked in a closed period.');
         } catch (InvalidComprobanteWrite $e) {
             $this->assertSame(WriteGuard::CLOSED_PERIOD, $e->getMessage());
         }
 
         $this->assertSame('0', $con->query('SELECT COUNT(*) FROM comprobante_cab')->fetch_row()[0]);
-        $this->assertNull(ContabilizacionLiquidacion::registryEntry($con, 18, 7));
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM ams_registro_contable')->fetch_row()[0]);
     }
 
     public function test_a_reversal_voids_the_header_and_the_lines_keeping_their_amounts(): void
     {
         $con = $this->voucherConnection();
-        $booked = ContabilizacionLiquidacion::book($con, $this->forgiveness(), 'forgiveness_consecutive', 18, 'Prescripcion', $this->guard($con));
+        $booked = $this->book($con)->body;
 
-        $reversed = ContabilizacionLiquidacion::reverse($con, 18, 7, $this->guard($con));
-        $again = ContabilizacionLiquidacion::reverse($con, 18, 7, $this->guard($con));
+        $reversal = new AmsRequest(['forgiveness_consecutive' => 7, 'user_document' => '1001']);
+        $reversed = ContabilizacionLiquidacion::reverse($con, $reversal, 'forgiveness_consecutive', 18)->body;
+        $again = ContabilizacionLiquidacion::reverse($con, $reversal, 'forgiveness_consecutive', 18)->body;
 
-        $this->assertSame(['ok' => true, 'already_reversed' => false, 'numerotipo' => $booked['numerotipo']], $reversed);
-        $this->assertSame(['ok' => true, 'already_reversed' => true, 'numerotipo' => $booked['numerotipo']], $again);
+        $this->assertSame([false, false, $booked['numerotipo']], [$reversed['already_reversed'], $reversed['replayed'], $reversed['numerotipo']]);
+        $this->assertSame([true, true, $booked['numerotipo']], [$again['already_reversed'], $again['replayed'], $again['numerotipo']]);
         $this->assertSame(['1000', '0'], $con->query('SELECT total_debito, estado FROM comprobante_cab')->fetch_row());
         $this->assertSame([['1000', '0', '0'], ['0', '1000', '0']], $con->query('SELECT valdebito, valcredito, estado FROM comprobante_det ORDER BY id_det')->fetch_all(MYSQLI_NUM));
     }
@@ -228,11 +228,17 @@ final class ContabilizacionLiquidacionTest extends TestCase
     {
         $con = $this->seededConnection();
         $this->createVoucherTables($con);
-        ContabilizacionLiquidacion::ensureRegistry($con);
         $con->query('CREATE TABLE configbasica (nit VARCHAR(20), estado VARCHAR(1))');
-        $this->guard($con);
+        // The AMS user 1001, whose period is open from 2020.
+        $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(100), valor_inicial VARCHAR(100), valor_final VARCHAR(100))');
+        $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1001', '2020-01-01')");
 
         return $con;
+    }
+
+    private function book(mysqli $con): AmsAnswer
+    {
+        return ContabilizacionLiquidacion::book($con, new AmsRequest($this->forgiveness()), 'forgiveness_consecutive', 18, 'Prescripcion');
     }
 
     /**
@@ -245,23 +251,11 @@ final class ContabilizacionLiquidacionTest extends TestCase
             'date' => '2026-11-04',
             'cadastral_code' => self::CADASTRAL_CODE,
             'owner_identification' => '17300000',
+            'user_document' => '1001',
             'assessments' => [['fiscal_year' => 2019, 'details' => [
                 ['type' => 'property', 'net_value' => 1000, 'incentive_discount' => 0, 'interest' => 0, 'interest_discount' => 0, 'total' => 1000],
             ]]],
         ];
-    }
-
-    /**
-     * The AMS user 1001, whose period is open from 2020.
-     */
-    private function guard(mysqli $con): WriteGuard
-    {
-        if ($con->query("SHOW TABLES LIKE 'dominios'")->num_rows === 0) {
-            $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(100), valor_inicial VARCHAR(100), valor_final VARCHAR(100))');
-            $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1001', '2020-01-01')");
-        }
-
-        return WriteGuard::forUser(new PeriodoCerrado($con), '1001');
     }
 
     /**

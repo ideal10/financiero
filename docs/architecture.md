@@ -181,7 +181,7 @@ One script per endpoint. It loads `vendor/autoload.php` and hands a closure to
 (body or query, the tenant's connection) and returns an `AmsAnswer`. The script
 holds only what its endpoint does: validate the input, call `modules/` classes,
 say what happened. Endpoints that write vouchers require `user_document`, but
-for electronic payments (see [es/contabilidad/comprobantes.md](es/contabilidad/comprobantes.md)).
+for electronic payments and ICA postings (see [es/contabilidad/comprobantes.md](es/contabilidad/comprobantes.md)).
 Property tax and AMS integration: [property-tax.md](property-tax.md),
 [ams-modules.md](ams-modules.md).
 
@@ -219,11 +219,46 @@ The prefix of `code` says what AMS does with it:
 | `data.payer_missing` / `data.user_missing` | 422 | no property owner; no such user |
 | `data.period_closed` | 422 | `ClosedPeriod`, thrown by `WriteGuard` |
 | `data.document_missing` | 404 | what AMS names is not there |
-| `data.booking_reversed` | 409 | a booking already reversed books nothing |
+| `data.booking_reversed` | 409 | the reversal of that booking was already received, or staff annulled its voucher |
+| `data.idempotency_conflict` | 409 | the same `Idempotency-Key` came before with another content |
 | `data.installment_not_open` | 409 | the ICA installment is not the one due |
 | `data.conflict` | 409 | the third party or process is not as AMS read it |
 | `temporary.internal` | 500 | anything else; the text goes only to the log |
 | `temporary.database_unavailable` | 503 | the database cannot be reached |
+
+### What was booked for AMS
+
+`Modules\Tesoreria\PuenteAms\RegistroContable` keeps every document booked for
+AMS in `ams_registro_contable`, one row per document and booking cycle
+(`DocumentoContable`): the message's key and content hash, what was written
+(`referencia`), its value and date, and its reversal. The five voucher families
+and the payroll audit go through it, which is what makes a repeated, late or
+crossed message safe:
+
+- **The document is looked for before anything else is checked.** Period,
+  person, accounts and amounts are checked inside the closure that builds the
+  voucher (`AsientoContable`), so a `data.*` answer, but for
+  `idempotency_conflict`, or `config.accounts_missing` proves it is not booked.
+- **A repeat** answers what was booked, with `replayed: true`. The hash
+  (`AmsContract::hash()`) leaves out `user_document`: another person may retry it.
+- **A reversal that finds nothing leaves a mark**: the booking, if it arrives
+  late, gets `data.booking_reversed`.
+- **A voucher staff annulled in financiero ends its cycle.** Only a higher
+  `booking_cycle` books the document again; its reversal is accepted.
+- **Two requests at once**: the one that loses the race rolls back and answers
+  what the other did.
+
+With `X-Bridge-Dry-Run: 1`, an endpoint registered with `takesDryRun: true`
+answers `would_book` with the `entries` before any insert, so it takes no
+number. The others refuse it.
+
+The registries from before (`ams_electronic_payment_vouchers`,
+`ams_ica_payment_vouchers`, `ams_agreement_payment_vouchers`,
+`ams_settlement_vouchers`, `ams_ica_tax_postings`) are written too for one
+release, in the same transaction, and win where the two differ
+(`RegistroAnterior`): a rollback to the earlier release, or both running at
+once, does not book twice. They do not hold the marks, so the earlier release
+would book a document whose reversal arrived first.
 
 `GET api/health.php` answers `contract`, `capabilities`, `database`,
 `accounts.missing`, `period.open_today` (open for at least one user) and

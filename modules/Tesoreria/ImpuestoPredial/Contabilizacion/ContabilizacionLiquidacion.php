@@ -2,18 +2,20 @@
 
 namespace Modules\Tesoreria\ImpuestoPredial\Contabilizacion;
 
+use App\Http\AmsAnswer;
+use App\Http\AmsRequest;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
-use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
-use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Tesoreria\PuenteAms\AsientoContable;
+use Modules\Tesoreria\PuenteAms\DocumentoContable;
+use Modules\Tesoreria\PuenteAms\RegistroContable;
 use DateTime;
 use InvalidArgumentException;
 use mysqli;
-use Throwable;
 
 /**
  * Accounting for property tax fiscal years whose debt AMS ended without a
@@ -22,7 +24,7 @@ use Throwable;
  * api/exemption-vouchers.php and their reversals.
  *
  * The voucher is written and voided through ComprobanteStore, with the AMS
- * user's closed period (AmsUser).
+ * user's closed period (UsuarioAms).
  *
  * The rules are AMS v0.1's (`PrescripcionController::store`), themselves the
  * legacy screens' (teso-prescripciones.php, teso-exoneracionpredios.php): per
@@ -45,8 +47,8 @@ use Throwable;
  *
  * Other differences from the legacy screens: amounts arrive in the payload
  * (AMS computed each year with its own rate, where the legacy screen reused
- * the current year's), and each call is recorded in `ams_settlement_vouchers`
- * so replays and reversals are idempotent.
+ * the current year's), and each call is recorded in RegistroContable, so
+ * replays and reversals are idempotent.
  */
 final class ContabilizacionLiquidacion
 {
@@ -138,41 +140,6 @@ final class ContabilizacionLiquidacion
     }
 
     /**
-     * One row per AMS document already booked; its key is what makes a replay
-     * safe.
-     */
-    public static function ensureRegistry(mysqli $con): void
-    {
-        $con->query(
-            'CREATE TABLE IF NOT EXISTS ams_settlement_vouchers (
-                tipo_comp INT NOT NULL,
-                ams_consecutive INT NOT NULL,
-                numerotipo INT NOT NULL,
-                created_at DATETIME NOT NULL,
-                reversed_at DATETIME NULL,
-                PRIMARY KEY (tipo_comp, ams_consecutive)
-            )'
-        );
-    }
-
-    /**
-     * The voucher already booked for an AMS document, if any.
-     *
-     * @return array{voucher_number: int, reversed_at: string|null}|null
-     */
-    public static function registryEntry(mysqli $con, int $voucherType, int $amsConsecutive): ?array
-    {
-        $stmt = $con->prepare(
-            'SELECT numerotipo, reversed_at FROM ams_settlement_vouchers WHERE tipo_comp = ? AND ams_consecutive = ?'
-        );
-        $stmt->bind_param('ii', $voucherType, $amsConsecutive);
-        $stmt->execute();
-        $row = $stmt->get_result()->fetch_assoc();
-
-        return $row ? ['voucher_number' => (int) $row['numerotipo'], 'reversed_at' => $row['reversed_at']] : null;
-    }
-
-    /**
      * Accounts of a concept at its latest parametrization, whatever the
      * voucher's date, as AMS v0.1 chose them
      * (`PrescripcionController::selectCuentasContables`).
@@ -245,26 +212,106 @@ final class ContabilizacionLiquidacion
     }
 
     /**
-     * Writes the voucher (ComprobanteStore, the next number of its type) and
-     * records it. The caller owns the transaction.
+     * Books a settlement voucher, the next number of its type, once per AMS
+     * document and cycle (RegistroContable). AMS reads its number in
+     * `numerotipo`.
      *
+     * @throws InvalidPayloadException
+     * @throws MissingUser when AMS names nobody
+     * @throws InvalidComprobanteWrite when the period is closed to the user
+     */
+    public static function book(mysqli $con, AmsRequest $request, string $consecutiveField, int $voucherType, string $label): AmsAnswer
+    {
+        $input = $request->input;
+        $document = self::document($input, $consecutiveField, $voucherType);
+
+        return (new RegistroContable($con, $request))->book($document, static function () use ($con, $input, $consecutiveField, $voucherType, $label, $document): AsientoContable {
+            $guard = UsuarioAms::guard($con, $input);
+            $years = self::validate($input, $consecutiveField);
+            $cadastralCode = self::cadastralCode($input);
+            $lines = self::lines($con, $voucherType, $years, $label, $cadastralCode);
+            if ($lines === []) {
+                throw new InvalidPayloadException('Las vigencias no traen predial, sobretasa bomberil ni ambiental que contabilizar.');
+            }
+            ContabilizacionReciboCaja::assertBalanced($lines);
+            $date = (string) $input['date'];
+            $guard->assertOpen([$date]);
+
+            return new AsientoContable(
+                $lines,
+                round(array_sum(array_column($lines, 'debit')), 2),
+                $date,
+                fn (): array => [
+                    'tipo_comp' => $voucherType,
+                    'numerotipo' => self::record(
+                        $con,
+                        $voucherType,
+                        $lines,
+                        strtoupper($label)." No. {$document->id} COD CAT {$cadastralCode}",
+                        $date,
+                        self::thirdParty($con, $input),
+                        $cadastralCode,
+                        $guard,
+                    ),
+                ],
+            );
+        });
+    }
+
+    /**
+     * Voids (estado 0, header and lines, through ComprobanteStore) the voucher
+     * booked for an AMS document. Never touches tesoprediosavaluos: AMS owns
+     * which years are outstanding.
+     *
+     * @throws InvalidPayloadException
+     * @throws MissingUser when there is a voucher to void and AMS names nobody
+     * @throws InvalidComprobanteWrite when the voucher's period is closed to the user
+     */
+    public static function reverse(mysqli $con, AmsRequest $request, string $consecutiveField, int $voucherType): AmsAnswer
+    {
+        $document = self::document($request->input, $consecutiveField, $voucherType);
+
+        return AmsAnswer::reversed((new RegistroContable($con, $request))->reverse([$document], static function (DocumentoContable $document, array $reference) use ($con, $request): void {
+            $guard = UsuarioAms::guard($con, $request->input);
+            foreach ($document->vouchers($reference) as $voucher) {
+                (new ComprobanteStore($con))->annulIfActive($voucher, $guard);
+            }
+        }));
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     *
+     * @throws InvalidPayloadException
+     */
+    private static function document(array $input, string $consecutiveField, int $voucherType): DocumentoContable
+    {
+        if (! is_numeric($input[$consecutiveField] ?? null)) {
+            throw new InvalidPayloadException("{$consecutiveField} es obligatorio y debe ser numérico.");
+        }
+
+        return DocumentoContable::settlement($voucherType, (int) $input[$consecutiveField], DocumentoContable::cycle($input, 0));
+    }
+
+    /**
+     * The owner of the property, or the entity itself when AMS knows none.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private static function thirdParty(mysqli $con, array $input): string
+    {
+        $owner = (string) ($input['owner_identification'] ?? '');
+
+        return $owner !== '' ? $owner : (string) ($con->query("SELECT nit FROM configbasica WHERE estado = 'S' LIMIT 1")->fetch_assoc()['nit'] ?? '');
+    }
+
+    /**
      * @param array<int, array{account: string, cost_center: string, description: string, debit: float, credit: float}> $lines
      *
      * @return int the voucher number (`numerotipo`)
-     *
-     * @throws InvalidComprobanteWrite when the period is closed to the user or the voucher does not balance
      */
-    public static function record(
-        mysqli $con,
-        int $voucherType,
-        int $amsConsecutive,
-        array $lines,
-        string $concept,
-        string $date,
-        string $thirdParty,
-        string $cadastralCode,
-        WriteGuard $guard
-    ): int {
+    private static function record(mysqli $con, int $voucherType, array $lines, string $concept, string $date, string $thirdParty, string $cadastralCode, WriteGuard $guard): int
+    {
         $voucherLines = array_map(
             fn (array $line): ComprobanteLine => ComprobanteLine::of(
                 $line['account'],
@@ -277,134 +324,9 @@ final class ContabilizacionLiquidacion
             ),
             $lines
         );
-        $voucherNumber = (new ComprobanteStore($con))
+
+        return (new ComprobanteStore($con))
             ->create($voucherType, null, $date, $concept, $voucherLines, CabeceraTotals::Full, $guard)
             ->key->number;
-
-        $stmt = $con->prepare(
-            'INSERT INTO ams_settlement_vouchers (tipo_comp, ams_consecutive, numerotipo, created_at) VALUES (?, ?, ?, NOW())'
-        );
-        $stmt->bind_param('iii', $voucherType, $amsConsecutive, $voucherNumber);
-        $stmt->execute();
-
-        return $voucherNumber;
-    }
-
-    /**
-     * Books a settlement voucher once per AMS document. Returns the response
-     * body (its `numerotipo` key is the one AMS reads); a replay answers the
-     * voucher already booked.
-     *
-     * @param array<string, mixed> $input
-     *
-     * @return array<string, mixed>
-     *
-     * @throws InvalidPayloadException
-     */
-    public static function book(mysqli $con, array $input, string $consecutiveField, int $voucherType, string $label, WriteGuard $guard): array
-    {
-        $years = self::validate($input, $consecutiveField);
-        $amsConsecutive = (int) $input[$consecutiveField];
-        $cadastralCode = self::cadastralCode($input);
-        $date = (string) $input['date'];
-
-        self::ensureRegistry($con);
-
-        $existing = self::registryEntry($con, $voucherType, $amsConsecutive);
-
-        if ($existing) {
-            return ['ok' => true, 'already_processed' => true, 'numerotipo' => $existing['voucher_number']];
-        }
-
-        $thirdParty = (string) ($input['owner_identification'] ?? '');
-
-        if ($thirdParty === '') {
-            $result = $con->query("SELECT nit FROM configbasica WHERE estado = 'S' LIMIT 1");
-            $thirdParty = (string) ($result->fetch_assoc()['nit'] ?? '');
-        }
-
-        $lines = self::lines($con, $voucherType, $years, $label, $cadastralCode);
-
-        if ($lines === []) {
-            throw new InvalidPayloadException(
-                'Las vigencias no traen predial, sobretasa bomberil ni ambiental que contabilizar.'
-            );
-        }
-
-        ContabilizacionReciboCaja::assertBalanced($lines);
-
-        $con->begin_transaction();
-
-        try {
-            $voucherNumber = self::record(
-                $con,
-                $voucherType,
-                $amsConsecutive,
-                $lines,
-                strtoupper($label) . " No. {$amsConsecutive} COD CAT {$cadastralCode}",
-                $date,
-                $thirdParty,
-                $cadastralCode,
-                $guard
-            );
-            $con->commit();
-        } catch (Throwable $e) {
-            $con->rollback();
-
-            throw $e;
-        }
-
-        return ['ok' => true, 'already_processed' => false, 'numerotipo' => $voucherNumber];
-    }
-
-    /**
-     * Voids (estado 0, header and lines, through ComprobanteStore) the voucher
-     * booked for an AMS document. Never touches tesoprediosavaluos: AMS owns
-     * which years are outstanding. Idempotent. Returns the response body.
-     *
-     * @return array<string, mixed>
-     *
-     * @throws InvalidComprobanteWrite when the voucher's period is closed to the user
-     */
-    public static function reverse(mysqli $con, int $voucherType, int $amsConsecutive, WriteGuard $guard): array
-    {
-        if ($con->query("SHOW TABLES LIKE 'ams_settlement_vouchers'")->num_rows === 0) {
-            return ['ok' => true, 'nothing_to_reverse' => true];
-        }
-
-        $entry = self::registryEntry($con, $voucherType, $amsConsecutive);
-
-        if (! $entry) {
-            return ['ok' => true, 'nothing_to_reverse' => true];
-        }
-
-        if ($entry['reversed_at'] !== null) {
-            return ['ok' => true, 'already_reversed' => true, 'numerotipo' => $entry['voucher_number']];
-        }
-
-        $voucherNumber = $entry['voucher_number'];
-        $key = new ComprobanteKey($voucherType, $voucherNumber);
-
-        $con->begin_transaction();
-
-        try {
-            if ((new ComprobanteReader($con))->activeHeaderExists($key)) {
-                (new ComprobanteStore($con))->annul($key, $guard);
-            }
-
-            $stmt = $con->prepare(
-                'UPDATE ams_settlement_vouchers SET reversed_at = NOW() WHERE tipo_comp = ? AND ams_consecutive = ?'
-            );
-            $stmt->bind_param('ii', $voucherType, $amsConsecutive);
-            $stmt->execute();
-
-            $con->commit();
-        } catch (Throwable $e) {
-            $con->rollback();
-
-            throw $e;
-        }
-
-        return ['ok' => true, 'already_reversed' => false, 'numerotipo' => $voucherNumber];
     }
 }

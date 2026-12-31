@@ -54,10 +54,11 @@ final class AmsEndpoint
      * Serves a write, whose body is a JSON object.
      *
      * @param  Closure(AmsRequest): AmsAnswer  $handle
+     * @param  bool  $takesDryRun  whether the handler can say what it would book without saving it
      */
-    public static function post(string $type, Closure $handle): void
+    public static function post(string $type, Closure $handle, bool $takesDryRun = false): void
     {
-        self::serve('POST', $type, $handle);
+        self::serve('POST', $type, $handle, $takesDryRun);
     }
 
     /**
@@ -72,7 +73,7 @@ final class AmsEndpoint
     /**
      * @param  Closure(AmsRequest): AmsAnswer  $handle
      */
-    private static function serve(string $method, string $type, Closure $handle): void
+    private static function serve(string $method, string $type, Closure $handle, bool $takesDryRun = false): void
     {
         ini_set('display_errors', '0');
         self::$serving = true;
@@ -88,7 +89,7 @@ final class AmsEndpoint
 
             $answer = ams_inbound_token_refusal();
             if ($answer === null) {
-                $request = new AmsRequest(self::input($method));
+                $request = self::request($method, $takesDryRun);
                 // api/*.php work with exceptions, unlike the legacy pages comun.inc is for.
                 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
                 $answer = $handle($request);
@@ -116,27 +117,33 @@ final class AmsEndpoint
     }
 
     /**
-     * @return array<mixed>
-     *
-     * @throws AmsFailure when the method is another one, or for a dry run
+     * @throws AmsFailure when the method is another one, or for a dry run the endpoint does not take
      * @throws InvalidPayloadException when the body is not a JSON object
      */
-    private static function input(string $method): array
+    private static function request(string $method, bool $takesDryRun): AmsRequest
     {
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== $method) {
             throw new AmsFailure(AmsAnswer::PAYLOAD_INVALID, "Este servicio se llama con {$method}.");
         }
         if ($method === 'GET') {
-            return $_GET;
+            return new AmsRequest($_GET);
         }
-        // No handler can validate without writing yet, so a dry run must not reach one.
-        if (($_SERVER['HTTP_X_BRIDGE_DRY_RUN'] ?? '') === '1') {
-            throw new AmsFailure(AmsAnswer::PAYLOAD_INVALID, 'Este mensaje no admite simulación.');
+        $isDryRun = ($_SERVER['HTTP_X_BRIDGE_DRY_RUN'] ?? '') === '1';
+        if ($isDryRun && ! $takesDryRun) {
+            throw AmsFailure::noDryRun();
         }
 
         $input = json_decode((string) file_get_contents('php://input'), true);
 
-        return is_array($input) ? $input : throw new InvalidPayloadException('El cuerpo de la solicitud debe ser un objeto JSON.');
+        if (! is_array($input)) {
+            throw new InvalidPayloadException('El cuerpo de la solicitud debe ser un objeto JSON.');
+        }
+        $key = trim((string) ($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''));
+        if (strlen($key) > 191) {
+            throw new InvalidPayloadException('La llave del mensaje es demasiado larga.');
+        }
+
+        return new AmsRequest($input, $key === '' ? null : $key, (int) ($_SERVER['HTTP_X_BRIDGE_CONTRACT'] ?? 0), $isDryRun);
     }
 
     private static function failureFor(Throwable $e, ?AmsRequest $request): AmsAnswer

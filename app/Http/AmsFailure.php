@@ -24,4 +24,10 @@ final class AmsFailure extends Exception
     ) {
         parent::__construct($amsMessage ?? $amsCode, previous: $previous);
     }
+
+    /** For a message that cannot say what it would do without doing it. */
+    public static function noDryRun(): self
+    {
+        return new self(AmsAnswer::PAYLOAD_INVALID, 'Este mensaje no admite simulación.');
+    }
 }

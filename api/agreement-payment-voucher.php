@@ -6,16 +6,18 @@ use App\Http\AmsAnswer;
 use App\Http\AmsEndpoint;
 use App\Http\AmsRequest;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\MissingAccounts;
-use Modules\Contabilidad\Comprobante\WriteGuard;
-use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
 use Modules\Tesoreria\ParametrosContables;
+use Modules\Tesoreria\PuenteAms\AsientoContable;
+use Modules\Tesoreria\PuenteAms\DocumentoContable;
+use Modules\Tesoreria\PuenteAms\RegistroContable;
 
 /**
  * Books an AMS agreement payment ("abono") in Financiero's accounting with the
@@ -28,77 +30,58 @@ use Modules\Tesoreria\ParametrosContables;
  *      account instead of the bank.
  *
  * AMS decides which years are settled and sends their amounts, so nothing here
- * recomputes a liquidation. The call is idempotent on `payment_consecutive`.
- * The receipt is dated when it is booked (ContabilizacionReciboCaja::recordReceipt()
- * uses today), exactly as for electronic payments.
+ * recomputes a liquidation. The call is idempotent on `payment_consecutive`
+ * and `booking_cycle` (0 when AMS sends none; see RegistroContable). Both
+ * vouchers are dated `paid_on`.
  *
- * Both vouchers go through ComprobanteStore: they must balance, and the AMS user
- * who registered the payment (`user_document`, see UsuarioAms) must have both
- * dates open in financiero.
+ * Both go through ComprobanteStore: they must balance, and the AMS user who
+ * registered the payment (`user_document`, see UsuarioAms) must have that date
+ * open in financiero.
  */
 AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $request): AmsAnswer {
     $input = $request->input;
-    $request->requireFields(['payment_consecutive', 'agreement_consecutive', 'cadastral_code', 'payer_identification', 'amount', 'paid_on', 'concept', 'payment_method']);
 
-    if (! is_numeric($input['payment_consecutive']) || ! is_numeric($input['agreement_consecutive'])) {
-        throw new InvalidPayloadException('payment_consecutive y agreement_consecutive deben ser numéricos.');
+    if (! is_numeric($input['payment_consecutive'] ?? null)) {
+        throw new InvalidPayloadException('payment_consecutive es obligatorio y debe ser numérico.');
     }
 
-    if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
-        throw new InvalidPayloadException('amount debe ser un número positivo.');
-    }
-
-    if (! in_array($input['payment_method'], ['bank', 'cash'], true)) {
-        throw new InvalidPayloadException('payment_method debe ser bank o cash.');
-    }
-
-    if ($input['payment_method'] === 'bank' && empty($input['debit_account'])) {
-        throw new InvalidPayloadException('Falta el campo debit_account.');
-    }
-
-    $userDocument = UsuarioAms::document($input);
-    $paidOn = DateTime::createFromFormat('Y-m-d', (string) $input['paid_on']);
-
-    if (! $paidOn || $paidOn->format('Y-m-d') !== $input['paid_on']) {
-        throw new InvalidPayloadException('paid_on debe ser una fecha AAAA-MM-DD.');
-    }
-
-    $settledAssessments = $input['settled_assessments'] ?? [];
-
-    if (! is_array($settledAssessments)) {
-        throw new InvalidPayloadException('settled_assessments debe ser una lista.');
-    }
-
-    ContabilizacionReciboCaja::validateAssessments($settledAssessments, 'vigencia pagada');
-    $years = ContabilizacionReciboCaja::summarizeAssessments($settledAssessments);
-
-    $amount = round((float) $input['amount'], 2);
     $paymentConsecutive = (int) $input['payment_consecutive'];
-    $payerIdentification = (string) $input['payer_identification'];
-    $concept = (string) $input['concept'];
-    $paidOnDate = $paidOn->format('Y-m-d');
-    $currentYear = (int) date('Y');
     $con = $request->mysqli();
+    $document = DocumentoContable::agreementPayment($paymentConsecutive, DocumentoContable::cycle($input, 0));
 
-    try {
-        // One row per payment already booked; its primary key is what makes a replay safe.
-        $con->query(
-            'CREATE TABLE IF NOT EXISTS ams_agreement_payment_vouchers (
-                payment_consecutive INT NOT NULL PRIMARY KEY,
-                id_recibos VARCHAR(255) NOT NULL,
-                created_at DATETIME NOT NULL,
-                reversed_at DATETIME NULL
-            )'
-        );
+    return (new RegistroContable($con, $request))->book($document, static function () use ($con, $request, $input, $paymentConsecutive): AsientoContable {
+        $request->requireFields(['agreement_consecutive', 'cadastral_code', 'payer_identification', 'amount', 'paid_on', 'concept', 'payment_method']);
 
-        $stmt = $con->prepare('SELECT id_recibos FROM ams_agreement_payment_vouchers WHERE payment_consecutive = ?');
-        $stmt->bind_param('i', $paymentConsecutive);
-        $stmt->execute();
-        $existing = $stmt->get_result()->fetch_assoc();
-
-        if ($existing) {
-            return AmsAnswer::booked(['already_processed' => true, 'id_recibos' => json_decode($existing['id_recibos'], true) ?: []]);
+        if (! is_numeric($input['agreement_consecutive'])) {
+            throw new InvalidPayloadException('agreement_consecutive debe ser numérico.');
         }
+
+        if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
+            throw new InvalidPayloadException('amount debe ser un número positivo.');
+        }
+
+        if (! in_array($input['payment_method'], ['bank', 'cash'], true)) {
+            throw new InvalidPayloadException('payment_method debe ser bank o cash.');
+        }
+
+        if ($input['payment_method'] === 'bank' && empty($input['debit_account'])) {
+            throw new InvalidPayloadException('Falta el campo debit_account.');
+        }
+
+        $guard = UsuarioAms::guard($con, $input);
+        $paidOn = $request->date('paid_on');
+        $settledAssessments = $input['settled_assessments'] ?? [];
+
+        if (! is_array($settledAssessments)) {
+            throw new InvalidPayloadException('settled_assessments debe ser una lista.');
+        }
+
+        ContabilizacionReciboCaja::validateAssessments($settledAssessments, 'vigencia pagada');
+        $years = ContabilizacionReciboCaja::summarizeAssessments($settledAssessments);
+
+        $amount = round((float) $input['amount'], 2);
+        $payerIdentification = (string) $input['payer_identification'];
+        $concept = (string) $input['concept'];
 
         $parameters = ParametrosContables::load($con);
         $bridgeAccount = $parameters->bridgeAccount;
@@ -110,71 +93,52 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
             throw new MissingAccounts('Falta parametrizar: ' . implode(' y ', $missing) . '.', $missing);
         }
 
-        $receiptIds = [];
         $entries = null;
-        $settledTotal = 0.0;
 
         if ($years !== []) {
-            $settledTotal = round(array_sum(array_column($years, 'total')), 2);
             $entries = ContabilizacionReciboCaja::buildEntries(
                 $con,
                 (string) $input['cadastral_code'],
                 $years,
                 $bridgeAccount,
-                $currentYear
+                ContabilizacionReciboCaja::fiscalYear($paidOn)
             );
             ContabilizacionReciboCaja::assertBalanced($entries['lines']);
         }
 
-        $guard = WriteGuard::forUser(new PeriodoCerrado($con), $userDocument);
+        $guard->assertOpen([$paidOn]);
 
-        $con->begin_transaction();
+        $bridgeLines = [
+            ['account' => $debitAccount, 'debit' => $amount, 'credit' => 0.0],
+            ['account' => $bridgeAccount, 'debit' => 0.0, 'credit' => $amount],
+        ];
 
-        // Stage 1: the collected money enters the bridge account. The bridge line
-        // used to be written with an undefined credit, so the voucher never balanced.
-        (new ComprobanteStore($con))->create(
-            AbonoAcuerdoService::VOUCHER_TYPE,
-            $paymentConsecutive,
-            $paidOnDate,
-            $concept,
-            [
-                ComprobanteLine::of($debitAccount, $payerIdentification, ContabilizacionReciboCaja::COST_CENTER, $concept, $amount, 0.0),
-                ComprobanteLine::of($bridgeAccount, $payerIdentification, ContabilizacionReciboCaja::COST_CENTER, $concept, 0.0, $amount),
-            ],
-            CabeceraTotals::Full,
-            $guard
-        );
+        return new AsientoContable([...$bridgeLines, ...$entries['lines'] ?? []], $amount, $paidOn, static function () use ($con, $paymentConsecutive, $paidOn, $concept, $bridgeLines, $payerIdentification, $guard, $years, $entries, $debitAccount): array {
+            // Stage 1: the collected money enters the bridge account. The voucher has the payment's number,
+            // so a payment booked again takes the place of its annulled one: the accounting reports
+            // join lines and headers by number, and would add the lines of both.
+            $store = new ComprobanteStore($con);
+            $key = new ComprobanteKey(AbonoAcuerdoService::VOUCHER_TYPE, $paymentConsecutive);
+            $lines = array_map(
+                fn (array $line): ComprobanteLine => ComprobanteLine::of($line['account'], $payerIdentification, ContabilizacionReciboCaja::COST_CENTER, $concept, $line['debit'], $line['credit']),
+                $bridgeLines
+            );
+            $store->reader()->headerDates($key) !== [] && ! $store->reader()->activeHeaderExists($key)
+                ? $store->rewrite($key, $paidOn, $concept, $lines, CabeceraTotals::Full, $guard)
+                : $store->create($key->type, $key->number, $paidOn, $concept, $lines, CabeceraTotals::Full, $guard);
 
-        // Stage 2: one property tax receipt for the fiscal years this payment settled.
-        if ($entries !== null) {
-            $receiptIds[] = ContabilizacionReciboCaja::recordReceipt(
+            // Stage 2: one property tax receipt for the fiscal years this payment settled.
+            return ['id_recibos' => $entries === null ? [] : [ContabilizacionReciboCaja::recordReceipt(
                 $con,
                 $entries,
                 $concept,
-                $settledTotal,
+                round(array_sum(array_column($years, 'total')), 2),
                 $payerIdentification,
                 $debitAccount,
                 $paymentConsecutive,
-                $currentYear,
+                $paidOn,
                 $guard
-            );
-        }
-
-        $receiptIdsJson = json_encode($receiptIds);
-        $stmt = $con->prepare('INSERT INTO ams_agreement_payment_vouchers (payment_consecutive, id_recibos, created_at) VALUES (?, ?, NOW())');
-        $stmt->bind_param('is', $paymentConsecutive, $receiptIdsJson);
-        $stmt->execute();
-
-        $con->commit();
-    } catch (mysqli_sql_exception $e) {
-        // Two requests for the same payment raced; the other one booked it.
-        if ($e->getCode() !== 1062) {
-            throw $e;
-        }
-        $con->rollback();
-
-        return AmsAnswer::booked(['already_processed' => true]);
-    }
-
-    return AmsAnswer::booked(['already_processed' => false, 'id_recibos' => $receiptIds]);
-});
+            )]];
+        });
+    });
+}, takesDryRun: true);

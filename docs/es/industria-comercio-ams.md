@@ -34,8 +34,11 @@ tipo 401 mal escrito).
 
 ## Garantías
 
-- **Idempotente** por `posting_key` (tabla `ams_ica_tax_postings`, creada al
-  primer uso): repetir una contabilización responde lo que se escribió.
+- **Idempotente** por el documento y el ciclo que nombra `posting_key`
+  (`declaration:{id}:voucher:{ciclo}`; ver
+  [arquitectura.md](arquitectura.md#lo-contabilizado-para-ams)): repetir una
+  contabilización responde lo que se escribió, y una anulación que llega antes
+  deja cerrado ese ciclo.
 - **Cuadra o no escribe:** las líneas más el ajuste al peso deben sumar `total`,
   y el comprobante debe cuadrar.
 - **Periodos cerrados:** con `user_document`, la fecha debe estar abierta para
@@ -45,7 +48,10 @@ tipo 401 mal escrito).
   faltante (`data.payload_invalid`), concepto sin cuentas
   (`config.accounts_missing`), totales que no cuadran
   (`data.amount_mismatch`), periodo cerrado (`data.period_closed`). Nada queda
-  escrito. Una anulación responde `reversed` o `nothing_to_reverse`.
+  escrito. Una anulación responde `reversed`, con el comprobante de reversión, o
+  `nothing_to_reverse`.
+- **Simulación:** con `X-Bridge-Dry-Run: 1` responde los asientos sin guardar
+  nada. Una anulación no la admite.
 
 Código: `modules/Tesoreria/IndustriaComercio/ContabilizacionIca.php`. Pruebas:
 `tests/Unit/Modules/Tesoreria/IndustriaComercio/IcaTaxPostingEndpointTest.php`.

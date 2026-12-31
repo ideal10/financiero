@@ -7,47 +7,51 @@ use App\Http\AmsAnswer;
 use App\Http\AmsEndpoint;
 use App\Http\AmsFailure;
 use App\Http\AmsRequest;
-use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
-use Modules\Tesoreria\PagoElectronico\ContabilizacionRegistry;
+use Modules\Tesoreria\PagoElectronico\FechaPago;
+use Modules\Tesoreria\PuenteAms\AsientoContable;
+use Modules\Tesoreria\PuenteAms\DocumentoContable;
+use Modules\Tesoreria\PuenteAms\RegistroContable;
 
 /**
  * Records an electronic Industria y Comercio payment (eCollect) as an ICA cash
  * receipt ("recibo de caja" tipo 2) against an open liquidation, paying one
- * installment in full. AMS may send the same payment more than once, so the
+ * installment in full and dated `paid_on` (see FechaPago). AMS may send the same payment more than once, so the
  * call is idempotent on (`electronic_payment_id`, `id_industria`, `installment`).
  * A booking reversed by api/electronic-payment-voucher-reversal.php is booked
  * again only for a higher `booking_cycle` (0 when AMS sends none; see
- * ContabilizacionRegistry).
+ * RegistroContable).
  *
  * The amount is never trusted: it must equal the installment recomputed here
  * from the liquidation, and the liquidation must still be open at exactly that
  * installment (checked under a row lock).
+ *
+ * It takes no dry run: the check and the write of the installment go together.
  */
 AmsEndpoint::post('ica-electronic-payment-voucher', static function (AmsRequest $request): AmsAnswer {
     $input = $request->input;
-    $request->requireFields(['electronic_payment_id', 'id_industria', 'installment', 'amount', 'debit_account']);
-
-    if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
-        throw new InvalidPayloadException('amount debe ser un número positivo.');
-    }
-
     foreach (['id_industria', 'installment'] as $field) {
-        if (! ctype_digit((string) $input[$field]) || (int) $input[$field] <= 0) {
+        if (! ctype_digit((string) ($input[$field] ?? '')) || (int) $input[$field] <= 0) {
             throw new InvalidPayloadException("{$field} debe ser un entero positivo.");
         }
     }
 
-    $cycle = ContabilizacionRegistry::cycle($input, 0);
-    $paymentId = (string) $input['electronic_payment_id'];
     $idIndustria = (int) $input['id_industria'];
     $cuota = (int) $input['installment'];
-    $amount = round((float) $input['amount'], 2);
-    $cuentaDebito = (string) $input['debit_account'];
     $linkbd = $request->mysqli();
+    $document = DocumentoContable::icaElectronicPayment($input['electronic_payment_id'] ?? null, $idIndustria, $cuota, DocumentoContable::cycle($input, 0));
 
-    $write = function () use ($linkbd, $input, $idIndustria, $cuota, $amount, $cuentaDebito): int {
+    return (new RegistroContable($linkbd, $request))->book($document, static function () use ($linkbd, $request, $input, $idIndustria, $cuota): AsientoContable {
+        $request->requireFields(['amount', 'debit_account']);
+
+        if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
+            throw new InvalidPayloadException('amount debe ser un número positivo.');
+        }
+
+        $amount = round((float) $input['amount'], 2);
+        $cuentaDebito = (string) $input['debit_account'];
+        $paid = FechaPago::of($linkbd, $request);
         $cargada = ica_cargar_liquidacion($linkbd, $idIndustria, true);
 
         if ($cargada === null) {
@@ -71,11 +75,10 @@ AmsEndpoint::post('ica-electronic-payment-voucher', static function (AmsRequest 
         }
 
         $parametros = $linkbd->query('SELECT desindustria, desavisos, desbomberil FROM tesoparametros LIMIT 1')->fetch_assoc() ?: [];
-        $vigenciaPago = (int) date('Y');
-        $fecha = date('Y-m-d');
+        $vigenciaPago = (int) substr($paid->date, 0, 4);
 
         $componentes = ica_calcular_componentes($liq, $det, $parametros);
-        $asientos = ica_construir_asientos($linkbd, $liq, $componentes, $cuentaDebito, $amount, $fecha, $vigenciaPago);
+        $asientos = ica_construir_asientos($linkbd, $liq, $componentes, $cuentaDebito, $amount, $paid->date, $vigenciaPago);
         ica_verificar_balance($asientos['lineas']);
 
         $concepto = sprintf(
@@ -86,11 +89,10 @@ AmsEndpoint::post('ica-electronic-payment-voucher', static function (AmsRequest 
             (int) $liq['ncuotas']
         );
 
-        // Nobody in AMS makes an electronic payment: the one write that skips the closed period.
-        return ica_registrar_recibo_caja($linkbd, $liq, $asientos, $cuota, $concepto, $amount, $cuentaDebito, $fecha, $vigenciaPago, WriteGuard::amsElectronicPayment());
-    };
+        $lines = array_map(fn (array $linea): array => ['account' => (string) $linea['cuenta'], 'debit' => $linea['debito'], 'credit' => $linea['credito']], $asientos['lineas']);
 
-    $document = ['id_industria' => $idIndustria, 'installment' => $cuota];
-
-    return AmsAnswer::booked(ContabilizacionRegistry::industryAndCommerce($linkbd)->book($paymentId, $document, $cycle, $write));
+        return new AsientoContable($lines, $amount, $paid->date, fn (): array => [
+            'id_recibos' => ica_registrar_recibo_caja($linkbd, $liq, $asientos, $cuota, $concepto, $amount, $cuentaDebito, $paid->date, $vigenciaPago, $paid->guard),
+        ]);
+    });
 });

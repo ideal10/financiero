@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Tesoreria\IndustriaComercio;
 
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Tesoreria\IndustriaComercio\ContabilizacionIca;
+use Modules\Tesoreria\PuenteAms\RegistroContable;
 use mysqli;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
@@ -84,12 +85,52 @@ final class IcaTaxPostingEndpointTest extends TestCase
         $con = $this->serve();
         $this->post($this->accrual());
 
-        $this->assertSame([200, ['ok' => true, 'reversed' => true, 'already_processed' => false, 'tipo_comp' => 2003, 'numerotipo' => 1]], $this->post($this->void()));
-        $this->assertSame([200, ['ok' => true, 'already_processed' => true, 'tipo_comp' => 2003, 'numerotipo' => 1]], $this->post($this->void()));
-        $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->post($this->void(['posting_key' => 'other'])));
+        $this->assertSame([200, ['ok' => true, 'reversed' => true, 'already_reversed' => false, 'tipo_comp' => 2003, 'numerotipo' => 1]], $this->post($this->void()));
+        $this->assertSame([200, ['ok' => true, 'already_reversed' => true, 'tipo_comp' => 2003, 'numerotipo' => 1]], $this->post($this->void()));
+        $this->assertSame([200, ['ok' => true, 'already_reversed' => true, 'tipo_comp' => 2003, 'numerotipo' => 1]], $this->post($this->void(['posting_key' => 'other'])));
         $this->assertSame([200, ['ok' => true, 'nothing_to_reverse' => true]], $this->post($this->void(['posting_key' => 'unknown', 'reverses_posting_key' => 'never-booked'])));
 
         $this->assertSame([['130508001', 0.0, 665000.0], ['410501', 665000.0, 0.0]], array_slice($this->voucher($con, 2003, 1), 0, 2));
+    }
+
+    public function test_a_declaration_voided_before_it_is_booked_never_is_and_its_next_cycle_is(): void
+    {
+        $con = $this->serve();
+        // AMS names no booking when it knows of none: the void's own key says the document.
+        $void = $this->void(['reverses_posting_key' => null]);
+
+        $this->assertSame([200, ['ok' => true, 'nothing_to_reverse' => true]], $this->post($void));
+        $this->assertSame([200, ['ok' => true, 'nothing_to_reverse' => true]], $this->post($void));
+        $this->assertSame(409, $this->post($this->accrual())[0]);
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
+
+        $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'tipo_comp' => 3, 'numerotipo' => 1]], $this->post($this->accrual(['posting_key' => 'ica_tax_declaration:A:voucher:1'])));
+        $this->assertSame([200, ['ok' => true, 'nothing_to_reverse' => true]], $this->post($this->void()), 'A late void of cycle 0 leaves cycle 1 alone.');
+        $this->assertSame([['3']], $this->rows($con, 'SELECT tipo_comp FROM comprobante_cab'));
+    }
+
+    public function test_a_dry_run_answers_the_entries_and_writes_nothing(): void
+    {
+        $con = $this->serve();
+        $receipt = $this->accrual(['posting_key' => 'payment_slip:S:voucher:0', 'operation' => 'receipt', 'slip' => ['number' => 7], 'debit_account' => '111005', 'lines' => [['code' => '04', 'amount' => '615000.00', 'label' => 'ICA']]]);
+
+        foreach ([['130508001', '665000', $this->accrual()], ['130508001', '0', $receipt]] as [$account, $debit, $posting]) {
+            [$status, $body] = $this->post($posting, headers: ['X-Bridge-Dry-Run: 1']);
+            $this->assertSame([200, $account, $debit], [$status, $body['entries'][0]['account'] ?? null, $body['entries'][0]['debit'] ?? null]);
+        }
+        $this->assertSame(422, $this->post($this->void(), headers: ['X-Bridge-Dry-Run: 1'])[0]);
+        $this->assertSame([['0', '0', '0']], $this->rows($con, 'SELECT (SELECT COUNT(*) FROM comprobante_cab), (SELECT COUNT(*) FROM tesoreciboscaja), (SELECT COUNT(*) FROM ams_registro_contable)'));
+    }
+
+    public function test_a_voucher_annulled_in_contabilidad_is_not_reversed_again(): void
+    {
+        $con = $this->serve();
+        $this->post($this->accrual());
+        $con->query("UPDATE comprobante_cab SET estado = '0'");
+
+        $this->assertSame(409, $this->post($this->accrual())[0]);
+        $this->assertSame([200, ['ok' => true, 'reversed' => true, 'already_reversed' => false, 'tipo_comp' => 0, 'numerotipo' => 0]], $this->post($this->void()));
+        $this->assertSame([['3', '0']], $this->rows($con, 'SELECT tipo_comp, estado FROM comprobante_cab'));
     }
 
     public function test_a_declaration_with_nothing_to_book_writes_no_voucher(): void
@@ -97,7 +138,7 @@ final class IcaTaxPostingEndpointTest extends TestCase
         $con = $this->serve();
 
         $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'tipo_comp' => 0, 'numerotipo' => 0]], $this->post($this->accrual(['lines' => [], 'total' => '0.00'])));
-        $this->assertSame([200, ['ok' => true, 'reversed' => true, 'already_processed' => false, 'tipo_comp' => 0, 'numerotipo' => 0]], $this->post($this->void()));
+        $this->assertSame([200, ['ok' => true, 'reversed' => true, 'already_reversed' => false, 'tipo_comp' => 0, 'numerotipo' => 0]], $this->post($this->void()));
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
     }
 
@@ -146,7 +187,7 @@ final class IcaTaxPostingEndpointTest extends TestCase
         $this->assertSame([422, ['error' => WriteGuard::CLOSED_PERIOD]], $this->post($this->accrual()));
 
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
-        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM '.ContabilizacionIca::TABLE));
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM '.RegistroContable::TABLE));
     }
 
     public function test_the_inbound_token_is_required(): void
@@ -238,13 +279,14 @@ final class IcaTaxPostingEndpointTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $body
+     * @param  list<string>  $headers
      * @return array{0: int, 1: array<string, mixed>}
      */
-    private function post(array $body, string $token = self::TOKEN): array
+    private function post(array $body, string $token = self::TOKEN, array $headers = []): array
     {
         $context = stream_context_create(['http' => [
             'method' => 'POST',
-            'header' => "Content-Type: application/json\r\nAuthorization: Bearer {$token}",
+            'header' => implode("\r\n", ['Content-Type: application/json', "Authorization: Bearer {$token}", ...$headers]),
             'content' => json_encode($body, JSON_THROW_ON_ERROR),
             'ignore_errors' => true,
         ]]);

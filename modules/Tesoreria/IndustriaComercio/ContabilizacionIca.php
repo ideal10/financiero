@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\IndustriaComercio;
 
+use App\Http\AmsAnswer;
+use App\Http\AmsRequest;
 use App\Query;
 use Modules\Contabilidad\Comprobante\CabeceraTotals;
-use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
+use Modules\Tesoreria\PuenteAms\AsientoContable;
+use Modules\Tesoreria\PuenteAms\DocumentoContable;
+use Modules\Tesoreria\PuenteAms\RegistroContable;
 use mysqli;
-use mysqli_sql_exception;
-use Throwable;
 
 /**
  * Books in Contabilidad what AMS's ICA does, now that AMS owns the
@@ -38,14 +42,12 @@ use Throwable;
  * receivable and `CUENTA_MILES`. These rules are a first proposal: an
  * accountant must approve worked examples before go-live (plan section 4).
  *
- * Idempotent on `posting_key` (table `ams_ica_tax_postings`): a key already
- * booked answers what it booked. Every voucher passes the closed-period check
+ * Idempotent on the document and cycle `posting_key` names (RegistroContable):
+ * one already booked answers what it booked. Every voucher passes the closed-period check
  * of the WriteGuard and must balance, or nothing is written.
  */
 final readonly class ContabilizacionIca
 {
-    public const string TABLE = 'ams_ica_tax_postings';
-
     public const int TIPO_CAUSACION = 3;
 
     public const int TIPO_RECIBO_CAJA = 5;
@@ -64,76 +66,46 @@ final readonly class ContabilizacionIca
         'P04' => 'intereses_bomberil', 'P16' => 'intereses_ica', 'P17' => 'intereses_avisos',
     ];
 
-    private const int DUPLICATE_KEY = 1062;
+    /** The reference of a posting that had nothing to book. */
+    private const array NO_VOUCHER = ['tipo_comp' => 0, 'numerotipo' => 0];
 
-    public function __construct(private mysqli $connection)
+    public function __construct(private mysqli $connection, private AmsRequest $request)
     {
     }
 
     /**
-     * Books the posting once. Returns the endpoint's response body.
-     *
-     * @param  array<string, mixed>  $input  the request body
-     * @return array<string, bool|int>
+     * Books the posting once, or undoes the one a `void` names.
      *
      * @throws ContabilizacionIcaRefused when the request cannot be booked as it is
      * @throws AmountMismatch when the lines and the rounding do not add up to the total
      * @throws MissingAccounts when a concept or the rounding has no account
      * @throws InvalidComprobanteWrite when the period is closed for the user
      */
-    public function post(array $input, WriteGuard $guard): array
+    public function post(): AmsAnswer
     {
+        $input = $this->request->input;
         $key = self::text($input, 'posting_key');
         $operation = self::text($input, 'operation');
         if (! in_array($operation, self::OPERATIONS, true)) {
             throw new ContabilizacionIcaRefused('operation debe ser una de: '.implode(', ', self::OPERATIONS).'.');
         }
-        $date = self::date($input);
-        $declaration = is_array($input['declaration'] ?? null) ? $input['declaration'] : throw new ContabilizacionIcaRefused('Falta el campo declaration.');
+        $registry = new RegistroContable($this->connection, $this->request);
 
-        $this->createTable();
-        $isKnown = $this->find($key) !== null;
+        if ($operation === 'void') {
+            // With no booking to name, AMS leaves it out: the void's own key names the same document and cycle.
+            $reverses = $input['reverses_posting_key'] ?? null;
+            $document = DocumentoContable::icaPosting(is_string($reverses) && $reverses !== '' ? $reverses : $key);
+            $result = $registry->reverse([$document], $this->void(...));
 
-        $this->connection->begin_transaction();
-        try {
-            // Only a row that exists is locked: locking the gap of a missing one would deadlock two first postings.
-            $booked = $isKnown ? $this->find($key, lock: true) : null;
-            if ($booked !== null) {
-                $this->connection->commit();
-
-                return ['ok' => true, 'already_processed' => true, 'tipo_comp' => (int) $booked['tipo_comp'], 'numerotipo' => (int) $booked['numerotipo']];
-            }
-
-            $result = match ($operation) {
-                'void' => $this->void($input, $declaration, $date, $guard),
-                'receipt' => $this->receipt($input, $declaration, $date, $guard),
-                default => $this->accrual($input, $declaration, $operation, $date, $guard),
-            };
-
-            if (isset($result['nothing_to_reverse']) || isset($result['already_reversed'])) {
-                $this->connection->commit();
-
-                return ['ok' => true, ...$result];
-            }
-
-            Query::execute(
-                $this->connection,
-                'INSERT INTO '.self::TABLE.' (posting_key, operation, tipo_comp, numerotipo, created_at) VALUES (?, ?, ?, ?, NOW())',
-                [$key, $operation, $result['tipo_comp'], $result['numerotipo']],
-            );
-            $this->connection->commit();
-
-            return ['ok' => true, 'already_processed' => false, ...$result];
-        } catch (Throwable $e) {
-            $this->connection->rollback();
-
-            // Two requests for the same posting raced; the other one booked it.
-            if ($e instanceof mysqli_sql_exception && $e->getCode() === self::DUPLICATE_KEY && ($booked = $this->find($key)) !== null) {
-                return ['ok' => true, 'already_processed' => true, 'tipo_comp' => (int) $booked['tipo_comp'], 'numerotipo' => (int) $booked['numerotipo']];
-            }
-
-            throw $e;
+            return AmsAnswer::reversed(isset($result['nothing_to_reverse']) ? $result : [...$result, ...$this->reversalVoucher($document, $result)]);
         }
+
+        return $registry->book(DocumentoContable::icaPosting($key), function () use ($input, $operation): AsientoContable {
+            $date = self::date($input);
+            $declaration = self::declaration($input);
+
+            return $operation === 'receipt' ? $this->receipt($input, $declaration, $date) : $this->accrual($input, $declaration, $operation, $date);
+        });
     }
 
     /**
@@ -184,9 +156,8 @@ final readonly class ContabilizacionIca
     /**
      * @param  array<string, mixed>  $input
      * @param  array<string, mixed>  $declaration
-     * @return array{tipo_comp: int, numerotipo: int}
      */
-    private function accrual(array $input, array $declaration, string $operation, string $date, WriteGuard $guard): array
+    private function accrual(array $input, array $declaration, string $operation, string $date): AsientoContable
     {
         $tercero = self::text($input, 'tercero');
         $lines = self::lines($input);
@@ -203,7 +174,7 @@ final readonly class ContabilizacionIca
 
         // A correction that changes nothing, or a declaration with nothing to charge, books no voucher.
         if ($voucher === []) {
-            return ['tipo_comp' => 0, 'numerotipo' => 0];
+            return new AsientoContable([], 0.0, $date, fn (): array => self::NO_VOUCHER);
         }
 
         $concept = sprintf('Declaración de industria y comercio n.° %s, versión %s, año %s', $declaration['number'] ?? '', $declaration['version'] ?? 1, $year);
@@ -211,53 +182,59 @@ final readonly class ContabilizacionIca
             $concept .= ', corrige la n.° '.($input['replaces_number'] ?? '');
         }
 
-        $saved = (new ComprobanteStore($this->connection))->create(self::TIPO_CAUSACION, null, $date, mb_substr($concept, 0, 500), $voucher, CabeceraTotals::DebitCredit, $guard);
+        $guard = $this->guard();
+        $guard->assertOpen([$date]);
 
-        return ['tipo_comp' => $saved->key->type, 'numerotipo' => $saved->key->number];
+        return new AsientoContable(self::entries($voucher), round($total, 2), $date, function () use ($date, $concept, $voucher, $guard): array {
+            $saved = (new ComprobanteStore($this->connection))->create(self::TIPO_CAUSACION, null, $date, mb_substr($concept, 0, 500), $voucher, CabeceraTotals::DebitCredit, $guard);
+
+            return ['tipo_comp' => $saved->key->type, 'numerotipo' => $saved->key->number];
+        });
     }
 
     /**
-     * @param  array<string, mixed>  $input
-     * @param  array<string, mixed>  $declaration
-     * @return array<string, bool|int>
+     * Reverses the voucher of a posting, unless staff already annulled or
+     * reversed it.
+     *
+     * @param  array<string, mixed>  $reference
      */
-    private function void(array $input, array $declaration, string $date, WriteGuard $guard): array
+    private function void(DocumentoContable $document, array $reference): void
     {
-        $reverses = $input['reverses_posting_key'] ?? null;
-        $original = is_string($reverses) && $reverses !== '' ? $this->find($reverses, lock: true) : null;
+        $input = $this->request->input;
+        $date = self::date($input);
+        $declaration = self::declaration($input);
+        $store = new ComprobanteStore($this->connection);
+        $reason = is_scalar($input['reason'] ?? null) ? trim((string) $input['reason']) : '';
+        $concept = sprintf('Anulación de la declaración de industria y comercio n.° %s, versión %s%s', $declaration['number'] ?? '', $declaration['version'] ?? 1, $reason === '' ? '' : ": {$reason}");
 
-        if ($original === null) {
-            return ['nothing_to_reverse' => true];
+        foreach ($document->vouchers($reference) as $voucher) {
+            if ($store->reader()->activeHeaderExists($voucher) && ! $store->reader()->activeHeaderExists($voucher->reversal())) {
+                $store->addReversal($voucher, $date, mb_substr($concept, 0, 500), CabeceraTotals::DebitCredit, $this->guard());
+            }
         }
-        if ($original['reversed_at'] !== null) {
-            return ['already_reversed' => true];
-        }
-
-        $result = ['tipo_comp' => 0, 'numerotipo' => 0];
-        if ((int) $original['tipo_comp'] > 0) {
-            $reason = is_scalar($input['reason'] ?? null) ? trim((string) $input['reason']) : '';
-            $concept = sprintf('Anulación de la declaración de industria y comercio n.° %s, versión %s%s', $declaration['number'] ?? '', $declaration['version'] ?? 1, $reason === '' ? '' : ": {$reason}");
-            $saved = (new ComprobanteStore($this->connection))->addReversal(
-                new ComprobanteKey((int) $original['tipo_comp'], (int) $original['numerotipo']),
-                $date,
-                mb_substr($concept, 0, 500),
-                CabeceraTotals::DebitCredit,
-                $guard,
-            );
-            $result = ['tipo_comp' => $saved->key->type, 'numerotipo' => $saved->key->number];
-        }
-
-        Query::execute($this->connection, 'UPDATE '.self::TABLE.' SET reversed_at = NOW() WHERE posting_key = ?', [(string) $original['posting_key']]);
-
-        return $result;
     }
 
     /**
-     * @param  array<string, mixed>  $input
-     * @param  array<string, mixed>  $declaration
+     * The voucher that reverses a posting's: none when there was nothing to
+     * reverse, or staff annulled the original.
+     *
+     * @param  array<string, mixed>  $reference
      * @return array{tipo_comp: int, numerotipo: int}
      */
-    private function receipt(array $input, array $declaration, string $date, WriteGuard $guard): array
+    private function reversalVoucher(DocumentoContable $document, array $reference): array
+    {
+        $reversal = ($document->vouchers($reference)[0] ?? null)?->reversal();
+
+        return $reversal !== null && (new ComprobanteReader($this->connection))->activeHeaderExists($reversal)
+            ? ['tipo_comp' => $reversal->type, 'numerotipo' => $reversal->number]
+            : self::NO_VOUCHER;
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @param  array<string, mixed>  $declaration
+     */
+    private function receipt(array $input, array $declaration, string $date): AsientoContable
     {
         require_once dirname(__DIR__, 3).'/Modelos/Tesoreria/Industria/ContabilidadIcaShared.php';
 
@@ -298,28 +275,55 @@ final readonly class ContabilizacionIca
         $total = round(array_sum(array_column($lines, 'amount')), 2);
         $concept = mb_substr(sprintf('Recibo de industria y comercio n.° %d, declaración n.° %s, año %s', $slip, $declaration['number'] ?? '', $year), 0, 100);
 
-        Query::execute(
-            $this->connection,
-            "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov)
-             VALUES (0, ?, ?, ?, 'banco', '', ?, ?, 'S', ?, ?, 'AMS', '')",
-            [$date, $vigencia, $slip, $bank, $total, self::TIPO_RECIBO_ICA, $concept],
-        );
-        $receiptId = (int) $this->connection->insert_id;
+        $budget = \ica_construir_presupuesto($this->connection, $incomeCode, $components, $vigencia);
+        $guard = $this->guard();
+        $guard->assertOpen([$date]);
 
-        $saved = (new ComprobanteStore($this->connection))->create(self::TIPO_RECIBO_CAJA, $receiptId, $date, $concept, $voucher, CabeceraTotals::DebitCredit, $guard);
-        Query::execute($this->connection, 'UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?', [$saved->headerId, $receiptId]);
-
-        foreach (\ica_construir_presupuesto($this->connection, $incomeCode, $components, $vigencia) as $budget) {
+        return new AsientoContable(self::entries($voucher), $total, $date, function () use ($date, $vigencia, $slip, $bank, $total, $concept, $voucher, $budget, $incomeCode, $guard): array {
             Query::execute(
                 $this->connection,
-                "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto)
-                 VALUES (?, ?, ?, ?, 'N', ?, ?, ?, 'CSF', '1')",
-                [$budget['cuenta'], $receiptId, $budget['valor'], $budget['vigencia'], $budget['ingreso'], $budget['fuente'], $budget['seccion']],
+                "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov)
+                 VALUES (0, ?, ?, ?, 'banco', '', ?, ?, 'S', ?, ?, 'AMS', '')",
+                [$date, $vigencia, $slip, $bank, $total, self::TIPO_RECIBO_ICA, $concept],
             );
-        }
-        Query::execute($this->connection, "INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')", [$receiptId, $incomeCode, $total]);
+            $receiptId = (int) $this->connection->insert_id;
 
-        return ['tipo_comp' => self::TIPO_RECIBO_CAJA, 'numerotipo' => $receiptId];
+            $saved = (new ComprobanteStore($this->connection))->create(self::TIPO_RECIBO_CAJA, $receiptId, $date, $concept, $voucher, CabeceraTotals::DebitCredit, $guard);
+            Query::execute($this->connection, 'UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?', [$saved->headerId, $receiptId]);
+
+            foreach ($budget as $line) {
+                Query::execute(
+                    $this->connection,
+                    "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto)
+                     VALUES (?, ?, ?, ?, 'N', ?, ?, ?, 'CSF', '1')",
+                    [$line['cuenta'], $receiptId, $line['valor'], $line['vigencia'], $line['ingreso'], $line['fuente'], $line['seccion']],
+                );
+            }
+            Query::execute($this->connection, "INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')", [$receiptId, $incomeCode, $total]);
+
+            return ['tipo_comp' => self::TIPO_RECIBO_CAJA, 'numerotipo' => $receiptId];
+        });
+    }
+
+    /** For the user AMS names, or for any when AMS books it by itself. */
+    private function guard(): WriteGuard
+    {
+        $input = $this->request->input;
+        // AMS sends it empty when it books by itself.
+        if (trim((string) ($input[UsuarioAms::FIELD] ?? '')) === '') {
+            unset($input[UsuarioAms::FIELD]);
+        }
+
+        return UsuarioAms::guardOrAnyUser($this->connection, $input);
+    }
+
+    /**
+     * @param  list<ComprobanteLine>  $voucher
+     * @return list<array{account: string, debit: string, credit: string}>
+     */
+    private static function entries(array $voucher): array
+    {
+        return array_map(fn (ComprobanteLine $line): array => ['account' => $line->account, 'debit' => $line->debit, 'credit' => $line->credit], $voucher);
     }
 
     /**
@@ -383,25 +387,6 @@ final readonly class ContabilizacionIca
         return (string) $account !== '' ? (string) $account : throw new MissingAccounts('Falta el dominio CUENTA_MILES para el ajuste de redondeo.', ['CUENTA_MILES']);
     }
 
-    private function createTable(): void
-    {
-        Query::execute(
-            $this->connection,
-            'CREATE TABLE IF NOT EXISTS '.self::TABLE.' (
-                posting_key VARCHAR(191) NOT NULL PRIMARY KEY, operation VARCHAR(20) NOT NULL,
-                tipo_comp INT NOT NULL, numerotipo INT NOT NULL, created_at DATETIME NOT NULL, reversed_at DATETIME NULL
-            )',
-        );
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function find(string $key, bool $lock = false): ?array
-    {
-        return Query::select($this->connection, 'SELECT * FROM '.self::TABLE.' WHERE posting_key = ?'.($lock ? ' FOR UPDATE' : ''), [$key])[0] ?? null;
-    }
-
     /**
      * @param  array<string, mixed>  $input
      * @return list<array{code: string, amount: float, label: string}>
@@ -452,6 +437,15 @@ final readonly class ContabilizacionIca
         }
 
         return (float) $value;
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private static function declaration(array $input): array
+    {
+        return is_array($input['declaration'] ?? null) ? $input['declaration'] : throw new ContabilizacionIcaRefused('Falta el campo declaration.');
     }
 
     /**

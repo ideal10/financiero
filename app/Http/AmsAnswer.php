@@ -41,6 +41,9 @@ final class AmsAnswer
     /** What AMS sends no longer matches what is stored: a third party or a process changed meanwhile. */
     public const string CONFLICT = 'data.conflict';
 
+    /** The message's key already booked another content. */
+    public const string IDEMPOTENCY_CONFLICT = 'data.idempotency_conflict';
+
     public const string BOOKING_REVERSED = 'data.booking_reversed';
 
     public const string INSTALLMENT_NOT_OPEN = 'data.installment_not_open';
@@ -63,6 +66,7 @@ final class AmsAnswer
         self::PERIOD_CLOSED => [422, 'El periodo contable de la fecha está cerrado.'],
         self::DOCUMENT_MISSING => [404, 'El documento no existe en Financiero.'],
         self::CONFLICT => [409, 'Los datos cambiaron en Financiero.'],
+        self::IDEMPOTENCY_CONFLICT => [409, 'Este mensaje ya se recibió con otro contenido.'],
         self::BOOKING_REVERSED => [409, 'La reversión de este registro ya se recibió.'],
         self::INSTALLMENT_NOT_OPEN => [409, 'La cuota no está abierta en Financiero.'],
         self::INTERNAL => [500, 'Error inesperado.'],
@@ -130,19 +134,23 @@ final class AmsAnswer
 
     /**
      * The answer to a booking, from what was booked (`already_processed`,
-     * `id_recibos`, `numerotipo`…). A booking already reversed books nothing,
-     * so it is never a success.
+     * `id_recibos`, `numerotipo`…).
      *
      * @param  array<string, mixed>  $result
      */
     public static function booked(array $result): self
     {
-        unset($result['ok']);
-        if (($result['already_reversed'] ?? false) === true) {
-            return self::failure(self::BOOKING_REVERSED, data: $result);
-        }
-
         return self::done('booked', 'Contabilizado.', [...$result, 'replayed' => ($result['already_processed'] ?? false) === true]);
+    }
+
+    /**
+     * The answer to a dry run: the lines the voucher would have.
+     *
+     * @param  list<array{account: string, debit: string, credit: string}>  $entries
+     */
+    public static function wouldBook(array $entries): self
+    {
+        return self::done('would_book', 'No se guardó nada.', ['entries' => $entries]);
     }
 
     /**
@@ -153,12 +161,11 @@ final class AmsAnswer
      */
     public static function reversed(array $result): self
     {
-        unset($result['ok']);
         if (($result['nothing_to_reverse'] ?? false) === true) {
-            return self::done('nothing_to_reverse', 'No había nada contabilizado.', [...$result, 'replayed' => false]);
+            return self::done('nothing_to_reverse', 'No había nada contabilizado; queda anotada la reversión.', ['replayed' => false, ...$result]);
         }
 
-        $isReplay = ($result['already_reversed'] ?? false) === true || ($result['already_processed'] ?? false) === true;
+        $isReplay = ($result['already_reversed'] ?? false) === true;
 
         return self::done('reversed', 'Reversado.', [...($isReplay ? [] : ['reversed' => true]), ...$result, 'replayed' => $isReplay]);
     }

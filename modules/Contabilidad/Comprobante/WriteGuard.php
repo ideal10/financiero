@@ -11,11 +11,10 @@ use Modules\Contabilidad\PeriodoCerrado;
  * (`bloqueos()` in funciones.inc, Modules\Contabilidad\PeriodoCerrado): the user
  * must be allowed to change documents of every date the write touches.
  *
- * The only writes without the check are the electronic payments AMS posts
- * (api/electronic-payment-voucher.php, api/ica-electronic-payment-voucher.php):
- * the bank has already collected the money, whatever the period. Their reversal
- * (api/electronic-payment-voucher-reversal.php) changes a voucher of an earlier
- * date, so it is checked: for the user AMS names, or else for any user.
+ * What AMS writes by itself (electronic payments, their reversal, ICA) is
+ * checked for the user AMS names, or else for any user. The only writes without
+ * the check are the electronic payments of an AMS older than the bridge
+ * contract, which are of today.
  */
 final readonly class WriteGuard
 {
@@ -48,7 +47,8 @@ final readonly class WriteGuard
     }
 
     /**
-     * An electronic payment AMS posts, which no closed period stops.
+     * An electronic payment of an AMS that does not say when it was paid: it is
+     * of today, and no closed period stops it (PagoElectronico\FechaPago).
      */
     public static function amsElectronicPayment(): self
     {

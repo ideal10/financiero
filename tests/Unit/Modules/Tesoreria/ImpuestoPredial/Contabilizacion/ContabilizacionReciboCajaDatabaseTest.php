@@ -91,23 +91,23 @@ final class ContabilizacionReciboCajaDatabaseTest extends TestCase
             'receipt_details' => [['income_code' => '04', 'amount' => 1188.0]],
         ];
 
-        $receiptId = ContabilizacionReciboCaja::recordReceipt($con, $entries, str_repeat('Pago electronico ', 10), 1188.0, '17300000', '111006097', 32670, 2026, WriteGuard::amsElectronicPayment());
+        $receiptId = ContabilizacionReciboCaja::recordReceipt($con, $entries, str_repeat('Pago electronico ', 10), 1188.0, '17300000', '111006097', 32670, '2025-12-31', WriteGuard::amsElectronicPayment());
 
         $receipt = $con->query("SELECT * FROM tesoreciboscaja WHERE id_recibos = {$receiptId}")->fetch_assoc();
         $this->assertSame(
-            ['32670', 'banco', '', '111006097', '1188', 'S', '1', 'AMS', '101', '2026'],
-            [$receipt['id_recaudo'], $receipt['recaudado'], $receipt['cuentacaja'], $receipt['cuentabanco'], $receipt['valor'], $receipt['estado'], $receipt['tipo'], $receipt['usuario'], $receipt['tipo_mov'], $receipt['vigencia']]
+            ['32670', 'banco', '', '111006097', '1188', 'S', '1', 'AMS', '101', '2025', '2025-12-31'],
+            [$receipt['id_recaudo'], $receipt['recaudado'], $receipt['cuentacaja'], $receipt['cuentabanco'], $receipt['valor'], $receipt['estado'], $receipt['tipo'], $receipt['usuario'], $receipt['tipo_mov'], $receipt['vigencia'], $receipt['fecha']]
         );
         $this->assertSame(100, strlen($receipt['descripcion']));
 
         $header = $con->query("SELECT * FROM comprobante_cab WHERE tipo_comp = 5 AND numerotipo = {$receiptId}")->fetch_assoc();
-        $this->assertSame(['1188', '1188', '1188', '0', '1', date('Y-m-d')], [$header['total'], $header['total_debito'], $header['total_credito'], $header['diferencia'], $header['estado'], $header['fecha']]);
+        $this->assertSame(['1188', '1188', '1188', '0', '1', '2025-12-31'], [$header['total'], $header['total_debito'], $header['total_credito'], $header['diferencia'], $header['estado'], $header['fecha']]);
         $this->assertSame($header['id_comp'], (string) (int) $receipt['id_comp'], 'The receipt keeps the id of its voucher.');
 
         $lines = $con->query("SELECT cuenta, tercero, centrocosto, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo FROM comprobante_det WHERE id_comp = '5 {$receiptId}' ORDER BY id_det")->fetch_all(MYSQLI_ASSOC);
         $this->assertSame([
-            ['cuenta' => '130507004', 'tercero' => '17300000', 'centrocosto' => '01', 'valdebito' => '0', 'valcredito' => '1188', 'estado' => '1', 'vigencia' => date('Y'), 'tipo_comp' => '5', 'numerotipo' => (string) $receiptId],
-            ['cuenta' => '111006097', 'tercero' => '17300000', 'centrocosto' => '01', 'valdebito' => '1188', 'valcredito' => '0', 'estado' => '1', 'vigencia' => date('Y'), 'tipo_comp' => '5', 'numerotipo' => (string) $receiptId],
+            ['cuenta' => '130507004', 'tercero' => '17300000', 'centrocosto' => '01', 'valdebito' => '0', 'valcredito' => '1188', 'estado' => '1', 'vigencia' => '2025', 'tipo_comp' => '5', 'numerotipo' => (string) $receiptId],
+            ['cuenta' => '111006097', 'tercero' => '17300000', 'centrocosto' => '01', 'valdebito' => '1188', 'valcredito' => '0', 'estado' => '1', 'vigencia' => '2025', 'tipo_comp' => '5', 'numerotipo' => (string) $receiptId],
         ], $lines);
 
         $budget = $con->query("SELECT cuenta, valor, vigencia, tipo, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto FROM pptorecibocajappto WHERE idrecibo = {$receiptId}")->fetch_all(MYSQLI_NUM);

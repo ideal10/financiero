@@ -191,7 +191,7 @@ Un script por endpoint. Carga `vendor/autoload.php` y entrega un closure a
 (cuerpo o query, la conexión del inquilino) y devuelve un `AmsAnswer`. El script
 solo tiene lo propio de su endpoint: validar la entrada, llamar clases de
 `modules/` y decir qué pasó. Los endpoints que escriben comprobantes exigen
-`user_document`, salvo los de pagos electrónicos (ver [comprobantes.md](contabilidad/comprobantes.md)).
+`user_document`, salvo los de pagos electrónicos e ICA (ver [comprobantes.md](contabilidad/comprobantes.md)).
 Impuesto predial e integración con AMS: [impuesto-predial.md](impuesto-predial.md),
 [modulos-ams.md](modulos-ams.md).
 
@@ -230,11 +230,49 @@ El prefijo de `code` dice qué hace AMS con él:
 | `data.payer_missing` / `data.user_missing` | 422 | el predio sin propietario; el funcionario no existe |
 | `data.period_closed` | 422 | `ClosedPeriod`, lanzada por `WriteGuard` |
 | `data.document_missing` | 404 | lo que AMS nombra no está |
-| `data.booking_reversed` | 409 | un registro ya reversado no contabiliza nada |
+| `data.booking_reversed` | 409 | la reversión de ese registro ya se recibió, o un funcionario anuló su comprobante |
+| `data.idempotency_conflict` | 409 | la misma `Idempotency-Key` ya llegó con otro contenido |
 | `data.installment_not_open` | 409 | la cuota de ICA no es la que toca |
 | `data.conflict` | 409 | el tercero o el proceso no está como AMS lo leyó |
 | `temporary.internal` | 500 | cualquier otra cosa; el texto queda solo en el log |
 | `temporary.database_unavailable` | 503 | no se llega a la base de datos |
+
+### Lo contabilizado para AMS
+
+`Modules\Tesoreria\PuenteAms\RegistroContable` guarda en `ams_registro_contable`
+cada documento contabilizado para AMS, una fila por documento y ciclo
+(`DocumentoContable`): la llave y la huella del mensaje, lo que se escribió
+(`referencia`), su valor y fecha, y su reversión. Pasan por él las cinco familias
+de comprobantes y la auditoría de nómina, y es lo que hace seguro un mensaje
+repetido, tardío o cruzado:
+
+- **El documento se busca antes de revisar cualquier otra cosa.** Periodo,
+  funcionario, cuentas y valores se revisan dentro del closure que arma el
+  comprobante (`AsientoContable`); así, una respuesta `data.*`, salvo
+  `idempotency_conflict`, o `config.accounts_missing` prueba que no está
+  contabilizado.
+- **Un mensaje repetido** responde lo que se contabilizó, con `replayed: true`.
+  La huella (`AmsContract::hash()`) deja por fuera `user_document`: lo puede
+  reintentar otra persona.
+- **Una reversión que no encuentra nada deja una marca**: si la contabilización
+  llega tarde, responde `data.booking_reversed`.
+- **Un comprobante anulado a mano en financiero termina su ciclo.** Solo un
+  `booking_cycle` mayor vuelve a contabilizar el documento; su reversión se
+  acepta.
+- **Dos solicitudes a la vez**: la que pierde deshace lo suyo y responde lo que
+  hizo la otra.
+
+Con `X-Bridge-Dry-Run: 1`, un endpoint registrado con `takesDryRun: true`
+responde `would_book` con los asientos (`entries`) antes de insertar nada, así
+que no gasta números. Los demás lo rechazan.
+
+Los registros anteriores (`ams_electronic_payment_vouchers`,
+`ams_ica_payment_vouchers`, `ams_agreement_payment_vouchers`,
+`ams_settlement_vouchers`, `ams_ica_tax_postings`) se siguen escribiendo durante
+una versión, en la misma transacción, y mandan si los dos difieren
+(`RegistroAnterior`): volver a la versión anterior, o tener ambas corriendo, no
+contabiliza dos veces. No guardan las marcas, así que la versión anterior sí
+contabilizaría un documento cuya reversión llegó primero.
 
 `GET api/health.php` responde `contract`, `capabilities`, `database`,
 `accounts.missing`, `period.open_today` (abierto para al menos un usuario) y

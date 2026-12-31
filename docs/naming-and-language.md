@@ -87,7 +87,7 @@ Add entries as modules move; keep the table sorted.
 | Spanish (use in code) | Legacy / old English name | Notes |
 |---|---|---|
 | `Comprobante` | voucher | `VoucherStore` became `ComprobanteStore`, `ClosedPeriod` `PeriodoCerrado`; `WriteGuard` keeps its name |
-| `Contabilizacion` | posting, booking | `PropertyTaxPosting` became `ContabilizacionPredial`; the registry of the electronic payments booked for AMS is `ContabilizacionRegistry` |
+| `Contabilizacion` | posting, booking | `PropertyTaxPosting` became `ContabilizacionPredial`; what is booked for AMS is in `RegistroContable` |
 | `Recaudo` | collection | A cash receipt of money received |
 | `Recaudo por clasificar` | unclassified collection | Money received whose concept is not yet known |
 | `Recibo de caja` | cash receipt | |

@@ -4,103 +4,60 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\PagoElectronico;
 
-use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
-use Modules\Contabilidad\Comprobante\ComprobanteKey;
-use Modules\Contabilidad\Comprobante\ComprobanteReader;
-use Modules\Contabilidad\Comprobante\ComprobanteStore;
-use Modules\Contabilidad\Comprobante\WriteGuard;
+use App\Http\AmsRequest;
 use App\Query;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
+use Modules\Tesoreria\PuenteAms\DocumentoContable;
+use Modules\Tesoreria\PuenteAms\RegistroContable;
 use mysqli;
-use Throwable;
 
 /**
  * Undoes what api/electronic-payment-voucher.php or
  * api/ica-electronic-payment-voucher.php booked for a payment AMS reversed:
- * the type 5 voucher is annulled through ComprobanteStore, the receipt and its
- * lines are marked 'N' and its budget lines deleted, as the reversal of an
- * agreement payment does. An ICA payment also gives its installment back to
- * the liquidation, so it can be paid again.
+ * its cash receipts are voided (ContabilizacionReciboCaja::voidReceipt()). An
+ * ICA payment also gives its installment back to the liquidation, so it can be
+ * paid again.
  *
- * A booking of a higher cycle than the reversed one is never touched (see
- * ContabilizacionRegistry).
+ * The payment always keeps the reversal in RegistroContable, as AMS does not
+ * say which of the two it was: an installment that arrives late looks there.
  */
 final readonly class PagoElectronicoReversal
 {
-    public function __construct(private mysqli $connection)
+    public function __construct(private mysqli $connection, private AmsRequest $request)
     {
     }
 
     /**
-     * Reverses every booking of the payment up to $cycle, all or nothing.
-     * Returns the endpoint's response body.
+     * Reverses every booking of the payment up to its cycle, all or nothing.
      *
-     * @return array<string, bool>
+     * @return array<string, bool> for AmsAnswer::reversed()
      *
      * @throws InvalidComprobanteWrite when a voucher may not be annulled (closed period or bank reconciliation)
      * @throws ReversalRefused when the ICA liquidation is no longer at that installment
      */
-    public function reverse(string $paymentId, int $cycle, WriteGuard $guard): array
+    public function reverse(DocumentoContable $payment): array
     {
-        $propertyTax = ContabilizacionRegistry::propertyTax($this->connection);
-        $industryAndCommerce = ContabilizacionRegistry::industryAndCommerce($this->connection);
-        // Read before the transaction, as a registry may have to add its cycle columns.
-        $propertyTaxBookings = $propertyTax->bookingsOf($paymentId);
-        $icaBookings = $industryAndCommerce->bookingsOf($paymentId);
-
-        if ($propertyTaxBookings === [] && $icaBookings === []) {
-            return ['ok' => true, 'nothing_to_reverse' => true];
-        }
-
-        $isReversed = false;
-        $this->connection->begin_transaction();
-        try {
-            foreach ($propertyTaxBookings as $booking) {
-                $isReversed = $this->reverseBooking($propertyTax, $booking, $cycle, $guard) || $isReversed;
+        $registry = new RegistroContable($this->connection, $this->request);
+        $undo = function (DocumentoContable $document, array $reference): void {
+            ContabilizacionReciboCaja::voidReceipt($this->connection, (int) $reference['id_recibos'], UsuarioAms::guardOrAnyUser($this->connection, $this->request->input));
+            if ($document->type === DocumentoContable::ICA_ELECTRONIC_PAYMENT) {
+                [, $liquidation, $installment] = explode(':', $document->id);
+                $this->giveBackInstallment((int) $liquidation, (int) $installment);
             }
-            foreach ($icaBookings as $booking) {
-                if ($this->reverseBooking($industryAndCommerce, $booking, $cycle, $guard)) {
-                    $this->giveBackInstallment((int) $booking['id_industria'], (int) $booking['installment']);
-                    $isReversed = true;
-                }
-            }
-            $this->connection->commit();
-        } catch (Throwable $e) {
-            $this->connection->rollback();
+        };
 
-            throw $e;
-        }
+        $installments = $registry->icaInstallmentsOf($payment);
+        do {
+            $known = $installments;
+            $result = $registry->reverse([$payment, ...$known], $undo);
+            // One booked while this waited for the payment's row was not in the list; none can come after.
+            $installments = $registry->icaInstallmentsOf($payment);
+        } while (count($installments) > count($known));
 
-        return ['ok' => true, $isReversed ? 'reversed' : 'already_reversed' => true];
-    }
-
-    /**
-     * @param  array<string, mixed>  $booking
-     */
-    private function reverseBooking(ContabilizacionRegistry $registry, array $booking, int $cycle, WriteGuard $guard): bool
-    {
-        $booking = $registry->lock($booking);
-        if ($booking === null || $booking['reversed_at'] !== null || (int) $booking['booking_cycle'] > $cycle) {
-            return false;
-        }
-
-        $this->voidReceipt((int) $booking['id_recibos'], $guard);
-        $registry->markReversed($booking, $cycle);
-
-        return true;
-    }
-
-    private function voidReceipt(int $receipt, WriteGuard $guard): void
-    {
-        // A receipt already annulled in Anular recibo de caja has no active voucher.
-        $key = new ComprobanteKey(ContabilizacionReciboCaja::VOUCHER_TYPE, $receipt);
-        if ((new ComprobanteReader($this->connection))->activeHeaderExists($key)) {
-            (new ComprobanteStore($this->connection))->annul($key, $guard);
-        }
-
-        Query::execute($this->connection, "UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = ?", [$receipt]);
-        Query::execute($this->connection, "UPDATE tesoreciboscaja_det SET estado = 'N' WHERE id_recibos = ?", [$receipt]);
-        Query::execute($this->connection, 'DELETE FROM pptorecibocajappto WHERE idrecibo = ?', [$receipt]);
+        // Not its receipts, which AMS already has from the booking.
+        return array_intersect_key(array_filter($result), array_flip(['already_reversed', 'nothing_to_reverse', 'replayed']));
     }
 
     /**

@@ -65,15 +65,20 @@ final class AmsAnswerContractTest extends TestCase
         $voucher = self::examples()['agreement_payment_voucher.json'];
         $reversal = self::examples()['agreement_payment_voucher_reversal.json'];
 
-        $this->assertAnswers($voucher, 'booked', AmsAnswer::booked(['ok' => true, 'already_processed' => false, 'id_recibos' => [503, 504]]));
-        $this->assertAnswers($voucher, 'replayed', AmsAnswer::booked(['ok' => true, 'already_processed' => true, 'id_recibos' => [503, 504]]));
-        $this->assertAnswers($voucher, 'booking_reversed', AmsAnswer::booked(['ok' => true, 'already_reversed' => true]));
-        $this->assertAnswers($reversal, 'reversed', AmsAnswer::reversed(['ok' => true, 'already_reversed' => false, 'id_recibos' => [503, 504]]));
-        $this->assertAnswers($reversal, 'replayed', AmsAnswer::reversed(['ok' => true, 'already_reversed' => true, 'id_recibos' => [503, 504]]));
+        $this->assertAnswers($voucher, 'booked', AmsAnswer::booked(['already_processed' => false, 'id_recibos' => [503, 504]]));
+        $this->assertAnswers($voucher, 'replayed', AmsAnswer::booked(['already_processed' => true, 'id_recibos' => [503, 504]]));
+        $this->assertAnswers($voucher, 'booking_reversed', AmsAnswer::failure(AmsAnswer::BOOKING_REVERSED));
+        $this->assertAnswers($reversal, 'reversed', AmsAnswer::reversed(['already_reversed' => false, 'id_recibos' => [503, 504]]));
+        $this->assertAnswers($reversal, 'replayed', AmsAnswer::reversed(['already_reversed' => true, 'id_recibos' => [503, 504]]));
+        $this->assertAnswers($reversal, 'nothing_to_reverse', AmsAnswer::reversed(['nothing_to_reverse' => true]));
+        $this->assertSame(true, AmsAnswer::reversed(['nothing_to_reverse' => true, 'replayed' => true])->body['replayed'], 'The mark was already there.');
+    }
 
-        // The mark of a reversal that arrives first is not kept yet, so the message does not say it.
-        $nothing = AmsAnswer::reversed(['ok' => true, 'nothing_to_reverse' => true])->body;
-        $this->assertSame(['ok' => true, 'outcome' => 'nothing_to_reverse', 'code' => null, 'retryable' => false, 'message' => 'No había nada contabilizado.', 'nothing_to_reverse' => true, 'replayed' => false], $nothing);
+    public function test_a_dry_run_answers_as_the_examples(): void
+    {
+        $entries = [['account' => '111006', 'debit' => '270000', 'credit' => '0'], ['account' => '130507', 'debit' => '0', 'credit' => '270000']];
+
+        $this->assertAnswers(self::examples()['electronic_payment_voucher.json'], 'dry_run', AmsAnswer::wouldBook($entries));
     }
 
     /**

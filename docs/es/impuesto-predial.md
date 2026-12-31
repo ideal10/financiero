@@ -92,9 +92,9 @@ Contabiliza los saldos que AMS extingue sin pago: prescripción (tipo 18),
 exoneración (32) y exento (33). Cada tipo tiene sus propios conceptos, por valor
 de AMS: prescripción `01`–`03`, exoneración `04`–`06`, exento `07`–`09` para
 `property`, `fire_department` y `environmental`. Intereses y alumbrado no se
-contabilizan. `book()` valida la solicitud, contabiliza una sola vez por
-documento de AMS (registro `ams_settlement_vouchers`) y devuelve el cuerpo de la
-respuesta; `reverse()` anula el comprobante (estado 0) y es idempotente. El
+contabilizan. `book()` valida la solicitud y contabiliza una sola vez por
+documento y ciclo de AMS (`RegistroContable`); `reverse()` anula el comprobante
+(estado 0). Los dos devuelven la respuesta y son idempotentes. El
 código catastral llega como `cadastral_code`; el antiguo `codigo_catastro` se
 acepta hasta el corte.
 
@@ -157,12 +157,20 @@ de caja y el parámetro de sobretasa ambiental.
 Todos exigen el token de entrada y responden en el sobre del puente
 (`App\Http\AmsEndpoint`, ver [arquitectura.md](arquitectura.md#endpoints-json-para-ams-api)).
 
+**Fechas.** El comprobante y su recibo llevan el día del pago (`paid_on`) o del
+documento (`date`), no el día en que se contabilizan, y los códigos de ingreso de
+vigencia actual y anterior son los de esa fecha. Solo un AMS anterior al contrato
+del puente (sin la cabecera `X-Bridge-Contract`) envía pagos electrónicos sin
+`paid_on`: esos llevan la fecha de hoy y no revisan el periodo cerrado
+(`FechaPago`). Quién debe tener abierto el periodo está en
+[comprobantes.md](contabilidad/comprobantes.md).
+
 | Endpoint | Quién llama en AMS | Qué hace | Escribe |
 |---|---|---|---|
 | `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Contabiliza un pago eCollect/Wompi como recibo tipo 5; idempotente por `electronic_payment_id` y `booking_cycle` (ver abajo) | tablas de recibo, `ams_electronic_payment_vouchers` |
 | `ica-electronic-payment-voucher.php` | `FinancieroIcaLiquidation` | Contabiliza el pago electrónico de una cuota de ICA como recibo tipo 5 y avanza la liquidación (`tesoindustria.pagos`, `P` en la última); idempotente por el pago, `id_industria`, `installment` y `booking_cycle` | tablas de recibo, `tesoindustria`, `ams_ica_payment_vouchers` |
 | `electronic-payment-voucher-reversal.php` | la reversión de un pago electrónico | Deshace cualquiera de los dos: anula el comprobante y el recibo, borra su presupuesto y devuelve la cuota de ICA; `user_document` opcional | las de ambos |
-| `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Tipo 34 a la cuenta puente más un recibo tipo 5 para las vigencias saldadas; idempotente por `payment_consecutive` | comprobantes, tablas de recibo, `ams_agreement_payment_vouchers` |
+| `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Tipo 34 a la cuenta puente más un recibo tipo 5 para las vigencias saldadas; idempotente por `payment_consecutive` y `booking_cycle` | comprobantes, tablas de recibo, `ams_agreement_payment_vouchers` |
 | `agreement-payment-voucher-reversal.php` | el mismo | Anula el tipo 34 y sus recibos | las mismas |
 | `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Comprobante tipo 18 / anulación | comprobantes, `ams_settlement_vouchers` |
 | `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Comprobante tipo 32/33 / anulación | los mismos |
@@ -178,19 +186,29 @@ La solicitud del espejo nombra los valores de cada vigencia como los tipos de
 detalle de AMS (`property`, `fire_department`, `environmental` y sus intereses);
 las claves antiguas `predial`/`bomberil`/`ambiental` se aceptan hasta el corte.
 
-**Ciclos.** AMS puede reversar un pago electrónico y volver a contabilizarlo.
-Numera cada vuelta desde 0 en `booking_cycle` (0 si la contabilización no lo
-trae; la reversión lo exige) y `Modules\Tesoreria\PagoElectronico\ContabilizacionRegistry`
-guarda el último de cada pago:
+Los endpoints que contabilizan admiten simulación, salvo
+`ica-electronic-payment-voucher.php`, que revisa y mueve la cuota en un solo
+paso. Todos escriben `ams_registro_contable` además de las tablas de arriba.
 
-- contabilizar un pago vigente responde `already_processed` y, si el ciclo es
-  mayor, el registro toma ese ciclo;
-- contabilizar uno reversado solo crea otro recibo con un ciclo mayor; si no,
+**Ciclos.** AMS puede reversar un documento y volver a contabilizarlo. Numera
+cada vuelta desde 0 en `booking_cycle` (0 si no llega; la reversión de un pago
+electrónico lo exige) y `RegistroContable` guarda una fila por ciclo (ver
+[arquitectura.md](arquitectura.md#lo-contabilizado-para-ams)):
+
+- contabilizar un documento vigente responde `already_processed` y, si el ciclo
+  es mayor, el registro toma ese ciclo;
+- reversado un ciclo, solo uno mayor vuelve a contabilizar; ese mismo o uno menor
   responde 409 `data.booking_reversed` (con `already_reversed`), así un reenvío
   tardío nunca contabiliza;
 - reversar el ciclo N deshace lo vigente de ese ciclo o de uno menor, nunca de
   uno mayor. Responde `reversed`, `already_reversed` o `nothing_to_reverse`, o
-  422 con el motivo si se rechaza.
+  422 con el motivo si se rechaza;
+- AMS reversa el pago electrónico, no cada cuota de ICA que pagó: se deshacen
+  juntas, y la que llegue después se rechaza.
+
+El comprobante tipo 34 de un abono lleva el número del abono, así que
+contabilizarlo de nuevo reemplaza el anulado (`ComprobanteStore::rewrite()`): los
+informes contables unen cabeceras y líneas por número y sumarían las dos.
 
 `tesoindustria.pagos` solo cuenta las cuotas, así que una cuota de ICA se
 devuelve únicamente mientras sea la última pagada. Si hay cuotas posteriores
@@ -411,12 +429,12 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 |---|---|---|---|
 | `app/Http/JsonResponse.php` | autocargado | — | — |
 | `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionReciboCaja.php` | autocargado | `conceptoscontables_det`, `tesoingresos_predial`, `tesoingresos_predial_det` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
-| `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionLiquidacion.php` | autocargado | `ams_settlement_vouchers`, `conceptoscontables_det`, `configbasica` | `ams_settlement_vouchers`, `comprobante_cab`, `comprobante_det` |
+| `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionLiquidacion.php` | autocargado | `conceptoscontables_det`, `configbasica` | `comprobante_cab`, `comprobante_det` |
 | `modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoAcuerdoService.php` | autocargado | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoparametros`, `tesoreciboscaja` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det`, `tesoreciboscaja`, `tesoreciboscaja_det`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto` |
 | `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php` | autocargado | — | — |
 | `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment.php` | autocargado | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
 | `modules/Tesoreria/ImpuestoPredial/RetiredScreen.php` | autocargado | — | — |
-| `modules/Tesoreria/PagoElectronico/ContabilizacionRegistry.php` | autocargado | `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers` | las mismas |
+| `modules/Tesoreria/PuenteAms/RegistroContable.php`, `RegistroAnterior.php` | autocargado | `ams_registro_contable`, `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers`, `ams_agreement_payment_vouchers`, `ams_settlement_vouchers`, `ams_ica_tax_postings` | las mismas |
 | `modules/Tesoreria/PagoElectronico/PagoElectronicoReversal.php` | autocargado | `tesoindustria` | `tesoindustria`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `modules/Tesoreria/ParametrosContables.php` | autocargado | `tesoparametros` | — |
 
@@ -424,12 +442,12 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 
 | Archivo | Estado | Tablas | Escribe |
 |---|---|---|---|
-| `api/agreement-payment-voucher-reversal.php` | endpoint | `ams_agreement_payment_vouchers` | `ams_agreement_payment_vouchers`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
-| `api/agreement-payment-voucher.php` | endpoint | `ams_agreement_payment_vouchers` | `ams_agreement_payment_vouchers`, `comprobante_cab`, `comprobante_det` |
+| `api/agreement-payment-voucher-reversal.php` | endpoint | (`RegistroContable`) | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
+| `api/agreement-payment-voucher.php` | endpoint | (`RegistroContable`) | `comprobante_cab`, `comprobante_det` |
 | `api/barcode-configuration.php` | retirado | — | — |
 | `api/cash-receipt.php` | endpoint | — | — |
-| `api/electronic-payment-voucher.php` | endpoint | `ams_electronic_payment_vouchers` | `ams_electronic_payment_vouchers` |
-| `api/electronic-payment-voucher-reversal.php` | endpoint | `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers`, `tesoindustria` | las mismas, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
+| `api/electronic-payment-voucher.php` | endpoint | (`RegistroContable`) | (`ContabilizacionReciboCaja`) |
+| `api/electronic-payment-voucher-reversal.php` | endpoint | (`RegistroContable`), `tesoindustria` | `tesoindustria`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `api/exemption-voucher-reversal.php` | endpoint | — | — |
 | `api/exemption-vouchers.php` | endpoint | — | — |
 | `api/forgiveness-voucher-reversal.php` | endpoint | — | — |
