@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Navigation;
 
 /**
- * The texts of the top bar (Vistas/Templates/Components/topBar.php), shared by
- * the Vue screens (headerAdmin.php) and the legacy pages of the new interface
- * (legacyHeader.php).
+ * The texts of the top bar, which App\Stylebook\Frame gives to every page.
  */
 final class TopBar
 {

@@ -11,7 +11,7 @@
  *
  * Todo, menos seccion, accion, nombre y los rótulos, es una expresión de Vue:
  * - seccion: dónde está en el menú ('Tesorería › Recaudo'). No se muestra, porque ya
- *   está en la barra superior (topBar.php); en headerAdmin() es lo que pide la ficha
+ *   está en la barra superior (appFrame.php); en headerAdmin() es lo que pide la ficha
  * - accion: 'Buscar' o 'Crear', a la derecha
  * - listo: cuándo ya hay documento que mostrar
  * - numero: texto (solo se lee) o modelo y alEscribir (se puede escribir otro);

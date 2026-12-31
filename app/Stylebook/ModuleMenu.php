@@ -15,6 +15,7 @@ use App\Navigation\SidebarLevel;
  * The page belongs to the option whose path is the page's or the longest
  * start of it or, when the option opens a crear or buscar page, to the one of
  * that same screen: `…/solicitud-cdp/crear` owns `…/solicitud-cdp/ver/12`.
+ * A page none of them owns belongs to the one it declares, if any.
  */
 final readonly class ModuleMenu
 {
@@ -24,10 +25,13 @@ final readonly class ModuleMenu
      * @param  array<string, mixed>  $module  the module as PermissionMenu builds it
      * @param  string  $url  the app root the links point at
      * @param  string  $page  path of the page under it, without its query
+     * @param  string  $declared  route of the option the page says it belongs to
      */
-    public function __construct(private array $module, private string $url, private OptionBadges $badges, string $page)
+    public function __construct(private array $module, private string $url, private OptionBadges $badges, string $page, string $declared = '')
     {
-        $this->current = self::owner(self::normalized($page), $this->routes());
+        $routes = $this->routes();
+        $declared = self::normalized($declared);
+        $this->current = self::owner(self::normalized($page), $routes) ?: (in_array($declared, $routes, true) ? $declared : '');
     }
 
     /**
@@ -37,7 +41,7 @@ final readonly class ModuleMenu
     {
         return [
             ['label' => 'Inicio', 'href' => $this->url.'/principal/inicio'],
-            ...array_map($this->levelItem(...), $this->levels()),
+            ...self::markedOnce(array_map($this->levelItem(...), $this->levels())),
             ['label' => 'Ayuda', 'href' => $this->url.'/principal/ayuda', 'target' => '_blank'],
         ];
     }
@@ -72,6 +76,7 @@ final readonly class ModuleMenu
         return [
             'label' => trim((string) $level['nombre']),
             'badge' => $this->badges->levelLabel($level),
+            'badgeTitle' => $this->badges->levelTitle($level),
             'children' => array_map(
                 fn (array $entry): array => $entry['isSection'] ? $this->sectionItem($entry['item']) : $this->optionItem($entry['item']),
                 SidebarLevel::entries($level),
@@ -98,8 +103,29 @@ final readonly class ModuleMenu
             'label' => trim((string) $option['nombre']),
             'href' => $this->url.'/'.self::route($option),
             'badge' => $this->badges->optionLabel($option),
+            'badgeTitle' => $this->badges->optionTitle($option),
             'active' => $this->current !== '' && self::normalized(self::route($option)) === $this->current,
         ];
+    }
+
+    /**
+     * Only the first option keeps the mark: the same page can be in two places of a menu.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @return list<array<string, mixed>>
+     */
+    private static function markedOnce(array $items, bool &$isMarked = false): array
+    {
+        foreach ($items as $index => $item) {
+            if (isset($item['children'])) {
+                $items[$index]['children'] = self::markedOnce($item['children'], $isMarked);
+            } elseif ($item['active']) {
+                $items[$index]['active'] = ! $isMarked;
+                $isMarked = true;
+            }
+        }
+
+        return $items;
     }
 
     /**
@@ -171,8 +197,9 @@ final readonly class ModuleMenu
         return $route === '' ? 'inicio' : $route;
     }
 
+    /** As normalize() in assets/js/stylebook/frame_state.js: without the query, the extra slashes, .php nor capitals. */
     private static function normalized(string $path): string
     {
-        return strtolower((string) preg_replace(['~/{2,}~', '~\.php$~i'], ['/', ''], trim($path, '/')));
+        return strtolower((string) preg_replace(['~[?#].*$~s', '~/{2,}~', '~^/|/$~', '~\.php$~i'], ['', '/', '', ''], $path));
     }
 }

@@ -76,7 +76,7 @@ antes, el inicio muestra la agenda vacía hasta volver a entrar.
 | Controlador | `app/Http/Controllers/Mipg/Procesos/AgendaController.php` |
 | Rutas | `routes/mipg.php`; las direcciones viejas, `routes/general.php` |
 | Vistas y Vue | `Vistas/Mipg/Procesos/Agenda/`, `assets/js/Mipg/Procesos/agenda.js` |
-| Avisos | `assets/js/utils/avisos_agenda.js`, que carga `Vistas/Templates/Components/topBar.php` |
+| Avisos | `assets/js/utils/avisos_agenda.js`, que cargan `Vistas/Templates/Components/topBarMark.php` y `Vistas/Templates/stylebook.php` |
 | Panel del inicio | `Vistas/General/inicio.php`, `assets/js/Components/endedItems.js` |
 | Pruebas | `tests/Unit/Modules/Mipg/Agenda/` |
 

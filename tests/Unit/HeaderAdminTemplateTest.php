@@ -7,8 +7,8 @@ namespace Tests\Unit;
 use PHPUnit\Framework\TestCase;
 
 /**
- * headerAdmin.php reads the entity from the database, so these checks read
- * the template source instead of rendering it.
+ * These checks read the source of headerAdmin.php and of what it needs;
+ * AppFrameTemplateTest renders it.
  */
 final class HeaderAdminTemplateTest extends TestCase
 {
@@ -41,23 +41,12 @@ final class HeaderAdminTemplateTest extends TestCase
         $this->assertStringNotContainsString('new Vue', (string) file_get_contents($root.'/assets/js/inicio.js'));
     }
 
-    public function test_the_vue_page_sidebar_options_carry_their_url_to_find_the_current_one(): void
-    {
-        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Librerias/core/Helpers.php');
-        preg_match('~function menuOpciones\(.*?\n\s*function ~s', $source, $match);
-
-        $this->assertSame(2, substr_count($match[0] ?? '', '<li class="dropdown-item'));
-        $this->assertStringNotContainsString("\$opcion['comando']", $match[0] ?? '');
-        /* The two dropdown options and the direct link of a menu (Predial). */
-        $this->assertSame(3, substr_count($match[0] ?? '', 'data-url="\'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, \'UTF-8\').\'"'));
-    }
-
-    public function test_pages_swap_with_a_view_transition_that_keeps_the_sidebar_still(): void
+    public function test_pages_swap_with_a_view_transition_that_does_not_fade(): void
     {
         $css = (string) file_get_contents(dirname(__DIR__, 2).'/css/style.css');
 
         $this->assertMatchesRegularExpression('~@view-transition\s*\{\s*navigation:\s*auto;\s*\}~', $css);
-        $this->assertMatchesRegularExpression('~\.menu-sidebar\s*\{\s*view-transition-name:\s*menu-sidebar;\s*\}~', $css);
+        $this->assertMatchesRegularExpression('~::view-transition-new\(\*\)\s*\{\s*animation:\s*none~', $css);
     }
 
     public function test_pages_without_the_sidebar_skip_the_view_transition(): void
@@ -69,16 +58,6 @@ final class HeaderAdminTemplateTest extends TestCase
             $source,
         );
         $this->assertLessThan(strpos($source, '</head>'), strpos($source, "addEventListener('pagereveal'"));
-    }
-
-    public function test_a_click_outside_closes_dropdowns_but_not_the_sidebar_groups(): void
-    {
-        $script = (string) file_get_contents(dirname(__DIR__, 2).'/css/programas.js');
-
-        $this->assertStringContainsString(
-            'document.querySelectorAll(".dropdown-container:not(.menu-sidebar .dropdown-container)")',
-            $script
-        );
     }
 
     public function test_the_module_cover_text_stays_under_the_fixed_header(): void

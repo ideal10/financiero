@@ -140,13 +140,9 @@ const app = {
         },
     },
     watch: {
-        /** The sidebar's number (App\Navigation\OptionBadges) is outside this app and was counted when the page loaded. */
+        /** The menu's number (App\Navigation\OptionBadges) is outside this app and was counted when the page loaded. */
         "objPendientes.mias"(pendientes) {
-            document.querySelectorAll(".menu-sidebar .menu-contador").forEach((contador) => {
-                contador.textContent = pendientes > 99 ? "99+" : pendientes;
-                contador.title = `${pendientes} ${pendientes === 1 ? "pendiente" : "pendientes"}`;
-                contador.hidden = pendientes === 0;
-            });
+            window.FrameState.badge("mipg/procesos/tareas/buscar", pendientes);
         },
     },
     mounted() {

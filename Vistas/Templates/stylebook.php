@@ -20,17 +20,19 @@ use App\Database;
 use App\Html;
 use App\Stylebook\FrameFactory;
 use App\Stylebook\ModuleGraph;
+use App\Stylebook\SearchOptions;
 
 header('Cache-control: no-cache, no-store, must-revalidate');
 header('Content-Type: text/html;charset=utf8');
 
-$frame = (new FrameFactory(Database::connection(), URL))->make(
+$frame = (new FrameFactory(static fn (): array => (array) Database::connection()->selectOne(FrameFactory::ENTITY_QUERY), URL))->make(
     $_SESSION,
     $_SERVER['SCRIPT_NAME'],
     isset($data['menu_option']) ? URL.'/'.$data['menu_option'] : request_scheme().'://'.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'],
     getRutaLogo(),
+    declared: $data['menu_option'] ?? '',
 );
-$page = ['url' => URL, 'actions' => $data['acciones'], 'frame' => $frame->toArray(), 'screen' => $data['pantalla'] ?? []];
+$page = ['url' => URL, 'actions' => $data['acciones'], 'options' => SearchOptions::fromSession($_SESSION, Database::connection(...)), 'frame' => $frame->toArray(), 'screen' => $data['pantalla'] ?? []];
 $versioned = static fn (string $file): string => URL.'/'.$file.'?v='.Html::assetVersion(BASE_URL.'/'.$file);
 $asset = static fn (string $file): string => Html::escape($versioned($file));
 $library = 'node_modules/@ideal10/stylebook/dist';
@@ -43,15 +45,9 @@ $library = 'node_modules/@ideal10/stylebook/dist';
         <title><?= Html::escape($data['titulo_pagina']) ?> · IDEAL 10</title>
         <link href="<?= Html::escape(URL) ?>/favicon.ico" rel="shortcut icon">
         <link rel="stylesheet" href="<?= $asset("{$library}/stylebook.min.css") ?>">
-        <link rel="stylesheet" href="<?= $asset('css/stylebook.css') ?>">
-        <?php /* Before the first paint, so the page does not change after it. The names are the ones of assets/js/stylebook/appearance.js. */ ?>
-        <script>try { ['uiFont', 'uiColors', 'uiText', 'uiDensity'].forEach(function (key) { var value = localStorage.getItem(key); if (value) { document.documentElement.dataset[key] = value; } }); } catch (e) {}</script>
-    </head>
-    <body>
-        <div id="app"></div>
-        <script type="application/json" id="page"><?= json_encode($page, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
-        <script src="<?= $asset('node_modules/vue3/dist/vue.global.prod.js') ?>"></script>
-        <script src="<?= $asset("{$library}/stylebook.global.js") ?>"></script>
+        <?php /* Without ?v=: the style sheet asks for the font by this same address. */ ?>
+        <link rel="preload" href="<?= Html::escape(URL."/{$library}/fonts/noto-sans-condensed.woff2") ?>" as="font" type="font/woff2" crossorigin>
+        <?php require __DIR__.'/Components/appearance.php'; ?>
         <?php
         /* The imports have no version: the map gives each one its own, so the browser keeps them too. It goes before any module. */
         $imports = [];
@@ -63,7 +59,15 @@ $library = 'node_modules/@ideal10/stylebook/dist';
         <?php foreach ($imports as $address) { ?>
         <link rel="modulepreload" href="<?= Html::escape($address) ?>">
         <?php } ?>
-        <script type="module" src="<?= $asset("assets/js/{$data['js']}") ?>"></script>
+        <?php /* A module runs once the page is parsed, after the scripts below. Here, and not beside them, so the first paint waits for the screen instead of showing an empty page. */ ?>
+        <script type="module" blocking="render" src="<?= $asset("assets/js/{$data['js']}") ?>"></script>
+    </head>
+    <body class="ui-root">
+        <div id="app"></div>
+        <script type="application/json" id="page"><?= json_encode($page, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
+        <script src="<?= $asset('node_modules/vue3/dist/vue.global.prod.js') ?>"></script>
+        <script src="<?= $asset("{$library}/stylebook.global.js") ?>"></script>
+        <script src="<?= $asset('assets/js/stylebook/frame_state.js') ?>"></script>
         <?php /* data-user tells apart who shares the browser, without naming them. */ ?>
         <script defer src="<?= $asset('assets/js/utils/avisos_agenda.js') ?>" data-url="<?= Html::escape(URL) ?>/mipg/procesos/agenda/avisos" data-user="<?= substr(hash('sha256', (string) ($_SESSION['cedulausu'] ?? '')), 0, 12) ?>"></script>
     </body>

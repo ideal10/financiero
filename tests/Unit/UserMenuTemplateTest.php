@@ -90,13 +90,13 @@ final class UserMenuTemplateTest extends TestCase
         $this->assertStringNotContainsString('user-menu-version', $this->render());
     }
 
-    public function test_the_three_headers_share_it(): void
+    public function test_only_the_old_legacy_header_prints_it(): void
     {
         $root = dirname(__DIR__, 2);
 
-        $this->assertStringContainsString("require __DIR__.'/userMenu.php';", (string) file_get_contents($root.'/Vistas/Templates/Components/topBar.php'));
-        $this->assertStringContainsString("require __DIR__.'/Components/topBar.php';", (string) file_get_contents($root.'/Vistas/Templates/headerAdmin.php'));
-        $this->assertStringContainsString("require __DIR__.'/Components/topBar.php';", (string) file_get_contents($root.'/Vistas/Templates/legacyHeader.php'));
         $this->assertStringContainsString("require __DIR__.'/Vistas/Templates/Components/userMenu.php';", (string) file_get_contents($root.'/funciones.inc'));
+        foreach (['headerAdmin', 'legacyHeader', 'legacySidebar', 'Components/appFrame'] as $template) {
+            $this->assertStringNotContainsString('userMenu.php', (string) file_get_contents($root.'/Vistas/Templates/'.$template.'.php'));
+        }
     }
 }

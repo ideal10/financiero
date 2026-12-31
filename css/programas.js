@@ -1093,22 +1093,6 @@ async function shortcut(event){
         }
     }
 }
-/**
- * Folds or unfolds the module sidebar of the new interface. A fold is
- * remembered for the next pages of the same module only (restored by
- * Vistas/Templates/Components/sidebarState.php).
- */
-function toggleMenu(){
-	const sidebar = document.querySelector(".menu-sidebar");
-	const isCollapsed = sidebar.classList.toggle("toggle");
-	try {
-		if (isCollapsed && sidebar.dataset.module) {
-			localStorage.setItem("menuSidebarCollapsedModule", sidebar.dataset.module);
-		} else {
-			localStorage.removeItem("menuSidebarCollapsedModule");
-		}
-	} catch (e) {}
-}
 /*
  * Toolbar search (Vistas/Templates/Components/menuShortcuts.php): shows the
  * options whose name or module holds every word typed, ignoring case and
@@ -1280,13 +1264,9 @@ function toggleWorkstation(element){
 	htmlSidebar.classList.toggle("toggle");
 }
 
-/*
- * A click outside a dropdown closes it. The module sidebar's groups and
- * sections are left alone: they stay as the user opened them, and
- * Vistas/Templates/Components/sidebarState.php carries them across pages.
- */
+/* A click outside a dropdown closes it. */
 document.addEventListener("click",function(event){
-    const dropdowns = document.querySelectorAll(".dropdown-container:not(.menu-sidebar .dropdown-container)");
+    const dropdowns = document.querySelectorAll(".dropdown-container");
     const multiSelects = document.querySelectorAll(".select-wrapper");
     dropdowns.forEach(e => {if(!e.contains(event.target)){
 		if(!e.children[1].classList.contains("no-hide")){
@@ -1299,76 +1279,6 @@ document.addEventListener("click",function(event){
 window.addEventListener("load", function(){
     getNavInfo();
 });
-
-/*
- * The top bar's "?" (Vistas/Templates/Components/topBar.php) opens the help
- * of the page's module. Its articles are asked for the first time the panel
- * opens (/principal/ayuda-rapida, JSON from AyudaController::rapida()); a
- * failed answer is asked again on the next opening. A click outside closes
- * the panel like any other dropdown. Every text goes in with textContent.
- */
-function toggleTopBarHelp(button){
-    const panel = button.nextElementSibling;
-    const opening = panel.classList.contains("d-none");
-    panel.classList.toggle("d-none", !opening);
-    button.setAttribute("aria-expanded", opening ? "true" : "false");
-    if (!opening || panel.dataset.loaded === "true") {
-        return;
-    }
-    panel.dataset.loaded = "true";
-    const unavailable = {
-        status: false,
-        message: "La ayuda no está disponible en este momento. Intente de nuevo más tarde.",
-        url: button.dataset.homeUrl
-    };
-    fetch(button.dataset.url, { headers: { Accept: "application/json" }, credentials: "same-origin" })
-        .then(function (response) { return response.ok ? response.json() : unavailable; })
-        .catch(function () { return unavailable; })
-        .then(function (help) {
-            if (!help || help.status !== true) {
-                panel.dataset.loaded = "";
-            }
-            renderTopBarHelp(panel, help && help.status === true ? help : unavailable);
-        });
-}
-
-function renderTopBarHelp(panel, help){
-    const element = function (tag, className, text) {
-        const node = document.createElement(tag);
-        node.className = className;
-        if (text !== undefined) {
-            node.textContent = text;
-        }
-        return node;
-    };
-    const link = function (url, className) {
-        const anchor = element("a", className);
-        anchor.href = url;
-        anchor.target = "_blank";
-        anchor.rel = "noopener";
-        return anchor;
-    };
-    panel.replaceChildren(element("div", "top-bar-panel-title", help.status ? help.title : "Ayuda"));
-    if (!help.status) {
-        panel.append(element("p", "top-bar-panel-note", help.message));
-    } else if (help.articles.length === 0) {
-        panel.append(element("p", "top-bar-panel-note", "Todavía no hay artículos de ayuda para este módulo."));
-    } else {
-        const list = element("ul", "top-bar-panel-list");
-        help.articles.forEach(function (article) {
-            const item = document.createElement("li");
-            const anchor = link(article.url, "top-bar-panel-item");
-            anchor.textContent = article.title;
-            item.append(anchor);
-            list.append(item);
-        });
-        panel.append(list);
-    }
-    const more = link(help.url, "top-bar-panel-more");
-    more.append(element("span", "", "Abrir el centro de ayuda"), element("span", "", "→"));
-    more.lastChild.setAttribute("aria-hidden", "true");
-    panel.append(more);
-}
 
 /*
  * The toolbar search results close on a click outside the search (Escape
@@ -1394,11 +1304,12 @@ document.addEventListener("click", function(event){
 
 
 /*
- * Legacy pages of the new interface print the top bar (#app-top-bar, in
- * Vistas/Templates/legacyHeader.php) after the sidebar, so the browser could
- * paint the page without it and then add it. While the parser is still in
- * the head, ask it to hold the first paint until the bar is parsed, with a
- * render-blocking <link rel="expect">. A page uses the new interface when it
+ * Legacy pages of the new interface draw the menu and the top bar at the
+ * start of the body (Vistas/Templates/Components/appFrame.php) and print a
+ * mark after them (#app-top-bar, in Vistas/Templates/legacyHeader.php).
+ * While the parser is still in the head, ask it to hold the first paint
+ * until the mark, with a render-blocking <link rel="expect">, so the page
+ * never shows without them. A page uses the new interface when it
  * loads css/style.css, which some pages link after this script, so it is
  * also watched for. Pages with the bar open their body with the layout
  * wrapper and the sidebar; when the body starts with anything else the page

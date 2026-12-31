@@ -139,7 +139,7 @@ class Embed
 
         if ($baseUrl !== null) {
             header('Access-Control-Allow-Origin: ' . $baseUrl);
-            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . $baseUrl);
+            header('Content-Security-Policy: ' . static::contentSecurityPolicy($baseUrl));
             header('Vary: Origin');
         }
 
@@ -182,6 +182,15 @@ EOF;
         static::renderPage($modulo, $titulo, $content, $script);
 
         exit;
+    }
+
+    /**
+     * `data:` images are the ones the styles of the top bar and the menu draw
+     * (the arrow of a select).
+     */
+    private static function contentSecurityPolicy(string $amsUrl): string
+    {
+        return "default-src 'self' 'unsafe-inline' 'unsafe-eval' {$amsUrl}; img-src 'self' data: {$amsUrl}";
     }
 
     /**

@@ -57,7 +57,7 @@ npm install && npm run build && npm test && npm run test:types
 
 ## How we work
 
-- **What a screen lacks goes to the library**, not to a screen or `css/stylebook.css`.
+- **What a screen lacks goes to the library**, not to a screen. The app has no style sheet of its own for them.
 - To change the version, follow **Actualizar de versión** in the guides of the library's site, and look at the screens.
 - **The library goes straight to `main`, with no branch or pull request**: version in `package.json`
   and `package-lock.json`, `CHANGELOG.md`, the version in both READMEs and `docs/HANDOFF.md`, `npm run build` with
@@ -98,9 +98,9 @@ empty "Actividades" bar of ICA is in its own `IcaActivityPicker.vue`, not in the
 ## See a screen without the database
 
 The pages used for the captures were not kept in git. To make one again, serve a folder over HTTP that has a link to the
-repository and an HTML page with, in this order: `stylebook.min.css`, `css/stylebook.css`, `<div id="app">`,
+repository and an HTML page with, in this order: `stylebook.min.css`, `<body class="ui-root">`, `<div id="app">`,
 a `<script type="application/json" id="page">` with what `Vistas/Templates/stylebook.php` prints
-(`url`, `actions`, `frame`, `screen`), a script that replaces `fetch` with made-up answers for each
+(`url`, `actions`, `options`, `frame`, `screen`), `assets/js/stylebook/frame_state.js`, a script that replaces `fetch` with made-up answers for each
 route, `vue3/dist/vue.global.prod.js`, `stylebook.global.js`, and the script of the screen as a module.
 
 Chrome without a window says that there is no mouse, so the scroll bar stays in sight. To test it, add

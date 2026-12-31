@@ -65,6 +65,13 @@ final class EmbedTest extends TestCase
         $this->assertStringNotContainsString('menu_desplegable', $html);
     }
 
+    public function test_the_page_allows_the_images_the_styles_of_the_menu_draw(): void
+    {
+        $policy = (new ReflectionMethod(Embed::class, 'contentSecurityPolicy'))->invoke(null, 'https://tenant.ams.test');
+
+        $this->assertSame("default-src 'self' 'unsafe-inline' 'unsafe-eval' https://tenant.ams.test; img-src 'self' data: https://tenant.ams.test", $policy);
+    }
+
     public function test_the_host_script_is_configured_with_ams_origin_and_every_hosted_module(): void
     {
         $_SERVER['HTTP_HOST'] = 'demo.test';

@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Navigation;
 
 /**
- * A menu (nivel) of the module sidebar, as both sidebars render it: the one
- * of the Vue screens (menuOpciones() in Librerias/core/Helpers.php) and the
- * one of the legacy pages (Vistas/Templates/legacySidebar.php).
+ * A menu (nivel) of the module sidebar, as App\Stylebook\ModuleMenu lists it.
  */
 final class SidebarLevel
 {
@@ -37,8 +35,7 @@ final class SidebarLevel
     /**
      * Lo que lista un menú al abrirse: sus opciones y secciones legibles,
      * juntas y en el orden del proceso (`orden` en Variables.php): la
-     * liquidación, luego su recaudo, luego su reversión. Las hojas de estilo
-     * las numeran por su posición (.menu-sidebar en css/style.css).
+     * liquidación, luego su recaudo, luego su reversión.
      *
      * @param  array{opciones?: array{data?: list<array<string, mixed>>}, secciones?: array{data?: list<array<string, mixed>>}}  $level
      * @return list<array{isSection: bool, item: array<string, mixed>}>

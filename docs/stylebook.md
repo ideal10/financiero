@@ -16,13 +16,44 @@ Presupuesto > Solicitud de CDP.
 |---|---|---|
 | The page | `Vistas/Templates/stylebook.php` | Replaces `headerAdmin()` and `footerAdmin()`. Prints what the page needs to know, as JSON, and loads the library |
 | The menu and the top bar | `app/Stylebook/{FrameFactory,Frame,ModuleMenu}.php` | Turn the session and the permissions into data |
+| What they remember | `assets/js/stylebook/frame_state.js` | The option that is marked, the fold and the scroll |
+| The search of the button bar | `app/Stylebook/SearchOptions.php` | The options the user may open, with the favorites, on a stylebook screen |
 | The button bar | `app/Stylebook/Toolbar.php` | The buttons the user may use |
 | Everything shared in the browser | `assets/js/stylebook/index.js` | **The only file a screen imports from** |
 | The components | the library | Every field, table, window and page |
 | The screen | `assets/js/<Module>/…` | Only what is its own |
 
-`css/stylebook.css` has the page margin, the agenda notices, which are drawn
-outside Vue, and the buttons at the right of a window title, until `ui-modal` takes them. **It does not grow**: what a screen lacks goes to the library.
+**The app has no style sheet of its own for these screens**: what one lacks goes to the
+library. The page has no margin because of `<body class="ui-root">`, and the notices of the
+agenda (`assets/js/utils/avisos_agenda.js`), which are drawn outside Vue, use its classes.
+
+## The menu and the top bar of every page
+
+They are the same ones on the pages of the old style, so going from one kind of page to the
+other does not change them. `UiAppFrame`, of the library, draws them from the data of
+`App\Stylebook\Frame`:
+
+- On a **stylebook screen**, inside `<app-frame>`.
+- On a **page of the old style**, `Vistas/Templates/Components/appFrame.php` prints
+  `<ui-frame>` and `stylebook.frame.js`, with its own Vue and styles in a shadow root. Neither
+  the page nor the frame reaches the other. `headerAdmin.php` and `legacySidebar.php` use it,
+  so no page is changed by itself. The rest of the page keeps the old style.
+
+`frame_state.js` decides what they show, for both. It is not a module, because those run after
+the first paint. It leaves `window.FrameState`:
+
+| Function | What it does |
+|---|---|
+| `prepare(frame)` | The frame with its option marked, and whether the menu is folded |
+| `attach(menu, setBadge)` | Puts the menu where it was, and keeps the scroll and the option that is clicked |
+| `fold(value)` | Keeps the fold, for the pages of that module |
+| `readHelp()` | The help of the module, for the "?" |
+| `badge(route, count)` | Changes the number of an option, as the tasks do when one is answered |
+
+A page that is not in the menu marks, in this order, the option of its address, the one it
+declares (`menu_option`), and the one this tab remembers: the one that same page had, the one
+clicked in the page it was opened from, or the one of that page. `tests/js/frame_state.test.mjs`
+has each rule.
 
 ## A new screen
 
@@ -115,15 +146,16 @@ The library's site has the best practices, in **Guías › Buenas prácticas**. 
   one object (`formulario/formulario.js`), and components that only draw it.
 - No `style=""`, no class that is not `ui-…`, no SweetAlert.
 - `tests/Unit/Stylebook/` checks the imports, the order in which the page loads
-  things and that `css/stylebook.css` uses variables the library has.
+  things.
 
 ## Appearance
 
 **Apariencia**, in the user menu, changes the page at once: the font (Noto Sans or
 Inter), the colors (the current ones or the proposed), the size of the text and the density.
-There is no dark mode. `assets/js/stylebook/appearance.js`
-has the list; each choice is a `data-ui-*` attribute of `<html>` that the library knows.
+There is no dark mode. The list is in
+`UiAppearance`, of the library; each choice is a `data-ui-*` attribute of `<html>` that the library knows.
 They are kept in the browser (`localStorage`), so they do not follow the user to another computer.
+On a page of the old style it only changes the menu and the top bar.
 That is only for the pilot: before more screens move, it goes to the settings of the user.
 
 ## The version of the library

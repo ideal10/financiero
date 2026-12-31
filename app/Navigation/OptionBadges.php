@@ -13,8 +13,8 @@ use Throwable;
 
 /**
  * The number some options of the module sidebar carry, such as the tasks
- * waiting for the user, on the option and on the menu that folds it. Used by
- * both sidebars (see SidebarLevel).
+ * waiting for the user, on the option and on the menu that folds it.
+ * App\Stylebook\ModuleMenu gives them to the menu.
  *
  * Something is counted only when the module shown has its option and the
  * user can read it, so the other modules make no query. A count that fails
@@ -71,16 +71,7 @@ final readonly class OptionBadges
 
     /**
      * @param  array<string, mixed>  $option
-     * @return string the badge, already escaped; empty without a number
-     */
-    public function option(array $option): string
-    {
-        return self::badge($this->optionCount($option));
-    }
-
-    /**
-     * @param  array<string, mixed>  $option
-     * @return string the number alone, for a screen that draws its own badge; empty without one
+     * @return string the number as the menu shows it; empty without one
      */
     public function optionLabel(array $option): string
     {
@@ -88,22 +79,32 @@ final readonly class OptionBadges
     }
 
     /**
-     * The sum of the options a menu folds.
-     *
-     * @param  array<string, mixed>  $level
+     * @param  array<string, mixed>  $option
+     * @return string what the number counts, for its tooltip; empty without one
      */
-    public function level(array $level): string
+    public function optionTitle(array $option): string
     {
-        return self::badge($this->levelCount($level));
+        return self::title($this->optionCount($option));
     }
 
     /**
+     * The sum of the options a menu folds.
+     *
      * @param  array<string, mixed>  $level
      * @return string as optionLabel()
      */
     public function levelLabel(array $level): string
     {
         return self::label($this->levelCount($level));
+    }
+
+    /**
+     * @param  array<string, mixed>  $level
+     * @return string as optionTitle()
+     */
+    public function levelTitle(array $level): string
+    {
+        return self::title($this->levelCount($level));
     }
 
     /**
@@ -144,13 +145,9 @@ final readonly class OptionBadges
         ));
     }
 
-    private static function badge(int $count): string
+    private static function title(int $count): string
     {
-        if ($count <= 0) {
-            return '';
-        }
-
-        return '<span class="menu-contador" title="'.$count.($count === 1 ? ' pendiente' : ' pendientes').'">'.self::label($count).'</span>';
+        return $count <= 0 ? '' : $count.($count === 1 ? ' pendiente' : ' pendientes');
     }
 
     private static function label(int $count): string

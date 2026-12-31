@@ -1,4 +1,4 @@
-/** What Vistas/Templates/stylebook.php prints: {url, actions, frame, screen}. */
+/** What Vistas/Templates/stylebook.php prints: {url, actions, options, frame, screen}. */
 export const page = JSON.parse(document.getElementById("page").textContent);
 
 /** The action of the toolbar with that key, also inside a menu. */

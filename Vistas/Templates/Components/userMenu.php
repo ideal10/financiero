@@ -1,9 +1,8 @@
 <?php
 /**
- * The list of the user menu that opens from the photo in the header, shared
- * by the top bar of the new interface (Vistas/Templates/Components/topBar.php,
- * for the Vue screens and the legacy pages) and the old legacy header
- * (cuadro_titulos() in funciones.inc).
+ * The list of the user menu that opens from the photo in the old legacy
+ * header (cuadro_titulos() in funciones.inc). The top bar of the other pages
+ * has its own, drawn by the library (appFrame.php).
  *
  * It starts with when the session started, as a muted note, then the
  * actions: every row is clickable as a whole and has the same font size.

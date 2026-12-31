@@ -640,124 +640,18 @@ li.is-selected > .menu-search-star svg,
 }
 
 /*
- * Folding the sidebar slides it out to the left with its width untouched, so
- * its text does not wrap again on the way, and the content grows into the
- * space with its right edge still. The width is fixed (flex: none) because
- * the margin has to match it.
- */
-.menu-sidebar{
-    --menu-width: 300px;
-    display: flex;
-    flex-direction: column;
-    flex: none;
-    box-sizing: border-box;
-    width: var(--menu-width);
-    transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s;
-    max-height: 100%;
-    overflow:auto;
-}
-
-.menu-sidebar button{
-    text-align:left !important;
-    width:100%;
-    display:flex;
-    justify-content:space-between
-}
-
-/*
  * Moving between pages of financiero swaps them with a view transition
- * instead of blanking the window, and the sidebar is its own still layer,
- * so it stays put while the content changes. The swap is instant: no fade
- * slows the navigation down. Browsers without cross-document view
- * transitions just load the page as before.
+ * instead of blanking the window. The swap is instant: no fade slows the
+ * navigation down. Browsers without cross-document view transitions just
+ * load the page as before.
  */
 @view-transition{
     navigation: auto;
-}
-.menu-sidebar{
-    view-transition-name: menu-sidebar;
 }
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*){
     animation: none;
-}
-
-/*
- * Sidebar hierarchy: the module groups (and Inicio, Ayuda) are bold titles
- * split by thin lines, the sections inside a group are medium weight, and
- * the options hang from a guide line on the left. The arrow of an open
- * group or section points up and takes the brand green.
- */
-.menu-sidebar > div{
-    gap: calc(0.5 * var(--spacer)) !important;
-}
-.menu-sidebar > div > * + *{
-    border-top: 1px solid var(--color-gray-light);
-    padding-top: calc(0.5 * var(--spacer));
-}
-.menu-sidebar > div > .btn-dropdown,
-.menu-sidebar > div > div > .btn-dropdown{
-    font-weight: 600;
-}
-.menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown{
-    font-weight: 500;
-}
-.menu-sidebar .dropdown-content-submenu > ul{
-    margin: 2px 0 4px 10px;
-    padding-left: 6px !important;
-    border-left: 2px solid var(--color-gray-light) !important;
-}
-.menu-sidebar .dropdown-content-submenu .dropdown-item{
-    margin-bottom: 2px;
-}
-.menu-sidebar .dropdown-item.is-current,
-.menu-sidebar .btn-dropdown.is-current{
-    background-color: var(--color-secondary);
-    border-color: var(--color-secondary);
-    color: var(--color-success);
-    font-weight: 600;
-}
-.menu-sidebar .btn-dropdown svg{
-    flex-shrink: 0;
-    transition: transform ease 0.2s;
-}
-.menu-sidebar .btn-dropdown:has(+ .dropdown-content-submenu:not(.d-none)){
-    color: var(--color-success);
-}
-.menu-sidebar .btn-dropdown:has(+ .dropdown-content-submenu:not(.d-none)) svg{
-    transform: rotate(180deg);
-    fill: var(--color-success);
-}
-/*
- * Numeración del menú: cada opción o sección lleva su posición en el orden
- * del proceso (1, 2, 3…) y las opciones de una sección, la suya detrás de la
- * de la sección (2.1, 2.2…). Se cuenta lo que el usuario puede ver, así que no
- * quedan saltos. Va en CSS para que el nombre que lee la barra superior
- * (Components/sidebarState.php) siga sin el número.
- */
-.menu-sidebar .dropdown-content-submenu > ul{
-    counter-reset: opcion-menu;
-}
-.menu-sidebar .dropdown-content-submenu > ul > *{
-    counter-increment: opcion-menu;
-}
-.menu-sidebar .dropdown-content-submenu .dropdown-item::before,
-.menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown::before{
-    content: counters(opcion-menu, ".") ".";
-    flex: 0 0 auto;
-    min-width: 1.4rem;
-    color: var(--color-success);
-    font-size: 0.8rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-.menu-sidebar .dropdown-content-submenu .dropdown-item > span:first-of-type,
-.menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown > span:first-of-type{
-    flex: 1 1 auto;
-}
-.menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown{
-    gap: calc(0.5 * var(--spacer));
 }
 
 .content-display{
@@ -2334,63 +2228,10 @@ li.is-selected > .menu-search-star svg,
     max-width: stretch;
 }
 
-.menu-sidebar.toggle{
-    margin-left: calc(-1 * var(--menu-width));
-    visibility: hidden;
-}
-@media (prefers-reduced-motion: reduce){
-    .menu-sidebar{
-        transition: none;
-    }
-}
-/*
- * Handle on the sidebar's right edge (Components/sidebarState.php): a small
- * tab halfway down that folds and unfolds the sidebar. Its column has no
- * width, so the tab overlaps the content edge and follows the slide; the
- * arrow turns around while the sidebar is folded. It stays under the legacy
- * modal backdrops (z-index 90).
- */
-.menu-sidebar-edge{
-    position: relative;
-    flex: 0 0 0;
-    width: 0;
-    z-index: 50;
-}
-.menu-sidebar-handle{
-    position: absolute;
-    top: 50%;
-    left: 0;
-    transform: translateY(-50%);
-    width: 16px;
-    height: 44px;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--color-gray);
-    border-left: none;
-    border-radius: 0 6px 6px 0;
-    background-color: var(--color-white);
-    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
-    cursor: pointer;
-}
-.menu-sidebar-handle:hover{
-    background-color: var(--color-secondary);
-}
-.menu-sidebar-handle svg{
-    width: 16px;
-    height: 16px;
-    fill: var(--color-black-light);
-    transition: transform ease 0.25s;
-}
-.menu-sidebar.toggle ~ .menu-sidebar-edge .menu-sidebar-handle svg{
-    transform: rotate(180deg);
-}
 /*
  * Divider between a report's filters and its table, with a tab in the middle
  * that folds the filters away so the table gets the whole height. It is the
- * sidebar handle turned on its side; the arrow turns around while folded.
+ * menu's handle turned on its side; the arrow turns around while folded.
  */
 .filters-edge{
     position: relative;
@@ -2431,269 +2272,17 @@ li.is-selected > .menu-search-star svg,
 }
 
 /*
- * The top bar runs edge to edge above the sidebar. Pages print it inside the
- * content column (sidebar, then .content-display > header), so it is fixed to
- * the top and the layout row starts below it. The row makes room for the bar
- * as soon as the sidebar is there (every page with the sidebar has the bar):
- * waiting for the bar itself, which arrives after the sidebar, painted the
- * sidebar at the top and then pushed it down on every page load. Like the
- * sidebar, the bar is its own still layer between pages, and the first paint
- * waits for it (a render-blocking <link rel="expect"> to #app-top-bar: in
- * headerAdmin.php, and added by css/programas.js on legacy pages).
+ * The menu and the top bar of every page are the ones of the stylebook
+ * (Vistas/Templates/Components/appFrame.php): <ui-frame> holds both, first in
+ * the layout row, with their own styles inside. The bar is fixed to the top of
+ * the window, so the row starts below it.
  */
 :root{
     --header-height: calc(30px + 1.5 * var(--spacer));
 }
-div:has(> .menu-sidebar){
+div:has(> ui-frame){
     padding-top: var(--header-height);
     box-sizing: border-box;
-}
-.menu-sidebar ~ .content-display > header.header-content{
-    view-transition-name: top-bar;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: var(--header-height);
-    z-index: 400;
-    /* css2, css2z, css3 and css4 still paint .header-content in the old blue. */
-    background-color: var(--color-white);
-}
-/*
- * The top bar (Vistas/Templates/Components/topBar.php). Left, where the user
- * is: menu toggle, logo, module title. Right, who and for whom: entity and
- * user, split by a thin divider. Its own classes, scoped to the header, so
- * the h2/h3/p/span rules of css2/css3/css4 and of the media queries below do
- * not change it.
- */
-header.top-bar .top-bar-inner{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    box-sizing: border-box;
-    height: 100%;
-    min-height: var(--header-height);
-    padding: 0 1rem;
-    background-color: var(--color-white);
-    border-bottom: 1px solid var(--color-gray-light);
-}
-header.top-bar .top-bar-start,
-header.top-bar .top-bar-end,
-header.top-bar .top-bar-entity,
-header.top-bar .top-bar-user{
-    display: flex;
-    align-items: center;
-    min-width: 0;
-}
-header.top-bar .top-bar-start{
-    gap: 0.75rem;
-}
-header.top-bar .top-bar-end{
-    gap: 1rem;
-    flex-shrink: 0;
-}
-header.top-bar .top-bar-entity,
-header.top-bar .top-bar-user{
-    gap: 0.6rem;
-}
-header.top-bar .top-bar-home{
-    display: flex;
-    flex-shrink: 0;
-}
-header.top-bar img.top-bar-logo,
-header.top-bar img.top-bar-shield{
-    height: 42px;
-    width: auto;
-    padding: 0;
-    flex-shrink: 0;
-}
-header.top-bar img.top-bar-shield{
-    height: 36px;
-}
-header.top-bar .top-bar-title,
-header.top-bar .top-bar-text{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    line-height: 1.2;
-}
-header.top-bar .top-bar-text.text-right{
-    align-items: flex-end;
-}
-header.top-bar .top-bar-product{
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: #62748e;
-}
-header.top-bar .top-bar-module{
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--color-black-light);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-header.top-bar .top-bar-heading{
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    min-width: 0;
-    white-space: nowrap;
-}
-header.top-bar .top-bar-module{
-    flex-shrink: 0;
-}
-header.top-bar .top-bar-trail{
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    min-width: 0;
-    overflow: hidden;
-    font-size: 0.8rem;
-    color: #62748e;
-}
-header.top-bar .top-bar-trail[hidden]{
-    display: none;
-}
-header.top-bar .top-bar-trail-item{
-    flex-shrink: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-header.top-bar .top-bar-trail-current{
-    font-weight: 600;
-    color: var(--color-black-light);
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-header.top-bar .top-bar-name{
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-black-light);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-header.top-bar .top-bar-detail{
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: #62748e;
-    white-space: nowrap;
-}
-header.top-bar .top-bar-closed{
-    font-size: 0.875rem;
-    color: var(--color-danger);
-}
-header.top-bar .top-bar-divider{
-    width: 1px;
-    height: 32px;
-    background-color: var(--color-gray-light);
-}
-header.top-bar .top-bar-avatar{
-    display: flex;
-    border-radius: 50%;
-    cursor: pointer;
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    transition: outline-color 0.15s;
-}
-header.top-bar .top-bar-avatar:hover{
-    outline-color: var(--color-primary);
-}
-header.top-bar .top-bar-avatar img{
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-header.top-bar .dropdown-container .dropdown-content{
-    right: 0;
-    margin-top: 0.5rem;
-}
-header.top-bar .top-bar-icon{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: none;
-    border-radius: 8px;
-    background-color: transparent;
-    color: var(--color-black-light);
-    cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
-}
-header.top-bar .top-bar-icon svg{
-    width: 22px;
-    height: 22px;
-}
-header.top-bar .top-bar-icon:hover,
-header.top-bar .top-bar-icon[aria-expanded="true"]{
-    background-color: var(--color-secondary);
-    color: var(--color-success);
-}
-header.top-bar .top-bar-panel{
-    position: absolute;
-    top: calc(100% + 0.5rem);
-    right: 0;
-    z-index: 1001;
-    width: 20rem;
-    overflow: hidden;
-    background-color: var(--color-white);
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
-}
-header.top-bar .top-bar-panel.d-none{
-    display: none;
-}
-header.top-bar .top-bar-panel-title{
-    padding: 0.75rem 1rem;
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--color-black-light);
-}
-header.top-bar .top-bar-panel-note{
-    margin: 0;
-    padding: 0 1rem 0.75rem;
-    font-size: 0.8rem;
-    color: #62748e;
-}
-header.top-bar .top-bar-panel-list{
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-header.top-bar .top-bar-panel-item,
-header.top-bar .top-bar-panel-more{
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.6rem 1rem;
-    border-top: 1px solid var(--color-gray-light);
-    font-size: 0.85rem;
-    color: var(--color-black-light);
-    text-decoration: none;
-}
-header.top-bar .top-bar-panel-more{
-    font-weight: 600;
-    color: var(--color-success);
-}
-header.top-bar .top-bar-panel-item:hover,
-header.top-bar .top-bar-panel-more:hover{
-    background-color: #f0fdf6;
-}
-/* Narrow windows keep the shield and the photo; their names move to the tooltip. */
-@media (max-width: 900px){
-    header.top-bar .top-bar-entity .top-bar-text,
-    header.top-bar .top-bar-user .top-bar-text{
-        display: none;
-    }
 }
 
 /***********************WORKSTATION**********************/
@@ -2998,10 +2587,6 @@ tr.fila-error > td{
     margin: 0 8px 0 0;
 }
 
-/* The legacy css2/css2z/css3/css4 define .top-0 as right:50% !important. */
-.menu-sidebar .dropdown-content-submenu.top-0{
-    right: auto !important;
-}
 .dropdown-content-submenu ul{
     list-style: none;
 }
@@ -5883,24 +5468,6 @@ tr.fila-error > td{
 .radicacion-historial p{
     margin: 0.3rem 0;
     white-space: pre-line;
-}
-
-/* El número junto a una opción del menú lateral, y al menú que la pliega (App\Navigation\OptionBadges). */
-.menu-contador{
-    flex: 0 0 auto;
-    min-width: 1.3rem;
-    margin-left: 0.4rem;
-    padding: 0 0.35rem;
-    border-radius: 999px;
-    background-color: var(--color-danger);
-    color: var(--color-white);
-    font-size: 0.7rem;
-    font-weight: 700;
-    line-height: 1.3rem;
-    text-align: center;
-}
-.btn-dropdown > .menu-contador{
-    margin-right: auto;
 }
 
 /*

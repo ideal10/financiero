@@ -66,12 +66,9 @@ export const DetalleAuditoria = {
     },
     template: `
         <ui-loading :active="isPidiendo && !isAbierta" />
-        <ui-modal v-model="isAbierta" size="xl" aria-label="Detalle de auditoria">
-            <template #title>
-                <span class="ui-page__results">
-                    <span>{{ isHistorial ? 'Historial del registro' : 'Detalle de auditoria' }}</span>
-                    <ui-button size="sm" :icon-end="isHistorial ? 'undo' : 'history'" :label="isHistorial ? 'Volver al detalle' : 'Ver historial'" :loading="isPidiendo" @click="verHistorial" />
-                </span>
+        <ui-modal v-model="isAbierta" size="xl" :title="isHistorial ? 'Historial del registro' : 'Detalle de auditoria'">
+            <template #actions>
+                <ui-button size="sm" :icon-end="isHistorial ? 'undo' : 'history'" :label="isHistorial ? 'Volver al detalle' : 'Ver historial'" :loading="isPidiendo" @click="verHistorial" />
             </template>
 
             <template v-if="isHistorial">

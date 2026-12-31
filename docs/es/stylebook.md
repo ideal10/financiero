@@ -16,13 +16,44 @@ Presupuesto > Solicitud de CDP.
 |---|---|---|
 | La página | `Vistas/Templates/stylebook.php` | Reemplaza a `headerAdmin()` y `footerAdmin()`. Escribe en JSON lo que la página necesita saber y carga la librería |
 | El menú y la barra superior | `app/Stylebook/{FrameFactory,Frame,ModuleMenu}.php` | Pasan la sesión y los permisos a datos |
+| Lo que recuerdan | `assets/js/stylebook/frame_state.js` | La opción marcada, si el menú está plegado y su desplazamiento |
+| El buscador de la barra de botones | `app/Stylebook/SearchOptions.php` | Las opciones que el usuario puede abrir, con las favoritas, en una pantalla del stylebook |
 | La barra de botones | `app/Stylebook/Toolbar.php` | Los botones que el usuario puede usar |
 | Lo compartido en el navegador | `assets/js/stylebook/index.js` | **El único archivo del que importa una pantalla** |
 | Los componentes | la librería | Cada campo, tabla, ventana y página |
 | La pantalla | `assets/js/<Módulo>/…` | Solo lo suyo |
 
-`css/stylebook.css` tiene el margen de la página, los avisos de la agenda, que se
-dibujan fuera de Vue, y los botones a la derecha del título de una ventana, hasta que `ui-modal` los admita. **No crece**: lo que le falte a una pantalla va a la librería.
+**La aplicación no tiene una hoja de estilos propia para estas pantallas**: lo que le falte a una
+va a la librería. La página no tiene margen por `<body class="ui-root">`, y los avisos de la
+agenda (`assets/js/utils/avisos_agenda.js`), que se dibujan fuera de Vue, usan sus clases.
+
+## El menú y la barra superior de todas las páginas
+
+Son los mismos en las páginas del estilo anterior, así que no cambian al pasar de un tipo de
+página al otro. `UiAppFrame`, de la librería, los dibuja con los datos de
+`App\Stylebook\Frame`:
+
+- En una **pantalla del stylebook**, dentro de `<app-frame>`.
+- En una **página del estilo anterior**, `Vistas/Templates/Components/appFrame.php` escribe
+  `<ui-frame>` y `stylebook.frame.js`, con su propio Vue y sus estilos en un shadow root. Ni la
+  página ni el marco se afectan entre sí. Lo usan `headerAdmin.php` y `legacySidebar.php`, así
+  que no se cambia ninguna página por separado. El resto de la página sigue con el estilo anterior.
+
+`frame_state.js` decide lo que muestran, en las dos. No es un módulo, porque esos corren después
+de que la página se pinta. Deja `window.FrameState`:
+
+| Función | Qué hace |
+|---|---|
+| `prepare(frame)` | El marco con su opción marcada, y si el menú está plegado |
+| `attach(menu, setBadge)` | Deja el menú donde estaba, y guarda el desplazamiento y la opción en la que se hace clic |
+| `fold(value)` | Guarda si está plegado, para las páginas de ese módulo |
+| `readHelp()` | La ayuda del módulo, para el «?» |
+| `badge(route, count)` | Cambia el número de una opción, como hacen las tareas al responder una |
+
+Una página que no está en el menú marca, en este orden, la opción de su dirección, la que
+declara (`menu_option`) y la que recuerda esta pestaña: la que tuvo esa misma página, la que se
+escogió en la página desde la que se abrió, o la de esa página. Cada regla está en
+`tests/js/frame_state.test.mjs`.
 
 ## Una pantalla nueva
 
@@ -114,16 +145,16 @@ Las buenas prácticas están en el sitio de la librería, en **Guías › Buenas
   (`formulario/linea.js`, `formulario/requisitos.js`), lo que llena el usuario en un
   solo objeto (`formulario/formulario.js`) y componentes que solo lo dibujan.
 - Sin `style=""`, sin clases que no sean `ui-…` y sin SweetAlert.
-- `tests/Unit/Stylebook/` revisa las importaciones, el orden en que carga la página y
-  que `css/stylebook.css` use variables que la librería tiene.
+- `tests/Unit/Stylebook/` revisa las importaciones y el orden en que carga la página.
 
 ## Apariencia
 
 **Apariencia**, en el menú del usuario, cambia la página de una vez: el tipo de letra (Noto
 Sans o Inter), los colores (los actuales o los propuestos), el tamaño y la densidad.
-No hay modo oscuro. La lista está en `assets/js/stylebook/appearance.js`;
+No hay modo oscuro. La lista está en `UiAppearance`, de la librería;
 cada elección es un atributo `data-ui-*` de `<html>` que la librería conoce.
 Quedan en el navegador (`localStorage`), así que no siguen al usuario a otro equipo.
+En una página del estilo anterior solo cambia el menú y la barra superior.
 Es solo para el piloto: antes de pasar más pantallas, irá en los datos del usuario.
 
 ## La versión de la librería
