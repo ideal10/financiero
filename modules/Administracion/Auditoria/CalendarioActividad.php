@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Administracion\Auditoria;
 
+use DateTimeImmutable;
+
 /**
  * Cuántas acciones hubo cada día y de qué tipo, para la vista por fecha del
  * mapa de actividad.
@@ -24,5 +26,28 @@ final readonly class CalendarioActividad
         }
 
         return $days;
+    }
+
+    /**
+     * Las semanas del rango, cada una con sus siete fechas desde el lunes; null
+     * en las que quedan fuera.
+     *
+     * @param  string  $from  Y-m-d
+     * @param  string  $to  Y-m-d
+     * @return list<list<string|null>>
+     */
+    public static function weeks(string $from, string $to): array
+    {
+        $first = new DateTimeImmutable($from);
+        $weeks = [];
+        for ($monday = $first->modify('-'.((int) $first->format('N') - 1).' days'); $monday->format('Y-m-d') <= $to; $monday = $monday->modify('+1 week')) {
+            $weeks[] = array_map(static function (int $day) use ($monday, $from, $to): ?string {
+                $date = $monday->modify("+{$day} days")->format('Y-m-d');
+
+                return $date < $from || $date > $to ? null : $date;
+            }, range(0, 6));
+        }
+
+        return $weeks;
     }
 }

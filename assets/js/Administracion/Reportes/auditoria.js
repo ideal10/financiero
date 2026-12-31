@@ -49,7 +49,6 @@ mountScreen({
         acciones: [],
         funciones: [],
         todasFunciones: [],
-        maximoPdf: 0,
         registros: [],
         pagina: 1,
         paginas: 1,
@@ -165,7 +164,6 @@ mountScreen({
             this.acciones = Object.entries(respuesta.acciones).map(([value, label]) => ({ value, label }));
             this.todasFunciones = respuesta.funciones;
             this.funciones = respuesta.funciones;
-            this.maximoPdf = respuesta.maximo_pdf;
         },
 
         /** Las funciones son las del módulo elegido. */
@@ -207,10 +205,6 @@ mountScreen({
         /** @param {"pdf" | "excel"} formato  la acción de la barra */
         exportar(formato) {
             if (!this.buscado) {
-                return;
-            }
-            if (formato === "pdf" && this.maximoPdf && this.resumen.total > this.maximoPdf) {
-                avisar(`El PDF admite hasta ${numero(this.maximoPdf)} registros y hay ${numero(this.resumen.total)}. Use más filtros o descargue el Excel.`);
                 return;
             }
             openDocument(reportes.urlOf(`auditoria-${formato}`), this.buscado);

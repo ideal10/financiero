@@ -21,4 +21,12 @@ final class CalendarioActividadTest extends TestCase
         ]));
         $this->assertSame([], CalendarioActividad::of([]));
     }
+
+    public function test_the_weeks_start_on_monday_and_leave_out_the_dates_out_of_range(): void
+    {
+        $this->assertSame([
+            [null, null, '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'],
+            ['2027-01-04', null, null, null, null, null, null],
+        ], CalendarioActividad::weeks('2026-12-30', '2027-01-04'));
+    }
 }

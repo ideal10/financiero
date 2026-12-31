@@ -17,8 +17,8 @@ Esta guía describe **Administración › Reportes › Auditoría**
 - **Reporte**: los registros del más reciente al más antiguo.
 - **Ver**: los datos del registro y su detalle, si lo tiene; y **Ver historial**, con todo
   lo que se hizo sobre el mismo registro (ver abajo).
-- **PDF** y **Excel**: todos los registros que cumplen los filtros, no solo los de la
-  página. El PDF admite hasta 2,000; con más, la pantalla pide usar el Excel. Se llaman
+- **PDF**: todo lo que muestra la pantalla con los filtros aplicados (ver [El PDF](#el-pdf)).
+- **Excel**: todos los registros que cumplen los filtros, no solo los de la página. Los dos se llaman
   `reporte_auditoria_` y un número distinto en cada exportación (los milisegundos).
 - **Graficas Indicadores Auditoria**: cuándo, dónde, quién y qué (ver abajo).
 
@@ -159,6 +159,21 @@ de más de un mes, como los trimestrales o anuales, no se reconocen: hay menos d
 **Detectado** es lo que pasó; **Habitual**, lo típico, que es la mediana y no un promedio ni un máximo; el
 **umbral**, lo máximo esperado. El motivo dice los tres. En los horarios no hay umbral por usuario:
 Habitual es en cuántos de los días anteriores hubo actividad a esa hora, en toda la entidad.
+
+## El PDF
+
+`AuditoriaPdf` lleva, en este orden: los filtros, las tarjetas del resumen, los indicadores con su criterio
+y sus casos, las gráficas y los registros. Sale igual desde cualquiera de las dos pestañas.
+
+- Las gráficas se dibujan en el servidor (`App\Pdf\DrawsCharts`, compartido con el Tablero de proyectos) con los
+  mismos datos de la pantalla. Los colores y cortes de los mapas están en `NivelesActividad`, y deben ser
+  los de `auditoria_graficas.js`.
+- Donde la pantalla da a elegir van todos: el mapa por fecha **y** por horario, y una gráfica por cada **rol**.
+- En papel no se puede señalar una casilla: las cantidades van escritas. En el calendario, solo si caben (hasta
+  unas 40 semanas); con más de 53 semanas sigue en otra franja debajo.
+- **El listado admite hasta 2,000 registros**. Con más se omite y el PDF lo dice; lo demás sale completo. Antes no se
+  podía exportar.
+- No lleva firmas: no está en el catálogo de Firmas pdf.
 
 ## Desde la ficha de un usuario
 
@@ -314,7 +329,7 @@ perfil no borra registros, pero sin la cuenta el código no tenía nombre.
 
 | Qué | Dónde |
 |---|---|
-| Lógica | `modules/Administracion/Auditoria/`: `AuditoriaSearch` (filtros), `AuditoriaRepository` (consultas), `ResumenAuditoria` (tarjetas), `GraficasAuditoria`, `MapaActividad`, `CalendarioActividad`, `ActividadPorRol`, `LineaTiempo` y `RangoFechas` (gráficas), `IndicadoresActividad`, `VolumenInusual`, `CicloMensual`, `AnulacionesInusuales`, `HorarioPocoFrecuente`, `EdicionesRepetidas`, `LimiteHabitual` y `CasoInusual` (actividad inusual), `HistorialRegistro`, `FuncionRelacionada` y `OperacionRegistro` (historial), `CambiosRegistro`, `ComparacionCambios`, `ParejasDetalle` y `FuncionConFoto` (antes y después), `Desglose`, `RegistroAuditoria`, `UsuariosEliminados`, `DetalleAuditoria` (lee el JSON de `App\Audit\AuditDetail`), `AuditoriaPdf`, `AuditoriaSpreadsheet` |
+| Lógica | `modules/Administracion/Auditoria/`: `AuditoriaSearch` (filtros), `AuditoriaRepository` (consultas), `ResumenAuditoria` (tarjetas), `GraficasAuditoria`, `MapaActividad`, `CalendarioActividad`, `ActividadPorRol`, `LineaTiempo` y `RangoFechas` (gráficas), `IndicadoresActividad`, `VolumenInusual`, `CicloMensual`, `AnulacionesInusuales`, `HorarioPocoFrecuente`, `EdicionesRepetidas`, `LimiteHabitual` y `CasoInusual` (actividad inusual), `HistorialRegistro`, `FuncionRelacionada` y `OperacionRegistro` (historial), `CambiosRegistro`, `ComparacionCambios`, `ParejasDetalle` y `FuncionConFoto` (antes y después), `Desglose`, `RegistroAuditoria`, `UsuariosEliminados`, `DetalleAuditoria` (lee el JSON de `App\Audit\AuditDetail`), `AuditoriaPdf`, `NivelesActividad` (los colores de sus mapas), `AuditoriaSpreadsheet` |
 | Controlador | `app/Http/Controllers/Administracion/Reportes/AuditoriaController.php` |
 | Pantalla | `assets/js/Administracion/Reportes/auditoria.js`, sobre `Vistas/Templates/stylebook.php`. Sus partes, en `auditoria/`: `registros.js` (la tabla y la ventana de registros), `indicadores.js`, `graficas.js`, `detalle.js`, `historial.js`, `cambios.js` (antes y después) y `comun.js` |
 | Gráficas | `auditoria_graficas.js` las configura; las dibuja el componente de Presupuesto (`graficas/grafica.js`) |

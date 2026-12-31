@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Planeacion\TableroProyectos;
 
 use App\Pdf\DocumentPdf;
+use App\Pdf\DrawsCharts;
 use App\Pdf\Issuer;
-use App\Pdf\Palette;
 use Modules\Planeacion\SeguimientoPdt\GrupoSeguimiento;
 use Modules\Planeacion\SeguimientoPdt\RangoAvance;
 use Modules\Planeacion\SeguimientoPdt\ResumenMetas;
@@ -17,14 +17,9 @@ use Modules\Planeacion\SeguimientoPdt\ResumenMetas;
  */
 final class TableroProyectosPdf extends DocumentPdf
 {
+    use DrawsCharts;
+
     protected const string ORIENTATION = 'L';
-
-    private const float FILA = 5.6;
-
-    /** Lo que ocupan los nombres y, a la derecha, los valores de una gráfica. */
-    private const float NOMBRES = 88.0;
-
-    private const float VALORES = 52.0;
 
     /** Los del tablero en pantalla. */
     private const array COLORES = ['definitivo' => '#cbd5e1', 'certificado' => '#9ec5f0', 'compromisos' => '#1baf7a', 'obligado' => '#eda100', 'pagos' => '#4a3aa7'];
@@ -92,11 +87,11 @@ final class TableroProyectosPdf extends DocumentPdf
     private function resumen(ResumenMetas $total, array $valores): void
     {
         $avances = $this->tablero->seguimiento->search->vigencia === '' ? [] : [self::barraDeAvance("Vigencia {$this->tablero->seguimiento->periodo()}", $total)];
-        $this->barras('Avance físico', [...$avances, self::barraDeAvance('Cuatrienio', $this->tablero->totalCuatrienio())]);
+        $this->barChart('Avance físico', [...$avances, self::barraDeAvance('Cuatrienio', $this->tablero->totalCuatrienio())]);
 
         $programadas = TableroProyectos::programadas($total);
         $mayor = max([1, ...array_values($total->rangos())]);
-        $this->barras('Metas por rango de avance', array_map(static function (RangoAvance $rango) use ($total, $programadas, $mayor): array {
+        $this->barChart('Metas por rango de avance', array_map(static function (RangoAvance $rango) use ($total, $programadas, $mayor): array {
             $metas = $total->rangos()[$rango->value];
             $parte = $rango === RangoAvance::SinProgramacion || $programadas === 0 ? '' : ' · '.self::porcentaje($metas / $programadas);
 
@@ -104,7 +99,7 @@ final class TableroProyectosPdf extends DocumentPdf
         }, RangoAvance::cases()));
 
         $base = max(1.0, ...array_map(static fn (string $campo): float => (float) $valores[$campo], array_keys(self::PASOS)));
-        $this->barras('Del presupuesto al pago', array_map(fn (string $campo, string $nombre): array => [
+        $this->barChart('Del presupuesto al pago', array_map(fn (string $campo, string $nombre): array => [
             $nombre,
             [[$valores[$campo] / $base, self::COLORES[$campo]]],
             $this->money((float) $valores[$campo]).' · '.self::parte((float) $valores[$campo], (float) $valores['definitivo']),
@@ -119,17 +114,17 @@ final class TableroProyectosPdf extends DocumentPdf
     {
         $nombre = mb_strtolower($this->grupo->nombre());
         $filas = $this->tablero->grupos($this->grupo);
-        $this->barras("Avance físico por {$nombre}", array_map(static fn (array $fila): array => self::barraDeAvance($fila['actual']->nombre, $fila['actual']), $filas));
+        $this->barChart("Avance físico por {$nombre}", array_map(static fn (array $fila): array => self::barraDeAvance($fila['actual']->nombre, $fila['actual']), $filas));
 
         $rangos = array_values(array_filter(RangoAvance::cases(), static fn (RangoAvance $rango): bool => $rango !== RangoAvance::SinProgramacion));
         $conMetas = array_values(array_filter(array_column($filas, 'actual'), static fn (ResumenMetas $resumen): bool => TableroProyectos::programadas($resumen) > 0));
-        $this->barras("Metas programadas por rango en cada {$nombre}", array_map(static function (ResumenMetas $resumen) use ($rangos): array {
+        $this->barChart("Metas programadas por rango en cada {$nombre}", array_map(static function (ResumenMetas $resumen) use ($rangos): array {
             $programadas = TableroProyectos::programadas($resumen);
 
             return [$resumen->nombre, array_map(static fn (RangoAvance $rango): array => [$resumen->rangos()[$rango->value] / $programadas, TableroProyectos::color($rango), (string) $resumen->rangos()[$rango->value]], $rangos), self::contar($programadas, 'meta')];
         }, $conMetas), array_combine(array_map(static fn (RangoAvance $rango): string => $rango->nombre(), $rangos), array_map(TableroProyectos::color(...), $rangos)));
 
-        $this->barras('Avance de cada vigencia del plan', array_map(static fn (array $fila): array => $fila['empezada'] ? self::barraDeAvance($fila['vigencia'], $fila['metas']) : [$fila['vigencia'], [], 'Posterior al corte'], $this->tablero->vigencias()));
+        $this->barChart('Avance de cada vigencia del plan', array_map(static fn (array $fila): array => $fila['empezada'] ? self::barraDeAvance($fila['vigencia'], $fila['metas']) : [$fila['vigencia'], [], 'Posterior al corte'], $this->tablero->vigencias()));
     }
 
     private function ejecucion(): void
@@ -146,7 +141,7 @@ final class TableroProyectosPdf extends DocumentPdf
         $cuadre = $this->tablero->cuadre();
         if ($cuadre !== null) {
             $mayor = max([1, ...array_column($cuadre, 'cantidad')]);
-            $this->barras('Estado de los proyectos en la Radiografía, en toda la vigencia', array_map(static fn (array $fila): array => [
+            $this->barChart('Estado de los proyectos en la Radiografía, en toda la vigencia', array_map(static fn (array $fila): array => [
                 $fila['estado']->nombre(), [[$fila['cantidad'] / $mayor, '#2a78d6']], self::contar($fila['cantidad'], 'proyecto'),
             ], $cuadre));
         }
@@ -172,118 +167,30 @@ final class TableroProyectosPdf extends DocumentPdf
     private function deObligado(string $titulo, array $filas): void
     {
         $mayor = max([1.0, ...array_map(static fn (array $fila): float => (float) $fila[1]['definitivo'], $filas)]);
-        $this->barras($titulo, array_map(fn (array $fila): array => [
+        $this->barChart($titulo, array_map(fn (array $fila): array => [
             $fila[0],
             [[$fila[1]['obligado'] / $mayor, self::COLORES['obligado']], [max(0.0, (float) $fila[1]['desvio']) / $mayor, self::COLORES['definitivo']]],
             'Faltan '.$this->money((float) $fila[1]['desvio']).' · '.self::parte((float) $fila[1]['desvio'], (float) $fila[1]['definitivo']),
         ], $filas), ['Obligado' => self::COLORES['obligado'], 'Por obligar' => self::COLORES['definitivo']]);
     }
 
-    /**
-     * Una gráfica de barras horizontales; si no cabe, sigue en otra página.
-     *
-     * @param  list<array{string, list<array{0: float, 1: string, 2?: string}>, string}>  $filas  nombre, partes (del ancho, color y número) y valor
-     * @param  array<string, string>  $leyenda  nombre => color
-     */
-    private function barras(string $titulo, array $filas, array $leyenda = []): void
-    {
-        if ($filas === []) {
-            return;
-        }
-        // Las cortas no se parten entre dos páginas.
-        $this->sectionTitle($titulo, min(8, count($filas)) * self::FILA + 6.0);
-        $this->leyenda($leyenda);
-        $ancho = $this->contentWidth() - self::NOMBRES - self::VALORES;
-        foreach ($filas as [$nombre, $partes, $valor]) {
-            $this->keepSpace(self::FILA);
-            [$x, $y] = [self::MARGIN, $this->GetY()];
-            $this->SetFont('helvetica', '', 7);
-            $this->SetTextColor(...Palette::TEXT);
-            $this->Cell(self::NOMBRES, self::FILA, self::recortar($nombre, 50), 0, 0, 'L');
-            $this->SetFillColor(...Palette::BORDER);
-            $this->Rect($x + self::NOMBRES, $y + self::FILA - 0.9, $ancho, 0.1, 'F');
-            $desde = $x + self::NOMBRES;
-            foreach ($partes as $parte) {
-                $largo = min(1.0, max(0.0, $parte[0])) * $ancho;
-                if ($largo <= 0.0) {
-                    continue;
-                }
-                $this->SetFillColor(...self::rgb($parte[1]));
-                $this->Rect($desde, $y + 0.9, max(0.3, $largo - 0.3), self::FILA - 1.8, 'F');
-                if (isset($parte[2]) && $largo > 4.0) {
-                    $this->SetFont('helvetica', 'B', 6.5);
-                    $this->SetTextColor(...self::sobre($parte[1]));
-                    $this->SetXY($desde, $y);
-                    $this->Cell($largo, self::FILA, $parte[2], 0, 0, 'C');
-                }
-                $desde += $largo;
-            }
-            $this->SetFont('helvetica', '', 7);
-            $this->SetTextColor(...Palette::TEXT);
-            $this->SetXY($x + self::NOMBRES + $ancho, $y);
-            $this->Cell(self::VALORES, self::FILA, $valor, 0, 1, 'R', false, '', 1);
-        }
-        $this->Ln(3);
-    }
-
     /** Lo acumulado al final de cada mes frente al presupuesto. */
     private function lineas(): void
     {
-        $alto = 48.0;
-        $this->sectionTitle('Presupuesto y ejecución de cada mes, en millones', $alto + 14.0);
-        $series = ['definitivo' => 'Presupuesto', 'compromisos' => 'Comprometido', 'obligado' => 'Obligado', 'pagos' => 'Pagado'];
-        $color = static fn (string $campo): string => $campo === 'definitivo' ? '#64748b' : self::COLORES[$campo];
-        $this->leyenda(array_combine(array_values($series), array_map($color, array_keys($series))));
-        [$x, $y] = [self::MARGIN + 18.0, $this->GetY() + 2.0];
-        $ancho = $this->contentWidth() - 24.0;
-        $mayor = max(1.0, ...array_merge(...array_map(static fn (array $mes): array => array_map(static fn (string $campo): float => (float) $mes[$campo], array_keys($series)), $this->meses)));
-        $paso = $ancho / max(1, count($this->meses));
-        $this->SetFont('helvetica', '', 6.5);
-        $this->SetTextColor(...Palette::MUTED);
-        foreach ([0.0, 0.25, 0.5, 0.75, 1.0] as $corte) {
-            $this->SetFillColor(...Palette::BORDER);
-            $this->Rect($x, $y + $alto * (1 - $corte), $ancho, 0.1, 'F');
-            $this->SetXY(self::MARGIN, $y + $alto * (1 - $corte) - 2.0);
-            $this->Cell(17.0, 4.0, number_format($mayor * $corte / 1_000_000, 0), 0, 0, 'R');
-        }
-        foreach ($this->meses as $posicion => $mes) {
-            $this->SetXY($x + $posicion * $paso, $y + $alto + 0.5);
-            $this->Cell($paso, 4.0, (string) $mes['mes'], 0, 0, 'C');
-        }
-        foreach (array_keys($series) as $campo) {
-            $estilo = ['width' => 0.5, 'color' => self::rgb($color($campo)), 'dash' => match ($campo) {
-                'definitivo' => '3,2',
-                // Casi siempre va encima de lo obligado: los dos se ven.
-                'pagos' => '1,1',
-                default => 0,
-            }];
-            $puntos = array_map(static fn (int $posicion, array $mes): array => [$x + ($posicion + 0.5) * $paso, $y + $alto * (1 - max(0.0, (float) $mes[$campo]) / $mayor)], array_keys($this->meses), $this->meses);
-            foreach ($puntos as $posicion => $punto) {
-                if ($posicion > 0) {
-                    $this->Line(...$puntos[$posicion - 1], ...$punto, style: $estilo);
-                }
-                $this->Circle($punto[0], $punto[1], 0.6, 0, 360, 'F', [], self::rgb($color($campo)));
-            }
-        }
-        $this->SetLineStyle(['width' => 0.2, 'dash' => 0, 'color' => Palette::BORDER]);
-        $this->SetXY(self::MARGIN, $y + $alto + 7.0);
-    }
-
-    /** @param  array<string, string>  $nombres  nombre => color */
-    private function leyenda(array $nombres): void
-    {
-        if ($nombres === []) {
-            return;
-        }
-        $this->SetFont('helvetica', '', 7);
-        $this->SetTextColor(...Palette::TEXT);
-        foreach ($nombres as $nombre => $color) {
-            $this->SetFillColor(...self::rgb($color));
-            $this->Rect($this->GetX() + 1.0, $this->GetY() + 1.0, 2.6, 2.6, 'F');
-            $this->SetX($this->GetX() + 4.0);
-            $this->Cell($this->GetStringWidth($nombre) + 6.0, 4.6, $nombre);
-        }
-        $this->Ln(5.5);
+        $series = array_map(fn (string $campo, string $nombre): array => [
+            'name' => $nombre,
+            'color' => $campo === 'definitivo' ? '#64748b' : self::COLORES[$campo],
+            'values' => array_map(static fn (array $mes): float => (float) $mes[$campo], $this->meses),
+            // Lo pagado casi siempre va encima de lo obligado: los dos se ven.
+            'dash' => ['definitivo' => '3,2', 'pagos' => '1,1'][$campo] ?? '',
+        ], ['definitivo', 'compromisos', 'obligado', 'pagos'], ['Presupuesto', 'Comprometido', 'Obligado', 'Pagado']);
+        $this->lineChart(
+            'Presupuesto y ejecución de cada mes, en millones',
+            array_map(static fn (array $mes): string => (string) $mes['mes'], $this->meses),
+            $series,
+            max(1.0, ...array_merge(...array_column($series, 'values'))),
+            static fn (float $valor): string => number_format($valor / 1_000_000, 0),
+        );
     }
 
     /**
@@ -319,28 +226,5 @@ final class TableroProyectosPdf extends DocumentPdf
     private static function porcentaje(?float $fraccion): string
     {
         return $fraccion === null ? '—' : number_format($fraccion * 100, 2).' %';
-    }
-
-    private static function recortar(string $texto, int $maximo): string
-    {
-        return mb_strlen($texto) > $maximo ? mb_substr($texto, 0, $maximo - 1).'…' : $texto;
-    }
-
-    /** @return array{int, int, int} */
-    private static function rgb(string $hexadecimal): array
-    {
-        return sscanf($hexadecimal, '#%02x%02x%02x');
-    }
-
-    /**
-     * El texto que se lee sobre un color: el blanco se pierde en los claros.
-     *
-     * @return array{int, int, int}
-     */
-    private static function sobre(string $hexadecimal): array
-    {
-        [$rojo, $verde, $azul] = self::rgb($hexadecimal);
-
-        return 0.299 * $rojo + 0.587 * $verde + 0.114 * $azul > 145 ? Palette::TEXT : Palette::WHITE;
     }
 }

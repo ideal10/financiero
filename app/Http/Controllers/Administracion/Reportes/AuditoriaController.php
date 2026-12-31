@@ -24,8 +24,8 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Administración > Reportes > Auditoría: las acciones registradas, su
- * detalle, el PDF y el Excel. La lógica está en
- * Modules\Administracion\Auditoria. Guía: docs/es/administracion/auditoria.md.
+ * detalle, el PDF (con las gráficas y los indicadores) y el Excel. La lógica
+ * está en Modules\Administracion\Auditoria. Guía: docs/es/administracion/auditoria.md.
  */
 class AuditoriaController extends Controller
 {
@@ -60,7 +60,7 @@ class AuditoriaController extends Controller
     }
 
     /**
-     * POST: las listas de los filtros y cuántos registros admite el PDF.
+     * POST: las listas de los filtros.
      */
     public function getOpciones(): void
     {
@@ -72,7 +72,6 @@ class AuditoriaController extends Controller
             'modulos' => $repository->modules(),
             'acciones' => AuditoriaSearch::actions(),
             'funciones' => $repository->functions(null),
-            'maximo_pdf' => AuditoriaPdf::MAX_RECORDS,
         ]);
     }
 
@@ -148,21 +147,21 @@ class AuditoriaController extends Controller
 
         $search = $this->wholeSearch();
         $repository = $this->repository();
-        if ($repository->count($search) > AuditoriaPdf::MAX_RECORDS) {
-            http_response_code(422);
-            die('El PDF admite hasta '.number_format(AuditoriaPdf::MAX_RECORDS).' registros. Use más filtros o descargue el Excel.');
-        }
+        $summary = $repository->summary($search);
 
         date_default_timezone_set('America/Bogota');
         (new AuditoriaPdf(
             Issuer::current(Database::mysqli()),
             $this->label($search, $repository),
-            $repository->search($search),
+            $summary,
+            (new GraficasAuditoria($repository))->of($search),
+            (new IndicadoresActividad($repository))->of($search),
+            $summary->total > AuditoriaPdf::MAX_RECORDS ? null : $repository->search($search),
             Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             $this->now(),
-        ))->build()->render()->Output($this->fileName('pdf'), 'I');
+        ))->render()->Output($this->fileName('pdf'), 'I');
         die();
     }
 
