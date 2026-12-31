@@ -837,8 +837,9 @@ final class ContabilizacionReciboCaja
     /**
      * Undoes recordReceipt(), or an ICA receipt, which writes the same
      * tables: the voucher is annulled, unless staff already did, the receipt
-     * and its lines are marked 'N' and its budget lines deleted. The caller
-     * owns the transaction.
+     * and its lines are marked 'N', and its budget lines stay: every budget
+     * report leaves out those of an annulled receipt, as with one annulled at
+     * the desk (ReciboCajaAnnulment). The caller owns the transaction.
      *
      * @throws InvalidComprobanteWrite when the voucher may not be annulled (closed period or bank reconciliation)
      */
@@ -848,7 +849,6 @@ final class ContabilizacionReciboCaja
 
         Query::execute($con, "UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = ?", [$receiptId]);
         Query::execute($con, "UPDATE tesoreciboscaja_det SET estado = 'N' WHERE id_recibos = ?", [$receiptId]);
-        Query::execute($con, 'DELETE FROM pptorecibocajappto WHERE idrecibo = ?', [$receiptId]);
     }
 
     /** The year that is current for a receipt of the date (Y-m-d). */

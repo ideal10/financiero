@@ -386,9 +386,8 @@ App\Http\LoginRequired::check();
             return $e->getMessage();
         }
         public function selectConsecutivo(){
-            $sql = "SELECT MAX(id_abono ) as id FROM tesoabono";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
-            return $request;
+            // An AMS payment may have taken the number of the next voucher.
+            return (new \Modules\Tesoreria\ImpuestoPredial\Acuerdos\NumeracionAbonos($this->linkbd))->last();
         }
         public function selectConsecutivoAbonoAcuerdo($id){
             $sql = "SELECT COUNT(idacuerdo) as total FROM tesoabono WHERE idacuerdo=$id AND estado='S' AND tipomovimiento='201'";

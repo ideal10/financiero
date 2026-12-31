@@ -45,6 +45,12 @@ final readonly class ReciboCajaAnnulment
     ) {
     }
 
+    /** Con AMS y el periodo cerrado de esa base. */
+    public static function on(mysqli $connection): self
+    {
+        return new self($connection, new PeriodoCerrado($connection), new ReciboPredialAnnulment($connection));
+    }
+
     /**
      * Por qué este usuario no puede anular el recibo, o '' si puede.
      *

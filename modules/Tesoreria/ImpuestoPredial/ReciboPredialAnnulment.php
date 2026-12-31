@@ -8,10 +8,8 @@ use App\Query;
 use mysqli;
 
 /**
- * Annulment of property tax cash receipts (tesoreciboscaja tipo '1'), shared by
- * every screen that annuls one (Anular recibo de caja through
- * Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment,
- * teso-buscarecibocaja.php, cont-buscarecibocaja-reflejar.php).
+ * Annulment of property tax cash receipts (tesoreciboscaja tipo '1'), for
+ * Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment.
  *
  * AMS is the authority for whether an invoice is paid, so it is told first;
  * callers only touch local state (vouchers, budget, mirror rows, the receipt)

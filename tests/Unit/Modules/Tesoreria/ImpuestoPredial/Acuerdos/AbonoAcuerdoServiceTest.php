@@ -214,7 +214,7 @@ namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Acuerdos {
             foreach ($this->con->query("SELECT DISTINCT cuenta FROM comprobante_det WHERE id_comp = '5 {$receiptId}'")->fetch_all() as [$account]) {
                 $this->assertSame(0.0, $this->net('5 ' . $receiptId, $account) + $this->net('2005 ' . $receiptId, $account), "Account {$account} should net to zero.");
             }
-            $this->assertSame('0', $this->con->query("SELECT COUNT(*) FROM pptorecibocajappto WHERE idrecibo = {$receiptId}")->fetch_row()[0]);
+            $this->assertNotSame('0', $this->con->query("SELECT COUNT(*) FROM pptorecibocajappto WHERE idrecibo = {$receiptId}")->fetch_row()[0], 'The budget lines of an annulled receipt stay.');
 
             // The payment's voucher stays active and the 2034 offsets it.
             $this->assertSame('1', $this->con->query('SELECT estado FROM comprobante_cab WHERE tipo_comp = 34 AND numerotipo = 254')->fetch_row()[0]);

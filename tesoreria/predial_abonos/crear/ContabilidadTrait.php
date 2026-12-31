@@ -401,12 +401,12 @@
             $this->arrCajaLines[] = ComprobanteLine::of((string) $cuenta, (string) $tercero, '01', (string) $detalle, (float) $debito, (float) $credito);
         }
         public function insertPresupuesto($con,$cuenta,$idRecibo,$valor,$vigencia,$ingreso,$fuente,$flag){
-            if($flag){
-                $sql="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto)
-                values('$cuenta',$idRecibo,'$valor','$vigencia','N','$ingreso', '$fuente', '16', 'CSF', '1')";
-            }else{
-                $sql="DELETE FROM pptorecibocajappto WHERE idrecibo = $idRecibo";
+            // An annulled receipt keeps its budget lines: the budget reports leave out those of its state.
+            if(!$flag){
+                return;
             }
+            $sql="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto)
+                values('$cuenta',$idRecibo,'$valor','$vigencia','N','$ingreso', '$fuente', '16', 'CSF', '1')";
 			mysqli_query($con,$sql);
         }
         public function insertReciboCajaDet($con,$idRecibo,$data){

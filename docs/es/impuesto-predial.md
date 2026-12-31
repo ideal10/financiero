@@ -172,9 +172,9 @@ del puente (sin la cabecera `X-Bridge-Contract`) envía pagos electrónicos sin
 |---|---|---|---|
 | `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Contabiliza un pago eCollect/Wompi como recibo tipo 5; idempotente por `electronic_payment_id` y `booking_cycle` (ver abajo) | tablas de recibo, `ams_electronic_payment_vouchers` |
 | `ica-electronic-payment-voucher.php` | `FinancieroIcaLiquidation` | Contabiliza el pago electrónico de una cuota de ICA como recibo tipo 5 y avanza la liquidación (`tesoindustria.pagos`, `P` en la última); idempotente por el pago, `id_industria`, `installment` y `booking_cycle` | tablas de recibo, `tesoindustria`, `ams_ica_payment_vouchers` |
-| `electronic-payment-voucher-reversal.php` | la reversión de un pago electrónico | Deshace cualquiera de los dos: anula el comprobante y el recibo, borra su presupuesto y devuelve la cuota de ICA; `user_document` opcional | las de ambos |
+| `electronic-payment-voucher-reversal.php` | la reversión de un pago electrónico | Deshace cualquiera de los dos: anula el comprobante y el recibo, conserva su presupuesto y devuelve la cuota de ICA; `user_document` opcional | las de ambos |
 | `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Tipo 34 a la cuenta puente más un recibo tipo 5 para las vigencias saldadas (ninguno si no tenían nada por pagar); idempotente por `payment_consecutive` y `booking_cycle` | comprobantes, tablas de recibo, `ams_agreement_payment_vouchers` |
-| `agreement-payment-voucher-reversal.php` | el mismo | Anula el tipo 34 y sus recibos | las mismas |
+| `agreement-payment-voucher-reversal.php` | el mismo | Anula el tipo 34 que tomó y sus recibos | las mismas |
 | `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Comprobante tipo 18 / anulación | comprobantes, `ams_settlement_vouchers` |
 | `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Comprobante tipo 32/33 / anulación | los mismos |
 | `property-tax-liquidations.php` | `SyncPropertyTaxLiquidation` | **Espejo**: escribe la factura en `tesoliquidapredial` / `_det` / `_desc` (se elimina en el corte) | espejo gen-1 |
@@ -209,13 +209,28 @@ electrónico lo exige) y `RegistroContable` guarda una fila por ciclo (ver
 - AMS reversa el pago electrónico, no cada cuota de ICA que pagó: se deshacen
   juntas, y la que llegue después se rechaza.
 
-El comprobante tipo 34 de un abono lleva el número del abono, así que
-contabilizarlo de nuevo reemplaza el anulado (`ComprobanteStore::rewrite()`): los
-informes contables unen cabeceras y líneas por número y sumarían las dos. Los
-abonos registrados en caja (`tesoabono`) numeran por su cuenta sus comprobantes
-34 y 2034: un 34 anulado de caja se conserva, un 2034 con el número de un abono
-de AMS no es su reversión (`ComprobanteReader::stands()`), y un 34 activo con ese
-número impide contabilizar el abono de AMS (422).
+El comprobante tipo 34 de un abono lleva el número del abono mientras esté libre,
+y si no el siguiente libre, tomado con bloqueo (`Acuerdos\NumeracionAbonos`): ese
+número es de un abono registrado en caja (`tesoabono`), o de este mismo abono, que
+ya se contabilizó y se reversó. Los informes contables unen cabeceras y líneas por
+número, así que un número que alguna vez tuvo comprobante no se vuelve a dar, y el
+comprobante anulado conserva sus líneas. El número que tomó se responde en
+`tipo_comp` y `numerotipo` y queda en la `referencia` del registro (sin él, es el
+del abono), y la descripción del comprobante empieza por el abono de AMS: «Abono
+AMS n.° 31: …». La caja toma su siguiente número después de las dos series. Un 2034
+con el número de un abono de AMS no es su reversión
+(`ComprobanteReader::stands()`).
+
+**El presupuesto se conserva.** Anular un recibo, aquí o en caja, nunca borra ni
+pone en cero sus filas de `pptorecibocajappto`: marca el recibo `N`, y todos los
+informes de ejecución de ingresos dejan por fuera las filas de un recibo en `N` o
+`R`. Una consulta que sume esa tabla debe unirla con `tesoreciboscaja` y hacer lo
+mismo.
+
+**Anulado antes por un funcionario.** Una reversión cuyo recibo o comprobante ya
+anuló un funcionario se acepta y solo cierra el registro. La cuota de ICA no se
+devuelve dos veces: `PagoElectronicoReversal` mira el conteo y los recibos activos
+de la liquidación.
 
 `tesoindustria.pagos` solo cuenta las cuotas, así que una cuota de ICA se
 devuelve únicamente mientras sea la última pagada. Si hay cuotas posteriores

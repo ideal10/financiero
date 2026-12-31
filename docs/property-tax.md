@@ -177,9 +177,9 @@ check (`FechaPago`, `WriteGuard::amsElectronicPayment()`).
 |---|---|---|---|
 | `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Books an eCollect/Wompi payment as a type 5 receipt, linked to its voucher (`id_comp`); idempotent on `electronic_payment_id` and `booking_cycle` (see below) | receipt tables, `ams_electronic_payment_vouchers` |
 | `ica-electronic-payment-voucher.php` | `FinancieroIcaLiquidation` | Books an electronic payment of one ICA installment as a type 5 receipt and advances the liquidation (`tesoindustria.pagos`, `P` on the last one); idempotent on the payment, `id_industria`, `installment` and `booking_cycle` | receipt tables, `tesoindustria`, `ams_ica_payment_vouchers` |
-| `electronic-payment-voucher-reversal.php` | the reversal of an electronic payment | Undoes either booking: voids the voucher and the receipt, deletes its budget lines and gives an ICA installment back; optional `user_document` | same as both |
+| `electronic-payment-voucher-reversal.php` | the reversal of an electronic payment | Undoes either booking: voids the voucher and the receipt, whose budget lines stay, and gives an ICA installment back; optional `user_document` | same as both |
 | `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Type 34 into the bridge account plus a type 5 receipt for the settled years (none when they had nothing to pay); idempotent on `payment_consecutive` and `booking_cycle`; requires `user_document` | vouchers, receipt tables, `ams_agreement_payment_vouchers` |
-| `agreement-payment-voucher-reversal.php` | same | Voids (header and lines) the type 34 voucher and its receipts; requires `user_document` | same |
+| `agreement-payment-voucher-reversal.php` | same | Voids (header and lines) the type 34 voucher its booking took and its receipts; requires `user_document` | same |
 | `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 18 voucher / void (header and lines); requires `user_document` | vouchers, `ams_settlement_vouchers` |
 | `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 32/33 voucher / void (header and lines); requires `user_document` | same |
 | `property-tax-liquidations.php` | `SyncPropertyTaxLiquidation` | **Mirror**: writes the invoice into `tesoliquidapredial` / `_det` / `_desc` (deleted at the cutover) | gen-1 mirror |
@@ -214,13 +214,27 @@ electronic payment requires it), and `RegistroContable` keeps a row per cycle
 - AMS reverses an electronic payment, not each ICA installment it paid: they are
   undone together, and one that arrives later is refused.
 
-The type 34 voucher of an agreement payment has the payment's number, so booking
-it again replaces the annulled one (`ComprobanteStore::rewrite()`): the
-accounting reports join headers and lines by number and would add both. The
-payments registered at the desk (`tesoabono`) number their type 34 and 2034
-vouchers on their own: an annulled 34 of theirs stays, a 2034 with the number of
-an AMS payment is not its reversal (`ComprobanteReader::stands()`), and an
-active 34 with that number keeps the AMS payment from being booked (422).
+The type 34 voucher of an agreement payment has the payment's number while it
+is free, and the next free one otherwise, taken under a lock
+(`Acuerdos\NumeracionAbonos`): a payment registered at the desk (`tesoabono`) has
+that number, or this same payment was booked with it before and reversed. The
+accounting reports join headers and lines by number, so a number that ever had a
+voucher is not given again, and an annulled voucher keeps its lines. The number
+it took is answered as `tipo_comp` and `numerotipo` and kept in the registry's
+`referencia` (a booking without it has the payment's), and the voucher's
+description starts with the AMS payment: "Abono AMS n.° 31: …". The desk takes
+its next number after both series. A 2034 with the number of an AMS payment is
+not its reversal (`ComprobanteReader::stands()`).
+
+**Budget lines stay.** Annulling a receipt, here or at the desk, never deletes or
+zeroes its `pptorecibocajappto` lines: it marks the receipt `N`, and every report
+of the income budget leaves out the lines of a receipt in `N` or `R`. A query of
+that table that adds amounts must join `tesoreciboscaja` and do the same.
+
+**Annulled by staff first.** A reversal whose receipt or voucher staff already
+annulled is accepted and only closes the booking. An ICA installment is not
+given back twice: `PagoElectronicoReversal` looks at the count and at the active
+receipts of the liquidation.
 
 `tesoindustria.pagos` only counts installments, so an ICA installment can be
 given back only while it is the last one paid. With later ones paid the

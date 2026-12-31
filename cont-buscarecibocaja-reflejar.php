@@ -106,54 +106,14 @@ App\Http\LoginRequired::check();
 		<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
-				$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
-				$resp = mysqli_query($linkbd, $sqlr);
-				$row = ($resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null);
-				// Everything local is done in one transaction and AMS is asked last, right
-				// before the commit: nothing local changes unless AMS and the voucher store agree.
-				$anulacion = new \Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment($linkbd);
-				$linkbd->begin_transaction();
-				//********Comprobante contable (tipo 5) anulado por VoucherStore: periodo cerrado, conciliacion cerrada
-				$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(5, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
-				if (! $resultadoComprobante['status']) {
-					$linkbd->rollback();
-					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>" . htmlspecialchars($resultadoComprobante['msg'], ENT_QUOTES, 'UTF-8') . "</div>";
-				} else {
-					$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='16' and numerotipo=$row[0]";
-					mysqli_query($linkbd, $sqlr);
-					//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
-					switch ($row[10]) {
-						case '1':
-							//********PREDIAL: reabre la cuota del acuerdo o la liquidacion
-							$anulacion->reopenLocally($row);
-							break;
-						case '2':
-							$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
-							mysqli_query($linkbd, $sqlr);
-							break;
-						case '3':
-							$sqlr = "update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-							mysqli_query($linkbd, $sqlr);
-							break;
-					}
-					//******** RECIBO DE CAJA ANULAR 'N'	 
-					$sqlr = "update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-					mysqli_query($linkbd, $sqlr);
-					$sqlr = "select * from pptorecibocajappto where idrecibo=$row[0]";
-					$resp = mysqli_query($linkbd, $sqlr);
-					while ($r = ($resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)) {
-						$sqlr = "update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
-						mysqli_query($linkbd, $sqlr);
-					}
-					$sqlr = "delete from pptorecibocajappto where idrecibo=$row[0]";
-					$resp = mysqli_query($linkbd, $sqlr);
-					$errorAms = $anulacion->reverseInAms($row);
-					if ($errorAms !== null) {
-						$linkbd->rollback();
-						echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";
-					} else {
-						$linkbd->commit();
-					}
+				// The same annulment as Ver recibo de caja: one transaction, the budget lines stay.
+				$anulacion = \Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment::on($linkbd);
+				$opcion = $_SESSION['opciones_permisos'][basename(__FILE__)] ?? [];
+				$auditoria = new \App\Audit\AuditContext((int) ($opcion['modulo'] ?? 0), (int) ($opcion['id_opcion'] ?? 0), (int) ($_SESSION['id'] ?? 0), (string) ($_SERVER['REMOTE_ADDR'] ?? ''), date('Y-m-d H:i:s'));
+				try {
+					$anulacion->annul((int) $_POST['var1'], (string) $_SESSION['cedulausu'], $auditoria);
+				} catch (\Modules\Tesoreria\ReciboCaja\InvalidReciboCaja $e) {
+					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>" . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</div>";
 				}
 			}
 			//if($_POST[oculto])

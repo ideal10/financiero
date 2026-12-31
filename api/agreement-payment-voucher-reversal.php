@@ -5,9 +5,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use App\Http\AmsAnswer;
 use App\Http\AmsEndpoint;
 use App\Http\AmsRequest;
-use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
-use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
@@ -16,9 +14,9 @@ use Modules\Tesoreria\PuenteAms\RegistroContable;
 
 /**
  * Undoes what api/agreement-payment-voucher.php booked for a payment that AMS
- * reversed: the bridge-account comprobante (type 34) and every predial receipt
- * (comprobante type 5, receipt row, budget lines) it created are voided. The
- * comprobantes are annulled through ComprobanteStore (estado 0 on the header and
+ * reversed: the bridge-account comprobante (type 34, the number its booking
+ * took) and every predial receipt (comprobante type 5 and receipt row) it
+ * created are voided, their budget lines staying. The comprobantes are annulled through ComprobanteStore (estado 0 on the header and
  * its lines), the way the retired flow deactivated them, instead of being
  * offset with new entries, and only if the AMS user who reversed the payment
  * (`user_document`, see UsuarioAms) has their dates open in financiero.
@@ -39,7 +37,7 @@ AmsEndpoint::post('agreement-payment-voucher-reversal', static function (AmsRequ
 
     return AmsAnswer::reversed((new RegistroContable($con, $request))->reverse([$document], static function (DocumentoContable $document, array $reference) use ($con, $input): void {
         $guard = UsuarioAms::guard($con, $input);
-        (new ComprobanteStore($con))->annulIfStanding(new ComprobanteKey(AbonoAcuerdoService::VOUCHER_TYPE, (int) $document->id), $guard);
+        (new ComprobanteStore($con))->annulIfStanding($document->agreementVoucher($reference), $guard);
         foreach ($reference['id_recibos'] as $receiptId) {
             ContabilizacionReciboCaja::voidReceipt($con, (int) $receiptId, $guard);
         }

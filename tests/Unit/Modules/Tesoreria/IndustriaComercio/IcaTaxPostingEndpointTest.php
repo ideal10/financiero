@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\IndustriaComercio;
 
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\IndustriaComercio\ContabilizacionIca;
 use Modules\Tesoreria\PuenteAms\RegistroContable;
 use mysqli;
@@ -167,6 +169,24 @@ final class IcaTaxPostingEndpointTest extends TestCase
         ], $this->voucher($con, 5, 1));
         $this->assertSame([['1.1.01.02.200', '615000', '04']], $this->rows($con, 'SELECT cuenta, valor, ingreso FROM pptorecibocajappto'));
         $this->assertSame([['04', '715000']], $this->rows($con, 'SELECT ingreso, valor FROM tesoreciboscaja_det'));
+    }
+
+    public function test_voiding_a_slip_annuls_its_receipt_with_its_voucher_and_keeps_its_budget(): void
+    {
+        $con = $this->serve();
+        $receipt = $this->accrual(['posting_key' => 'payment_slip:S:voucher:0', 'operation' => 'receipt', 'slip' => ['number' => 7], 'debit_account' => '111005', 'lines' => [['code' => '04', 'amount' => '615000.00', 'label' => 'ICA']], 'total' => '615000.00']);
+        $void = $this->void(['posting_key' => 'payment_slip:S:voucher_reversal:0', 'reverses_posting_key' => 'payment_slip:S:voucher:0']);
+        $this->post($receipt);
+
+        $this->assertSame([200, ['ok' => true, 'reversed' => true, 'already_reversed' => false, 'tipo_comp' => 0, 'numerotipo' => 0]], $this->post($void));
+        $state = "SELECT r.estado, d.estado, (SELECT GROUP_CONCAT(tipo_comp, ' ', estado) FROM comprobante_cab), (SELECT GROUP_CONCAT(DISTINCT estado) FROM comprobante_det), (SELECT SUM(valor) FROM pptorecibocajappto) FROM tesoreciboscaja r JOIN tesoreciboscaja_det d ON d.id_recibos = r.id_recibos";
+        $this->assertSame([['N', 'N', '5 0', '0', '615000']], $this->rows($con, $state));
+
+        $this->assertSame(200, $this->post([...$receipt, 'posting_key' => 'payment_slip:S:voucher:1'])[0]);
+        $this->assertSame([['1', 'N'], ['2', 'S']], $this->rows($con, 'SELECT id_recibos, estado FROM tesoreciboscaja'));
+        // Staff annulled it first: there is nothing left to do.
+        ContabilizacionReciboCaja::voidReceipt($con, 2, WriteGuard::forAnyUser(new PeriodoCerrado($con)));
+        $this->assertSame([200, ['ok' => true, 'reversed' => true, 'already_reversed' => false, 'tipo_comp' => 0, 'numerotipo' => 0]], $this->post([...$void, 'posting_key' => 'payment_slip:S:voucher_reversal:1', 'reverses_posting_key' => 'payment_slip:S:voucher:1']));
     }
 
     public function test_what_cannot_be_booked_is_refused_and_nothing_is_written(): void

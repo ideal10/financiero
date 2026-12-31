@@ -11,7 +11,7 @@ AMS contabiliza aquí con `api/ica-tax-posting.php`, que solo existe en la líne
 |---|---|
 | `accrual` | Comprobante tipo 3 (causación) de una declaración presentada |
 | `adjustment` | Comprobante tipo 3 por la diferencia de una corrección frente a la versión que reemplaza |
-| `void` | Reversión (tipo 2003, mismo número) del comprobante de `reverses_posting_key` |
+| `void` | Reversión (tipo 2003, mismo número) del comprobante de `reverses_posting_key`; si es el recibo de una cuota, lo anula como la caja: recibo, detalle y comprobante, y conserva su presupuesto |
 | `receipt` | Recibo de caja ICA (`tesoreciboscaja` tipo 2, `id_recaudo` = número del recibo de AMS), comprobante tipo 5 y su presupuesto (`pptorecibocajappto`) |
 
 Los valores llegan por concepto contable (`conceptoscontables_det`, módulo 4,
@@ -55,7 +55,8 @@ tipo 401 mal escrito).
   faltante (`data.payload_invalid`), concepto sin cuentas
   (`config.accounts_missing`), totales que no cuadran
   (`data.amount_mismatch`), periodo cerrado (`data.period_closed`). Nada queda
-  escrito. Una anulación responde `reversed`, con el comprobante de reversión, o
+  escrito. Una anulación responde `reversed`, con el comprobante de reversión (0 si no hay:
+  el de un recibo se anula, o ya lo anuló un funcionario), o
   `nothing_to_reverse`.
 - **Simulación:** con `X-Bridge-Dry-Run: 1` responde los asientos sin guardar
   nada. Una anulación no la admite.

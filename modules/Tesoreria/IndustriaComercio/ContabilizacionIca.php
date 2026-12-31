@@ -16,6 +16,7 @@ use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
 use Modules\Tesoreria\PuenteAms\AsientoContable;
 use Modules\Tesoreria\PuenteAms\DocumentoContable;
@@ -30,7 +31,8 @@ use mysqli;
  * - `accrual`: a filed declaration, as a type 3 voucher (causación);
  * - `adjustment`: a filed correction, as a type 3 voucher by the difference
  *   against the version it replaces;
- * - `void`: the reversal (type 2003) of the voucher another posting booked;
+ * - `void`: the reversal (type 2003) of the voucher another posting booked, or
+ *   the annulment of the cash receipt of a slip, as the desk annuls one;
  * - `receipt`: a paid AMS payment slip, as an ICA cash receipt
  *   (`tesoreciboscaja` tipo 2, type 5 voucher, budget lines).
  *
@@ -208,7 +210,9 @@ final readonly class ContabilizacionIca
 
     /**
      * Reverses the voucher of a posting, unless staff already annulled or
-     * reversed it.
+     * reversed it. A slip's is of its cash receipt, which is annulled whole:
+     * offset by a reversal voucher only, it would stay in the budget and in
+     * what the cash desk collected.
      *
      * @param  array<string, mixed>  $reference
      */
@@ -222,7 +226,9 @@ final readonly class ContabilizacionIca
         $concept = sprintf('Anulación de la declaración de industria y comercio n.° %s, versión %s%s', $declaration['number'] ?? '', $declaration['version'] ?? 1, $reason === '' ? '' : ": {$reason}");
 
         foreach ($document->vouchers($reference) as $voucher) {
-            if ($store->reader()->stands($voucher)) {
+            if ($voucher->type === self::TIPO_RECIBO_CAJA) {
+                ContabilizacionReciboCaja::voidReceipt($this->connection, $voucher->number, $this->guard());
+            } elseif ($store->reader()->stands($voucher)) {
                 $store->addReversal($voucher, $date, mb_substr($concept, 0, 500), CabeceraTotals::DebitCredit, $this->guard());
             }
         }
@@ -230,7 +236,8 @@ final readonly class ContabilizacionIca
 
     /**
      * The voucher that reverses a posting's: none when there was nothing to
-     * reverse, or staff annulled the original.
+     * reverse, staff annulled the original or it was of a cash receipt, which
+     * is annulled itself.
      *
      * @param  array<string, mixed>  $reference
      * @return array{tipo_comp: int, numerotipo: int}

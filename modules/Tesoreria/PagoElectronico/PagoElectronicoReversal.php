@@ -41,10 +41,12 @@ final readonly class PagoElectronicoReversal
     {
         $registry = new RegistroContable($this->connection, $this->request);
         $undo = function (DocumentoContable $document, array $reference): void {
-            ContabilizacionReciboCaja::voidReceipt($this->connection, (int) $reference['id_recibos'], UsuarioAms::guardOrAnyUser($this->connection, $this->request->input));
+            $receipt = (int) $reference['id_recibos'];
+            $isVoidedByStaff = Query::select($this->connection, "SELECT 1 FROM tesoreciboscaja WHERE id_recibos = ? AND estado IN ('N', 'R')", [$receipt]) !== [];
+            ContabilizacionReciboCaja::voidReceipt($this->connection, $receipt, UsuarioAms::guardOrAnyUser($this->connection, $this->request->input));
             if ($document->type === DocumentoContable::ICA_ELECTRONIC_PAYMENT) {
                 [, $liquidation, $installment] = explode(':', $document->id);
-                $this->giveBackInstallment((int) $liquidation, (int) $installment);
+                $this->giveBackInstallment((int) $liquidation, (int) $installment, $isVoidedByStaff);
             }
         };
 
@@ -68,8 +70,13 @@ final readonly class PagoElectronicoReversal
      * way to leave a hole: with a later one paid, going back one would offer
      * that later installment again and this one could never be booked. Such a
      * reversal is refused until the later installments are reversed.
+     *
+     * A receipt staff annulled gave its installment back then
+     * (ReciboCajaAnnulment), unless a release before that annulled it: it did
+     * when the count is already lower, or every installment it counts has
+     * another active receipt.
      */
-    private function giveBackInstallment(int $liquidation, int $installment): void
+    private function giveBackInstallment(int $liquidation, int $installment, bool $isVoidedByStaff): void
     {
         $row = Query::select(
             $this->connection,
@@ -77,7 +84,11 @@ final readonly class PagoElectronicoReversal
             [$liquidation],
         )[0] ?? null;
 
-        if ($row === null || ! in_array($row['estado'], ['S', 'P'], true)) {
+        $isCollectible = $row !== null && in_array($row['estado'], ['S', 'P'], true);
+        if ($isVoidedByStaff && (! $isCollectible || (int) $row['pagos'] < $installment || $this->activeReceipts($liquidation) >= (int) $row['pagos'])) {
+            return;
+        }
+        if (! $isCollectible) {
             throw new ReversalRefused("La liquidación de ICA {$liquidation} está anulada o no existe; no se puede devolver la cuota {$installment}.");
         }
         if ((int) $row['pagos'] > $installment) {
@@ -92,5 +103,14 @@ final readonly class PagoElectronicoReversal
             "UPDATE tesoindustria SET pagos = ?, estado = 'S' WHERE id_industria = ? AND tipo_mov = '201'",
             [$installment - 1, $liquidation],
         );
+    }
+
+    private function activeReceipts(int $liquidation): int
+    {
+        return (int) (Query::select(
+            $this->connection,
+            "SELECT COUNT(*) AS receipts FROM tesoreciboscaja WHERE tipo = '2' AND id_recaudo = ? AND estado = 'S'",
+            [$liquidation],
+        )[0]['receipts'] ?? 0);
     }
 }

@@ -18,7 +18,6 @@ use App\Pdf\Issuer;
 use App\Storage\Branding;
 use Modules\Tesoreria\CambioBanco\TipoRecibo;
 use Modules\Tesoreria\DocumentoFirmado;
-use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
 use Modules\Tesoreria\IngresosInternos\RubroLiquidacion;
 use Modules\Tesoreria\ReciboCaja\ReciboCaja;
 use Modules\Tesoreria\ReciboCaja\ReciboCajaAnnulment;
@@ -471,9 +470,7 @@ class ReciboCajaController extends Controller
 
     private function annulment(): ReciboCajaAnnulment
     {
-        $connection = Database::mysqli();
-
-        return new ReciboCajaAnnulment($connection, new PeriodoCerrado($connection), new ReciboPredialAnnulment($connection));
+        return ReciboCajaAnnulment::on(Database::mysqli());
     }
 
     /**

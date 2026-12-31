@@ -6,6 +6,8 @@ namespace Tests\Unit\Modules\Tesoreria\PagoElectronico;
 
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use mysqli;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
@@ -56,7 +58,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->assertSame([['1', 'S', 'S', '1', '1', '1']], $this->rows($con, self::RECEIPTS));
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
-        $this->assertSame([['1', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
+        $this->assertSame([['1', 'N', 'N', '0', '0', '1']], $this->rows($con, self::RECEIPTS));
         $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->reverse(0));
     }
 
@@ -72,11 +74,11 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(0), 'Nor with cycle 1 booked.');
 
         $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->reverse(0), 'A late reversal of cycle 0 leaves cycle 1 alone.');
-        $this->assertSame([['1', 'N', 'N', '0', '0', '0'], ['2', 'S', 'S', '1', '1', '1']], $this->rows($con, self::RECEIPTS));
+        $this->assertSame([['1', 'N', 'N', '0', '0', '1'], ['2', 'S', 'S', '1', '1', '1']], $this->rows($con, self::RECEIPTS));
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(1));
         $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(1));
-        $this->assertSame([['1', 'N', 'N', '0', '0', '0'], ['2', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
+        $this->assertSame([['1', 'N', 'N', '0', '0', '1'], ['2', 'N', 'N', '0', '0', '1']], $this->rows($con, self::RECEIPTS));
     }
 
     public function test_reversing_a_cycle_whose_booking_is_late_undoes_the_earlier_one_for_good(): void
@@ -86,7 +88,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(1));
         $this->assertSame(self::ALREADY_REVERSED, $this->bookPropertyTax(1));
-        $this->assertSame([['1', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
+        $this->assertSame([['1', 'N', 'N', '0', '0', '1']], $this->rows($con, self::RECEIPTS));
     }
 
     public function test_a_payment_never_booked_has_nothing_to_reverse(): void
@@ -145,7 +147,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
 
         $con->query("UPDATE dominios SET valor_final = '" . date('Y-m-d') . "' WHERE valor_inicial = '2020'");
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
-        $this->assertSame([['1', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
+        $this->assertSame([['1', 'N', 'N', '0', '0', '1']], $this->rows($con, self::RECEIPTS));
     }
 
     public function test_a_closed_period_does_not_change_the_answer_when_nothing_is_written(): void
@@ -181,7 +183,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
         $this->assertSame(['0', 'S'], $this->liquidation($con));
-        $this->assertSame([['1', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
+        $this->assertSame([['1', 'N', 'N', '0', '0', '1']], $this->rows($con, self::RECEIPTS));
         $this->assertSame([['0', 'R']], $this->rows($con, "SELECT pagos, estado FROM tesoindustria WHERE tipo_mov = '401'"));
 
         $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->reverse(0));
@@ -280,7 +282,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
         $this->assertSame(['0', 'S'], $this->liquidation($con));
-        $this->assertSame([['1', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
+        $this->assertSame([['1', 'N', 'N', '0', '0', '1']], $this->rows($con, self::RECEIPTS));
     }
 
     public function test_the_installment_of_an_annulled_ica_liquidation_is_refused(): void
@@ -304,6 +306,39 @@ final class ElectronicPaymentEndpointsTest extends TestCase
 
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
         $this->assertSame(['0', 'S'], $this->liquidation($con));
+    }
+
+    public function test_a_receipt_annulled_at_the_desk_gave_its_ica_installment_back_already(): void
+    {
+        $con = $this->serve();
+        $this->bookIca(1);
+        $this->bookIca(2, payment: '01JEXAMPLE0000000000000002');
+        // As the desk leaves the second one now: voided, and its installment given back.
+        ContabilizacionReciboCaja::voidReceipt($con, 2, WriteGuard::forAnyUser(new PeriodoCerrado($con)));
+        $con->query('UPDATE tesoindustria SET pagos = 1');
+
+        $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0, ['electronic_payment_id' => '01JEXAMPLE0000000000000002']));
+        $this->assertSame(['1', 'S'], $this->liquidation($con));
+
+        // Paid again with another receipt, the count is of that one.
+        $this->bookIca(2, payment: '01JEXAMPLE0000000000000003');
+        ContabilizacionReciboCaja::voidReceipt($con, 3, WriteGuard::forAnyUser(new PeriodoCerrado($con)));
+        $con->query('UPDATE tesoindustria SET pagos = 1');
+        $this->bookIca(2, payment: '01JEXAMPLE0000000000000004');
+        $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0, ['electronic_payment_id' => '01JEXAMPLE0000000000000003']));
+        $this->assertSame(['2', 'S'], $this->liquidation($con));
+        $this->assertSame([['1', 'S'], ['2', 'N'], ['3', 'N'], ['4', 'S']], $this->rows($con, 'SELECT id_recibos, estado FROM tesoreciboscaja'));
+    }
+
+    public function test_the_reversal_of_a_receipt_staff_annulled_does_not_need_its_liquidation(): void
+    {
+        $con = $this->serve();
+        $this->bookIca(1);
+        ContabilizacionReciboCaja::voidReceipt($con, 1, WriteGuard::forAnyUser(new PeriodoCerrado($con)));
+        $con->query("UPDATE tesoindustria SET estado = 'R'");
+
+        $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
+        $this->assertSame(['1', 'R'], $this->liquidation($con));
     }
 
     public function test_invalid_requests_are_refused(): void

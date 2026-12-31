@@ -66,7 +66,7 @@ final readonly class RegistroContable
     /**
      * Books the document once per cycle.
      *
-     * @param  Closure(bool): AsientoContable  $prepare  checks the message and builds its voucher, writing nothing; it is told whether an earlier cycle of the document was booked
+     * @param  Closure(): AsientoContable  $prepare  checks the message and builds its voucher, writing nothing
      *
      * @throws AmsFailure when the key has another content, or the booking was already reversed
      */
@@ -84,7 +84,7 @@ final readonly class RegistroContable
                     return $earlier;
                 }
 
-                $entry = $prepare(array_any($this->rows($document), fn (FilaRegistro $row): bool => $row->reference !== null));
+                $entry = $prepare();
                 if ($this->request->isDryRun) {
                     return AmsAnswer::wouldBook($entry->entries());
                 }
@@ -387,15 +387,15 @@ final readonly class RegistroContable
         $isAdopted = false;
         foreach ($bookings as $booking) {
             $sameCycle = array_find($rows, fn (FilaRegistro $row): bool => $row->cycle === $booking['cycle']);
-            $row = $sameCycle ?? ($hasOneRow ? array_find($rows, fn (FilaRegistro $row): bool => $row->reference === $booking['reference']) : null);
+            $row = $sameCycle ?? ($hasOneRow ? array_find($rows, fn (FilaRegistro $row): bool => $row->names($booking['reference'])) : null);
 
-            $isSameContent = $row?->reference === $booking['reference'];
+            $isSameContent = $row?->names($booking['reference']) ?? false;
             if ($row !== null && $isSameContent && $row->cycle === $booking['cycle'] && $row->isReversed === ($booking['reversed_at'] !== null)) {
                 continue;
             }
 
             $isAdopted = true;
-            $values = ['referencia' => self::json($booking['reference']), 'creado_en' => $booking['booked_at'], 'reversado_en' => $booking['reversed_at']];
+            $values = ['referencia' => self::json($isSameContent ? $row->reference ?? [] : $booking['reference']), 'creado_en' => $booking['booked_at'], 'reversado_en' => $booking['reversed_at']];
             if ($hasOneRow) {
                 // The one booking it keeps took the place of any other.
                 foreach ($rows as $other) {

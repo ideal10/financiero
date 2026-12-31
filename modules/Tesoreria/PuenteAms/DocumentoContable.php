@@ -144,9 +144,20 @@ final readonly class DocumentoContable
         );
 
         return match (true) {
-            $this->type === self::AGREEMENT_PAYMENT => [new ComprobanteKey(AbonoAcuerdoService::VOUCHER_TYPE, (int) $this->id), ...$receipts],
+            $this->type === self::AGREEMENT_PAYMENT => [$this->agreementVoucher($reference), ...$receipts],
             (int) ($reference['tipo_comp'] ?? 0) > 0 => [new ComprobanteKey((int) $reference['tipo_comp'], (int) $reference['numerotipo'])],
             default => $receipts,
         };
+    }
+
+    /**
+     * The type 34 voucher of an agreement payment. The bookings made before
+     * they kept its number have the payment's.
+     *
+     * @param  array<string, mixed>  $reference
+     */
+    public function agreementVoucher(array $reference): ComprobanteKey
+    {
+        return new ComprobanteKey(AbonoAcuerdoService::VOUCHER_TYPE, (int) ($reference['numerotipo'] ?? $this->id));
     }
 }

@@ -580,7 +580,7 @@ class AbonoAcuerdoService
     /**
      * Reverses a receipt's voucher with its opposite (type 2005, same number,
      * dated today), so the receipt is undone exactly whatever rules or
-     * amounts produced it, and drops its budget lines.
+     * amounts produced it. Its budget lines stay, as those of any annulled receipt.
      */
     private function reverseReceiptVoucher(int $receiptId, string $concept, WriteGuard $guard): void
     {
@@ -591,8 +591,6 @@ class AbonoAcuerdoService
             CabeceraTotals::DebitCredit,
             $guard
         );
-
-        mysqli_query($this->con, "DELETE FROM pptorecibocajappto WHERE idrecibo = $receiptId");
     }
 
     /**

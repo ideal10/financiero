@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Http;
 
 use mysqli;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\NumeracionAbonos;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Modules\Tesoreria\PagoElectronico\ElectronicPaymentTables;
 
@@ -56,14 +57,20 @@ final class AmsWriteEndpointsTest extends TestCase
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
     }
 
-    public function test_an_agreement_payment_booked_again_takes_the_place_of_its_annulled_voucher(): void
+    public function test_an_agreement_payment_booked_again_takes_a_new_number_and_its_annulled_voucher_keeps_its_lines(): void
     {
         $con = $this->serve();
         $this->call('agreement-payment-voucher', $this->agreementPayment());
         $this->call('agreement-payment-voucher-reversal', ['payment_consecutive' => 12, 'booking_cycle' => 0, 'user_document' => '1010']);
 
         $this->assertAnswer(409, ['code' => 'data.booking_reversed'], $this->call('agreement-payment-voucher', $this->agreementPayment()));
-        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => false, 'id_recibos' => [2]], $this->call('agreement-payment-voucher', $this->agreementPayment(['booking_cycle' => 1])));
+        $again = $this->agreementPayment(['booking_cycle' => 1]);
+        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => false, 'tipo_comp' => 34, 'numerotipo' => 13, 'id_recibos' => [2]], $this->call('agreement-payment-voucher', $again));
+        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => true, 'numerotipo' => 13], $this->call('agreement-payment-voucher', $again));
+        $this->assertSame(
+            [['12', '0', '0', '1000'], ['13', '1', '1', '1000']],
+            $this->rows($con, 'SELECT c.numerotipo, c.estado, d.estado, SUM(d.valdebito) FROM comprobante_cab c JOIN comprobante_det d ON d.tipo_comp = c.tipo_comp AND d.numerotipo = c.numerotipo WHERE c.tipo_comp = 34 GROUP BY c.numerotipo, c.estado, d.estado ORDER BY c.numerotipo'),
+        );
 
         // Joined by number as the accounting reports do: the annulled lines must not count twice.
         $this->assertSame(
@@ -71,6 +78,9 @@ final class AmsWriteEndpointsTest extends TestCase
             $this->rows($con, "SELECT d.cuenta, SUM(d.valdebito), SUM(d.valcredito) FROM comprobante_cab c JOIN comprobante_det d ON d.tipo_comp = c.tipo_comp AND d.numerotipo = c.numerotipo WHERE c.tipo_comp = 34 AND c.estado = '1' GROUP BY d.cuenta ORDER BY d.cuenta"),
         );
         $this->assertSame([['1', 'N'], ['2', 'S']], $this->rows($con, 'SELECT id_recibos, estado FROM tesoreciboscaja'));
+
+        $this->assertAnswer(200, ['outcome' => 'reversed', 'replayed' => false, 'numerotipo' => 13], $this->call('agreement-payment-voucher-reversal', ['payment_consecutive' => 12, 'booking_cycle' => 1, 'user_document' => '1010']));
+        $this->assertSame([['12', '0'], ['13', '0']], $this->rows($con, 'SELECT numerotipo, estado FROM comprobante_cab WHERE tipo_comp = 34 ORDER BY numerotipo'));
     }
 
     public function test_an_agreement_payment_does_not_touch_the_annulled_voucher_of_another_with_its_number(): void
@@ -80,9 +90,44 @@ final class AmsWriteEndpointsTest extends TestCase
         $con->query("INSERT INTO comprobante_cab (tipo_comp, numerotipo, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (34, 12, '1999-05-01', 'Abono de caja', 0, 70, 70, 0, '0')");
         $desk = "SELECT fecha, concepto, estado FROM comprobante_cab WHERE tipo_comp = 34 ORDER BY fecha";
 
-        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => false], $this->call('agreement-payment-voucher', $this->agreementPayment()));
+        $this->assertAnswer(200, ['outcome' => 'booked', 'replayed' => false, 'numerotipo' => 13], $this->call('agreement-payment-voucher', $this->agreementPayment()));
 
-        $this->assertSame([['1999-05-01', 'Abono de caja', '0'], [date('Y-m-d'), 'Abono acuerdo 3', '1']], $this->rows($con, $desk));
+        $this->assertSame([['1999-05-01', 'Abono de caja', '0'], [date('Y-m-d'), 'Abono AMS n.° 12: Abono acuerdo 3', '1']], $this->rows($con, $desk));
+    }
+
+    public function test_an_agreement_payment_takes_its_own_number_while_no_desk_payment_has_it(): void
+    {
+        $con = $this->serve();
+        // Payment 12 of the desk may still get its voucher from the "reflejar" screen, and 40 is a later one.
+        $con->query("INSERT INTO tesoabono (id_abono, tipomovimiento) VALUES (12, '201'), (40, '401')");
+
+        $this->assertAnswer(200, ['outcome' => 'booked', 'numerotipo' => 41], $this->call('agreement-payment-voucher', $this->agreementPayment()));
+        $this->assertAnswer(200, ['outcome' => 'booked', 'numerotipo' => 14], $this->call('agreement-payment-voucher', $this->agreementPayment(['payment_consecutive' => 14])));
+        $this->assertAnswer(200, ['outcome' => 'booked', 'numerotipo' => 42], $this->call('agreement-payment-voucher', $this->agreementPayment(['payment_consecutive' => 41])));
+        $this->assertSame(42, (new NumeracionAbonos($con))->last(), 'The next desk payment takes 43.');
+        $this->assertSame([['Abono AMS n.° 41: Abono acuerdo 3']], $this->rows($con, 'SELECT DISTINCT detalle FROM comprobante_det WHERE tipo_comp = 34 AND numerotipo = 42'));
+    }
+
+    public function test_an_agreement_payment_booked_before_its_number_was_kept_is_reversed_by_its_own(): void
+    {
+        $con = $this->serve();
+        $this->call('agreement-payment-voucher', $this->agreementPayment());
+        $con->query("UPDATE ams_registro_contable SET referencia = '{\"id_recibos\":[1]}'");
+
+        $this->assertAnswer(200, ['outcome' => 'reversed'], $this->call('agreement-payment-voucher-reversal', ['payment_consecutive' => 12, 'user_document' => '1010']));
+        $this->assertSame([['5', '0'], ['34', '0']], $this->rows($con, 'SELECT tipo_comp, estado FROM comprobante_cab ORDER BY tipo_comp'));
+    }
+
+    public function test_the_reversal_of_an_agreement_payment_staff_annulled_is_accepted(): void
+    {
+        $con = $this->serve();
+        $this->call('agreement-payment-voucher', $this->agreementPayment());
+        $con->query("UPDATE comprobante_cab SET estado = '0'");
+        $con->query("UPDATE tesoreciboscaja SET estado = 'N'");
+        // Nothing is written on a closed date: what staff annulled is left as it is.
+        $con->query("UPDATE dominios SET valor_final = '2999-01-01' WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC'");
+
+        $this->assertAnswer(200, ['outcome' => 'reversed', 'replayed' => false], $this->call('agreement-payment-voucher-reversal', ['payment_consecutive' => 12, 'user_document' => '1010']));
     }
 
     public function test_the_desk_reversal_with_the_number_of_an_agreement_payment_is_not_its_own(): void
@@ -107,7 +152,7 @@ final class AmsWriteEndpointsTest extends TestCase
         $this->assertAnswer(200, ['outcome' => 'reversed', 'replayed' => false], $this->call('electronic-payment-voucher-reversal', ['electronic_payment_id' => 'P1', 'booking_cycle' => 0]));
 
         $this->assertSame([['5', '1'], ['2005', '1']], $this->rows($con, 'SELECT tipo_comp, estado FROM comprobante_cab ORDER BY tipo_comp'), 'The pair adds up to zero.');
-        $this->assertSame([['N', '0']], $this->rows($con, 'SELECT estado, (SELECT COUNT(*) FROM pptorecibocajappto) FROM tesoreciboscaja'));
+        $this->assertSame([['N', '1']], $this->rows($con, 'SELECT estado, (SELECT COUNT(*) FROM pptorecibocajappto) FROM tesoreciboscaja'));
     }
 
     public function test_the_vouchers_of_an_agreement_payment_are_of_the_day_it_was_paid(): void

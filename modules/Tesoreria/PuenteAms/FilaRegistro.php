@@ -37,6 +37,17 @@ final readonly class FilaRegistro
         );
     }
 
+    /**
+     * Whether the row keeps that reference, with or without more: the previous
+     * registries do not have the number of an agreement payment's voucher.
+     *
+     * @param  array<string, mixed>  $reference
+     */
+    public function names(array $reference): bool
+    {
+        return $this->reference !== null && array_intersect_key($this->reference, $reference) === $reference;
+    }
+
     public function isActive(): bool
     {
         return ! $this->isReversed;

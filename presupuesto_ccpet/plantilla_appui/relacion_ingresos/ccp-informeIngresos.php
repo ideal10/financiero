@@ -81,7 +81,7 @@ App\Http\LoginRequired::check();
             LEFT JOIN terceros t ON rec.tercero = t.cedulanit
             INNER JOIN cuentasnicsp cta ON trc.cuentabanco = cta.cuenta
             INNER JOIN tesobancosctas bcta ON bcta.cuenta = trc.cuentabanco
-            WHERE (trc.estado != 'N' OR trc.estado != 'R') AND prc.tipo != 'R' AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
+            WHERE trc.estado NOT IN ('N', 'R') AND prc.tipo != 'R' AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP by prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio";
             $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;

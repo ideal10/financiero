@@ -56,9 +56,10 @@ final class InformesPredialTest extends TestCase
     public function test_the_environmental_surcharge_on_either_side(): void
     {
         $this->informeDatabase([
-            'tesoreciboscaja' => [self::RECEIPTS, ["1, 11, '1', '2026-02-01', 'S'", "2, 11, '1', '2026-02-02', 'S'", "3, 11, '1', '2026-03-03', 'S'", "4, 11, '1', '2026-03-03', 'S'"]],
+            'tesoreciboscaja' => [self::RECEIPTS, ["1, 11, '1', '2026-02-01', 'S'", "2, 11, '1', '2026-02-02', 'S'", "3, 11, '1', '2026-03-03', 'S'", "4, 11, '1', '2026-03-03', 'S'", "5, 11, '1', '2026-03-03', 'N'"]],
             'tesoliquidapredial' => ['idpredial INT, tercero VARCHAR(30)', ["11, '51'"]],
-            'pptorecibocajappto' => ['idrecibo INT, cuenta VARCHAR(30), valor DOUBLE', ["1, '1.1.01.01.014.01', 100", "2, '1.1.01.01.014.01', 50", "1, '1.1.02', 7"]],
+            // The budget lines of an annulled receipt (5) stay and do not count.
+            'pptorecibocajappto' => ['idrecibo INT, cuenta VARCHAR(30), valor DOUBLE', ["5, '1.1.01.01.014.01', 900", "1, '1.1.01.01.014.01', 100", "2, '1.1.01.01.014.01', 50", "1, '1.1.02', 7"]],
             'comprobante_det' => ['tipo_comp INT, numerotipo INT, cuenta VARCHAR(20), valcredito DOUBLE', ["5, 1, '24071901', 100.4", "5, 3, '24071901', 30", "6, 2, '24071901', 50"]],
         ]);
 
