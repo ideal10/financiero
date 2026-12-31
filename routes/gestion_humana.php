@@ -76,10 +76,24 @@ Route::post('gestion-humana/procesos/nomina/descuentos/cargar', [DescuentosContr
 Route::any('gestion-humana/procesos/nomina/vacaciones/buscar', [VacacionesController::class, 'buscar']);
 Route::any('gestion-humana/procesos/nomina/vacaciones/crear', [VacacionesController::class, 'crear']);
 Route::any('gestion-humana/procesos/nomina/vacaciones/ver/{id?}', [VacacionesController::class, 'ver']);
+Route::post('gestion-humana/procesos/nomina/vacaciones/busqueda', [VacacionesController::class, 'busqueda']);
+Route::post('gestion-humana/procesos/nomina/vacaciones/excel', [VacacionesController::class, 'excel']);
+Route::post('gestion-humana/procesos/nomina/vacaciones/opciones', [VacacionesController::class, 'opciones']);
+Route::post('gestion-humana/procesos/nomina/vacaciones/datos', [VacacionesController::class, 'datos']);
+Route::post('gestion-humana/procesos/nomina/vacaciones/calcular', [VacacionesController::class, 'calcular']);
+Route::post('gestion-humana/procesos/nomina/vacaciones/guardar', [VacacionesController::class, 'guardar']);
+Route::post('gestion-humana/procesos/nomina/vacaciones/estado', [VacacionesController::class, 'estado']);
 //Incapacidades
 Route::any('gestion-humana/procesos/nomina/incapacidades/buscar', [IncapacidadesController::class, 'buscar']);
 Route::any('gestion-humana/procesos/nomina/incapacidades/crear', [IncapacidadesController::class, 'crear']);
 Route::any('gestion-humana/procesos/nomina/incapacidades/ver/{id?}', [IncapacidadesController::class, 'ver']);
+Route::post('gestion-humana/procesos/nomina/incapacidades/busqueda', [IncapacidadesController::class, 'busqueda']);
+Route::post('gestion-humana/procesos/nomina/incapacidades/excel', [IncapacidadesController::class, 'excel']);
+Route::post('gestion-humana/procesos/nomina/incapacidades/opciones', [IncapacidadesController::class, 'opciones']);
+Route::post('gestion-humana/procesos/nomina/incapacidades/datos', [IncapacidadesController::class, 'datos']);
+Route::post('gestion-humana/procesos/nomina/incapacidades/calcular', [IncapacidadesController::class, 'calcular']);
+Route::post('gestion-humana/procesos/nomina/incapacidades/guardar', [IncapacidadesController::class, 'guardar']);
+Route::post('gestion-humana/procesos/nomina/incapacidades/estado', [IncapacidadesController::class, 'estado']);
 //Preliquidaciones
 Route::any('gestion-humana/procesos/nomina/preliquidacion/buscar', [PreliquidacionController::class, 'buscar']);
 Route::any('gestion-humana/procesos/nomina/preliquidacion/crear', [PreliquidacionController::class, 'crear']);

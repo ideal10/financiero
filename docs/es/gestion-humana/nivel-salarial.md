@@ -28,9 +28,9 @@ La pantalla no compara el salario con el límite.
 | Vacaciones e incapacidades | El de la fecha inicial, aunque terminen en el siguiente |
 | Contratos, su PDF y la búsqueda de cargos | El actual |
 
-En vacaciones e incapacidades, al pasar la fecha inicial a otro año, la pantalla trae
-el salario de ese año y vuelve a calcular. Una guardada conserva su salario mientras no
-cambie de año.
+En vacaciones e incapacidades, al cambiar la fecha inicial, trae el salario del cargo que la
+persona tenía ese día y vuelve a calcular. Una guardada conserva su salario mientras no cambie
+de año ni de cargo.
 
 ## Reglas
 
@@ -67,7 +67,7 @@ las consultas de 2026 no cambiaron.
 - Controlador: `app/Http/Controllers/Parametrizacion/Nomina/NivelSalarialController.php`.
 - Pantallas: `assets/js/Parametrizacion/Nomina/NivelSalarial/` (`buscar.js`, `crear.js`, `ver.js`),
   sobre lo común de Nómina, `../comun/`, con el [stylebook](../stylebook.md).
-- Vacaciones e incapacidades: `assets/js/GestionHumana/Procesos/Nomina/salario_del_anio.js`.
+- El salario de un contrato en una fecha: `modules/GestionHumana/Contrato/ContratoNomina.php`.
 - Pruebas: `tests/Unit/Modules/GestionHumana/NivelSalarial/`.
 
 | Método | Ruta | Qué hace |

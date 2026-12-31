@@ -4,12 +4,16 @@ Gestión Humana > Procesos > Nómina > Incapacidades. Al escoger el contrato, el
 fechas, el servidor calcula los días y el valor de cada mes. Los días y el valor del día se
 pueden cambiar a mano.
 
+Se registra igual que las [Vacaciones](vacaciones.md#reglas): el salario del cargo en la fecha
+inicial, los retirados, los meses ya liquidados, los permisos y el aviso **Por revisar** son los
+mismos.
+
 ## Cuánto se paga
 
 | Tipo | Pago |
 |---|---|
 | Enfermedad general (EG) | Días 1 y 2 completos; dos tercios hasta el 90; la mitad después |
-| Enfermedad profesional (EP) e incapacidad laboral (LB) | Completo |
+| Enfermedad laboral (EP) y accidente laboral (LB) | Completo |
 | Maternidad (LM), paternidad (LP) y licencia remunerada (LR) | Completo |
 | Licencia no remunerada (LNR) | Nada |
 
@@ -20,7 +24,9 @@ pueden cambiar a mano.
   la cuenta de días, y la pantalla lo avisa.
 - **Después del día 180** calcula la mitad y avisa: la norma no dice que la entidad siga
   pagando, y hay que confirmar quién la asume.
-- El salario y el mínimo son los del año de las fechas. Sin las variables generales de ese
+- **Días**: la cuenta de los días 2, 90 y 180 es del calendario; los que se pagan, de meses de 30,
+  como en [Vacaciones](vacaciones.md#días-de-sueldo).
+- El mínimo es el del año de cada día. Sin las variables generales de ese
   año, la enfermedad general no se calcula.
 
 El pago completo de los dos primeros días está **por confirmar con contabilidad**. Normas:
@@ -34,6 +40,7 @@ Decreto 3135 de 1968, art. 18; Decreto 1848 de 1969, art. 9; el botón **Norma**
 - El piso solo se aplicaba a quien ganaba el mínimo o menos. Quien ganaba un poco más
   recibía menos del mínimo.
 - Usaba 0,6667 y quitaba los decimales; ahora son dos tercios exactos.
+- Contaba el 31 y dejaba febrero en 28.
 - Crear, editar y cambiar el estado dejan detalle en Auditoría.
 
 Las guardadas no cambian hasta que se vuelvan a escoger el tipo o las fechas. En la copia de
@@ -43,9 +50,7 @@ los datos, la 3 pasaría de 1.099.138 a 1.258.792.
 
 - `modules/GestionHumana/Incapacidad/`: `Licencia` (los porcentajes),
   `CalculadoraIncapacidad`, `ProrrogaRepository`.
-- `app/Http/Controllers/GestionHumana/Procesos/Nomina/Incapacidades/IncapacidadesController.php`
-  (`calcular` responde las filas y los avisos),
-  `assets/js/GestionHumana/Procesos/Nomina/incapacidades.js` y
-  `Vistas/GestionHumana/Procesos/Nomina/Incapacidades/`.
+- Lo demás es lo mismo de [Vacaciones](vacaciones.md#dónde-vive-el-código); el controlador es
+  `Incapacidades/IncapacidadesController`.
 - Normas: migración `2026_12_30_000157_insert_hum_normas_novedades`.
 - Pruebas: `tests/Unit/Modules/GestionHumana/Incapacidad/`.

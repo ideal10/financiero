@@ -11,6 +11,7 @@ use Modules\GestionHumana\Prestacion\ContratoPrestacion;
 use Modules\GestionHumana\Prestacion\Mes;
 use Modules\GestionHumana\Prestacion\PagoAnterior;
 use Modules\GestionHumana\Prestacion\Prestacion;
+use Modules\GestionHumana\Vacacion\Modalidad;
 use Modules\GestionHumana\Vacacion\Vacacion;
 use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -101,7 +102,7 @@ final class CalculadoraVacacionesTest extends TestCase
 
     private static function vacacion(string $desde, string $hasta, string $modalidad = 'disfrutadas'): Vacacion
     {
-        return Vacacion::fromInput(['fecha_inicial' => $desde, 'fecha_final' => $hasta, 'modalidad' => $modalidad]);
+        return new Vacacion(new DateTimeImmutable($desde), new DateTimeImmutable($hasta), Modalidad::from($modalidad));
     }
 
     /**

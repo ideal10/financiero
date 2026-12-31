@@ -41,6 +41,25 @@ enum Licencia: string
         };
     }
 
+    public function nombre(): string
+    {
+        return match ($this) {
+            self::Remunerada => 'Licencia remunerada',
+            self::NoRemunerada => 'Licencia no remunerada',
+            self::EnfermedadLaboral => 'Enfermedad laboral',
+            self::EnfermedadGeneral => 'Enfermedad general',
+            self::Maternidad => 'Licencia de maternidad',
+            self::Paternidad => 'Licencia de paternidad',
+            self::AccidenteLaboral => 'Accidente laboral',
+        };
+    }
+
+    /** @return array<string, string>  nombre por valor */
+    public static function opciones(): array
+    {
+        return array_combine(array_column(self::cases(), 'value'), array_map(static fn (self $licencia): string => $licencia->nombre(), self::cases()));
+    }
+
     /** Si los días de una prórroga siguen la cuenta de la anterior. */
     public function acumulaDias(): bool
     {

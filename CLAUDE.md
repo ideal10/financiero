@@ -185,7 +185,7 @@ Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales wit
 their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
 Solicitudes and Aprobar solicitudes); Parametrización > Nómina (its eight options);
 Gestión Humana > Contratos laborales, the menu of Nómina (not all its screens) and
-Nómina > Descuentos. Add each new one here.
+Nómina > Descuentos, Vacaciones and Incapacidades. Add each new one here.
 
 ### Screens still on the old style
 

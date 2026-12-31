@@ -11,6 +11,7 @@ use Modules\GestionHumana\Prestacion\ContratoPrestacion;
 use Modules\GestionHumana\Prestacion\Mes;
 use Modules\GestionHumana\Prestacion\PagoAnterior;
 use Modules\GestionHumana\Prestacion\Prestacion;
+use Modules\GestionHumana\Vacacion\Modalidad;
 use Modules\GestionHumana\Vacacion\Vacacion;
 use Modules\GestionHumana\VariablesGenerales\VariablesGenerales;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -77,7 +78,7 @@ final class CalculadoraRetiroTest extends TestCase
 
     public function test_con_vacaciones_registradas_no_avisa(): void
     {
-        $vacacion = Vacacion::fromInput(['fecha_inicial' => '2026-06-09', 'fecha_final' => '2026-07-01', 'modalidad' => 'disfrutadas']);
+        $vacacion = new Vacacion(new DateTimeImmutable('2026-06-09'), new DateTimeImmutable('2026-07-01'), Modalidad::Disfrutadas);
         $contrato = new ContratoPrestacion(TipoVinculacion::EmpleadoPublico, new DateTimeImmutable('2024-01-02'), [2026 => 4000000.0], [], [$vacacion]);
 
         $this->assertStringNotContainsString('No hay vacaciones', CalculadoraRetiro::calcular(Prestacion::IndemnizacionVacaciones, $contrato, new DateTimeImmutable('2026-09-18'), self::variables())->aviso);

@@ -6,7 +6,7 @@ namespace Tests\Unit\Modules\GestionHumana\Incapacidad;
 
 use DateTimeImmutable;
 use Modules\GestionHumana\Incapacidad\CalculadoraIncapacidad;
-use Modules\GestionHumana\Incapacidad\InvalidIncapacidad;
+use Modules\GestionHumana\Novedad\InvalidNovedad;
 use Modules\GestionHumana\Incapacidad\Licencia;
 use Modules\GestionHumana\VariablesGenerales\SinVariablesGenerales;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -16,10 +16,10 @@ final class CalculadoraIncapacidadTest extends TestCase
 {
     public function test_la_general_paga_dos_dias_completos_dos_tercios_hasta_el_90_y_despues_la_mitad(): void
     {
-        // Del 1 de enero al 9 de abril de 2026: 99 días; el 90 es el 31 de marzo.
+        // Del 1 de enero al 9 de abril de 2026: 99 días; el 90 es el 31 de marzo. Los meses son de 30.
         $filas = $this->calcular(Licencia::EnfermedadGeneral, 9_000_000, '2026-01-01', '2026-04-09');
 
-        $this->assertSame([[1, 2, 100.0, 300_000.0], [1, 29, 66.67, 200_000.0], [2, 28, 66.67, 200_000.0], [3, 31, 66.67, 200_000.0], [4, 9, 50.0, 150_000.0]], $this->resumen($filas));
+        $this->assertSame([[1, 2, 100.0, 300_000.0], [1, 28, 66.67, 200_000.0], [2, 30, 66.67, 200_000.0], [3, 30, 66.67, 200_000.0], [4, 9, 50.0, 150_000.0]], $this->resumen($filas));
         $this->assertSame(1_350_000.0, $filas[4]['valor_total']);
     }
 
@@ -51,14 +51,14 @@ final class CalculadoraIncapacidadTest extends TestCase
     {
         $filas = $this->calcular(Licencia::EnfermedadGeneral, 1_800_000, '2025-12-30', '2026-01-03');
 
-        $this->assertSame([[12, 2, 100.0, 60_000.0], [1, 3, 66.67, 58_364.0]], $this->resumen($filas));
+        $this->assertSame([[12, 1, 100.0, 60_000.0], [1, 3, 66.67, 58_364.0]], $this->resumen($filas));
         $this->assertSame([2025, 2026], array_column($filas, 'vigencia'));
     }
 
     #[DataProvider('fijas')]
     public function test_las_demas_pagan_lo_mismo_todos_los_dias(Licencia $licencia, float $porcentaje): void
     {
-        $this->assertSame([[2, 28, $porcentaje, 1_000 * $porcentaje]], $this->resumen($this->calcular($licencia, 3_000_000, '2026-02-01', '2026-02-28')));
+        $this->assertSame([[2, 30, $porcentaje, 1_000 * $porcentaje]], $this->resumen($this->calcular($licencia, 3_000_000, '2026-02-01', '2026-02-28')));
     }
 
     /**
@@ -84,9 +84,15 @@ final class CalculadoraIncapacidadTest extends TestCase
         $this->calcular(Licencia::EnfermedadGeneral, 3_000_000, '2027-01-01', '2027-01-10');
     }
 
+    /** Queda la incapacidad, sin quitar días de sueldo. */
+    public function test_el_31_solo_queda_en_cero(): void
+    {
+        $this->assertSame([[8, 0, 100.0, 100_000.0]], $this->resumen($this->calcular(Licencia::Remunerada, 3_000_000, '2026-08-31', '2026-08-31')));
+    }
+
     public function test_no_acepta_fechas_al_reves(): void
     {
-        $this->expectException(InvalidIncapacidad::class);
+        $this->expectException(InvalidNovedad::class);
         $this->calcular(Licencia::Maternidad, 3_000_000, '2026-02-02', '2026-02-01');
     }
 

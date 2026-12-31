@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\GestionHumana\Vacacion;
 
 use DateTimeImmutable;
+use Modules\GestionHumana\Novedad\DiaNomina;
+use Modules\GestionHumana\Novedad\LineaNovedad;
 
 /** Unas vacaciones registradas en Gestión Humana > Procesos > Nómina > Vacaciones. */
 final readonly class Vacacion
@@ -16,29 +18,8 @@ final readonly class Vacacion
      */
     public const array DIAS_POR_ANIOS = [1 => 17, 2 => 34];
 
-    private function __construct(public DateTimeImmutable $desde, public DateTimeImmutable $hasta, public Modalidad $modalidad)
+    public function __construct(public DateTimeImmutable $desde, public DateTimeImmutable $hasta, public Modalidad $modalidad)
     {
-    }
-
-    /**
-     * @param  array<string, mixed>  $entrada  fecha_inicial, fecha_final y modalidad
-     *
-     * @throws InvalidVacacion
-     */
-    public static function fromInput(array $entrada): self
-    {
-        $texto = static fn (string $campo): string => is_scalar($entrada[$campo] ?? null) ? trim((string) $entrada[$campo]) : '';
-        $desde = DateTimeImmutable::createFromFormat('!Y-m-d', $texto('fecha_inicial'));
-        $hasta = DateTimeImmutable::createFromFormat('!Y-m-d', $texto('fecha_final'));
-        if ($desde === false || $hasta === false || $desde->format('Y-m-d') !== $texto('fecha_inicial') || $hasta->format('Y-m-d') !== $texto('fecha_final')) {
-            throw new InvalidVacacion('Escriba la fecha inicial y la final.');
-        }
-        if ($hasta < $desde) {
-            throw new InvalidVacacion('La fecha final no puede ser anterior a la inicial.');
-        }
-        $modalidad = Modalidad::tryFrom($texto('modalidad')) ?? throw new InvalidVacacion('Escoja si las vacaciones son disfrutadas o compensadas en dinero.');
-
-        return new self($desde, $hasta, $modalidad);
     }
 
     /** @param  object  $fila  de `hum_vacaciones` */
@@ -57,5 +38,34 @@ final readonly class Vacacion
     public function anios(): int
     {
         return count(array_filter(self::DIAS_POR_ANIOS, fn (int $dias): bool => $this->diasCalendario() >= $dias));
+    }
+
+    /**
+     * Los días de sueldo que se quitan en cada mes. Valen el salario entre 30, redondeado hacia
+     * arriba. Las compensadas no quitan ninguno.
+     *
+     * @return list<LineaNovedad>
+     */
+    public function lineas(float $salario): array
+    {
+        $dias = [];
+        for ($fecha = $this->desde; $this->modalidad === Modalidad::Disfrutadas && $fecha <= $this->hasta; $fecha = $fecha->modify('+1 day')) {
+            $dias[$fecha->format('Y-m')] = ($dias[$fecha->format('Y-m')] ?? 0) + DiaNomina::vale($fecha);
+        }
+
+        return array_map(static fn (string $mes, int $cuantos): LineaNovedad => new LineaNovedad((int) substr($mes, 0, 4), (int) substr($mes, 5), 100.0, $cuantos, ceil($salario / 30)), array_keys($dias), $dias);
+    }
+
+    /** Lo que se va a pagar en Preliquidación > Otros pagos, en palabras. */
+    public function pago(): string
+    {
+        $anios = $this->anios();
+        $pago = "En Preliquidación, Otros pagos, se pagan {$this->diasCalendario()} días de vacaciones, con domingos y festivos".match ($anios) {
+            0 => '. Por ser tan pocos, se toman como el resto de unas interrumpidas: la prima y la recreación no se pagan otra vez.',
+            1 => ', 15 días de prima de vacaciones y la bonificación de recreación, por un año de trabajo.',
+            default => ', '.($anios * 15).' días de prima de vacaciones y dos bonificaciones de recreación, por dos años de trabajo.',
+        };
+
+        return $this->modalidad === Modalidad::Compensadas ? "$pago No quitan días de sueldo." : $pago;
     }
 }

@@ -160,8 +160,8 @@ Pide el motivo y la **fecha de retiro**, el último día que trabaja. El contrat
 - La fecha no puede ser anterior al cargo que tiene. Con ella se liquidan sus
   [prestaciones](prestaciones.md#retiro), en Preliquidación.
 - Se puede registrar antes de que la persona se vaya: hasta ese mes Preliquidación la trata como
-  a los demás. Vacaciones, Incapacidades y Descuentos no muestran contratos terminados, así que
-  esas novedades se registran antes del retiro.
+  a los demás. Vacaciones, Incapacidades y Descuentos muestran al retirado durante un año,
+  con fechas hasta su retiro.
 - **Motivos**, en la misma ventana, los crea, corrige y elimina, con el permiso de crear, editar o
   eliminar. Solo se elimina el que no está en ningún retiro.
 
