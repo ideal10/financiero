@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Descuento;
 
+use App\Search\ResultPage;
 use DateTimeImmutable;
 use Illuminate\Database\Connection;
 use Modules\Tesoreria\Tercero\TerceroRecord;
@@ -26,12 +27,12 @@ final readonly class DescuentoFinder
     {
         $todos = $this->todos($hoy);
         $encontrados = array_filter($todos, $search->encuentra(...));
-        $descuentos = array_values(array_filter($encontrados, $search->enEstado(...)));
+        $pagina = ResultPage::of(array_filter($encontrados, $search->enEstado(...)), $search->pagina, $search->porPagina);
 
         return [
-            'descuentos' => $search->porPagina === null ? $descuentos : array_slice($descuentos, ($search->pagina - 1) * $search->porPagina, $search->porPagina),
-            'total' => count($descuentos),
-            'paginas' => $search->porPagina === null ? 1 : max(1, (int) ceil(count($descuentos) / $search->porPagina)),
+            'descuentos' => $pagina['rows'],
+            'total' => $pagina['total'],
+            'paginas' => $pagina['pages'],
             'estados' => array_map(static fn (int $cuantos): array => ['count' => $cuantos], array_count_values(array_column($encontrados, 'estado'))),
             'avisos' => $this->contar($todos),
         ];

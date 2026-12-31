@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Preliquidacion;
 
+use App\Search\ResultPage;
 use Illuminate\Database\Connection;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 
@@ -26,12 +27,12 @@ final readonly class PreliquidacionFinder
             $estados[$una->estado]['count'] = ($estados[$una->estado]['count'] ?? 0) + 1;
             $estados[$una->estado]['amount'] = ($estados[$una->estado]['amount'] ?? 0.0) + $una->total;
         }
-        $filas = array_values(array_filter($encontradas, $search->enEstado(...)));
+        $pagina = ResultPage::of(array_filter($encontradas, $search->enEstado(...)), $search->pagina, $search->porPagina);
 
         return [
-            'preliquidaciones' => $search->porPagina === null ? $filas : array_slice($filas, ($search->pagina - 1) * $search->porPagina, $search->porPagina),
-            'total' => count($filas),
-            'paginas' => $search->porPagina === null ? 1 : max(1, (int) ceil(count($filas) / $search->porPagina)),
+            'preliquidaciones' => $pagina['rows'],
+            'total' => $pagina['total'],
+            'paginas' => $pagina['pages'],
             'estados' => $estados,
         ];
     }

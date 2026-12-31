@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GestionHumana\Novedad;
 
+use App\Search\ResultPage;
 use Illuminate\Database\Connection;
 use Modules\Tesoreria\Tercero\TerceroRecord;
 
@@ -25,12 +26,12 @@ final readonly class NovedadFinder
     {
         $todas = $this->todas($search->clase);
         $encontradas = array_filter($todas, $search->encuentra(...));
-        $novedades = array_values(array_filter($encontradas, $search->enEstado(...)));
+        $pagina = ResultPage::of(array_filter($encontradas, $search->enEstado(...)), $search->pagina, $search->porPagina);
 
         return [
-            'novedades' => $search->porPagina === null ? $novedades : array_slice($novedades, ($search->pagina - 1) * $search->porPagina, $search->porPagina),
-            'total' => count($novedades),
-            'paginas' => $search->porPagina === null ? 1 : max(1, (int) ceil(count($novedades) / $search->porPagina)),
+            'novedades' => $pagina['rows'],
+            'total' => $pagina['total'],
+            'paginas' => $pagina['pages'],
             'estados' => array_map(static fn (int $cuantas): array => ['count' => $cuantas], array_count_values(array_column($encontradas, 'estado'))),
             'revisar' => count(array_filter($todas, static fn (NovedadEncontrada $novedad): bool => $novedad->difiere)),
         ];
