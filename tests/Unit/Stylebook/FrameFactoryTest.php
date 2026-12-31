@@ -61,14 +61,14 @@ final class FrameFactoryTest extends TestCase
         $this->assertSame('Persona', $this->frame('x.php')['user']['name']);
     }
 
-    public function test_the_notice_of_the_contract_has_a_key_of_its_user_and_its_text(): void
+    public function test_the_notice_of_the_contract_has_a_key_of_its_user_its_session_and_its_text(): void
     {
         $notice = ['tone' => 'info', 'message' => 'Vence mañana', 'title' => '', 'dismissible' => true];
-        $key = fn (string $user, string $message): string => $this->notice(static fn (): array => [...$notice, 'message' => $message], ['cedulausu' => $user])['key'] ?? '';
+        $key = fn (string $user, string $message, int $since = 100): string => $this->notice(static fn (): array => [...$notice, 'message' => $message], ['cedulausu' => $user, 'sesion_iniciada' => $since])['key'] ?? '';
 
         $this->assertSame($notice, array_diff_key($this->notice(static fn (): array => $notice) ?? [], ['key' => '']));
         $this->assertSame($key('1', 'Vence mañana'), $key('1', 'Vence mañana'));
-        $this->assertCount(3, array_unique([$key('1', 'Vence mañana'), $key('2', 'Vence mañana'), $key('1', 'Vence hoy')]));
+        $this->assertCount(4, array_unique([$key('1', 'Vence mañana'), $key('2', 'Vence mañana'), $key('1', 'Vence hoy'), $key('1', 'Vence mañana', 200)]), 'Closed, it comes back at the next login.');
     }
 
     public function test_there_is_no_notice_for_ideal_10_nor_without_a_session_nor_when_it_cannot_be_read(): void
@@ -88,7 +88,7 @@ final class FrameFactoryTest extends TestCase
     }
 
     /**
-     * @param  array<string, string>  $session
+     * @param  array<string, string|int>  $session
      * @param  array<string, string>  $entity
      * @return array<string, mixed>|null
      */

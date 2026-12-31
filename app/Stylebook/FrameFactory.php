@@ -72,7 +72,7 @@ final readonly class FrameFactory
                 'since' => UserMenu::sessionStarted($session[UserMenu::SESSION_KEY] ?? null),
             ],
             version: AppVersion::label(),
-            notice: $isOpen && ! VigenciaContratoIdeal10::esIdeal10($entity['nit']) ? $this->notice((string) ($session['cedulausu'] ?? '')) : null,
+            notice: $isOpen && ! VigenciaContratoIdeal10::esIdeal10($entity['nit']) ? $this->notice($session) : null,
         );
     }
 
@@ -106,12 +106,13 @@ final readonly class FrameFactory
 
     /**
      * None when it cannot be read: a failure must not say there is no contract.
-     * The message has the days left, so its key changes every day and one that
-     * was closed comes back the next.
+     * The key has the start of the session and the message, which says the days
+     * left: one that was closed comes back at the next login or the next day.
      *
+     * @param  array<string, mixed>  $session
      * @return array{tone: string, message: string, title: string, details: string, dismissible: bool, key: string}|null
      */
-    private function notice(string $userDocument): ?array
+    private function notice(array $session): ?array
     {
         try {
             $notice = ($this->notice ?? self::contractNotice(...))();
@@ -121,7 +122,12 @@ final readonly class FrameFactory
             return null;
         }
 
-        return $notice === null ? null : [...$notice, 'key' => substr(hash('sha256', $userDocument.'|'.$notice['message']), 0, 16)];
+        if ($notice === null) {
+            return null;
+        }
+        $closed = implode('|', [(string) ($session['cedulausu'] ?? ''), (string) ($session[UserMenu::SESSION_KEY] ?? ''), $notice['message']]);
+
+        return [...$notice, 'key' => substr(hash('sha256', $closed), 0, 16)];
     }
 
     /**

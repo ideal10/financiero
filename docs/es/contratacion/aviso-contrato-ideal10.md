@@ -7,7 +7,7 @@ por vencer. La ven todos los usuarios con la sesión abierta.
 | Cuándo | Franja | Se cierra |
 |---|---|---|
 | No hay contrato activo | Roja: «Sin contrato activo con Ideal 10» | No |
-| Faltan 15 días o menos | Informativa: «El contrato con Ideal 10 vence el …» | Sí, hasta el día siguiente en ese navegador |
+| Faltan 15 días o menos | Informativa: «El contrato con Ideal 10 vence el …» | Sí, hasta volver a iniciar sesión o hasta el día siguiente |
 
 ## Reglas
 
