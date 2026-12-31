@@ -10,6 +10,7 @@ use Modules\Presupuesto\ConsolidadoCdp\FilaConsolidadoCdp;
 use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRp;
 use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRpQuery;
 use Modules\Presupuesto\ConsolidadoRp\FilaConsolidadoRp;
+use Modules\Presupuesto\ConsolidadoRp\ObligacionPendiente;
 use Modules\Presupuesto\ConsolidadoRp\PagoSinRp;
 use Modules\Presupuesto\EjecucionGastos\EjecucionGastosQuery;
 use Modules\Presupuesto\EjecucionGastos\FiltrosEjecucion;
@@ -187,7 +188,7 @@ final readonly class TableroQuery
         return $this->pendientes($bases, $filtros, array_map(static fn (ConsolidadoRp $consolidado): array => array_map(
             static fn (FilaConsolidadoRp $fila): array => [$fila->rp, $fila->vigencia, $fila->fecha, $fila->documento, $fila->tercero, $fila->objeto, $fila->fuente, $fila->obligacion, $fila->pago],
             $consolidado->filas,
-        ), $compromisos));
+        ), $compromisos), array_map(static fn (array $base): array => (new ConsolidadoRpQuery($base[1]))->obligacionesPendientes($filtros->consolidado()), $bases));
     }
 
     /**
@@ -209,9 +210,10 @@ final readonly class TableroQuery
      *
      * @param  list<array{SeccionRed, Connection}>  $bases
      * @param  list<list<array{string, string, string, string, string, string, string, float, float}>>  $filas  las de cada base
+     * @param  list<array<string, list<ObligacionPendiente>>>  $obligaciones  las de cada base, por "vigencia|número"
      * @return list<DocumentoPendiente>
      */
-    private function pendientes(array $bases, FiltrosTablero $filtros, array $filas): array
+    private function pendientes(array $bases, FiltrosTablero $filtros, array $filas, array $obligaciones = []): array
     {
         $documentos = [];
         foreach ($bases as $posicion => [$base, $db]) {
@@ -237,6 +239,7 @@ final readonly class TableroQuery
                     round($valor, 2),
                     round($ejecutado, 2),
                     $db === $this->propia ? '' : $base->nombre,
+                    $obligaciones[$posicion][$vigencia.'|'.$numero] ?? [],
                 );
                 if ($pendiente->saldo() > 0) {
                     $documentos[] = $pendiente;

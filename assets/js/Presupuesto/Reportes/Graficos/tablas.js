@@ -3,7 +3,7 @@
  * ficha_tabla.js). Las filas vienen de
  * modules/Presupuesto/Tablero/TablasTablero.php.
  */
-import { porcentaje } from "./configuraciones.js";
+import { pesos as escribirPesos, porcentaje } from "./configuraciones.js";
 
 const suma = (filas, campo) => filas.reduce((total, fila) => total + fila[campo], 0);
 const texto = (nombre, campo, mas = {}) => ({ nombre, tipo: "texto", valor: (fila) => fila[campo], ...mas });
@@ -86,9 +86,24 @@ export const terceros = (total) => {
     ];
 };
 
-/** @param enlace la dirección del RP, o vacío si es de otra base */
-export const porPagar = (enlace) => [
+const nombreObligacion = ({ numero, nomina }) => (nomina ? "Nómina " : "") + numero;
+
+/**
+ * @param enlace la dirección del RP, o vacío si es de otra base
+ * @param enlaceObligacion la de una obligación de esa fila, o vacío si no se puede abrir
+ */
+export const porPagar = (enlace, enlaceObligacion) => [
     texto("RP", "numero", { enlace, detalle: (fila) => fila.entidad }),
+    texto("Obligaciones", "obligaciones", {
+        ayuda: "Las que no se han pagado del todo, con lo que falta de cada una",
+        valor: (fila) => fila.obligaciones.map(nombreObligacion).join(", "),
+        lista: (fila) => fila.obligaciones.map((obligacion) => ({
+            texto: nombreObligacion(obligacion),
+            enlace: enlaceObligacion(fila, obligacion),
+            // Si es una sola, falta lo mismo que dice la columna Por pagar.
+            detalle: fila.obligaciones.length > 1 && obligacion.saldo !== null ? escribirPesos(obligacion.saldo) : "",
+        })),
+    }),
     texto("Fecha del RP", "fecha", { orden: (fila) => fila.fecha.split("/").reverse().join("") }),
     texto("Tercero", "tercero"),
     texto("Objeto", "objeto", { corta: true }),

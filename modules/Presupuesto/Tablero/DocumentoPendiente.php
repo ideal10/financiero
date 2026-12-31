@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\Tablero;
 
 use DateTimeImmutable;
+use Modules\Presupuesto\ConsolidadoRp\ObligacionPendiente;
 
 /**
  * Un CDP con saldo por comprometer, o un RP con saldo por obligar o por pagar,
@@ -17,6 +18,7 @@ final readonly class DocumentoPendiente
 
     /**
      * @param  string  $entidad  la entidad de la red si no es la propia: su documento no se puede abrir desde aquí
+     * @param  list<ObligacionPendiente>  $obligaciones  las de un RP por pagar, que no se han pagado del todo
      */
     public function __construct(
         public string $numero,
@@ -29,6 +31,7 @@ final readonly class DocumentoPendiente
         public float $valor,
         public float $ejecutado,
         public string $entidad = '',
+        public array $obligaciones = [],
     ) {
     }
 
@@ -100,7 +103,7 @@ final readonly class DocumentoPendiente
     }
 
     /**
-     * @return array{numero: string, vigencia: string, fecha: string, dias: int, rango: int, documento: string, tercero: string, objeto: string, valor: float, ejecutado: float, saldo: float, entidad: string}
+     * @return array{numero: string, vigencia: string, fecha: string, dias: int, rango: int, documento: string, tercero: string, objeto: string, valor: float, ejecutado: float, saldo: float, entidad: string, obligaciones: list<array{numero: string, saldo: float|null, nomina: bool}>}
      */
     public function toArray(): array
     {
@@ -117,6 +120,7 @@ final readonly class DocumentoPendiente
             'ejecutado' => $this->ejecutado,
             'saldo' => $this->saldo(),
             'entidad' => $this->entidad,
+            'obligaciones' => array_map(static fn (ObligacionPendiente $obligacion): array => $obligacion->toArray(), $this->obligaciones),
         ];
     }
 }

@@ -44,7 +44,7 @@ Debajo de las gráficas van las tablas de análisis:
 | | Funcionamiento y deuda por concepto | En qué se va el funcionamiento |
 | | Ejecución por vigencia del gasto | Cuánto se ha ejecutado de las reservas y las vigencias expiradas |
 | Equilibrio | Cómo cerraría cada fuente | Si lo que queda del recaudo alcanza para las cuentas por pagar y las reservas |
-| Cierre | Cuentas por pagar | A quién se le obligó y no se le ha pagado |
+| Cierre | Cuentas por pagar | A quién se le obligó y no se le ha pagado, y con qué obligaciones |
 | | Compromisos por tercero | Con quién se ha comprometido más |
 
 - **Las tablas** se ordenan con clic en el encabezado, y el total es el de las filas
@@ -109,6 +109,10 @@ Los 180 y 90 días son una propuesta, no una norma: se cambian en esas constante
   reporte se abre con todas, y la gráfica lo dice.
 - **Cuentas por pagar** puede sumar más que lo obligado sin pagar de la ejecución:
   incluye los RP cuyo egreso no quedó unido a ellos. La tabla dice las dos cifras.
+- **Obligaciones** de Cuentas por pagar son las órdenes de pago del RP que no se han
+  pagado del todo en el rango, con lo que falta de cada una si son varias. Las pagadas no
+  salen. En un RP de nómina es el número de su aprobación. Son las del RP completo aunque
+  se filtre por fuente o dependencia. Solo se abren con permiso para verlas.
 - No hay tablas de contratos (vencidos, por modalidad): el registro de contratos y
   los RP no tienen un número en común confiable, y la modalidad está vacía.
 - Los indicadores de la Ley 617 no están: falta definir la categoría del municipio y

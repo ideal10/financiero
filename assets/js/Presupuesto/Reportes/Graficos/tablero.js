@@ -50,6 +50,7 @@ const app = {
             arrFuentes: [],
             /** Los reportes que el usuario puede abrir. */
             arrReportes: [],
+            arrDocumentos: [],
             objDatos: null,
             /** { anios, corte } de los filtros de objDatos; null hasta abrir una pestaña que lo use. */
             objHistorico: null,
@@ -118,7 +119,7 @@ const app = {
                 rubros: tablas.rubros(),
                 cierre: tablas.cierre(),
                 terceros: tablas.terceros(filas.terceros.reduce((total, tercero) => total + tercero.compromisos, 0)),
-                por_pagar: tablas.porPagar((documento) => (documento.entidad ? "" : this.enlaceDocumento(documento, "rps"))),
+                por_pagar: tablas.porPagar((documento) => (documento.entidad ? "" : this.enlaceDocumento(documento, "rps")), this.enlaceObligacion),
             };
         },
         filasMeses() {
@@ -172,6 +173,7 @@ const app = {
         this.arrVigencias = respuesta.vigencias_gasto;
         this.arrFuentes = respuesta.fuentes;
         this.arrReportes = respuesta.reportes;
+        this.arrDocumentos = respuesta.documentos;
         this.objFiltros.fecha_inicial = respuesta.fecha_inicial;
         this.objFiltros.fecha_final = respuesta.fecha_final;
         await this.generar();
@@ -253,6 +255,13 @@ const app = {
             const nuevo = { tipo, rango: null, tercero: null, ...elegido };
             const igual = nuevo.tipo == this.objDetalle.tipo && nuevo.rango === this.objDetalle.rango && nuevo.tercero === this.objDetalle.tercero;
             this.objDetalle = igual ? { tipo, rango: null, tercero: null } : nuevo;
+        },
+        /** Sin permiso, o de otra entidad, solo se ve el número. */
+        enlaceObligacion(documento, { numero, nomina }) {
+            if (documento.entidad || !this.arrDocumentos.includes(nomina ? "nomina" : "obligacion")) {
+                return "";
+            }
+            return `${base_url}/${nomina ? "gestion-humana/procesos/nomina/aprobar" : "tesoreria/pagos/obligaciones"}/ver/${encodeURIComponent(numero)}`;
         },
         enlaceDocumento(documento, tipo = this.objDetalle.tipo) {
             const pantalla = tipo == "rps" ? "registro-presupuestal" : "cdp";

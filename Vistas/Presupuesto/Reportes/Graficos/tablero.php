@@ -161,7 +161,7 @@ headerAdmin($data);
                     </table>
                 </div>
             </figure>
-            <ficha-tabla titulo="Cuentas por pagar" :ayuda="'Los RP con algo obligado que no se ha pagado, primero los más viejos. En la ejecución de gastos, lo obligado sin pagar suma ' + pesos(objDatos.gastos.cuentas_por_pagar) + ': si aquí suma más, hay egresos que no quedaron unidos a su RP.'" buscar="RP, tercero u objeto" :columnas="columnas.por_pagar" :filas="objDatos.tablas.por_pagar" vacio="Todo lo obligado está pagado."></ficha-tabla>
+            <ficha-tabla titulo="Cuentas por pagar" :ayuda="'Los RP con algo obligado que no se ha pagado, primero los más viejos. En la ejecución de gastos, lo obligado sin pagar suma ' + pesos(objDatos.gastos.cuentas_por_pagar) + ': si aquí suma más, hay egresos que no quedaron unidos a su RP.'" buscar="RP, obligación, tercero u objeto" :columnas="columnas.por_pagar" :filas="objDatos.tablas.por_pagar" vacio="Todo lo obligado está pagado."></ficha-tabla>
             <ficha-tabla titulo="Compromisos por tercero" ayuda="Todo lo comprometido con cada uno en el rango, tenga saldo o no." buscar="Documento o nombre" :columnas="columnas.terceros" :filas="objDatos.tablas.terceros"></ficha-tabla>
         </div>
     </section>

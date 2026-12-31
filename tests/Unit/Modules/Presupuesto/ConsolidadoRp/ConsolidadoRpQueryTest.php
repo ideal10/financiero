@@ -8,6 +8,7 @@ use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRp;
 use Modules\Presupuesto\ConsolidadoRp\ConsolidadoRpQuery;
 use Modules\Presupuesto\ConsolidadoRp\FilaConsolidadoRp;
 use Modules\Presupuesto\ConsolidadoRp\FiltrosConsolidadoRp;
+use Modules\Presupuesto\ConsolidadoRp\ObligacionPendiente;
 use Modules\Presupuesto\ConsolidadoRp\PagoSinRp;
 use PHPUnit\Framework\TestCase;
 
@@ -195,5 +196,20 @@ final class ConsolidadoRpQueryTest extends TestCase
         $this->pagoParcial($this->db, 20, 10, 0.4);
 
         $this->assertSame('2025/1 950 500 200', $this->filas()[0]);
+    }
+
+    /** La orden 13 está pagada y la 11, anulada; la 10 se debe toda hasta que tiene egreso, y luego lo que le falta. */
+    public function test_las_obligaciones_que_no_se_han_pagado_del_todo(): void
+    {
+        $ver = fn (string $final): array => array_map(
+            static fn (array $lista): array => array_map(static fn (ObligacionPendiente $una): array => array_values($una->toArray()), $lista),
+            (new ConsolidadoRpQuery($this->db))->obligacionesPendientes(FiltrosConsolidadoRp::desde(['fecha_inicial' => '2025-01-01', 'fecha_final' => $final])),
+        );
+        $nomina = ['2025|2' => [['1', null, true], ['2', null, true]]];
+
+        $this->assertSame($nomina, $ver('2025-12-31'));
+        $this->assertSame(['2025|1' => [['10', 500.0, false]], '2025|3' => [['13', 800.0, false]]] + $nomina, $ver('2025-05-05'));
+        $this->pagoParcial($this->db, 20, 10, 0.4);
+        $this->assertSame(['2025|1' => [['10', 300.0, false]]] + $nomina, $ver('2025-12-31'));
     }
 }

@@ -7,7 +7,8 @@ const MOSTRAR = { pesos, porcentaje: unDecimal, numero: String, texto: String };
  * Una tabla de análisis del tablero. Clic en un encabezado la ordena, y el
  * total es el de las filas que se ven con la búsqueda. Las columnas son las de
  * tablas.js: `valor(fila)` da el dato (null se muestra "—"), `tipo` cómo se
- * escribe y `total(filas)` lo que va en la última fila.
+ * escribe y `total(filas)` lo que va en la última fila. Con `lista(fila)`, la
+ * celda lleva varios documentos, uno por renglón: { texto, enlace, detalle }.
  */
 export const FichaTabla = {
     props: {
@@ -86,7 +87,13 @@ export const FichaTabla = {
                     <tbody>
                         <tr v-for="(fila, i) in visibles" :key="i">
                             <td v-for="(columna, j) in columnas" :key="j" :class="{ 'text-right text-nowrap': columna.tipo != 'texto', 'tablero-ppto__negativo': columna.tipo != 'texto' && columna.valor(fila) < 0, 'tablero-ppto__objeto': columna.corta }" :title="columna.corta ? columna.valor(fila) : null">
-                                <a v-if="columna.enlace?.(fila)" :href="columna.enlace(fila)" target="_blank">{{ mostrar(columna, columna.valor(fila)) }}</a>
+                                <template v-if="columna.lista?.(fila).length">
+                                    <span v-for="(uno, k) in columna.lista(fila)" :key="k" class="tablero-ppto__detalle text-nowrap">
+                                        <a v-if="uno.enlace" :href="uno.enlace" target="_blank">{{ uno.texto }}</a><template v-else>{{ uno.texto }}</template>
+                                        <span v-if="uno.detalle" class="celda-secundaria">{{ ' · ' + uno.detalle }}</span>
+                                    </span>
+                                </template>
+                                <a v-else-if="columna.enlace?.(fila)" :href="columna.enlace(fila)" target="_blank">{{ mostrar(columna, columna.valor(fila)) }}</a>
                                 <template v-else>{{ mostrar(columna, columna.valor(fila)) }}</template>
                                 <span v-if="columna.detalle?.(fila)" class="celda-secundaria tablero-ppto__detalle">{{ columna.detalle(fila) }}</span>
                             </td>

@@ -216,6 +216,32 @@ final readonly class ConsolidadoRpQuery
     }
 
     /**
+     * Las obligaciones del rango que no se han pagado del todo, por
+     * "vigencia|RP" y en orden de número, con las mismas órdenes y egresos de
+     * ordenes() y pagos(). De una nómina van sus aprobaciones, estén pagadas o
+     * no: su obligación es el propio RP.
+     *
+     * @return array<string, list<ObligacionPendiente>>
+     */
+    public function obligacionesPendientes(FiltrosConsolidadoRp $filtros): array
+    {
+        $saldo = 'ROUND(SUM('.PagosSql::pendienteRubro('det', $filtros->fechaInicial, $filtros->fechaFinal).'), 2)';
+        $obligaciones = [];
+        foreach ($this->db->table('tesoordenpago as cab')
+            ->join('tesoordenpago_det as det', fn ($join) => $join->on('det.id_orden', '=', 'cab.id_orden')->on('det.vigencia', '=', 'cab.vigencia'))
+            ->where('cab.tipo_mov', '201')->whereBetween('cab.fecha', self::rango($filtros))->whereNotIn('cab.estado', ['R', 'N'])
+            ->groupBy('cab.vigencia', 'cab.id_rp', 'cab.id_orden')->havingRaw($saldo.' > 0')->orderBy('cab.id_orden')
+            ->selectRaw("cab.vigencia, cab.id_rp AS rp, cab.id_orden, {$saldo} AS saldo")->get() as $orden) {
+            $obligaciones[$orden->vigencia.'|'.$orden->rp][] = new ObligacionPendiente((string) $orden->id_orden, (float) $orden->saldo);
+        }
+        foreach ($this->db->table('humnomina_aprobado')->where('estado', '!=', 'N')->distinct()->orderBy('id_aprob')->get(['vigencia', 'id_rp', 'id_aprob']) as $nomina) {
+            $obligaciones[$nomina->vigencia.'|'.$nomina->id_rp][] = new ObligacionPendiente((string) $nomina->id_aprob, null, nomina: true);
+        }
+
+        return $obligaciones;
+    }
+
+    /**
      * Lo pagado por egresos y egresos de nómina del rango. Solo los egresos
      * 201: la reversión (401) de un egreso trae el estado vacío y no es un pago.
      *

@@ -34,6 +34,12 @@ final class TableroPresupuestalController extends Controller
         'gastos' => 'presupuesto/reportes/ejecuciones/gastos',
     ];
 
+    /** Los documentos que se abren desde Cuentas por pagar y las opciones que dan su permiso. */
+    private const array DOCUMENTOS = [
+        'obligacion' => ['tesoreria/pagos/obligaciones/crear', 'tesoreria/pagos/obligaciones/buscar'],
+        'nomina' => ['gestion-humana/procesos/nomina/menu'],
+    ];
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -69,7 +75,7 @@ final class TableroPresupuestalController extends Controller
 
     /**
      * POST: las listas de los filtros, las fechas por defecto (del 1 de enero
-     * a hoy) y los reportes que el usuario puede abrir.
+     * a hoy) y los reportes y documentos que el usuario puede abrir.
      */
     public function getOpciones(): void
     {
@@ -82,6 +88,7 @@ final class TableroPresupuestalController extends Controller
                 'fecha_inicial' => substr($hoy, 0, 4).'-01-01',
                 'fecha_final' => $hoy,
                 'reportes' => array_keys(array_filter(self::REPORTES, static fn (string $opcion): bool => (bool) checkPermiso('r', $opcion))),
+                'documentos' => array_keys(array_filter(self::DOCUMENTOS, static fn (array $opciones): bool => array_any($opciones, static fn (string $opcion): bool => isset($_SESSION['opciones_permisos'][$opcion]) && (bool) checkPermiso('r', $opcion)))),
             ]);
         } catch (Throwable $error) {
             $this->fallo($error, 'No se pudieron leer las listas de los filtros, inténtelo de nuevo.');
