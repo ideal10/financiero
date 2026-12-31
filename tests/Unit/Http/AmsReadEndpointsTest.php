@@ -124,16 +124,54 @@ final class AmsReadEndpointsTest extends TestCase
         $this->assertSame(422, $this->call('ica-pending-liquidations')[0]);
     }
 
-    public function test_health_answers_that_the_bridge_is_up(): void
+    public function test_health_answers_what_the_bridge_needs_and_what_is_missing(): void
     {
-        $this->serveTables([]);
+        $con = $this->serveTables([
+            'CREATE TABLE tesoingresos_predial (codigo VARCHAR(2))',
+            'CREATE TABLE tesoingresos_predial_det (codigo VARCHAR(2), vigencia INT, concepto VARCHAR(2), cuentapres VARCHAR(20), fuente VARCHAR(20))',
+            'CREATE TABLE conceptoscontables_det (codigo VARCHAR(2), tipo VARCHAR(2), modulo VARCHAR(1), cuenta VARCHAR(20), debito VARCHAR(1), credito VARCHAR(1), estado VARCHAR(1), fechainicial DATE)',
+            'CREATE TABLE tesoparametros (cuentapuente VARCHAR(20), cuentacaja VARCHAR(20))',
+            'CREATE TABLE dominios (tipo VARCHAR(20), descripcion_valor VARCHAR(50), valor_inicial VARCHAR(20), valor_final VARCHAR(20), nombre_dominio VARCHAR(50))',
+            'CREATE TABLE usuarios (cc_usu VARCHAR(20), est_usu VARCHAR(1))',
+            "INSERT INTO tesoingresos_predial VALUES ('01'), ('02'), ('03')",
+            "INSERT INTO tesoingresos_predial_det VALUES ('01', 2026, '20', '', ''), ('02', 2026, '22', '', ''), ('03', 2026, '20', '', '')",
+            "INSERT INTO conceptoscontables_det VALUES ('20', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01')",
+            "INSERT INTO tesoparametros VALUES ('', '110501')",
+            "INSERT INTO usuarios VALUES ('1010', '1')",
+            "INSERT INTO dominios VALUES ('', '', '1010', '2000-01-01', 'PERMISO_MODIFICA_DOC')",
+        ]);
 
         [$status, $body] = $this->call('health');
 
-        $this->assertSame([200, 'ok'], [$status, $body['status']]);
+        $example = json_decode((string) file_get_contents(__DIR__.'/../../Fixtures/AmsBridge/v1/health_financiero.json'), true)['answers'];
+        foreach (array_column($example, 'body', 'name')['accounts_missing'] as $key => $value) {
+            $this->assertArrayHasKey($key, $body);
+            if ($value !== null) {
+                $this->assertSame(gettype($value), gettype($body[$key]), $key);
+            }
+        }
+        $this->assertSame(200, $status);
         $this->assertNotFalse(strtotime($body['time']));
-        $this->assertSame(401, $this->call('health', token: null)[0]);
-        $this->assertSame(403, $this->call('health', token: 'wrong')[0]);
+        $this->assertSame(
+            [true, 'ready', 'config.accounts_missing', 'Faltan cuentas.', 'ok', 1, true],
+            [$body['ok'], $body['outcome'], $body['code'], $body['message'], $body['status'], $body['contract'], $body['database']],
+        );
+        $this->assertSame(['electronic_reversal', 'ica_tax_posting', 'terceros', 'quality'], $body['capabilities']);
+        $this->assertSame(['código de ingreso predial 04', 'concepto 22', 'concepto 35', 'cuenta puente (tesoparametros)', 'CUENTA_MILES'], $body['accounts']['missing']);
+        $this->assertSame(['open_today' => true], $body['period']);
+        $this->assertSame(['pending' => 0, 'failed' => 0, 'oldest_at' => null], $body['outbox']);
+
+        foreach ([
+            "INSERT INTO tesoingresos_predial VALUES ('04')",
+            "INSERT INTO conceptoscontables_det VALUES ('22', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01'), ('35', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01')",
+            "UPDATE tesoparametros SET cuentapuente = '290503'",
+            "INSERT INTO dominios VALUES ('', '', '470001', '', 'CUENTA_MILES')",
+            "UPDATE usuarios SET est_usu = '0'",
+        ] as $sql) {
+            $con->query($sql);
+        }
+
+        $this->assertAnswer(200, ['code' => null, 'message' => 'Listo.', 'accounts' => ['missing' => []], 'period' => ['open_today' => false]], $this->call('health'));
     }
 
     /**

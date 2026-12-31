@@ -22,14 +22,14 @@ final class AmsWriteEndpointsTest extends TestCase
         $con = $this->serve();
         $payment = $this->agreementPayment();
 
-        $this->assertAnswer(200, ['ok' => true, 'already_processed' => false, 'id_recibos' => [1]], $this->call('agreement-payment-voucher', $payment));
-        $this->assertAnswer(200, ['ok' => true, 'already_processed' => true, 'id_recibos' => [1]], $this->call('agreement-payment-voucher', $payment));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'booked', 'replayed' => false, 'already_processed' => false, 'id_recibos' => [1]], $this->call('agreement-payment-voucher', $payment));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'booked', 'replayed' => true, 'already_processed' => true, 'id_recibos' => [1]], $this->call('agreement-payment-voucher', $payment));
         $this->assertSame([['34', '1'], ['5', '1']], $this->rows($con, "SELECT tipo_comp, estado FROM comprobante_cab ORDER BY tipo_comp DESC"));
 
         $reversal = ['payment_consecutive' => 12, 'user_document' => '1010'];
-        $this->assertAnswer(200, ['ok' => true, 'already_reversed' => false, 'id_recibos' => [1]], $this->call('agreement-payment-voucher-reversal', $reversal));
-        $this->assertAnswer(200, ['ok' => true, 'already_reversed' => true], $this->call('agreement-payment-voucher-reversal', $reversal));
-        $this->assertAnswer(200, ['ok' => true, 'nothing_to_reverse' => true], $this->call('agreement-payment-voucher-reversal', ['payment_consecutive' => 99, 'user_document' => '1010']));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'reversed', 'replayed' => false, 'reversed' => true, 'already_reversed' => false, 'id_recibos' => [1]], $this->call('agreement-payment-voucher-reversal', $reversal));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'reversed', 'replayed' => true, 'already_reversed' => true], $this->call('agreement-payment-voucher-reversal', $reversal));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'nothing_to_reverse', 'replayed' => false, 'nothing_to_reverse' => true], $this->call('agreement-payment-voucher-reversal', ['payment_consecutive' => 99, 'user_document' => '1010']));
         $this->assertSame([['34', '0'], ['5', '0']], $this->rows($con, "SELECT tipo_comp, estado FROM comprobante_cab ORDER BY tipo_comp DESC"));
     }
 
@@ -37,11 +37,16 @@ final class AmsWriteEndpointsTest extends TestCase
     {
         $con = $this->serve();
 
-        $this->assertSame(422, $this->call('agreement-payment-voucher', $this->agreementPayment(['paid_on' => 'yesterday']))[0]);
-        $this->assertSame(422, $this->call('agreement-payment-voucher', $this->agreementPayment(['user_document' => '']))[0]);
-        $this->assertSame(422, $this->call('agreement-payment-voucher', $this->agreementPayment(['amount' => 0]))[0]);
+        $pay = fn (array $overrides = []): array => $this->call('agreement-payment-voucher', $this->agreementPayment($overrides));
+
+        $this->assertAnswer(422, ['code' => 'data.payload_invalid'], $pay(['paid_on' => 'yesterday']));
+        $this->assertAnswer(422, ['code' => 'data.user_missing', 'message' => 'Falta el campo user_document.'], $pay(['user_document' => '']));
+        $this->assertAnswer(422, ['code' => 'data.user_missing', 'message' => 'El funcionario no existe en Financiero.'], $pay(['user_document' => '999']));
+        $this->assertAnswer(422, ['code' => 'data.payload_invalid'], $pay(['amount' => 0]));
+        $con->query("UPDATE dominios SET valor_final = '2999-01-01' WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC'");
+        $this->assertAnswer(422, ['code' => 'data.period_closed', 'message' => 'Fecha de comprobante se encuentra bloqueada!'], $pay());
         $con->query("UPDATE tesoparametros SET cuentapuente = ''");
-        $this->assertSame(422, $this->call('agreement-payment-voucher', $this->agreementPayment())[0]);
+        $this->assertAnswer(422, ['code' => 'config.accounts_missing', 'missing' => ['cuenta puente (tesoparametros)']], $pay());
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
     }
 
@@ -50,13 +55,13 @@ final class AmsWriteEndpointsTest extends TestCase
         $this->serve();
         $forgiveness = ['forgiveness_consecutive' => 4, ...$this->settlement()];
 
-        $this->assertAnswer(200, ['ok' => true, 'already_processed' => false, 'numerotipo' => 1], $this->call('forgiveness-vouchers', $forgiveness));
-        $this->assertAnswer(200, ['ok' => true, 'already_processed' => true, 'numerotipo' => 1], $this->call('forgiveness-vouchers', $forgiveness));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'booked', 'replayed' => false, 'already_processed' => false, 'numerotipo' => 1], $this->call('forgiveness-vouchers', $forgiveness));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'booked', 'replayed' => true, 'already_processed' => true, 'numerotipo' => 1], $this->call('forgiveness-vouchers', $forgiveness));
 
         $reversal = ['forgiveness_consecutive' => 4, 'user_document' => '1010'];
-        $this->assertAnswer(200, ['ok' => true, 'already_reversed' => false, 'numerotipo' => 1], $this->call('forgiveness-voucher-reversal', $reversal));
-        $this->assertAnswer(200, ['ok' => true, 'already_reversed' => true], $this->call('forgiveness-voucher-reversal', $reversal));
-        $this->assertAnswer(200, ['ok' => true, 'nothing_to_reverse' => true], $this->call('forgiveness-voucher-reversal', ['forgiveness_consecutive' => 99, 'user_document' => '1010']));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'reversed', 'replayed' => false, 'reversed' => true, 'already_reversed' => false, 'numerotipo' => 1], $this->call('forgiveness-voucher-reversal', $reversal));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'reversed', 'replayed' => true, 'already_reversed' => true], $this->call('forgiveness-voucher-reversal', $reversal));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'nothing_to_reverse', 'replayed' => false, 'nothing_to_reverse' => true], $this->call('forgiveness-voucher-reversal', ['forgiveness_consecutive' => 99, 'user_document' => '1010']));
         $this->assertSame(422, $this->call('forgiveness-voucher-reversal', ['forgiveness_consecutive' => 4])[0]);
         $this->assertSame(422, $this->call('forgiveness-vouchers', ['user_document' => '1010'])[0]);
     }
@@ -69,10 +74,10 @@ final class AmsWriteEndpointsTest extends TestCase
             $document = ['exemption_consecutive' => 6, 'kind' => $kind, ...$this->settlement()];
             $reversal = ['exemption_consecutive' => 6, 'kind' => $kind, 'user_document' => '1010'];
 
-            $this->assertAnswer(200, ['ok' => true, 'already_processed' => false, 'numerotipo' => 1], $this->call('exemption-vouchers', $document));
-            $this->assertAnswer(200, ['ok' => true, 'already_processed' => true, 'numerotipo' => 1], $this->call('exemption-vouchers', $document));
-            $this->assertAnswer(200, ['ok' => true, 'already_reversed' => false, 'numerotipo' => 1], $this->call('exemption-voucher-reversal', $reversal));
-            $this->assertAnswer(200, ['ok' => true, 'already_reversed' => true], $this->call('exemption-voucher-reversal', $reversal));
+            $this->assertAnswer(200, ['ok' => true, 'outcome' => 'booked', 'replayed' => false, 'already_processed' => false, 'numerotipo' => 1], $this->call('exemption-vouchers', $document));
+            $this->assertAnswer(200, ['ok' => true, 'outcome' => 'booked', 'replayed' => true, 'already_processed' => true, 'numerotipo' => 1], $this->call('exemption-vouchers', $document));
+            $this->assertAnswer(200, ['ok' => true, 'outcome' => 'reversed', 'replayed' => false, 'reversed' => true, 'already_reversed' => false, 'numerotipo' => 1], $this->call('exemption-voucher-reversal', $reversal));
+            $this->assertAnswer(200, ['ok' => true, 'outcome' => 'reversed', 'replayed' => true, 'already_reversed' => true], $this->call('exemption-voucher-reversal', $reversal));
         }
         $this->assertSame(422, $this->call('exemption-vouchers', ['kind' => 'other'])[0]);
         $this->assertSame(422, $this->call('exemption-voucher-reversal', ['kind' => 'exemption'])[0]);
@@ -83,17 +88,17 @@ final class AmsWriteEndpointsTest extends TestCase
         $con = $this->serve();
         $invoice = $this->invoice();
 
-        $this->assertAnswer(200, ['ok' => true, 'consecutive' => 31, 'skipped' => false], $this->call('property-tax-liquidations', $invoice));
-        $this->assertAnswer(200, ['ok' => true, 'consecutive' => 31, 'skipped' => false], $this->call('property-tax-liquidations', $invoice));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'synced', 'consecutive' => 31, 'skipped' => false, 'state' => 'S'], $this->call('property-tax-liquidations', $invoice));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'synced', 'consecutive' => 31, 'skipped' => false, 'state' => 'S'], $this->call('property-tax-liquidations', $invoice));
         $this->assertSame([['31', '900', '138000', 'S']], $this->rows($con, 'SELECT idpredial, tercero, totaliquida, estado FROM tesoliquidapredial'));
 
-        $this->assertAnswer(200, ['ok' => true, 'consecutive' => 31, 'estado' => 'P'], $this->call('property-tax-liquidation-state', ['consecutive' => 31, 'state' => 'P']));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'synced', 'consecutive' => 31, 'estado' => 'P'], $this->call('property-tax-liquidation-state', ['consecutive' => 31, 'state' => 'P']));
         $this->assertSame([['S']], $this->rows($con, 'SELECT pago FROM tesoprediosavaluos'));
-        $this->assertAnswer(200, ['ok' => true, 'consecutive' => 31, 'skipped' => true, 'state' => 'P'], $this->call('property-tax-liquidations', $invoice));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'synced', 'consecutive' => 31, 'skipped' => true, 'state' => 'P'], $this->call('property-tax-liquidations', $invoice));
 
-        $this->assertSame(404, $this->call('property-tax-liquidation-state', ['consecutive' => 99, 'state' => 'N'])[0]);
+        $this->assertAnswer(404, ['code' => 'data.document_missing'], $this->call('property-tax-liquidation-state', ['consecutive' => 99, 'state' => 'N']));
         $this->assertSame(422, $this->call('property-tax-liquidation-state', ['consecutive' => 31, 'state' => 'X'])[0]);
-        $this->assertSame(422, $this->call('property-tax-liquidations', [...$invoice, 'total' => '1'])[0]);
+        $this->assertAnswer(422, ['code' => 'data.amount_mismatch'], $this->call('property-tax-liquidations', [...$invoice, 'total' => '1']));
         $this->assertSame(422, $this->call('property-tax-liquidations', array_diff_key($invoice, ['payer_identification' => null]))[0]);
     }
 
@@ -102,7 +107,7 @@ final class AmsWriteEndpointsTest extends TestCase
         $con = $this->serve();
         $audit = ['accion' => 'crear', 'payroll_sheet_id' => '01JSHEET', 'username' => 'ana', 'ip' => '127.0.0.1'];
 
-        $this->assertAnswer(200, ['ok' => true, 'id' => 1], $this->call('payroll-sheet-audit', $audit));
+        $this->assertAnswer(200, ['ok' => true, 'outcome' => 'recorded', 'replayed' => false, 'id' => 1], $this->call('payroll-sheet-audit', $audit));
         $this->assertSame(
             [['1', 'Payroll sheet upload', 'Crear', '1010', 'ana', '01JSHEET']],
             $this->rows($con, 'SELECT a.id, f.nombre, a.accion, a.cedula, a.usuario, a.consecutivo FROM hum_auditoria a JOIN hum_funciones f ON f.id = a.hum_funciones_id'),

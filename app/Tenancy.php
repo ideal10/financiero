@@ -16,7 +16,7 @@ use RuntimeException;
  */
 class Tenancy
 {
-    /** @var array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string, ams_token: string|null, ams_inbound_token: string|null, identity_client_id: string|null, identity_client_secret: string|null, identity_redirect_uri: string|null, identity_entity_id: string|null}|null */
+    /** @var array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string, ams_token: string|null, ams_inbound_token: string|null, ams_inbound_token_previous?: string|null, ams_inbound_token_previous_until?: string|null, identity_client_id: string|null, identity_client_secret: string|null, identity_redirect_uri: string|null, identity_entity_id: string|null}|null */
     private static ?array $current = null;
 
     /**
@@ -36,7 +36,7 @@ class Tenancy
     }
 
     /**
-     * @return array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string, ams_token: string|null, ams_inbound_token: string|null, identity_client_id: string|null, identity_client_secret: string|null, identity_redirect_uri: string|null, identity_entity_id: string|null}
+     * @return array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string, ams_token: string|null, ams_inbound_token: string|null, ams_inbound_token_previous?: string|null, ams_inbound_token_previous_until?: string|null, identity_client_id: string|null, identity_client_secret: string|null, identity_redirect_uri: string|null, identity_entity_id: string|null}
      */
     public static function current(): array
     {
@@ -51,7 +51,7 @@ class Tenancy
      * `.env` instead: tenancy off, no request host (the CLI has no tenant)
      * or the tenant's column empty.
      *
-     * @param  'ams_token'|'ams_inbound_token'|'identity_client_id'|'identity_client_secret'|'identity_redirect_uri'|'identity_entity_id'  $key
+     * @param  'ams_token'|'ams_inbound_token'|'ams_inbound_token_previous'|'ams_inbound_token_previous_until'|'identity_client_id'|'identity_client_secret'|'identity_redirect_uri'|'identity_entity_id'  $key
      */
     public static function setting(string $key): ?string
     {
@@ -115,6 +115,9 @@ class Tenancy
             'password' => $tenant['db_password'],
             'ams_token' => $tenant['ams_token'],
             'ams_inbound_token' => $tenant['ams_inbound_token'],
+            // Absent until `php central-migrate` adds them.
+            'ams_inbound_token_previous' => $tenant['ams_inbound_token_previous'] ?? null,
+            'ams_inbound_token_previous_until' => $tenant['ams_inbound_token_previous_until'] ?? null,
             'identity_client_id' => $tenant['identity_client_id'],
             'identity_client_secret' => $tenant['identity_client_secret'],
             'identity_redirect_uri' => $tenant['identity_redirect_uri'],

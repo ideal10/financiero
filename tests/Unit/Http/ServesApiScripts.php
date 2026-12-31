@@ -20,6 +20,9 @@ trait ServesApiScripts
 
     private string $address = '';
 
+    /** Where the server writes what it logs, when a test reads it. */
+    private ?string $serverLog = null;
+
     #[After]
     protected function stopServer(): void
     {
@@ -27,6 +30,9 @@ trait ServesApiScripts
             proc_terminate($this->server);
             proc_close($this->server);
             $this->server = null;
+        }
+        if ($this->serverLog !== null) {
+            unlink($this->serverLog);
         }
     }
 
@@ -55,7 +61,8 @@ trait ServesApiScripts
             ...$environment,
         ];
         $discard = ['file', '/dev/null', 'w'];
-        $server = proc_open([PHP_BINARY, '-S', $this->address, '-t', dirname(__DIR__, 3)], [['file', '/dev/null', 'r'], $discard, $discard], $pipes, null, $environment);
+        $settings = $this->serverLog === null ? [] : ['-d', "error_log={$this->serverLog}"];
+        $server = proc_open([PHP_BINARY, ...$settings, '-S', $this->address, '-t', dirname(__DIR__, 3)], [['file', '/dev/null', 'r'], $discard, $discard], $pipes, null, $environment);
         $this->assertNotFalse($server);
         $this->server = $server;
 

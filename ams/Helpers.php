@@ -90,7 +90,9 @@ if (! function_exists('ams_inbound_token_refusal')) {
      * the current tenant's `ams_inbound_token` with TENANCY_ENABLED=true,
      * else, or while that column is empty, AMS_INBOUND_TOKEN: the counterpart
      * of ams_service_token() used in the other direction (financiero -> AMS).
-     * Null when the token is that one, else the answer that refuses it.
+     * The token a rotation replaced is still accepted while the tenant's
+     * `ams_inbound_token_previous_until` is ahead (TenantAmsTokens::save()).
+     * Null when the token is accepted, else the answer that refuses it.
      */
     function ams_inbound_token_refusal(): ?AmsAnswer
     {
@@ -106,6 +108,15 @@ if (! function_exists('ams_inbound_token_refusal')) {
             return AmsAnswer::failure(AmsAnswer::TOKEN_INVALID, 'Financiero no tiene configurado el token de AMS.');
         }
 
-        return hash_equals($expected, $provided) ? null : AmsAnswer::failure(AmsAnswer::TOKEN_INVALID);
+        if (hash_equals($expected, $provided)) {
+            return null;
+        }
+
+        $previous = \App\Tenancy::setting('ams_inbound_token_previous');
+        $until = \App\Tenancy::setting('ams_inbound_token_previous_until');
+
+        return $previous !== null && $until !== null && strtotime("{$until} UTC") > time() && hash_equals($previous, $provided)
+            ? null
+            : AmsAnswer::failure(AmsAnswer::TOKEN_INVALID);
     }
 }

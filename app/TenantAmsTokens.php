@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App;
 
 use PDO;
+use PDOException;
 use RuntimeException;
 
 /**
@@ -13,9 +14,16 @@ use RuntimeException;
  * AMS presents to financiero's api/*.php. Written by `ams-configure
  * --tenant` and the "Puente AMS" screen; read per request through
  * Tenancy::setting(), which falls back to `.env` while a column is empty.
+ * A replaced inbound token stays accepted for PREVIOUS_TOKEN_HOURS, so AMS
+ * is not refused while it still has the old one.
  */
 final class TenantAmsTokens
 {
+    private const int PREVIOUS_TOKEN_HOURS = 24;
+
+    /** MariaDB's SQLSTATE for a column that is not there. */
+    private const string UNKNOWN_COLUMN = '42S22';
+
     /** The columns this class reads and writes. */
     private const array COLUMNS = ['ams_token', 'ams_inbound_token'];
 
@@ -74,9 +82,31 @@ final class TenantAmsTokens
 
         $this->find($tenantId);
 
+        if (isset($tokens['ams_inbound_token'])) {
+            $this->keepInboundToken($tenantId, $tokens['ams_inbound_token']);
+        }
+
         $assignments = implode(', ', array_map(fn (string $column): string => "{$column} = ?", array_keys($tokens)));
         $this->central->prepare("UPDATE tenants SET {$assignments}, updated_at = NOW() WHERE id = ?")
             ->execute([...array_values($tokens), $tenantId]);
+    }
+
+    /**
+     * Keeps the inbound token $next replaces, until its hours run out. Nothing
+     * to keep in a central DB that `php central-migrate` has not updated yet.
+     */
+    private function keepInboundToken(string $tenantId, string $next): void
+    {
+        try {
+            $this->central->prepare(
+                "UPDATE tenants SET ams_inbound_token_previous = ams_inbound_token, ams_inbound_token_previous_until = ?
+                 WHERE id = ? AND ams_inbound_token <> '' AND ams_inbound_token <> ?"
+            )->execute([gmdate('Y-m-d H:i:s', time() + self::PREVIOUS_TOKEN_HOURS * 3600), $tenantId, $next]);
+        } catch (PDOException $e) {
+            if ($e->getCode() !== self::UNKNOWN_COLUMN) {
+                throw $e;
+            }
+        }
     }
 
     /**
