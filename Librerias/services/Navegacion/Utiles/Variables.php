@@ -156,14 +156,14 @@
 				"llave"=>"menus.legacy.3",
 				"nombre"=>"Herramientas",
 				"orden"=>3,
-				"estado"=>1,
+				"estado"=>0,
 				"opciones"=>[
 					[
 						"llave"=>"opciones.legacy.17",
 						"nombre"=>"Comparar Comprobantes Teso-Presu",
 						"comando"=>"",
 						"orden"=>1,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"adm-comparacomprobantes-presu",
 					],
 					[

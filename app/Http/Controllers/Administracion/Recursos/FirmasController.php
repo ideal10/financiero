@@ -2,10 +2,26 @@
 
 namespace App\Http\Controllers\Administracion\Recursos;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use Modules\Administracion\Firma\FirmaForm;
+use Modules\Administracion\Firma\FirmaRecorder;
+use Modules\Administracion\Firma\FirmaRepository;
+use Modules\Administracion\Usuario\UsuarioRecorder;
 
+/**
+ * Administración > Recursos > Firmas pdf: los documentos que se imprimen
+ * firmados y quién los firma. La lógica está en Modules\Administracion\Firma;
+ * ver docs/es/administracion/firmas.md.
+ */
 class FirmasController extends Controller
 {
+    use PantallaRecursos;
+
+    private const string OPTION = 'administracion/recursos/firmas/buscar';
+
+    private const string BASE_URL = '/administracion/recursos/firmas/';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -13,185 +29,125 @@ class FirmasController extends Controller
         }
         parent::__construct();
         $this->middleware('menu:administracion/recursos/firmas/buscar');
-        if (!isset($_SESSION['login'])) {
-            header('Location: '.URL);
-            die();
-        }
+        $this->requireLogin();
     }
 
-    public function crear()
+    public function buscar(): void
     {
-        if (checkPermiso("w", 'administracion/recursos/firmas/buscar')) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => $_SESSION["id"] == 1,"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/administracion/recursos/firmas/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/administracion/recursos/firmas/crear"],
-            ];
-            $data['titulo_pagina'] = "Firmas";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['vue'] = 1;
-            $data['js'] = "Administracion/Recursos/firmas.js";
-            $this->view->getView($this, "Administracion/Recursos/firmas-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->requirePermission('r', json: false);
+
+        $this->page('Buscar firmas pdf', 'Firmas/buscar.js', $this->toolbar()->link('new', 'crear', $this->canCreate())->action('duplicate')->link('back', '../../../inicio'), [
+            'modulos' => $this->catalog()->searchableModules(),
+            'modifica' => $this->can('u'),
+        ]);
     }
 
-    public function ver(string $id = '')
+    public function crear(): void
     {
-        if (checkPermiso("r", 'administracion/recursos/firmas/buscar')) {
-            $intId = intval($id);
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => $_SESSION["id"] == 1,"url" => URL."/administracion/recursos/firmas/crear"],
-                "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/administracion/recursos/firmas/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/administracion/recursos/firmas/ver/$intId"],
-                "atras" => ["mostrar" => true,"url" => URL."/administracion/recursos/firmas/buscar"],
-            ];
-            $data['consecutivo'] = $intId;
-            $data['titulo_pagina'] = "Firmas";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['vue'] = 1;
-            $data['js'] = "Administracion/Recursos/firmas.js";
-            $this->view->getView($this, "Administracion/Recursos/firmas-ver", $data, true);
-        } else {
-            header("location: ".URL);
+        if (! $this->canCreate()) {
+            header('location: '.URL);
             die();
         }
+
+        $this->page('Crear firma pdf', 'Firmas/formulario.js', $this->toolbar()->action('save')->link('search', 'buscar', $this->can('r'))->action('duplicate')->link('back', 'buscar'), ['id' => 0]);
     }
 
-    public function buscar()
+    public function ver(string $id = ''): void
     {
-        if (checkPermiso("r", 'administracion/recursos/firmas/buscar')) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => $_SESSION["id"] == 1,"url" => URL."/administracion/recursos/firmas/crear"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/administracion/recursos/firmas/buscar"],
-                "atras" => ["mostrar" => true,"url" => URL."/inicio"],
-            ];
-            $data['titulo_pagina'] = "Firmas";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['vue'] = 1;
-            $data['js'] = "Administracion/Recursos/firmas.js";
-            $this->view->getView($this, "Administracion/Recursos/firmas-buscar", $data, true);
-        } else {
-            header("location: ".URL);
+        $this->requirePermission('r', json: false);
+        $last = $this->catalog()->lastId();
+        if ($this->catalog()->find((int) $id) === null) {
+            header('location: '.URL.self::BASE_URL.($last === 0 ? 'buscar' : "ver/{$last}"));
             die();
         }
+
+        $this->page('Ver firma pdf', 'Firmas/formulario.js', $this->toolbar()
+            ->link('new', 'crear', $this->canCreate())
+            ->action('save', $this->can('u'))
+            ->link('search', 'buscar')
+            ->action('duplicate')
+            ->link('back', 'buscar?documento='.(int) $id), ['id' => (int) $id]);
     }
 
-    public function guardar()
+    /**
+     * POST codigo, texto, modulo, pagina y por_pagina.
+     */
+    public function busqueda(): void
     {
-        if (checkPermiso("r", 'administracion/recursos/firmas/buscar')) {
-            if ($_POST) {
-                $arrDetalle = json_decode($_POST['detalle'], true);
-                $arrValid = [
-                    "nombre" => $_POST['nombre'],
-                    "estado" => $_POST['estado'],
-                    "fecha" => $_POST['fecha'],
-                    "modulo" => $_POST['modulo'],
-                ];
+        $this->requirePermission('r');
 
-                $errores = validator()->validate([
-                    "nombre" => "required;nombre del documento",
-                    "estado" => "required",
-                    "fecha" => "required",
-                    "modulo" => "required",
-                ], $arrValid)->getErrors();
+        $this->respond(['status' => true, ...$this->catalog()->search($_POST)]);
+    }
 
-                if (!empty($errores)) {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
-                } else {
-                    $data = [
-                        "nombre" => strClean(ucfirst(strtolower($_POST['nombre']))),
-                        "estado" => intval($_POST['estado']),
-                        "fecha" => strClean($_POST['fecha']),
-                        "detalle" => $arrDetalle,
-                        "modulo" => intval($_POST['modulo']),
-                        "consecutivo" => intval($_POST['consecutivo'])
-                    ];
-                    $opcion = "";
-                    if ($data['consecutivo'] == 0) {
-                        if (checkPermiso("w", 'administracion/recursos/firmas/buscar')) {
-                            $opcion = 1;
-                            $request = $this->model->insertDatos($data);
-                        }
-                    } else {
-                        if (checkPermiso("u", 'administracion/recursos/firmas/buscar')) {
-                            $opcion = 2;
-                            $request = $this->model->updateDatos($data);
-                        }
-                    }
-                    if ($request !== "existe" && $request > 0) {
-                        if ($opcion == 1) {
-                            $arrResponse = ["status" => true, "msg" => 'Datos guardados.',"id" => $request];
-                        } else {
-                            $arrResponse = ["status" => true, "msg" => 'Datos actualizados.'];
-                        }
-                    } elseif ($request == "existe") {
-                        $arrResponse = ["status" => false, "msg" => 'El nombre de documento ya existe, intente con otro.'];
-                    } else {
-                        $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+    /**
+     * POST id (0 para uno nuevo): sus datos, sus firmantes y los módulos.
+     */
+    public function datos(): void
+    {
+        $id = (int) self::input('id');
+        $this->requirePermission($id === 0 ? 'w' : 'r');
+        $firma = $id === 0
+            ? ['nombre' => '', 'modulo' => '', 'fecha' => self::now()->format('Y-m-d'), 'estado' => '1', 'firmantes' => []]
+            : $this->catalog()->find($id);
+        if ($firma === null) {
+            $this->respond(['status' => false, 'msg' => FirmaRecorder::NOT_FOUND]);
+        }
+
+        $this->respond([
+            'status' => true,
+            'firma' => $firma,
+            'modulos' => $this->catalog()->modules($id === 0 ? null : (int) $firma['modulo']),
+            ...($id === 0 ? [] : $this->catalog()->neighbors($id)),
+        ]);
+    }
+
+    /**
+     * POST search, limite_pagina y pagina_actual: los usuarios que pueden firmar.
+     */
+    public function usuarios(): void
+    {
+        $this->requirePermission('r');
+
+        $this->respond(['status' => true, ...$this->catalog()->candidates($_POST, (int) $_SESSION['id'])]);
+    }
+
+    /**
+     * POST id (0 para uno nuevo) y los campos de FirmaForm::fromInput().
+     */
+    public function guardar(): void
+    {
+        $id = (int) self::input('id');
+        if ($id === 0 && ! $this->canCreate()) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+        if ($id !== 0) {
+            $this->requirePermission('u');
+        }
+        $audit = $this->auditContext();
+        $recorder = new FirmaRecorder(Database::connection(), $this->catalog());
+
+        $response = $this->attempt(static function () use ($id, $audit, $recorder): array {
+            $form = FirmaForm::fromInput($_POST);
+            if ($id === 0) {
+                return ['id' => $recorder->create($form, $audit), 'msg' => 'Datos guardados.'];
             }
-        }
-        die();
+
+            return ['id' => $id, 'msg' => $recorder->update($id, $form, $audit) ? 'Datos actualizados.' : 'No había cambios por guardar.'];
+        });
+        $this->respond(['status' => true, ...$response]);
     }
 
-    public function getBuscar()
+    /**
+     * Los documentos los imprime el código de cada módulo: solo los agrega el
+     * administrador principal, como en la pantalla anterior.
+     */
+    private function canCreate(): bool
     {
-        if (checkPermiso("r", 'administracion/recursos/firmas/buscar')) {
-            $intPaginas = intval($_POST['paginas']);
-            $intPaginaNow = intval($_POST['pagina']);
-            $intCodigo = strClean($_POST['codigo']);
-            $strBuscar = strClean($_POST['buscar']);
-            $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
-
-            if ($strTipoBusqueda == "usuarios") {
-                $request = getPaginacionUsuarios($intPaginas, $intPaginaNow, $strBuscar);
-            } else {
-                $request = $this->model->selectBuscar($intPaginas, $intPaginaNow, $intCodigo, $strBuscar);
-            }
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return $this->can('w') && (int) $_SESSION['id'] === UsuarioRecorder::MAIN_ADMIN;
     }
 
-    public function getDatos()
+    private function catalog(): FirmaRepository
     {
-        if (checkPermiso("r", 'administracion/recursos/firmas/buscar')) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectDatos($intId);
-                if (empty($request)) {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("adm_firma ", "id") - 1];
-                } else {
-                    $arrResponse = [
-                        "status" => true,
-                        "data" => $request,
-                        "consecutivos" => getConsecutivos("adm_firma", "id"),
-                        "modulos" => $this->model->selectModulos($intId)
-                    ];
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-        }
-        die();
-    }
-
-    public function getDatosIniciales()
-    {
-        if (checkPermiso("r", 'administracion/recursos/firmas/buscar')) {
-            $arrResponse = [
-                "modulos" => $this->model->selectModulos(),
-            ];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        return new FirmaRepository(Database::connection(), $this->accounts());
     }
 }

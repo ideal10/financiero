@@ -15,13 +15,9 @@ declare(strict_types=1);
 return [
     'Database/Migraciones/2026_05_12_000018_update_usuario_ideal.php' => 1,
     'Librerias/core/Paginacion.php' => 2,
-    'Modelos/Administracion/Reportes/AuditoriaModel.php' => 7,
-    'Modelos/Administracion/Sistema/PerfilesModel.php' => 1,
-    'Modelos/Administracion/Sistema/UsuariosModel.php' => 13,
     'Modelos/Auth/LoginModel.php' => 6,
     'adm-addusuario.php' => 1,
     'adm-alertascopia.php' => 1,
-    'adm-bloqueos.php' => 1,
     'adm-cambiacontra.php' => 2,
     'adm-usuarios.php' => 4,
     'adm-verusuario.php' => 2,

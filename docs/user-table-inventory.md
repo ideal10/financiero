@@ -22,13 +22,13 @@ joined table also show up; `*` marks a `SELECT *`.
 
 | Access | Meaning | References | Files |
 |---|---|---:|---:|
-| `insert` | creates a user | 2 | 2 |
-| `update` | changes a user (password, role, state, photo) | 12 | 7 |
-| `delete` | removes users | 2 | 2 |
-| `credentials` | reads `pass_usu`: a login or password check | 10 | 8 |
-| `join` | reads `usuarios` together with other tables | 14 | 7 |
-| `lookup` | reads `usuarios` alone, usually one user by document or nickname | 11 | 7 |
-| **Total** | | **51** | **21** |
+| `insert` | creates a user | 1 | 1 |
+| `update` | changes a user (password, role, state, photo) | 8 | 6 |
+| `delete` | removes users | 0 | 0 |
+| `credentials` | reads `pass_usu`: a login or password check | 9 | 7 |
+| `join` | reads `usuarios` together with other tables | 6 | 5 |
+| `lookup` | reads `usuarios` alone, usually one user by document or nickname | 6 | 5 |
+| **Total** | | **30** | **18** |
 
 ## By module
 
@@ -47,7 +47,6 @@ joined table also show up; `*` marks a `SELECT *`.
 |---|---|---|
 | `adm-addusuario.php` | insert | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
 | `adm-alertascopia.php` | join | `usu_usu`, `cc_usu`, `id_rol` |
-| `adm-bloqueos.php` | join | `usu_usu`, `cc_usu`, `id_rol` |
 | `adm-cambiacontra.php` | update, lookup | `*`, `id_usu`, `pass_usu` |
 | `adm-usuarios.php` | update ×2, lookup ×2 | `*`, `id_usu`, `nom_usu`, `cc_usu`, `est_usu` |
 | `adm-verusuario.php` | update, lookup | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol` |
@@ -74,9 +73,6 @@ joined table also show up; `*` marks a `SELECT *`.
 
 | File | Access | Columns |
 |---|---|---|
-| `Modelos/Administracion/Reportes/AuditoriaModel.php` | join ×5, lookup ×2 | `id_usu`, `nom_usu`, `cc_usu`, `id_rol` |
-| `Modelos/Administracion/Sistema/PerfilesModel.php` | delete | `id_rol` |
-| `Modelos/Administracion/Sistema/UsuariosModel.php` | insert, update ×4, delete, credentials, join ×3, lookup ×3 | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 | `Modelos/Auth/LoginModel.php` | update ×2, credentials ×3, join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 
 ### `nuevo-*`

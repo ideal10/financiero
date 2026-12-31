@@ -28,6 +28,15 @@ final class MenuOrderTest extends TestCase
         $this->assertSame([], $repeated);
     }
 
+    /** La página se conserva, con los procesos que abre: solo sale del menú. */
+    public function test_the_tools_of_administracion_stay_out_of_the_menu(): void
+    {
+        $routes = array_merge(...array_values(array_map(static fn (array $items): array => array_column($items, 'ruta'), self::lists())));
+
+        $this->assertContains('administracion/reportes/auditoria', $routes);
+        $this->assertNotContains('adm-comparacomprobantes-presu', $routes);
+    }
+
     /**
      * @return array<string, array{list<string>}>
      */

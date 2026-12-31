@@ -2,382 +2,250 @@
 
 namespace App\Http\Controllers\Administracion\Sistema;
 
+use App\Database;
 use App\Http\Controllers\Controller;
-use HelperVarios;
+use Modules\Administracion\InvalidFormulario;
+use Modules\Administracion\Perfil\AlcancePendiente;
+use Modules\Administracion\Perfil\DestinoUsuarios;
+use Modules\Administracion\Perfil\PerfilForm;
+use Modules\Administracion\Perfil\PerfilRecorder;
+use Modules\Administracion\Perfil\UsuariosPendientes;
+use Modules\Administracion\Permiso\AlcancePermisos;
+use Modules\Administracion\Permiso\PermisoCatalog;
+use Modules\Administracion\Permiso\PermisosPerfil;
+use Modules\Administracion\Usuario\UsuarioRepository;
 
+/**
+ * Administración > Sistema > Perfiles: los perfiles y lo que permite cada
+ * uno. La lógica está en Modules\Administracion\Perfil y
+ * Modules\Administracion\Permiso; ver docs/es/administracion/perfiles.md.
+ */
 class PerfilesController extends Controller
 {
+    use PantallaSistema;
+
+    private const string OPTION = 'administracion/sistema/perfiles/buscar';
+
+    private const string BASE_URL = '/administracion/sistema/perfiles/';
+
+    /** La opción que da permiso de eliminar, inactivar o trasladar a los usuarios del perfil. */
+    private const string USERS_OPTION = 'administracion/sistema/usuarios/buscar';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
         parent::__construct();
-        $this->middleware('menu:administracion/sistema/perfiles/buscar');
-        if (!isset($_SESSION['login'])) {
+        $this->middleware('menu:'.self::OPTION);
+        if (! isset($_SESSION['login'])) {
             header('Location: '.URL);
             die();
         }
     }
 
-    public function crear()
+    public function buscar(): void
     {
-        if (checkPermiso("w")) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => checkPermiso("w"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/administracion/sistema/perfiles/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/administracion/sistema/perfiles/crear"],
-                "atras" => ["mostrar" => true,"url" => URL."/administracion/sistema/perfiles/buscar"],
-            ];
-            $data['titulo_pagina'] = "Perfiles";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['vue'] = 1;
-            $data['modulo'] = "adm";
-            $data['js'] = "Administracion/Sistema/perfiles.js";
-            $this->view->getView($this, "Administracion/Sistema/Usuarios/perfiles-crear", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->requirePermission('r', json: false);
+
+        $this->page('Buscar perfiles', 'Perfiles/buscar.js', $this->toolbar()->link('new', 'crear', $this->can('w'))->action('duplicate')->link('back', '../../../inicio'), ['modifica' => $this->can('u'), 'elimina' => $this->can('d')]);
     }
 
-    public function ver(string $id = '')
+    public function crear(): void
     {
-        if (checkPermiso("r")) {
-            $intId = intval($id);
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/administracion/sistema/perfiles/crear"],
-                "guardar" => ["mostrar" => checkPermiso("u"),"funcion" => "save()"],
-                "buscar" => ["mostrar" => true,"url" => URL."/administracion/sistema/perfiles/buscar"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/administracion/sistema/perfiles/ver/$intId"],
-                "atras" => ["mostrar" => true,"url" => URL."/administracion/sistema/perfiles/buscar"],
-            ];
-            $data['consecutivo'] = $intId;
-            $data['titulo_pagina'] = "Perfiles";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['vue'] = 1;
-            $data['modulo'] = "adm";
-            $data['js'] = "Administracion/Sistema/perfiles.js";
-            $this->view->getView($this, "Administracion/Sistema/Usuarios/perfiles-ver", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->requirePermission('w', json: false);
+
+        $this->page('Crear perfil', 'Perfiles/formulario.js', $this->toolbar()->action('save')->link('search', 'buscar', $this->can('r'))->action('duplicate')->link('back', 'buscar'), ['id' => 0]);
     }
 
-    public function buscar()
+    public function ver(string $id = ''): void
     {
-        if (checkPermiso("r")) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => checkPermiso("w"),"url" => URL."/administracion/sistema/perfiles/crear"],
-                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/administracion/sistema/perfiles/buscar"],
-                "atras" => ["mostrar" => true,"url" => URL."/inicio"],
-            ];
-            $data['titulo_pagina'] = "Perfiles";
-            $data['nombre_tipo_pagina'] = "Buscar";
-            $data['tipo_pagina'] = 3;
-            $data['vue'] = 1;
-            $data['modulo'] = "adm";
-            $data['js'] = "Administracion/Sistema/perfiles.js";
-            $this->view->getView($this, "Administracion/Sistema/Usuarios/perfiles-buscar", $data, true);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $this->requirePermission('r', json: false);
+
+        $this->page('Ver perfil', 'Perfiles/formulario.js', $this->toolbar()
+            ->link('new', 'crear', $this->can('w'))
+            ->action('save', $this->can('u'))
+            ->link('search', 'buscar')
+            ->action('delete', $this->can('d'))
+            ->action('duplicate')
+            ->link('back', 'buscar?id='.(int) $id), [
+                'id' => (int) $id,
+                'asigna' => checkPermiso('r', self::USERS_OPTION) && $this->obstacle(DestinoUsuarios::MOVE) === '',
+                'retira' => checkPermiso('r', self::USERS_OPTION) && ($this->obstacle(DestinoUsuarios::MOVE) === '' || $this->obstacle(DestinoUsuarios::DELETE) === ''),
+                'crea' => (bool) checkPermiso('w', self::USERS_OPTION),
+            ]);
     }
 
-    public function guardar()
+    /**
+     * POST: todos los perfiles; la pantalla los filtra.
+     */
+    public function busqueda(): void
     {
-        if (checkPermiso("w")) {
-            $data = json_decode(file_get_contents("php://input"), true);
-            if (!empty($data)) {
-                $errores = validator()->validate([
-                    "nombre" => "required",
-                    "estado" => "required",
-                ], $data)->getErrors();
+        $this->requirePermission('r');
 
-                if (!empty($errores)) {
-                    $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores);
-                } else {
-                    $strNombre = strClean(ucfirst(strtolower($data['nombre'])));
-                    $strDescripcion = strClean(ucfirst(strtolower($data['descripcion'])));
-                    $intConsecutivo = intval($data['consecutivo']);
-                    $intEstado = intval($data['estado']);
-                    $arrPermisos = $data['permisos'];
-                    $opcion = "";
-                    if ($intConsecutivo == 0) {
-                        $opcion = 1;
-                        $request = $this->model->insertDatos($strNombre, $strDescripcion, $intEstado);
-                        $intConsecutivo = $request;
-                    } else {
-                        if (checkPermiso("u")) {
-                            $opcion = 2;
-                            $request = $this->model->updateDatos($intConsecutivo, $strNombre, $strDescripcion, $intEstado);
-                        }
-                    }
-                    if ($request !== "existe" && $request > 0) {
-                        $this->model->insertPermisos($intConsecutivo, $arrPermisos['data']);
+        $this->respond(['status' => true, 'data' => $this->profiles()->all()]);
+    }
 
-                        // Modulo de auditoria
+    /**
+     * POST id (0 para uno nuevo): sus datos, sus permisos y sus usuarios.
+     */
+    public function datos(): void
+    {
+        $id = (int) self::input('id');
+        $this->requirePermission($id === 0 ? 'w' : 'r');
 
-                        $strEstado = ($intEstado == 1) ? 'Activo' : 'Inactivo';
+        $db = Database::connection();
+        $catalog = new PermisoCatalog($db);
+        $profile = $id === 0 ? new PerfilForm('', '', true) : $this->profiles()->find($id);
+        if ($profile === null) {
+            $this->respond(['status' => false, 'msg' => PerfilRecorder::NOT_FOUND]);
+        }
+        $this->respond([
+            'status' => true,
+            'perfil' => ['nombre' => $profile->name, 'descripcion' => $profile->description, 'estado' => $profile->active ? '1' : '2'],
+            'opciones' => $catalog->tree(),
+            'permisos' => self::permissionLetters((new PermisosPerfil($db, $catalog, $id))->ofProfile()),
+            'usuarios' => $id === 0 ? [] : $this->profiles()->affectedUsers($id),
+            ...($id === 0 ? [] : $this->profiles()->neighbors($id)),
+        ]);
+    }
 
-                        $cabecera = [
-                            "Nombre|$strNombre",
-                            "Descripción|$strDescripcion",
-                            "Consecutivo|$intConsecutivo",
-                            "Estado|$strEstado",
-                        ];
+    /**
+     * POST id: a quiénes afecta eliminarlo o inactivarlo, y qué se puede hacer
+     * con ellos. Con usuario, solo lo de ese.
+     */
+    public function usuarios(): void
+    {
+        $this->requirePermission('r');
+        $id = (int) self::input('id');
+        $profile = $this->profiles()->find($id);
+        if ($profile === null) {
+            $this->respond(['status' => false, 'msg' => PerfilRecorder::NOT_FOUND]);
+        }
+        $this->respond(['status' => true, 'nombre' => $profile->name, ...$this->affected($id, (int) self::input('usuario') ?: null)]);
+    }
 
-                        $infoDetalle = [];
+    /**
+     * POST id, usuario y perfil_anterior, el que tenía el usuario al confirmar:
+     * le asigna este perfil y responde cómo quedan los usuarios. Con traslado=1
+     * se pidió desde el perfil anterior.
+     */
+    public function asignar(): void
+    {
+        $this->requirePermission('r');
+        if ($this->obstacle(DestinoUsuarios::MOVE) !== '') {
+            $this->respond(['status' => false, 'msg' => $this->obstacle(DestinoUsuarios::MOVE)]);
+        }
+        $id = (int) self::input('id');
+        $audit = $this->auditContext();
 
-                        $bool = function ($v) {
-                            return ($v === true || $v === 1 || $v === '1' || $v === 'true') ? 'SI' : 'NO';
-                        };
+        $this->attempt(fn () => (new PerfilRecorder(Database::connection(), $this->profiles(), $this->accounts()))
+            ->addUser($id, (int) self::input('usuario'), (int) self::input('perfil_anterior'), $audit, self::input('traslado') === '1'));
+        $this->refreshSession((int) $_SESSION['id']);
+        $this->respond(['status' => true, 'msg' => self::input('traslado') === '1' ? 'Usuario trasladado.' : 'Usuario agregado al perfil.', 'usuarios' => $this->profiles()->affectedUsers($id)]);
+    }
 
-                        $algTrue = function ($r, $w, $u, $d) {
-                            foreach ([$r, $w, $u, $d] as $v) {
-                                if ($v === true || $v === 1 || $v === '1' || $v === 'true') {
-                                    return true;
-                                }
-                            }
-                            return false;
-                        };
+    /**
+     * POST id (0 lo crea), nombre, descripcion, estado, permisos y, si ya se
+     * preguntó, alcance y usuarios ("2,7"), y los de destination(). Si los
+     * permisos cambian y no se ha dicho a quién se le aplican, no guarda:
+     * responde `alcance` con los usuarios. Si se inactiva con usuarios activos,
+     * tampoco: responde `pendientes`.
+     */
+    public function guardar(): void
+    {
+        $id = (int) self::input('id');
+        $this->requirePermission($id === 0 ? 'w' : 'u');
+        $audit = $this->auditContext();
+        $recorder = new PerfilRecorder(Database::connection(), $this->profiles(), $this->accounts());
 
-                        $limpiar = function ($txt) {
-                            return trim(str_replace(['|', "\r", "\n", "\t"], ' ', (string)$txt));
-                        };
+        $this->attempt(function () use (&$id, $audit, $recorder): void {
+            $form = PerfilForm::fromInput(array_map(static fn (mixed $value): string => is_scalar($value) ? (string) strClean((string) $value) : '', $_POST));
+            if ($id === 0) {
+                $id = $recorder->create($form, self::changedPermissions(), $audit);
 
-                        $fila = function ($modulo, $cabecera, $opcion, $r, $w, $u, $d) use ($bool, $limpiar) {
-                            return implode('|', [
-                                $limpiar($modulo),
-                                $limpiar($cabecera),
-                                $limpiar($opcion),
-                                $bool($r), $bool($w), $bool($u), $bool($d),
-                            ]);
-                        };
-
-                        $modulos = $arrPermisos['data'] ?? ($arrPermisos['Permisos']['data'] ?? []);
-
-                        foreach ($modulos as $modulo) {
-
-                            $nomModulo = $modulo['nombre'] ?? '';
-
-                            // Modulo
-                            if ($algTrue(
-                                $modulo['r'] ?? false,
-                                $modulo['w'] ?? false,
-                                $modulo['u'] ?? false,
-                                $modulo['d'] ?? false
-                            )) {
-                                $infoDetalle[] = $fila(
-                                    $nomModulo,
-                                    '',
-                                    '',
-                                    $modulo['r'] ?? false,
-                                    $modulo['w'] ?? false,
-                                    $modulo['u'] ?? false,
-                                    $modulo['d'] ?? false
-                                );
-                            }
-
-                            foreach (($modulo['niveles']['data'] ?? []) as $nivel) {
-
-                                $nomNivel = $nivel['nombre'] ?? '';
-
-                                // Sección
-                                if ($algTrue(
-                                    $nivel['r'] ?? false,
-                                    $nivel['w'] ?? false,
-                                    $nivel['u'] ?? false,
-                                    $nivel['d'] ?? false
-                                )) {
-                                    $infoDetalle[] = $fila(
-                                        $nomModulo,
-                                        $nomNivel,
-                                        '',
-                                        $nivel['r'] ?? false,
-                                        $nivel['w'] ?? false,
-                                        $nivel['u'] ?? false,
-                                        $nivel['d'] ?? false
-                                    );
-                                }
-
-                                // Opciones
-                                foreach (($nivel['opciones']['data'] ?? []) as $op) {
-                                    if ($algTrue(
-                                        $op['r'] ?? false,
-                                        $op['w'] ?? false,
-                                        $op['u'] ?? false,
-                                        $op['d'] ?? false
-                                    )) {
-                                        $infoDetalle[] = $fila(
-                                            $nomModulo,
-                                            $nomNivel,
-                                            $op['nom_opcion'] ?? $op['nombre'] ?? '',
-                                            $op['r'] ?? false,
-                                            $op['w'] ?? false,
-                                            $op['u'] ?? false,
-                                            $op['d'] ?? false
-                                        );
-                                    }
-                                }
-
-                                // Secciones
-                                foreach (($nivel['secciones']['data'] ?? []) as $seccion) {
-
-                                    $nomCabecera = $nomNivel . ' / ' . ($seccion['nombre'] ?? '');
-
-                                    // Fila de la sección
-                                    if ($algTrue(
-                                        $seccion['r'] ?? false,
-                                        $seccion['w'] ?? false,
-                                        $seccion['u'] ?? false,
-                                        $seccion['d'] ?? false
-                                    )) {
-                                        $infoDetalle[] = $fila(
-                                            $nomModulo,
-                                            $nomCabecera,
-                                            '',
-                                            $seccion['r'] ?? false,
-                                            $seccion['w'] ?? false,
-                                            $seccion['u'] ?? false,
-                                            $seccion['d'] ?? false
-                                        );
-                                    }
-
-                                    foreach (($seccion['opciones']['data'] ?? []) as $op) {
-                                        if ($algTrue(
-                                            $op['r'] ?? false,
-                                            $op['w'] ?? false,
-                                            $op['u'] ?? false,
-                                            $op['d'] ?? false
-                                        )) {
-                                            $infoDetalle[] = $fila(
-                                                $nomModulo,
-                                                $nomCabecera,
-                                                $op['nom_opcion'] ?? $op['nombre'] ?? '',
-                                                $op['r'] ?? false,
-                                                $op['w'] ?? false,
-                                                $op['u'] ?? false,
-                                                $op['d'] ?? false
-                                            );
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        $info = [
-                            "cabecera" => $cabecera,
-                            "detalle"  => [
-                                "columnas"  => ["Modulo", "Sección", "Opción", "Leer", "Crear", "Actualizar", "Eliminar"],
-                                "contenido" => $infoDetalle,
-                            ],
-                        ];
-                        ////////////////////////
-                        if ($opcion == 1) {
-                            $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id" => $request);
-                            $tipoAuditoria = "crear";
-                        } else {
-                            $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
-                            $tipoAuditoria = "editar";
-                        }
-
-                        HelperVarios::auditoria($intConsecutivo, $tipoAuditoria, "Permisos por perfil", $info);
-
-                    } elseif ($request == "existe") {
-                        $arrResponse = array("status" => false, "msg" => 'El nombre ya existe, intente con otro.');
-                    } else {
-                        $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+                return;
             }
-        }
-        die();
-    }
-
-    public function getBuscar()
-    {
-        if (checkPermiso("r")) {
-            $intPaginas = intval($_POST['paginas']);
-            $intPaginaNow = intval($_POST['pagina']);
-            $intCodigo = strClean($_POST['codigo']);
-            $strBuscar = strClean($_POST['buscar']);
-            $request = $this->model->selectBuscar($intPaginas, $intPaginaNow, $intCodigo, $strBuscar);
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function getDatos()
-    {
-        if (checkPermiso("r")) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectDatos($intId);
-                if (empty($request)) {
-                    $arrResponse = array("status" => false,"consecutivo" => searchConsec("roles ", "id_rol") - 1);
-                } else {
-                    $arrResponse = array(
-                        "status" => true,
-                        "data" => $request,
-                        "consecutivos" => getConsecutivos("roles", "id_rol"),
-                        "permisos" => $this->getGeneralPermisos($intId)
-                    );
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+            try {
+                $recorder->update($id, $form, self::changedPermissions(), AlcancePermisos::fromInput(self::input('alcance'), self::idsOf('usuarios')), $audit, $this->destination());
+            } catch (AlcancePendiente $pending) {
+                $this->respond(['status' => false, 'msg' => $pending->getMessage(), 'alcance' => ['usuarios' => $pending->users, 'cambios' => $pending->changes]]);
+            } catch (UsuariosPendientes $pending) {
+                $this->respond(['status' => false, 'msg' => $pending->getMessage(), 'pendientes' => $this->affected($id)]);
             }
-        }
-        die();
+        });
+        $this->refreshSession((int) $_SESSION['id']);
+        $this->respond(['status' => true, 'msg' => 'Perfil guardado.', 'id' => $id]);
     }
 
-    public function delDatos()
+    /**
+     * POST id y, si tiene usuarios, los de destination(). Sin ellos no elimina
+     * nada: responde `pendientes`.
+     */
+    public function eliminar(): void
     {
-        if (checkPermiso("d")) {
-            if ($_POST) {
-                $intId = intval($_POST['codigo']);
-                $request = $this->model->selectDatos($intId);
-                if (empty($request)) {
-                    $arrResponse = array("status" => false,"msg" => "No se ha encontrado ninguna información.");
-                } else {
-                    $request = $this->model->deleteDatos($intId);
-                    if (!($request > 0 || $request == "ok")) {
-                        $arrResponse = array("status" => false,"msg" => "No se ha podido eliminar, intente de nuevo");
-                    } else {
-                        $arrResponse = array("status" => true,"msg" => "Datos eliminados");
-                    }
-                }
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        $this->requirePermission('d');
+        $id = (int) self::input('id');
+        $audit = $this->auditContext();
+
+        $this->attempt(function () use ($id, $audit): void {
+            try {
+                (new PerfilRecorder(Database::connection(), $this->profiles(), $this->accounts()))->delete($id, $audit, $this->destination());
+            } catch (UsuariosPendientes $pending) {
+                $this->respond(['status' => false, 'msg' => $pending->getMessage(), 'pendientes' => $this->affected($id)]);
             }
-        }
-        die();
+        });
+        $this->refreshSession((int) $_SESSION['id']);
+        $this->respond(['status' => true, 'msg' => 'Perfil eliminado.']);
     }
 
-    public function getPermisos()
+    /**
+     * POST destino (eliminar, inactivar o trasladar), perfil_destino y
+     * usuarios_destino, los que se mostraron al confirmar.
+     *
+     * @throws InvalidFormulario
+     */
+    private function destination(): ?DestinoUsuarios
     {
-        if (checkPermiso("r")) {
-            if ($_POST) {
-                $intConsecutivo = intval($_POST['codigo']);
-                echo json_encode($this->getGeneralPermisos($intConsecutivo), JSON_UNESCAPED_UNICODE);
-            }
+        $destination = DestinoUsuarios::fromInput(self::input('destino'), (int) self::input('perfil_destino'), self::idsOf('usuarios_destino'));
+        if ($destination !== null && $this->obstacle($destination->action) !== '') {
+            throw new InvalidFormulario($this->obstacle($destination->action));
         }
-        die();
+
+        return $destination;
     }
 
-    public function getGeneralPermisos($intConsecutivo)
+    /**
+     * Cambiar a los usuarios desde su perfil pide lo mismo que cambiarlos en Usuarios.
+     *
+     * @return string por qué no puede, o ''
+     */
+    private function obstacle(string $action): string
     {
-        $request = $this->model->selectPermisos($intConsecutivo);
-        $arrResponse = [
-            "data" => $request,
-            "r" => array_all($request, fn ($e) => $e['r']),
-            "w" => array_all($request, fn ($e) => $e['w']),
-            "u" => array_all($request, fn ($e) => $e['u']),
-            "d" => array_all($request, fn ($e) => $e['d']),
+        return checkPermiso($action === DestinoUsuarios::DELETE ? 'd' : 'u', self::USERS_OPTION) ? '' : "No tiene permiso en Usuarios para {$action} usuarios.";
+    }
+
+    /**
+     * @return array{bloqueo: string, usuarios: list<array<string, mixed>>, destinos: list<array{value: string, label: string}>, impedimentos: array<string, string>}
+     */
+    private function affected(int $id, ?int $userId = null): array
+    {
+        $today = self::now()->format('Y-m-d');
+        $details = new UsuarioRepository(Database::connection(), $this->accounts());
+        $users = array_map(static fn (array $user): array => [
+            ...$user, 'firmas' => count(array_filter($details->signatures($user['id'], $today), static fn (array $signature): bool => $signature['vigente'])),
+        ], array_values(array_filter($this->profiles()->affectedUsers($id), static fn (array $user): bool => $userId === null || $user['id'] === $userId)));
+        $isOwn = in_array((int) $_SESSION['id'], array_column($users, 'id'), true);
+        $obstacles = [];
+        foreach ([DestinoUsuarios::DELETE, DestinoUsuarios::DEACTIVATE, DestinoUsuarios::MOVE] as $action) {
+            $obstacles[$action] = $this->obstacle($action) ?: ($isOwn && $action !== DestinoUsuarios::MOVE ? "No puede {$action} su propio usuario, que tiene este perfil." : '');
+        }
+
+        return [
+            'bloqueo' => $this->profiles()->isOfMainAdmin($id) ? PerfilRecorder::OF_MAIN_ADMIN : '',
+            'usuarios' => $users,
+            'destinos' => array_values(array_filter($this->profileOptions(), static fn (array $option): bool => $option['activo'] && $option['value'] !== (string) $id)),
+            'impedimentos' => $obstacles,
         ];
-        return $arrResponse;
     }
 }

@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Administracion\Recursos\BloqueoAnioController;
 use App\Http\Controllers\Administracion\Recursos\FirmasController;
+use App\Http\Controllers\Administracion\Recursos\IniciarAnioController;
+use App\Http\Controllers\Administracion\Recursos\VigenciasUsuariosController;
 use App\Http\Controllers\Administracion\Reportes\AuditoriaController;
 use App\Http\Controllers\Administracion\Sistema\AmsBridgeController;
 use App\Http\Controllers\Administracion\Sistema\MenuController;
@@ -43,12 +46,23 @@ Route::any('administracion/sistema/ams-bridge/revelar', [AmsBridgeController::cl
 Route::any('administracion/sistema/perfiles/buscar', [PerfilesController::class, 'buscar']);
 Route::any('administracion/sistema/perfiles/crear', [PerfilesController::class, 'crear']);
 Route::any('administracion/sistema/perfiles/ver/{id?}', [PerfilesController::class, 'ver']);
+Route::post('administracion/sistema/perfiles/busqueda', [PerfilesController::class, 'busqueda']);
+Route::post('administracion/sistema/perfiles/datos', [PerfilesController::class, 'datos']);
+Route::post('administracion/sistema/perfiles/usuarios', [PerfilesController::class, 'usuarios']);
+Route::post('administracion/sistema/perfiles/asignar', [PerfilesController::class, 'asignar']);
+Route::post('administracion/sistema/perfiles/guardar', [PerfilesController::class, 'guardar']);
+Route::post('administracion/sistema/perfiles/eliminar', [PerfilesController::class, 'eliminar']);
 
 //Usuarios
 Route::any('administracion/sistema/usuarios/perfil', [UsuariosController::class, 'perfil']);
 Route::any('administracion/sistema/usuarios/buscar', [UsuariosController::class, 'buscar']);
 Route::any('administracion/sistema/usuarios/crear', [UsuariosController::class, 'crear']);
 Route::any('administracion/sistema/usuarios/ver/{id?}', [UsuariosController::class, 'ver']);
+Route::post('administracion/sistema/usuarios/busqueda', [UsuariosController::class, 'busqueda']);
+Route::post('administracion/sistema/usuarios/datos', [UsuariosController::class, 'datos']);
+Route::post('administracion/sistema/usuarios/permisos', [UsuariosController::class, 'permisos']);
+Route::post('administracion/sistema/usuarios/guardar', [UsuariosController::class, 'guardar']);
+Route::post('administracion/sistema/usuarios/eliminar', [UsuariosController::class, 'eliminar']);
 
 /* Recursos */
 
@@ -56,8 +70,30 @@ Route::any('administracion/sistema/usuarios/ver/{id?}', [UsuariosController::cla
 Route::any('administracion/recursos/firmas/buscar', [FirmasController::class, 'buscar']);
 Route::any('administracion/recursos/firmas/crear', [FirmasController::class, 'crear']);
 Route::any('administracion/recursos/firmas/ver/{id?}', [FirmasController::class, 'ver']);
+Route::post('administracion/recursos/firmas/busqueda', [FirmasController::class, 'busqueda']);
+Route::post('administracion/recursos/firmas/datos', [FirmasController::class, 'datos']);
+Route::post('administracion/recursos/firmas/usuarios', [FirmasController::class, 'usuarios']);
+Route::post('administracion/recursos/firmas/guardar', [FirmasController::class, 'guardar']);
+
+//Vigencias. Conservan la dirección de las páginas anteriores, que es la de su opción de menú
+Route::any('adm-iniciage', [IniciarAnioController::class, 'index']);
+Route::post('adm-iniciage/guardar', [IniciarAnioController::class, 'guardar']);
+Route::any('adm-bloqueoanio', [BloqueoAnioController::class, 'index']);
+Route::any('adm-bloqueoanionuevo', [BloqueoAnioController::class, 'agregar']);
+Route::post('adm-bloqueoanio/datos', [BloqueoAnioController::class, 'datos']);
+Route::post('adm-bloqueoanio/cambiar', [BloqueoAnioController::class, 'cambiar']);
+Route::post('adm-bloqueoanio/guardar', [BloqueoAnioController::class, 'guardar']);
+Route::any('adm-bloqueos', [VigenciasUsuariosController::class, 'index']);
+Route::post('adm-bloqueos/datos', [VigenciasUsuariosController::class, 'datos']);
+Route::post('adm-bloqueos/guardar', [VigenciasUsuariosController::class, 'guardar']);
 
 //Reportes
 Route::any('administracion/reportes/auditoria', [AuditoriaController::class, 'index']);
-Route::any('administracion/reportes/auditoria-pdf', [AuditoriaController::class, 'pdf']);
-Route::any('administracion/reportes/auditoria-excel', [AuditoriaController::class, 'excel']);
+Route::post('administracion/reportes/auditoria/opciones', [AuditoriaController::class, 'getOpciones']);
+Route::post('administracion/reportes/auditoria/funciones', [AuditoriaController::class, 'getFunciones']);
+Route::post('administracion/reportes/auditoria/datos', [AuditoriaController::class, 'getDatos']);
+Route::post('administracion/reportes/auditoria/graficas', [AuditoriaController::class, 'getGraficas']);
+Route::get('administracion/reportes/auditoria/detalle/{id}', [AuditoriaController::class, 'getDetalle']);
+Route::get('administracion/reportes/auditoria/historial/{id}', [AuditoriaController::class, 'getHistorial']);
+Route::post('administracion/reportes/auditoria-pdf', [AuditoriaController::class, 'pdf']);
+Route::post('administracion/reportes/auditoria-excel', [AuditoriaController::class, 'excel']);

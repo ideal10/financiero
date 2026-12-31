@@ -41,16 +41,20 @@ const app = {
                     formData.append("nombre",vueObj.strNombre);
                     formData.append("usuario",vueObj.strUsuario);
                     formData.append("correo",vueObj.strCorreo);
-                    formData.append("documento",vueObj.strDocumento);
                     formData.append("contrasena",vueObj.strContrasena);
-                    formData.append("imagen",vueObj.strImagen);
+                    if(vueObj.strImagen){
+                        formData.append("imagen",vueObj.strImagen);
+                    }
                     vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Administracion/Sistema/Usuarios/updatePerfil",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueObj.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        vueObj.getEdit();
+                        vueObj.errores = [];
+                        vueObj.strContrasena = "";
+                        vueObj.strImagen = "";
+                        vueObj.getPerfil();
                     }else{
                         vueObj.errores = objData.errores;
                         Swal.fire("Error",objData.msg,"error");

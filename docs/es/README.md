@@ -29,13 +29,24 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 ## Guías por pantalla
 
 Cada pantalla migrada tiene su guía, en la carpeta de su módulo
-([almacen/](almacen/), [contabilidad/](contabilidad/),
+([administracion/](administracion/), [almacen/](almacen/), [contabilidad/](contabilidad/),
 [contratacion/](contratacion/),
 [gestion-humana/](gestion-humana/), [informes/](informes/), [mipg/](mipg/),
 [presupuesto/](presupuesto/),
 [tesoreria/](tesoreria/)): qué hace, sus reglas, dónde vive el código, cómo se
 verificó contra la página legacy y qué se conservó a propósito. Ábrala antes de
 cambiar la pantalla.
+
+### Administración
+
+[auditoria.md](administracion/auditoria.md) (las acciones registradas, su detalle, el PDF y
+el Excel), [bloqueo-anio.md](administracion/bloqueo-anio.md) (los años y cuáles están
+bloqueados), [firmas.md](administracion/firmas.md) (los documentos que se imprimen firmados y
+quién los firma), [iniciar-anio.md](administracion/iniciar-anio.md) (el paso a la vigencia
+siguiente), [perfiles.md](administracion/perfiles.md) (los perfiles, sus permisos y a qué
+usuarios se aplican), [usuarios.md](administracion/usuarios.md) (los usuarios, su ficha y
+Mi perfil) y [vigencias-usuarios.md](administracion/vigencias-usuarios.md) (desde cuándo puede
+modificar documentos cada usuario).
 
 ### Almacén
 

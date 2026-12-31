@@ -183,7 +183,8 @@ destino de compra, the three Cierres, Balance de prueba, Nivel de cuentas, Infor
 conciliación, the menu of Reflejar documentos (not its screens), and the menus of
 Auxiliares, Estado de comprobantes, Estados financieros and Libros oficiales with all
 their screens; Almacén > Plan anual de adquisiciones (Catálogo, Cargue masivo,
-Solicitudes and Aprobar solicitudes); Parametrización > Nómina (its eight options) and
+Solicitudes and Aprobar solicitudes); Administración > Recursos (Firmas pdf, Iniciar
+año, Bloqueo año and Vigencias usuarios); Parametrización > Nómina (its eight options) and
 Contabilidad (all but Programación contable);
 Gestión Humana > Contratos laborales; Contratación > Tablero, Seguimiento de contratos and
 Reportes. Add each new one here.

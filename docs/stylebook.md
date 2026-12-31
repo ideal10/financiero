@@ -21,8 +21,8 @@ Presupuesto > Solicitud de CDP.
 | The components | the library | Every field, table, window and page |
 | The screen | `assets/js/<Module>/…` | Only what is its own |
 
-`css/stylebook.css` has the page margin and the agenda notices, which are drawn
-outside Vue. **It does not grow**: what a screen lacks goes to the library.
+`css/stylebook.css` has the page margin, the agenda notices, which are drawn
+outside Vue, and the buttons at the right of a window title, until `ui-modal` takes them. **It does not grow**: what a screen lacks goes to the library.
 
 ## A new screen
 

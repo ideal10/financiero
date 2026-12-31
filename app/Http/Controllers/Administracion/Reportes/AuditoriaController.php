@@ -2,10 +2,38 @@
 
 namespace App\Http\Controllers\Administracion\Reportes;
 
+use App\Database;
 use App\Http\Controllers\Controller;
+use App\Identity\Identity;
+use App\Pagination;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use App\Stylebook\Toolbar;
+use DateTimeImmutable;
+use DateTimeZone;
+use Modules\Administracion\Auditoria\AuditoriaPdf;
+use Modules\Administracion\Auditoria\AuditoriaRepository;
+use Modules\Administracion\Auditoria\AuditoriaSearch;
+use Modules\Administracion\Auditoria\AuditoriaSpreadsheet;
+use Modules\Administracion\Auditoria\GraficasAuditoria;
+use Modules\Administracion\Auditoria\HistorialRegistro;
+use Modules\Administracion\Auditoria\IndicadoresActividad;
+use Modules\Administracion\Auditoria\OperacionRegistro;
+use Modules\Administracion\Auditoria\RegistroAuditoria;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
+/**
+ * Administración > Reportes > Auditoría: las acciones registradas, su
+ * detalle, el PDF y el Excel. La lógica está en
+ * Modules\Administracion\Auditoria. Guía: docs/es/administracion/auditoria.md.
+ */
 class AuditoriaController extends Controller
 {
+    /** La opción del menú, que da los permisos. */
+    private const string OPTION = 'administracion/reportes/auditoria';
+
+    private const string TITLE = 'Reporte Auditoria';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -14,161 +42,196 @@ class AuditoriaController extends Controller
         parent::__construct();
         $this->middleware('menu:administracion/reportes/auditoria');
         if (empty($_SESSION)) {
-            header("location: " . URL);
+            header('location: '.URL);
             die();
         }
     }
 
-    public function index()
+    public function index(): void
     {
-        if (checkPermiso("r", "administracion/reportes/auditoria")) {
-            $data['botones'] = [
-                "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/administracion/reportes/auditoria"],
-                "excel" => ["mostrar" => true,"funcion" => "exportData()"],
-                "pdf" => ["mostrar" => true,"funcion" => "exportPdf()"],
-            ];
-            $data['titulo_pagina'] = "Reporte Auditoria";
-            $data['tipo_pagina'] = 3;
-            $data['vue'] = true;
-            $data['js'] = "Administracion/Reportes/auditoria.js";
-            $this->view->getView($this, "Administracion/Reportes/auditoria-reporte", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
+        $this->requirePermission();
+
+        $this->view->getView($this, 'Templates/stylebook', [
+            'titulo_pagina' => self::TITLE,
+            'js' => 'Administracion/Reportes/auditoria.js',
+            'acciones' => (new Toolbar(URL.'/'.self::OPTION))->action('duplicate')->menu('export', ['excel', 'pdf'])->toArray(),
+            'pantalla' => ['titulo' => self::TITLE],
+        ], true);
     }
 
-    public function pdf()
+    /**
+     * POST: las listas de los filtros y cuántos registros admite el PDF.
+     */
+    public function getOpciones(): void
     {
-        if (checkPermiso("r", "administracion/reportes/auditoria")) {
-            $data['titulo_pagina'] = "REPORTE AUDITORIA";
-            $data['modulo'] = "ADMINISTRACION";
-            $data['nombre_archivo'] = "reporte_auditoria_".random_int(0, mt_getrandmax()) * 1000;
+        $this->requirePermission(json: true);
 
-            $this->view->getView($this, "auditoria-pdf", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function excel()
-    {
-        if (checkPermiso("r", "administracion/reportes/auditoria")) {
-            $data['titulo_pagina'] = "REPORTE AUDITORIA";
-            $data['modulo'] = "ADMINISTRACION";
-            $data['nombre_archivo'] = "reporte_auditoria_".random_int(0, mt_getrandmax()) * 1000;
-            $this->view->getView($this, "auditoria-excel", $data);
-        } else {
-            header("location: ".URL);
-            die();
-        }
+        $repository = $this->repository();
+        $this->respond([
+            'status' => true,
+            'modulos' => $repository->modules(),
+            'acciones' => AuditoriaSearch::actions(),
+            'funciones' => $repository->functions(null),
+            'maximo_pdf' => AuditoriaPdf::MAX_RECORDS,
+        ]);
     }
 
 
-
-    public function getReporteAuditoria()
+    public function getFunciones(): void
     {
-        if (checkPermiso("r", "administracion/reportes/auditoria")) {
-            $intPaginas = $_POST['paginas'];
-            $intPaginaNow = $_POST['pagina'];
-            $strBuscar = $_POST['buscar'];
-            $strTipo = $_POST['tipo'];
-            $modulo = $_POST['modulo'];
-            $strFechaInicial = $_POST['fecha_inicial'];
-            $strFechaFinal = $_POST['fecha_final'];
-            //$accion = $_POST['accion'];
-            $funcion = $_POST['funcion'];
-            $usuario = $_POST['usuario'];
-            $consecutivo = $_POST['consecutivo'];
-            $Filtros = [
-                "fecha_inicial" => $strFechaInicial,
-                "fecha_final" => $strFechaFinal,
-                "modulo" => $modulo,
-                //"accion" => $accion,
-                "funcion" => $funcion,
-                "usuario" => $usuario,
-                "consecutivo" => $consecutivo
-            ];
+        $this->requirePermission(json: true);
 
-            $request = $this->model->reporteAuditoria($intPaginas, $intPaginaNow, $strBuscar, $Filtros);
-
-            if (empty($request)) {
-                $arrResponse =  [
-                "status" => false,
-                "msg" => "No se encontro la información"
-                ];
-
-            } else {
-                $arrResponse =  [
-                    "status" => true,
-                    "data" => $request
-                ];
-            }
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-
-        }
-        die();
-
+        $this->respond(['status' => true, 'funciones' => $this->repository()->functions(AuditoriaSearch::fromInput($_POST)->moduleId)]);
     }
 
-    public function getDetalle($id)
-    {
-        if (checkPermiso("r", "administracion/reportes/auditoria")) {
-            $id = intval($id);
-            $request = $this->model->selectDetalle($id);
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
-        }
 
-        die();
+    public function getDatos(): void
+    {
+        $this->requirePermission(json: true);
+
+        $search = AuditoriaSearch::fromInput($_POST);
+        $repository = $this->repository();
+        $summary = $repository->summary($search);
+        $this->respond([
+            'status' => true,
+            'resumen' => $summary->toArray(),
+            'data' => array_map(static fn (RegistroAuditoria $record): array => $record->toArray(), $repository->search($search)),
+            ...(new Pagination($summary->total, $search->page, $search->perPage))->toArray(),
+        ]);
     }
 
-    public function getModulos()
+
+    public function getGraficas(): void
     {
-        if (checkPermiso("r", "administracion/reportes/auditoria")) {
+        $this->requirePermission(json: true);
 
-            $request = $this->model->getModulos();
+        $search = AuditoriaSearch::fromInput($_POST);
+        $repository = $this->repository();
+        $this->respond([
+            'status' => true,
+            ...(new GraficasAuditoria($repository))->of($search),
+            'indicadores' => (new IndicadoresActividad($repository))->of($search),
+        ]);
+    }
 
-            $arrResponse =  [
-                "status" => true,
-                "data" => $request
-            ];
+    public function getDetalle($id): void
+    {
+        $this->requirePermission(json: true);
 
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        $found = $this->repository()->find((int) $id);
+        if ($found === null) {
+            $this->respond(['status' => false, 'msg' => 'El registro no existe.']);
         }
+        $this->respond([
+            'status' => true,
+            'registro' => $found['registro']->toArray(),
+            'detalle' => $found['detalle']->toArray(),
+        ]);
+    }
+
+    public function getHistorial($id): void
+    {
+        $this->requirePermission(json: true);
+
+        $operations = $this->repository()->sameReference((int) $id);
+        $current = array_find($operations, static fn (OperacionRegistro $operation): bool => $operation->record->id === (int) $id);
+        if ($current === null) {
+            $this->respond(['status' => false, 'msg' => 'El registro no existe.']);
+        }
+        $this->respond(['status' => true, ...HistorialRegistro::of($current, $operations)->toArray()]);
+    }
+
+
+    public function pdf(): void
+    {
+        $this->requirePermission();
+
+        $search = $this->wholeSearch();
+        $repository = $this->repository();
+        if ($repository->count($search) > AuditoriaPdf::MAX_RECORDS) {
+            http_response_code(422);
+            die('El PDF admite hasta '.number_format(AuditoriaPdf::MAX_RECORDS).' registros. Use más filtros o descargue el Excel.');
+        }
+
+        date_default_timezone_set('America/Bogota');
+        (new AuditoriaPdf(
+            Issuer::current(Database::mysqli()),
+            $this->label($search, $repository),
+            $repository->search($search),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            $this->now(),
+        ))->build()->render()->Output($this->fileName('pdf'), 'I');
         die();
     }
 
-    public function getAcciones()
+    public function excel(): void
     {
-        if (checkPermiso("r", "administracion/reportes/auditoria")) {
+        $this->requirePermission();
 
-            $request = $this->model->getAcciones();
+        $search = $this->wholeSearch();
+        $repository = $this->repository();
+        $spreadsheet = (new AuditoriaSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            $this->label($search, $repository),
+            $repository->search($search),
+            $this->now(),
+            Branding::logoPath(),
+        ))->build();
 
-            echo json_encode([
-                'status' => true,
-                'data' => $request
-            ]);
-        }
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.$this->fileName('xlsx').'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
     }
 
-    public function getFunciones()
+    private function label(AuditoriaSearch $search, AuditoriaRepository $repository): string
     {
-        if (checkPermiso("r", "administracion/reportes/auditoria")) {
-            $modulo = $_POST['modulo'];
-            $request = $this->model->getFunciones($modulo);
+        return $search->label($repository->moduleName($search->moduleId));
+    }
 
-            echo json_encode([
-                'status' => true,
-                'data' => $request
-            ]);
-        }
-        die();
+    private function wholeSearch(): AuditoriaSearch
+    {
+        return AuditoriaSearch::fromInput([...$_POST, 'pagina' => '1', 'por_pagina' => '']);
+    }
+
+    private function repository(): AuditoriaRepository
+    {
+        return new AuditoriaRepository(Database::connection(), Identity::users());
     }
 
 
+    private function fileName(string $extension): string
+    {
+        return 'reporte_auditoria_'.(int) (microtime(true) * 1000).'.'.$extension;
+    }
 
+    private function now(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
+    }
+
+    private function requirePermission(bool $json = false): void
+    {
+        if (checkPermiso('r', self::OPTION)) {
+            return;
+        }
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
 }
