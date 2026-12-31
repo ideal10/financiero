@@ -62,18 +62,28 @@ final readonly class VariacionesCalculator
         }
 
         $previousYear = $range->previousYear();
+        $history = fn (string $from, string $to): FiltroMovimientos => new FiltroMovimientos(excludedTypes: self::HISTORY_EXCLUDED, from: $from, to: $to, excludedCostCenters: $foreignCentres, withAccount: true);
+        /* What counts in both years is read once: the opening vouchers and the movements before the previous year's period. */
+        $shared = [new FiltroMovimientos(excludedTypes: [19], type: $openingType, excludedCostCenters: $foreignCentres)];
+        if ($previousYear->hasHistory()) {
+            $shared[] = $history(RangoChip::HISTORY_FROM, $previousYear->dayBefore());
+        }
+        foreach ($shared as $filter) {
+            foreach ($this->reader->read($digits, $filter) as $row) {
+                $balances->add($row['account'], 'current', $row['balance']);
+                $balances->add($row['account'], 'previous', $row['balance']);
+            }
+        }
+        if ($range->hasHistory()) {
+            foreach ($this->reader->read($digits, $history(max(RangoChip::HISTORY_FROM, $previousYear->from()), $range->dayBefore())) as $row) {
+                $balances->add($row['account'], 'current', $row['balance']);
+            }
+        }
         foreach ([['current', $range, $range->to()], ['previous', $previousYear, $previousYear->lastDay()]] as [$column, $year, $end]) {
             /* Unlike the other reports, the movements of the period keep the lines without cost centre. */
             $period = new FiltroMovimientos(excludedTypes: self::PERIOD_EXCLUDED, from: $year->from(), to: $end, withCostCenter: false);
-            $opening = new FiltroMovimientos(excludedTypes: [19], type: $openingType, excludedCostCenters: $foreignCentres);
-            $queries = [$period, $opening];
-            if ($year->hasHistory()) {
-                $queries[] = new FiltroMovimientos(excludedTypes: self::HISTORY_EXCLUDED, from: RangoChip::HISTORY_FROM, to: $year->dayBefore(), excludedCostCenters: $foreignCentres, withAccount: true);
-            }
-            foreach ($queries as $query) {
-                foreach ($this->reader->read($digits, $query) as $row) {
-                    $balances->add($row['account'], $column, $row['balance']);
-                }
+            foreach ($this->reader->read($digits, $period) as $row) {
+                $balances->add($row['account'], $column, $row['balance']);
             }
         }
         $balances->rollUp($plan->parentLengths());

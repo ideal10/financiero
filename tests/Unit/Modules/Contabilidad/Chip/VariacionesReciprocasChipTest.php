@@ -6,6 +6,7 @@ namespace Tests\Unit\Modules\Contabilidad\Chip;
 
 use DateTimeImmutable;
 use Modules\Contabilidad\Chip\EntidadChip;
+use Modules\Contabilidad\Chip\RangoChip;
 use Modules\Contabilidad\Chip\Reciprocas\ArchivoReciprocas;
 use Modules\Contabilidad\Chip\Reciprocas\ReciprocasCalculator;
 use Modules\Contabilidad\Chip\VariacionesTrimestrales\ArchivoVariaciones;
@@ -55,6 +56,31 @@ final class VariacionesReciprocasChipTest extends TestCase
         $result = (new VariacionesCalculator($db, $this->network()))->calculate(self::secondQuarter());
 
         $this->assertSame(['3', '37', '3710', '371005'], array_column($result->lines, 'account'));
+    }
+
+    public function test_variations_add_each_earlier_movement_once(): void
+    {
+        $db = $this->chipDatabase();
+        $this->account('111005', 'Cuenta corriente');
+        /* One amount per stretch, so any left out or counted twice shows. */
+        $this->movement(102, '2017-12-31', '111005', 1);
+        $this->movement(5, '2017-12-31', '111005', 10);
+        $this->movement(5, '2018-01-01', '111005', 100);
+        $this->movement(5, '2024-03-31', '111005', 1000);
+        $this->movement(5, '2024-04-01', '111005', 10000);
+        $this->movement(5, '2025-03-31', '111005', 100000);
+        $this->movement(5, '2025-04-01', '111005', 1000000);
+        $this->movement(5, '2025-07-01', '111005', 10000000);
+        $current = function (int $year) use ($db): float {
+            $lines = (new VariacionesCalculator($db, $this->network()))->calculate(new RangoChip($year, self::secondQuarter()->period))->lines;
+
+            return array_column($lines, 'current', 'account')['111005'];
+        };
+
+        $this->assertSame(1111101.0, $current(2025));
+        $this->assertSame(11101.0, $current(2024));
+        /* The year before 2018 has no earlier movements to share. */
+        $this->assertSame(101.0, $current(2018));
     }
 
     public function test_notes_are_saved_with_audit_and_make_the_files(): void

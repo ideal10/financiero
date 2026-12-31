@@ -101,6 +101,9 @@ a byte a los anteriores.
 
 - El saldo anterior es el CHIP cargado del **mismo trimestre del año anterior**;
   lo que sumen los comprobantes de ese año solo decide qué cuentas aparecen.
+- Lo que cuenta en los dos años (la apertura y los movimientos anteriores) se lee
+  una sola vez. Al cambiar el orden de la suma, una cifra puede variar un centavo
+  por redondeo, y una cuenta cuyo saldo real es cero puede aparecer o no.
 - Las clases 2, 3 y 4 se muestran sin signo; la 310902 con el signo cambiado.
 - En amarillo las variaciones de más del 15 %. Sin saldo anterior no hay
   porcentaje.
