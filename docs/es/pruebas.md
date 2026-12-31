@@ -30,7 +30,7 @@ página, se puede probar con el ejecutor propio de Node, en `tests/js/<archivo>.
    único en el servidor que dan `PROPERTY_TAX_TEST_DB_HOST`, `_PORT`, `_USER` y
    `_PASSWORD`, la borra tras cada prueba y **omite la prueba** si las variables no
    están definidas, de modo que la suite pasa en máquinas sin base de datos. CI
-   la tiene.
+   no la tiene y las omite: ejecútelas en su máquina.
 
 Los traits de cada funcionalidad construyen las tablas (`CollectionTables` arma
 las de los recaudos por clasificar) con las **columnas de las tablas de
@@ -70,8 +70,8 @@ node --test tests/js/*.test.mjs # las pruebas de JavaScript, en el host
 En serie, toda la suite necesita más de los 128M por defecto de PHP:
 `./sail php -d memory_limit=-1 vendor/bin/phpunit`. Mientras desarrolla ejecute el
 archivo o el filtro de lo que cambió, y toda la suite antes de abrir el pull
-request; CI la corre (`.github/workflows/tests.yml`) en cada pull request y en los
-push que tocan código.
+request: CI solo la corre (`.github/workflows/tests.yml`) para los tags de
+versión, antes de desplegar a producción.
 
 ## Estilo y sintaxis
 
