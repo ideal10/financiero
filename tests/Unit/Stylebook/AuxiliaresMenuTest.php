@@ -45,6 +45,17 @@ final class AuxiliaresMenuTest extends TestCase
         }
     }
 
+    /** The rest of the row is free to select and copy. */
+    public function test_only_the_voucher_number_opens_the_voucher_in_the_ledgers_by_account(): void
+    {
+        foreach (['auxiliar_cuenta', 'auxiliar_tercero_cuenta'] as $name) {
+            $script = $this->read("assets/js/Contabilidad/Reportes/Auxiliares/{$name}.js");
+
+            $this->assertStringContainsString('#cell-voucher_number="{ row, value }"><enlace-comprobante :numero="value" @abrir="abrir(row)" />', $script, $name);
+            $this->assertStringNotContainsString(' openable', $script, $name);
+        }
+    }
+
     private function read(string $path): string
     {
         return (string) file_get_contents(self::ROOT.'/'.$path);

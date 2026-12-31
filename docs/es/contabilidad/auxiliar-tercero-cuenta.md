@@ -72,7 +72,7 @@ archivos. Lo que se ve distinto:
 La página legacy no tenía botón de PDF (la función existía, pero nada la
 llamaba), así que la nueva tampoco lo tiene.
 
-**Doble clic** sobre un movimiento: abre el comprobante en otra
+**Doble clic** sobre el **No. comp.** de un movimiento (no sobre el resto de la fila): abre el comprobante en otra
 pestaña (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`),
 con la categoría (`id_cat`) y el código de su tipo de comprobante. Un tipo sin
 fila en `tipo_comprobante` no tiene categoría: no se abre, y un aviso lo dice. La

@@ -17,3 +17,10 @@ export function abrirComprobante(categoria, tipo, numero) {
     }
     window.open(`${page.url}/contabilidad/procesos/comprobantes/buscar/${[categoria, tipo, numero].map(encodeURIComponent).join("/")}`, "_blank");
 }
+
+/** <enlace-comprobante :numero @abrir>: the number of the voucher, for a table where only it opens the voucher, by double click or Enter. */
+export const EnlaceComprobante = {
+    props: { numero: { type: [String, Number], required: true } },
+    emits: ["abrir"],
+    template: `<a class="ui-link" role="button" tabindex="0" title="Doble clic para abrir el comprobante" @dblclick="$emit('abrir')" @keydown.enter="$emit('abrir')">{{ numero }}</a>`,
+};
