@@ -384,7 +384,7 @@
 						"comando"=>"CAC",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"cont-buscatipodoc",
+						"ruta"=>"parametrizacion/contabilidad/tipos-comprobantes/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.38",
@@ -392,7 +392,7 @@
 						"comando"=>"CAD",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"cont-categorias",
+						"ruta"=>"parametrizacion/contabilidad/categorias-comprobantes/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.39",
@@ -4703,7 +4703,7 @@
 						"comando"=>"PCE",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"cont-categorias",
+						"ruta"=>"parametrizacion/contabilidad/categorias-comprobantes/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.419",
@@ -4711,7 +4711,7 @@
 						"comando"=>"PCF",
 						"orden"=>6,
 						"estado"=>1,
-						"ruta"=>"cont-buscatipodoc",
+						"ruta"=>"parametrizacion/contabilidad/tipos-comprobantes/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.420",
@@ -4759,7 +4759,7 @@
 						"comando"=>"CAD",
 						"orden"=>11,
 						"estado"=>0,
-						"ruta"=>"cont-categorias",
+						"ruta"=>"parametrizacion/contabilidad/categorias-comprobantes/buscar",
 					],
 				]
 			],

@@ -54,6 +54,8 @@ entradas, salidas, traslados, Kardex y existencias).
 [parametros-destino-compra.md](contabilidad/parametros-destino-compra.md) (Parametrización),
 [parametros-centro-costo.md](contabilidad/parametros-centro-costo.md) (Parametrización),
 [parametros-union-centro-costo.md](contabilidad/parametros-union-centro-costo.md) (Parametrización),
+[parametros-categorias-comprobantes.md](contabilidad/parametros-categorias-comprobantes.md) (Parametrización),
+[parametros-tipos-comprobantes.md](contabilidad/parametros-tipos-comprobantes.md) (Parametrización),
 [comprobantes-descuadrados.md](contabilidad/comprobantes-descuadrados.md),
 [comprobantes-descuadrados-centro-costo.md](contabilidad/comprobantes-descuadrados-centro-costo.md),
 [comprobantes-incompletos-completos.md](contabilidad/comprobantes-incompletos-completos.md),

@@ -5,10 +5,12 @@ use App\Http\Controllers\Almacen\Inventario\GruposController;
 use App\Http\Controllers\Parametrizacion\Almacen\BodegaController;
 use App\Http\Controllers\Parametrizacion\Almacen\GrupoInventarioController;
 use App\Http\Controllers\Parametrizacion\Almacen\TipoMovimientoController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\CategoriaComprobanteController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\CentroCostoController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoCompraController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoSalidaAlmacenController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\EstadosFinancierosController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\TipoComprobanteController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\UnionCentroCostoController;
 use App\Http\Controllers\Parametrizacion\Mipg\ArchivoAnexoController;
 use App\Http\Controllers\Parametrizacion\Mipg\AreasController;
@@ -259,6 +261,24 @@ Route::post('parametrizacion/contabilidad/centro-costo/cambiarEstado', [CentroCo
 Route::get('parametrizacion/contabilidad/union-centro-costo', [UnionCentroCostoController::class, 'ver']);
 Route::post('parametrizacion/contabilidad/union-centro-costo/getDatos', [UnionCentroCostoController::class, 'getDatos']);
 Route::post('parametrizacion/contabilidad/union-centro-costo/guardar', [UnionCentroCostoController::class, 'guardar']);
+
+// Categorías y tipos de comprobantes
+Route::get('parametrizacion/contabilidad/categorias-comprobantes/buscar', [CategoriaComprobanteController::class, 'buscar']);
+Route::get('parametrizacion/contabilidad/categorias-comprobantes/crear', [CategoriaComprobanteController::class, 'crear']);
+Route::get('parametrizacion/contabilidad/categorias-comprobantes/ver/{consecutivo?}', [CategoriaComprobanteController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/categorias-comprobantes/getDatosIniciales', [CategoriaComprobanteController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/contabilidad/categorias-comprobantes/getBuscar', [CategoriaComprobanteController::class, 'getBuscar']);
+Route::post('parametrizacion/contabilidad/categorias-comprobantes/getDatos', [CategoriaComprobanteController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/categorias-comprobantes/guardar', [CategoriaComprobanteController::class, 'guardar']);
+Route::post('parametrizacion/contabilidad/categorias-comprobantes/cambiarEstado', [CategoriaComprobanteController::class, 'cambiarEstado']);
+Route::get('parametrizacion/contabilidad/tipos-comprobantes/buscar', [TipoComprobanteController::class, 'buscar']);
+Route::get('parametrizacion/contabilidad/tipos-comprobantes/crear', [TipoComprobanteController::class, 'crear']);
+Route::get('parametrizacion/contabilidad/tipos-comprobantes/ver/{consecutivo?}', [TipoComprobanteController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/tipos-comprobantes/getDatosIniciales', [TipoComprobanteController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/contabilidad/tipos-comprobantes/getBuscar', [TipoComprobanteController::class, 'getBuscar']);
+Route::post('parametrizacion/contabilidad/tipos-comprobantes/getDatos', [TipoComprobanteController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/tipos-comprobantes/guardar', [TipoComprobanteController::class, 'guardar']);
+Route::post('parametrizacion/contabilidad/tipos-comprobantes/cambiarEstado', [TipoComprobanteController::class, 'cambiarEstado']);
 
 // Destinos de compra y de salida de almacén
 Route::get('parametrizacion/contabilidad/destino-compra/buscar', [DestinoCompraController::class, 'buscar']);
