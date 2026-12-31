@@ -1,12 +1,9 @@
 name: Tests
 
+# Only deploy.yml calls this, for release tags on main, before it promotes the
+# commit to production. Branches and pull requests do not run it.
 on:
-  push:
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-  pull_request:
-  workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: tests-${{ github.ref }}

@@ -35,7 +35,22 @@ does not work in the container.
 
 ## Deployment
 
-Pushes to `main` build and publish a staging image
-(`.github/workflows/deploy-staging.yml`), which triggers a staging
-deployment. Production deploys (`.github/workflows/deploy.yml`) are disabled
-for automatic runs for now; use the workflow's manual dispatch to trigger one.
+`.github/workflows/deploy.yml` builds each commit once and promotes that image,
+as AMS does:
+
+- **Staging:** a push to `main` builds `ghcr.io/ideal10/financiero:sha-<commit>`
+  and deploys it. No tests run, so run the suite before merging.
+- **Production:** a release tag on a `main` commit runs the tests
+  (`tests.yml`) and, if they pass, deploys the image staging already ran.
+
+  ```
+  git tag 2027.1.1 <commit on main> && git push origin 2027.1.1
+  ```
+
+Release tags are CalVer, `YYYY.M.N`, where `N` restarts each month. The
+`archive/*` and `backup/*` tags are not releases.
+
+To roll back, run the "Deploy" workflow by hand with the older commit, or put a
+new release tag on it. GitHub only offers the manual run while `deploy.yml` is
+also on the default branch (`master`); a tag works without that, but the tagged
+commit must already contain this workflow.
