@@ -5,9 +5,11 @@ use App\Http\Controllers\Almacen\Inventario\GruposController;
 use App\Http\Controllers\Parametrizacion\Almacen\BodegaController;
 use App\Http\Controllers\Parametrizacion\Almacen\GrupoInventarioController;
 use App\Http\Controllers\Parametrizacion\Almacen\TipoMovimientoController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\CentroCostoController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoCompraController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\DestinoSalidaAlmacenController;
 use App\Http\Controllers\Parametrizacion\Contabilidad\EstadosFinancierosController;
+use App\Http\Controllers\Parametrizacion\Contabilidad\UnionCentroCostoController;
 use App\Http\Controllers\Parametrizacion\Mipg\ArchivoAnexoController;
 use App\Http\Controllers\Parametrizacion\Mipg\AreasController;
 use App\Http\Controllers\Parametrizacion\Mipg\AsignacionCargosController;
@@ -243,6 +245,20 @@ foreach (['inventario-bodegas' => BodegasController::class, 'inventario-grupos' 
 Route::any('parametrizacion/contabilidad/estados-financieros/menu', [EstadosFinancierosController::class, 'menu']);
 Route::any('parametrizacion/contabilidad/estados-financieros/situacion-financiera', [EstadosFinancierosController::class, 'situacionFinanciera']);
 Route::any('parametrizacion/contabilidad/estados-financieros/resultados', [EstadosFinancierosController::class, 'resultados']);
+
+// Centros de costo y con qué sección presupuestal van
+Route::get('parametrizacion/contabilidad/centro-costo/buscar', [CentroCostoController::class, 'buscar']);
+Route::get('parametrizacion/contabilidad/centro-costo/crear', [CentroCostoController::class, 'crear']);
+Route::get('parametrizacion/contabilidad/centro-costo/ver/{consecutivo?}', [CentroCostoController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/centro-costo/getDatosIniciales', [CentroCostoController::class, 'getDatosIniciales']);
+Route::post('parametrizacion/contabilidad/centro-costo/getBuscar', [CentroCostoController::class, 'getBuscar']);
+Route::post('parametrizacion/contabilidad/centro-costo/getDatos', [CentroCostoController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/centro-costo/cuentas', [CentroCostoController::class, 'cuentas']);
+Route::post('parametrizacion/contabilidad/centro-costo/guardar', [CentroCostoController::class, 'guardar']);
+Route::post('parametrizacion/contabilidad/centro-costo/cambiarEstado', [CentroCostoController::class, 'cambiarEstado']);
+Route::get('parametrizacion/contabilidad/union-centro-costo', [UnionCentroCostoController::class, 'ver']);
+Route::post('parametrizacion/contabilidad/union-centro-costo/getDatos', [UnionCentroCostoController::class, 'getDatos']);
+Route::post('parametrizacion/contabilidad/union-centro-costo/guardar', [UnionCentroCostoController::class, 'guardar']);
 
 // Destinos de compra y de salida de almacén
 Route::get('parametrizacion/contabilidad/destino-compra/buscar', [DestinoCompraController::class, 'buscar']);

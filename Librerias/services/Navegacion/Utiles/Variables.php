@@ -376,7 +376,7 @@
 						"comando"=>"CAB",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"cont-buscacentrocosto",
+						"ruta"=>"parametrizacion/contabilidad/centro-costo/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.37",
@@ -416,7 +416,7 @@
 						"comando"=>"",
 						"orden"=>1,
 						"estado"=>0,
-						"ruta"=>"cont-crearUnionCCySP",
+						"ruta"=>"parametrizacion/contabilidad/union-centro-costo",
 					]
 				],
 			],
@@ -4695,7 +4695,7 @@
 						"comando"=>"PCC",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"cont-buscacentrocosto",
+						"ruta"=>"parametrizacion/contabilidad/centro-costo/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.418",
@@ -4735,7 +4735,7 @@
 						"comando"=>"PCI",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"cont-crearUnionCCySP",
+						"ruta"=>"parametrizacion/contabilidad/union-centro-costo",
 					],
 					[
 						"llave"=>"opciones.legacy.423",
