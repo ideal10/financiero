@@ -8,7 +8,8 @@ const COLUMNAS = [
     { key: "name", label: "Columna" },
     { key: "calculated", label: "Tipo", align: "center", fit: true, format: (isCalculada) => (isCalculada ? "Calculada" : "Fija") },
     { key: "visible", label: "Visible", align: "center", fit: true },
-    { key: "limit", label: "Valor límite", align: "right", width: "12rem" },
+    // Con otra clave que el dato: donde la celda queda vacía, la tabla escribe el de su clave.
+    { key: "limite", label: "Valor límite", align: "right", width: "12rem" },
 ];
 const COLUMNAS_CUENTAS = [
     { key: "concept", label: "Concepto", secondary: "concept_name" },
@@ -88,7 +89,7 @@ export const FormularioFormato = {
                     <ui-alert tone="warning">Una columna calculada con valor límite mayor que cero es principal: crea las filas del informe. Las demás solo suman en los comprobantes donde se movió una principal.</ui-alert>
                     <ui-table caption="Columnas del formato" :columns="COLUMNAS" :rows="columnas">
                         <template #cell-visible="{ row }"><ui-switch :model-value="isVisible(row)" :disabled="!editable" :aria-label="'Mostrar la columna ' + row.name" @update:model-value="cambiarVisible(row, $event)" /></template>
-                        <template #cell-limit="{ row }">
+                        <template #cell-limite="{ row }">
                             <template v-if="row.calculated && isVisible(row)">
                                 <ui-money-input v-if="editable" v-model="form.limites[row.id]" symbol="" :decimals="0" :aria-label="'Valor límite de ' + row.name" />
                                 <template v-else>{{ formatNumber(form.limites[row.id]) }}</template>
