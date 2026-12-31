@@ -72,7 +72,9 @@ signos contrarios, la diferencia los suma.
 
 ## Razonabilidad del saldo
 
-Marca las cuentas de detalle con saldo contrario a su naturaleza: clases 2, 3 y 4
+Marca, con el burro contador de
+[Razonabilidad saldos finales](razonabilidad-saldos-finales.md) (`<por-revisar>`),
+las cuentas de detalle con saldo contrario a su naturaleza: clases 2, 3 y 4
 de naturaleza crédito con saldo positivo mayor que 0,1; las demás de naturaleza
 débito con saldo menor que -0,1. Doble clic en una cuenta de seis dígitos abre su
 auxiliar con las fechas del periodo.

@@ -1,12 +1,11 @@
 /** CHIP > Razonabilidad del saldo (docs/es/contabilidad/chip-informes.md). */
 import { mountScreen } from "../../../stylebook/index.js";
+import { POR_REVISAR, PorRevisar } from "../../../Contabilidad/Reportes/comun/por_revisar.js";
 import { URL_REPORTES } from "../../../Contabilidad/Reportes/comun/reporte.js";
 import { COLUMNAS_CUENTA, InformeChip, tabla, valor } from "./comun/informe.js";
 
-const POR_REVISAR = "Revisar saldo o naturaleza de la cuenta";
-
 mountScreen({
-    components: { InformeChip },
+    components: { InformeChip, PorRevisar },
     setup: () => ({
         informe: {
             notas: {
@@ -30,6 +29,6 @@ mountScreen({
     }),
     template: `
         <informe-chip v-bind="informe">
-            <template #cell-estado="{ value }"><ui-status v-if="value" tone="warning" :label="value" /></template>
+            <template #cell-estado="{ row }"><por-revisar v-if="row.needsReview" /></template>
         </informe-chip>`,
 });

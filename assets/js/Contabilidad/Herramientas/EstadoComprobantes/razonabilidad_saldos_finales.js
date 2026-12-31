@@ -1,18 +1,15 @@
 /** Contabilidad > Estado de comprobantes > Razonabilidad saldos finales (docs/es/contabilidad/razonabilidad-saldos-finales.md). */
-import { mountScreen, page } from "../../../stylebook/index.js";
+import { mountScreen } from "../../../stylebook/index.js";
+import { POR_REVISAR, PorRevisar } from "../../Reportes/comun/por_revisar.js";
 import { opcionDe } from "../../Reportes/comun/reporte.js";
 import { InformePeriodo, PERIODO, abrirAuxiliar, leerDireccion, servidor, valor } from "./comun/informe.js";
 
-const POR_REVISAR = "Revisar saldo o naturaleza de la cuenta";
-
 mountScreen({
-    components: { InformePeriodo },
+    components: { InformePeriodo, PorRevisar },
     setup() {
         const filtros = leerDireccion({ ...PERIODO, cc: "" });
         return {
             filtros, opcionDe,
-            /** The accountant donkey of the legacy screen, which the users asked to keep. */
-            burro: `${page.url}/imagenes/burro_contador_sin_fondo.png`,
             informe: {
                 api: servidor("RazonabilidadSaldosFinales"),
                 columnas: [
@@ -38,8 +35,6 @@ mountScreen({
             <template #filtros="{ datos }">
                 <ui-combobox label="Centro de costo" clearable placeholder="Todos" :options="(datos.centros ?? []).map(opcionDe)" :model-value="filtros.cc" @update:model-value="filtros.cc = $event ?? ''" />
             </template>
-            <template #cell-estado="{ row, value }">
-                <span v-if="row.needs_review" class="ui-record__line"><img :src="burro" width="60" height="60" alt=""><ui-status tone="warning" :label="value" /></span>
-            </template>
+            <template #cell-estado="{ row }"><por-revisar v-if="row.needs_review" /></template>
         </informe-periodo>`,
 });
