@@ -61,6 +61,8 @@ final class AuxiliarTerceroCuentaCalculator
                 ->orderBy('det.id_det'),
         );
 
+        $this->names->preload(array_column($rows, 'cuenta'), array_column($rows, 'tercero'));
+
         $entries = [];
         $balance = $openingBalance;
         $totalDebits = 0.0;

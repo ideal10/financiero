@@ -168,6 +168,9 @@ Los números de cada línea son los mismos. Cambió lo siguiente:
   cuenta: en Cubarral, la 130521001 de 2026 daba 173.626 y no los 359.000 del
   balance de prueba y del auxiliar por cuenta, porque faltaban 8 terceros con
   saldos de años anteriores.
+- **Velocidad (31 de diciembre de 2026):** los saldos anteriores se leen en una
+  consulta para todas las líneas, y los nombres por lotes
+  (`LegacyNames::preload()`), no uno por uno.
 - **Consultas:** son preparadas. La página legacy metía los filtros en el SQL
   tal cual, y una comilla en un campo rompía la consulta (o la alteraba).
 - **Cuentas:** se validan como números.

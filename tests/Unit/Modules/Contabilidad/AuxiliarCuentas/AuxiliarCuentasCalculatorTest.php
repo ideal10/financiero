@@ -147,6 +147,37 @@ final class AuxiliarCuentasCalculatorTest extends TestCase
         $this->assertSame([[10.0, 0.0], [5.0, 2.0]], $amounts(false));
     }
 
+    public function test_summarized_shows_the_third_party_and_detail_of_the_vouchers_first_line_of_each_account(): void
+    {
+        $con = $this->database();
+        $this->voucher($con, 5, 6, '2026-03-20', [[self::BANK, 'Banco', 1, 0, '01', '2002'], [self::CASH, 'Primera', 10, 0, '02', '2002'], [self::CASH, 'Segunda', 5, 0, '01', '1001']]);
+
+        $entries = $this->calculate($this->criteria('1', '2', '2026-03-20', '2026-03-20', summarized: true), $con)->entries();
+
+        $this->assertEqualsCanonicalizing(
+            [[self::CASH, '02', '2002', 'Primera', 15.0], [self::BANK, '01', '2002', 'Banco', 1.0]],
+            array_map(fn (AuxiliarCuentaEntry $e): array => [$e->account, $e->costCenter, $e->thirdParty, $e->detail, $e->debit], $entries),
+        );
+    }
+
+    public function test_the_number_of_queries_does_not_grow_with_the_accounts(): void
+    {
+        $con = $this->database();
+        $db = $this->throwawayConnection();
+        $db->enableQueryLog();
+        $queries = function (string $accountTo) use ($con, $db): int {
+            $db->flushQueryLog();
+            (new AuxiliarCuentasCalculator($db, new LegacyNames($con)))->calculate($this->criteria('1105', $accountTo));
+
+            return count($db->getQueryLog());
+        };
+
+        $few = $queries(self::CASH);
+        $this->voucher($con, 5, 30, '2026-03-20', [['110505002', '', 1, 0], ['110505003', '', 1, 0], ['110505004', '', 1, 0]]);
+
+        $this->assertSame($few, $queries('110505004'));
+    }
+
     public function test_without_reversals_leaves_out_documents_reversed_in_the_period(): void
     {
         $con = $this->database();

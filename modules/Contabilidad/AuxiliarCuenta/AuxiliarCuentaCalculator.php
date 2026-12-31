@@ -109,6 +109,8 @@ final class AuxiliarCuentaCalculator
         }
         $rows = $this->rows($query);
 
+        $this->names->preload(array_column($rows, 'cuenta'), array_column($rows, 'tercero'));
+
         $entries = [];
         $balance = $openingBalance;
         $totalDebits = 0.0;

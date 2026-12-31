@@ -79,6 +79,8 @@ final class AuxiliarCuentaTerceroCalculator
         // Some accounts are stored with a trailing blank, which the database ignores when it orders them.
         usort($rows, fn (array $a, array $b): int => strcmp(rtrim((string) $a['cuenta']), rtrim((string) $b['cuenta'])));
 
+        $this->names->preload(array_column($rows, 'cuenta'), array_column($rows, 'tercero'));
+
         $lines = [];
         $totalOpening = 0.0;
         $totalDebits = 0.0;
@@ -159,12 +161,15 @@ final class AuxiliarCuentaTerceroCalculator
 
     /**
      * Every movement before the period, but the opening vouchers of type 7.
+     * The lines of the accounts are read before their vouchers
+     * (STRAIGHT_JOIN): on its own the database goes through every voucher
+     * before the period, which takes up to three times as long.
      *
      * @return list<array<string, mixed>>
      */
     private function priorMovements(AuxiliarCuentaTerceroCriteria $criteria): array
     {
-        return $this->balances($criteria, "comprobante_cab.fecha BETWEEN '' AND ? AND comprobante_cab.tipo_comp <> '7'", [$criteria->dayBefore()]);
+        return $this->balances($criteria, "comprobante_cab.fecha BETWEEN '' AND ? AND comprobante_cab.tipo_comp <> '7'", [$criteria->dayBefore()], 'comprobante_det STRAIGHT_JOIN comprobante_cab');
     }
 
     /**
@@ -193,14 +198,14 @@ final class AuxiliarCuentaTerceroCalculator
      * @param  list<string>  $parameters  of the condition
      * @return list<array<string, mixed>>
      */
-    private function balances(AuxiliarCuentaTerceroCriteria $criteria, string $condition, array $parameters): array
+    private function balances(AuxiliarCuentaTerceroCriteria $criteria, string $condition, array $parameters, string $tables = 'comprobante_cab, comprobante_det'): array
     {
         $consolidatedFilter = $criteria->consolidated ? '' : 'AND comprobante_det.tipo_comp <> 19';
 
         return Query::select(
             $this->entity,
             "SELECT comprobante_det.cuenta, comprobante_det.tercero, (SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito)) AS saldof
-               FROM comprobante_cab, comprobante_det
+               FROM {$tables}
               WHERE comprobante_det.tercero LIKE ? AND comprobante_det.cuenta BETWEEN ? AND ?
                 AND comprobante_det.tipo_comp = comprobante_cab.tipo_comp AND comprobante_det.numerotipo = comprobante_cab.numerotipo
                 AND comprobante_cab.estado = '1' AND {$condition} {$consolidatedFilter}

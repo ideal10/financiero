@@ -35,4 +35,28 @@ final class LegacyNamesTest extends TestCase
 
         $this->assertSame(['ANA PEREZ', 'EMPRESA SAS', ''], [$names->thirdParty('1001'), $names->thirdParty('2002'), $names->thirdParty('3003')]);
     }
+
+    public function test_preloading_gives_the_same_names_as_reading_them_one_by_one_without_a_query_each(): void
+    {
+        $con = $this->throwawayDatabase();
+        $con->query('CREATE TABLE cuentas (cuenta VARCHAR(20), nombre VARCHAR(400), tipo VARCHAR(10))');
+        $con->query('CREATE TABLE cuentasnicsp (cuenta VARCHAR(20), nombre VARCHAR(400), tipo VARCHAR(10))');
+        $con->query("INSERT INTO cuentas VALUES ('111005001', 'PLAN ANTERIOR', 'Auxiliar'), ('111005002', '', 'Auxiliar')");
+        $con->query("INSERT INTO cuentasnicsp VALUES ('111005001', 'BANCO UNO', 'Auxiliar'), ('111005002', 'BANCO DOS', 'Auxiliar'), ('1110', 'DEPOSITOS', 'Mayor')");
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100), persona INT NOT NULL DEFAULT 2)');
+        $con->query("INSERT INTO terceros (cedulanit, nombre1, razonsocial) VALUES ('1001', 'ANA', ''), ('1001', 'REPETIDA', ''), ('ab1', '', 'EMPRESA SAS'), ('Ñ2', 'EÑE', '')");
+        $accounts = ['111005001', '111005001 ', '111005002', '1110', '9', ''];
+        $documents = ['1001', '1001 ', 'AB1', 'ñ2', '3003', ''];
+        $read = fn (LegacyNames $names): array => [array_map($names->account(...), $accounts), array_map($names->thirdParty(...), $documents)];
+
+        $preloaded = new LegacyNames($con);
+        $preloaded->preload($accounts, $documents);
+
+        $this->assertSame([['PLAN ANTERIOR', 'PLAN ANTERIOR', 'BANCO DOS', '', '', ''], ['ANA', 'ANA', 'EMPRESA SAS', 'EÑE', '', '']], $read(new LegacyNames($con)));
+        $this->assertSame($read(new LegacyNames($con)), $read($preloaded));
+
+        $con->query('DELETE FROM cuentasnicsp');
+        $con->query("DELETE FROM terceros WHERE cedulanit = '1001'");
+        $this->assertSame(['BANCO DOS', 'ANA'], [$preloaded->account('111005002'), $preloaded->thirdParty('1001')]);
+    }
 }

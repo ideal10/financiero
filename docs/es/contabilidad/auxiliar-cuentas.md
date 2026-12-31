@@ -154,7 +154,9 @@ revisarlos con contabilidad:
 10. **Totales de saldos en 0,00:** la fila de totales mostraba `$0.00` fijo
     bajo Saldo ant. y Nuevo saldo; se conserva.
 11. **Resumido** agrupa por comprobante y muestra el tercero, el centro de
-    costo y el detalle de una línea cualquiera del comprobante.
+    costo y el detalle de una sola línea: la primera del comprobante en esa
+    cuenta. En la página legacy era una cualquiera, la que escogiera la base de
+    datos.
 12. **Un comprobante con el encabezado repetido sale doble,** porque la unión
     es solo por tipo y número.
 13. **Una cuenta con saldo pero sin movimientos en el periodo no sale.**
@@ -167,6 +169,14 @@ Los números son los mismos. Cambió lo siguiente:
   el orden de los movimientos de un mismo día (y los saldos de cada fila) lo
   ponía la base de datos; ahora siguen el tipo, el número y la línea. El saldo
   anterior, el saldo final de cada cuenta y los totales no cambian.
+- **Velocidad (31 de diciembre de 2026):** los saldos y los movimientos de
+  todas las cuentas se leen juntos, y no con dos o tres consultas por cuenta, y
+  los nombres por lotes (`LegacyNames::preload()`). De la 11 a la 14, seis meses
+  de Cubarral pasaron de 12 a 4 segundos. Se comparó con el cálculo anterior en
+  Cubarral y Santa Rosalía: las mismas cuentas, movimientos y totales. Cambia
+  la línea que representa a algunos comprobantes en Resumido (12 de 8.504), y un
+  saldo anterior justo en medio centavo puede redondear al otro lado (5,525 en
+  la 138439001 de Santa Rosalía: antes 5,52, ahora 5,53).
 - **Consultas:** son preparadas. La página legacy metía las cuentas, las fechas
   y el centro de costo en el SQL tal cual.
 - **Filtros:** las fechas son obligatorias y se validan (la página legacy
