@@ -1,31 +1,117 @@
-name: Deploy Production
+name: Deploy
+
+# Build once, promote, as AMS does:
+#   push to main          build the image as sha-<commit>, deploy staging
+#   push a YYYY.M.N tag   run the tests, then promote that commit's image to
+#                         production (no rebuild)
+#   manual run            redeploy or roll back any commit; staging also builds
+#                         branch previews
+#
+# Coolify pulls the floating :staging and :production tags, which are moved
+# with `imagetools create`, so production runs the exact digest checked on
+# staging. Only release tags run the test suite; staging deploys untested.
 
 on:
+  push:
+    branches:
+      - main
+    tags:
+      - '20[0-9][0-9].[0-9]*.[0-9]*'
   workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to deploy
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
+      ref:
+        description: Branch, tag or commit. Staging builds it if needed; production only takes commits on main that were already built.
+        required: true
+        default: main
 
 concurrency:
-  group: deploy-production
-  cancel-in-progress: true
+  group: deploy-${{ inputs.environment || (github.ref_type == 'tag' && 'production') || 'staging' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/ideal10/financiero
 
 jobs:
+  resolve:
+    name: Resolve target
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+      environment: ${{ steps.target.outputs.environment }}
+      release: ${{ steps.target.outputs.release }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve commit and environment
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          release=""
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            environment="$INPUT_ENVIRONMENT"
+            sha=$(git rev-parse --verify --quiet "origin/$INPUT_REF^{commit}" || git rev-parse --verify --quiet "$INPUT_REF^{commit}") || {
+              echo "::error::Cannot resolve '$INPUT_REF' to a commit"
+              exit 1
+            }
+          elif [ "$REF_TYPE" = "tag" ]; then
+            environment=production
+            # The commit, also when the tag is annotated.
+            sha=$(git rev-parse --verify "$GITHUB_SHA^{commit}")
+            release="$REF_NAME"
+          else
+            environment=staging
+            sha="$GITHUB_SHA"
+          fi
+
+          if [ "$environment" = "production" ] && ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::$sha is not on main; only commits merged to main reach production"
+            exit 1
+          fi
+
+          {
+            echo "sha=$sha"
+            echo "environment=$environment"
+            echo "release=$release"
+          } >> "$GITHUB_OUTPUT"
+          echo "Deploying $sha to $environment ${release:+as $release}" >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    name: Tests
+    needs: resolve
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    uses: ./.github/workflows/tests.yml
+
   build:
+    name: Build
+    needs: resolve
+    if: needs.resolve.outputs.environment == 'staging'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    env:
+      SHA: ${{ needs.resolve.outputs.sha }}
 
     steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-
-      - name: Make Image Tag
-        run: |
-          echo "IMAGE_TAG=production" >> $GITHUB_ENV
-
-      - name: Set up Buildx
-        uses: docker/setup-buildx-action@v4
-
       - name: Login to GHCR
         uses: docker/login-action@v4
         with:
@@ -33,14 +119,107 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and Push Image with cache
+      - name: Skip an image that already exists
+        id: existing
         run: |
-          docker buildx build -t ghcr.io/ideal10/financiero:$IMAGE_TAG -f ./docker/deploy/Dockerfile \
-          --build-arg APP_VERSION="$(git log -1 --format=%cd --date=format:%Y-%m-%d) $(git rev-parse --short HEAD)" \
-          --cache-from type=registry,ref=ghcr.io/ideal10/financiero:$IMAGE_TAG-buildcache \
-          --cache-to type=registry,ref=ghcr.io/ideal10/financiero:$IMAGE_TAG-buildcache,mode=max \
-          --push .
+          if docker buildx imagetools inspect "$IMAGE:sha-$SHA" > /dev/null 2>&1; then
+            echo "built=true" >> "$GITHUB_OUTPUT"
+            echo "$IMAGE:sha-$SHA already exists, not rebuilding" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
-      - name: Notify Deployment Webhook
+      - name: Checkout
+        if: steps.existing.outputs.built != 'true'
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Set up Buildx
+        if: steps.existing.outputs.built != 'true'
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push
+        if: steps.existing.outputs.built != 'true'
         run: |
-          curl --request POST "${{ secrets.COOLIFY_URL }}/api/v1/deploy?force=false&tag=financiero-$IMAGE_TAG" --header "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
+          docker buildx build -f ./docker/deploy/Dockerfile \
+            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            --label "org.opencontainers.image.revision=$SHA" \
+            --build-arg APP_VERSION="$(git log -1 --format=%cd --date=format:%Y-%m-%d) $(git rev-parse --short HEAD)" \
+            -t "$IMAGE:sha-$SHA" \
+            --cache-from "type=registry,ref=$IMAGE:buildcache" \
+            --cache-to "type=registry,ref=$IMAGE:buildcache,mode=max" \
+            --push .
+
+  deploy:
+    name: Deploy to ${{ needs.resolve.outputs.environment }}
+    needs: [resolve, tests, build]
+    if: >-
+      always()
+      && needs.resolve.result == 'success'
+      && (needs.tests.result == 'success' || needs.tests.result == 'skipped')
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SHA: ${{ needs.resolve.outputs.sha }}
+      ENVIRONMENT: ${{ needs.resolve.outputs.environment }}
+      RELEASE: ${{ needs.resolve.outputs.release }}
+
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Point the environment tag at the commit's image
+        run: |
+          # As in AMS: ghcr can answer 403 for a moment. Retrying is
+          # idempotent: it moves the tags to the same digest.
+          retry() {
+            local attempts=5 delay=30 attempt=1
+            until "$@"; do
+              if [ "$attempt" -ge "$attempts" ]; then
+                return 1
+              fi
+              echo "::warning::Attempt $attempt/$attempts failed, retrying in ${delay}s: $*"
+              sleep "$delay"
+              attempt=$((attempt + 1))
+              delay=$((delay * 2))
+            done
+          }
+
+          # A tag pushed together with main can get here before the main run
+          # has built the image, so production waits for it.
+          wait_minutes=0
+          if [ "$ENVIRONMENT" = production ]; then
+            wait_minutes=30
+          fi
+
+          deadline=$(( $(date +%s) + wait_minutes * 60 ))
+          until docker buildx imagetools inspect "$IMAGE:sha-$SHA" > /dev/null 2>&1; do
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::$IMAGE:sha-$SHA does not exist; merge the commit to main so it is built first"
+              exit 1
+            fi
+            echo "Waiting for $IMAGE:sha-$SHA to be built on main..."
+            sleep 30
+          done
+
+          tags=(-t "$IMAGE:$ENVIRONMENT")
+          if [ -n "$RELEASE" ]; then
+            tags+=(-t "$IMAGE:$RELEASE")
+          fi
+          retry docker buildx imagetools create "${tags[@]}" "$IMAGE:sha-$SHA"
+          echo "$IMAGE:sha-$SHA → ${tags[*]}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Trigger the Coolify deployment
+        env:
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $COOLIFY_TOKEN" \
+            -X POST "$COOLIFY_URL/api/v1/deploy?force=false&tag=financiero-$ENVIRONMENT"
