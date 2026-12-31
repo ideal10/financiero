@@ -94,7 +94,7 @@ mountScreen({
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title title="Ver Informe de Conciliación" icon="tasks" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <ui-date-input label="Fecha inicial" required :error="errores.fechai" :model-value="filtros.fechai" @update:model-value="elegirFecha" />
                     <ui-date-input label="Fecha final" disabled :model-value="filtros.fechaf" />

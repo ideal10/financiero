@@ -51,7 +51,7 @@ export const VentanaCasos = {
                 <h3 class="ui-page__title">{{ rango }}</h3>
                 <ui-badge tone="primary" pill :label="numero(indicador.cantidad) + ' ' + indicador.unidad" />
             </div>
-            <ui-alert tone="warning" :message="indicador.criterio" />
+            <ui-alert tone="warning" hint :message="indicador.criterio" />
             <span v-if="indicador.aviso" class="ui-secondary">{{ indicador.aviso }}</span>
             <ui-table :columns="COLUMNAS" :rows="indicador.casos" max-height="50vh" :caption="indicador.titulo" empty="No hay nada fuera de lo habitual con estos filtros.">
                 <template #cell-registros="{ row }">

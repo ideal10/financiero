@@ -148,7 +148,7 @@ export function montarCarga({ parte, nombre, nota, archivo: contenido, aceptados
                             <ui-button v-if="puedeCargar" variant="primary" icon="upload" label="Cargar archivo" @click="abrir" />
                         </template>
                     </ui-page-title>
-                    <ui-alert tone="warning">{{ nota }}</ui-alert>
+                    <ui-alert tone="warning" hint>{{ nota }}</ui-alert>
                     <ui-alert v-if="resultado" tone="success" title="Archivo cargado.">Registros antes: {{ resultado.anteriores }} · Cargados: {{ resultado.cargados }} · Rechazados por repetidos: {{ resultado.rechazados.length }}<template v-if="resultado.rechazados.length"> ({{ nombrar(resultado.rechazados) }})</template></ui-alert>
                     <ui-filters :buttons="false">
                         <template v-if="conPeriodo">

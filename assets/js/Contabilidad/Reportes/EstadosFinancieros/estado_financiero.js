@@ -98,7 +98,7 @@ mountScreen({
             centro: pedidos.get("centro") ?? "",
         });
         const { errores, revisar } = useObligatorios(filtros, { fecha_inicial: "Escoja las dos fechas", fecha_final: "Escoja las dos fechas" });
-        const { nota, isGenerando, reporte, generar } = useReporte(api, {
+        const { nota, isDesactualizado, isGenerando, reporte, generar } = useReporte(api, {
             ruta: `estados-financieros/${ruta}`,
             fijos: { tipo_reporte: tipo },
             leerFiltros: () => ({ ...filtros }),
@@ -123,7 +123,7 @@ mountScreen({
         });
 
         return {
-            nota, isGenerando, errores, filtros, centros, titulo,
+            nota, isDesactualizado, isGenerando, errores, filtros, centros, titulo,
             generar() {
                 if (revisar()) {
                     generar();
@@ -157,7 +157,7 @@ mountScreen({
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title :title="titulo" icon="calculator" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <period-field class="ui-span-3" v-model:from="filtros.fecha_inicial" v-model:to="filtros.fecha_final" required :error="errores.fecha_inicial || errores.fecha_final" />
                     <ui-combobox class="ui-span-2" label="Centro de costo" clearable placeholder="Todos" :options="centros" :model-value="filtros.centro" @update:model-value="filtros.centro = $event ?? ''" />

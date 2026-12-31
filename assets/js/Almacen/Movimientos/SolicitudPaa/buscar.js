@@ -42,7 +42,7 @@ mountScreen({
         <app-frame>
             <ui-search-page :title="titulo" icon="tasks" :loading="busqueda.isLoading" :total="busqueda.total" :results-title="'Solicitudes: ' + busqueda.total" :columns="COLUMNAS" :rows="filas" :current="busqueda.marked"
                 :empty="busqueda.empty" :page="busqueda.page" :pages="busqueda.pages" :per-page="busqueda.perPage" :per-page-options="PAGE_SIZES" @search="busqueda.run()" @clear="busqueda.clear" @open="abrir" @page="busqueda.run" @per-page="busqueda.setPerPage">
-                <template #note><ui-alert tone="warning">{{ nota }}</ui-alert></template>
+                <template #note><ui-alert tone="warning" hint>{{ nota }}</ui-alert></template>
                 <template #filters>
                     <ui-select v-model="busqueda.filters.vigencia" label="Vigencia" :options="vigencias" @update:model-value="busqueda.run()" />
                     <ui-select v-model="busqueda.filters.tipo" label="Tipo" placeholder="Todos" :options="tipos" @update:model-value="busqueda.run()" />

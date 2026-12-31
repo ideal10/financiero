@@ -127,7 +127,7 @@ mountScreen({
         <app-frame @action="pdf">
             <div class="ui-page">
                 <ui-page-title :title="titulo" icon="receipt" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" hint>{{ nota }}</ui-alert>
                 <template v-if="certificado">
                     <div class="ui-page__results">
                         <h2 class="ui-page__title">{{ certificado.documento }} · {{ certificado.nombre }} · Año gravable {{ certificado.vigencia }}</h2>

@@ -123,7 +123,7 @@ export function montarCierre({ titulo, ruta, nota, filtro, pasos, pasoGuardar = 
             <app-frame @action="guardar">
                 <div class="ui-page">
                     <ui-page-title icon="lock" :title="titulo" />
-                    <ui-alert tone="warning">{{ nota }}</ui-alert>
+                    <ui-alert tone="warning" hint>{{ nota }}</ui-alert>
                     <ui-filters :buttons="false" @search="generar">
                         <ui-select label="Vigencia de cierre" required placeholder="Seleccione" :disabled="isOcupado" :model-value="form.vigencia" :options="vigencias" :error="errores.vigencia" @update:model-value="elegir('vigencia', $event)" />
                         <ui-select :label="filtro.label" required placeholder="Seleccione" :disabled="isOcupado" :model-value="form.filtro" :options="opciones" :error="errores.filtro" @update:model-value="elegir('filtro', $event)" />

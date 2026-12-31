@@ -86,7 +86,7 @@ export const FormularioFormato = {
         <ui-panel>
             <ui-tabs v-model="pestana" label="Partes de la configuración" :tabs="pestanas" lazy>
                 <template #panel-columnas>
-                    <ui-alert tone="warning">Una columna calculada con valor límite mayor que cero es principal: crea las filas del informe. Las demás solo suman en los comprobantes donde se movió una principal.</ui-alert>
+                    <ui-alert tone="warning" hint>Una columna calculada con valor límite mayor que cero es principal: crea las filas del informe. Las demás solo suman en los comprobantes donde se movió una principal.</ui-alert>
                     <ui-table caption="Columnas del formato" :columns="COLUMNAS" :rows="columnas">
                         <template #cell-visible="{ row }"><ui-switch :model-value="isVisible(row)" :disabled="!editable" :aria-label="'Mostrar la columna ' + row.name" @update:model-value="cambiarVisible(row, $event)" /></template>
                         <template #cell-limite="{ row }">

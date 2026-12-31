@@ -124,7 +124,7 @@ mountScreen({
         <app-frame @action="expedir">
             <div class="ui-page">
                 <ui-page-title title="Expedir Certificado de Contratos por Tercero" icon="contract" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <ui-form-grid class="ui-span-full" columns="4">
                         <campo-tercero :api="api" v-model="filtros.documento" label="Tercero" required :hint="nombre" :error="errores.documento" @elegido="escoger" />

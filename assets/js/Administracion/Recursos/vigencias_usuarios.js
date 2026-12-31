@@ -95,7 +95,7 @@ mountScreen({
                 <ui-page-title icon="clock" title="Vigencias de usuarios" :dirty="cambios.isDirty" />
                 <ui-alert v-if="error" tone="danger" :message="error" />
                 <template v-if="guardados">
-                    <ui-alert v-if="isEditable" tone="warning" message="Los usuarios marcados en «Bloqueo general» toman la fecha y la vigencia generales al guardar. Los demás conservan las suyas." />
+                    <ui-alert v-if="isEditable" tone="warning" hint message="Los usuarios marcados en «Bloqueo general» toman la fecha y la vigencia generales al guardar. Los demás conservan las suyas." />
                     <ui-form-grid :columns="4">
                         <ui-date-input v-model="general.fecha" label="Fecha general" required :disabled="!isEditable" />
                         <ui-select v-model="general.anio" label="Vigencia de trabajo general" required placeholder="Seleccione" :options="aniosPara(guardados.general.anio)" :disabled="!isEditable" />

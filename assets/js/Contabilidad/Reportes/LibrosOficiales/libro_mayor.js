@@ -96,7 +96,7 @@ mountScreen({
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title title="Ver Libro Mayor y Balances" icon="book" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <ui-select v-model="filtros.periodo1" label="Mes" required placeholder="Seleccione" :options="meses" :error="errores.periodo1" />
                     <ui-select v-model="filtros.anio" label="Año" required placeholder="Seleccione" :options="anios" :error="errores.anio" />

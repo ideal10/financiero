@@ -131,7 +131,7 @@ export const InformePeriodo = {
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title :title="titulo" icon="tasks" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <template v-if="isPeriodo">
                         <period-field class="ui-span-3" v-model:from="filtros.fecha" v-model:to="filtros.fecha2" required :error="errores.fecha || errores.fecha2" />

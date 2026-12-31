@@ -194,7 +194,7 @@ mountScreen({
             </ui-form-page>
             <div v-else class="ui-page">
                 <ui-page-title title="Cargar PAA" icon="upload" :dirty="cambios.isDirty"><template #actions><ui-button icon="undo" label="Cambiar archivo" @click="cambiarArchivo" /></template></ui-page-title>
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" hint>{{ nota }}</ui-alert>
                 <ui-filters :buttons="false">
                     <ui-input v-model="texto" class="ui-span-2" label="Buscar en las líneas" type="search" placeholder="Fila, código, descripción o responsable" />
                     <ui-segmented v-model="grupo" class="ui-span-auto" label="Líneas" :options="grupos" />

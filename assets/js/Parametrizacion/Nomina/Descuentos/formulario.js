@@ -57,7 +57,7 @@ export const FormularioDescuento = {
         </ui-panel>
         <ui-panel title="Cuentas contables">
             <template v-if="editable" #actions><ui-button size="sm" icon="add" @click="agregar">Agregar cuenta</ui-button></template>
-            <ui-alert v-if="creditos > 1" tone="warning">Hay {{ creditos }} cuentas crédito: la nómina usa la de fecha más antigua. Para que use otra, quite las anteriores.</ui-alert>
+            <ui-alert v-if="creditos > 1" tone="warning" hint>Hay {{ creditos }} cuentas crédito: la nómina usa la de fecha más antigua. Para que use otra, quite las anteriores.</ui-alert>
             <ui-table caption="Cuentas contables" :columns="COLUMNAS" :rows="form.cuentas" empty="Todavía no hay cuentas." :removable="editable" remove-text="Quitar la cuenta" @remove="quitar">
                 <template v-if="editable" #cell-fecha="{ row }"><ui-date-input v-model="row.fecha" aria-label="Desde" /></template>
                 <template #cell-cuenta="{ row }">

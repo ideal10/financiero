@@ -86,7 +86,7 @@ mountScreen({
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title title="Ver Movimientos por Periodo" icon="book" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <period-field class="ui-span-3" v-model:from="filtros.fecha" v-model:to="filtros.fecha2" required :error="errores.fecha || errores.fecha2" />
                     <ui-combobox class="ui-span-2" label="Tipo de comprobante" clearable placeholder="Todos" :options="tipos" :model-value="filtros.tipocomprobante" @update:model-value="filtros.tipocomprobante = $event ?? ''" />

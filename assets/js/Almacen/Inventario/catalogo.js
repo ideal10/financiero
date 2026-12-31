@@ -56,7 +56,7 @@ export const CatalogoInventario = {
         <app-frame @action="abrir(null)">
             <ui-search-page icon="box" :title="titulo" :loading="busqueda.isLoading" :total="busqueda.total" :columns="columnas" :rows="busqueda.rows" :openable="isEditable" :empty="'No se encontraron ' + muchos + '.'"
                 :page="busqueda.page" :pages="busqueda.pages" :per-page="busqueda.perPage" :per-page-options="PAGE_SIZES" @search="busqueda.run()" @clear="busqueda.clear" @open="abrir" @page="busqueda.run" @per-page="busqueda.setPerPage">
-                <template #note><ui-alert tone="warning">{{ nota }}{{ isEditable ? ' Doble clic en una fila para cambiarla.' : '' }}</ui-alert></template>
+                <template #note><ui-alert tone="warning" hint>{{ nota }}{{ isEditable ? ' Doble clic en una fila para cambiarla.' : '' }}</ui-alert></template>
                 <template #filters><ui-input v-model="busqueda.filters.texto" class="ui-span-2" label="Buscar" type="search" placeholder="Código o nombre" /></template>
                 <template #cell-activo="{ row }"><ui-status :tone="row.activo ? 'success' : 'neutral'" :label="row.activo ? 'Activo' : 'Inactivo'" /></template>
             </ui-search-page>

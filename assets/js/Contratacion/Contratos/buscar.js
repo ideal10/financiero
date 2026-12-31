@@ -42,7 +42,7 @@ mountScreen({
         <app-frame @action="hacer">
             <ui-search-page title="Buscar contratos" icon="contract" :loading="busqueda.isLoading" :total="busqueda.total" :results-title="'Contratos: ' + busqueda.total" :columns="COLUMNAS" :rows="busqueda.rows" :current="busqueda.marked"
                 :empty="busqueda.empty" :page="busqueda.page" :pages="busqueda.pages" :per-page="busqueda.perPage" :per-page-options="PAGE_SIZES" @search="busqueda.run()" @clear="busqueda.clear" @open="abrir" @page="busqueda.run" @per-page="busqueda.setPerPage">
-                <template #note><ui-alert tone="warning">Abra un contrato con doble clic para ver su hoja de vida: su historia, sus pagos, sus archivos y su plan de desarrollo.</ui-alert></template>
+                <template #note><ui-alert tone="warning" hint>Abra un contrato con doble clic para ver su hoja de vida: su historia, sus pagos, sus archivos y su plan de desarrollo.</ui-alert></template>
                 <template #filters>
                     <ui-input v-model="busqueda.filters.numero" label="Número de contrato" type="search" inputmode="numeric" placeholder="Número exacto" />
                     <ui-input v-model="busqueda.filters.texto" class="ui-span-2" label="Buscar" type="search" placeholder="Contratista, objeto, supervisor o SECOP" />

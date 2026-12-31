@@ -45,7 +45,7 @@ mountScreen({
         <app-frame @action="busqueda.exportAs">
             <ui-search-page icon="box" title="Buscar Existencias del Inventario" :loading="busqueda.isLoading" :results-title="titulo" :columns="COLUMNAS" :rows="busqueda.rows" empty="No había existencias en esa fecha con esos filtros."
                 :page="busqueda.page" :pages="busqueda.pages" :per-page="busqueda.perPage" :per-page-options="PAGE_SIZES" @search="busqueda.run()" @clear="busqueda.clear" @open="abrir" @page="busqueda.run" @per-page="busqueda.setPerPage">
-                <template #note><ui-alert tone="warning">Es lo que había al terminar el día escogido, con el movimiento que lo dejó así. Doble clic en un artículo para abrir su Kardex.</ui-alert></template>
+                <template #note><ui-alert tone="warning" hint>Es lo que había al terminar el día escogido, con el movimiento que lo dejó así. Doble clic en un artículo para abrir su Kardex.</ui-alert></template>
                 <template #filters>
                     <ui-date-input v-model="busqueda.filters.fecha_final" label="Fecha de corte" quick :max="hoy" />
                     <ui-input v-model="busqueda.filters.texto" class="ui-span-2" label="Artículo" type="search" placeholder="Código o nombre" />

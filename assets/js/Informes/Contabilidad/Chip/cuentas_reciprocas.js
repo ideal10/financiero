@@ -122,7 +122,7 @@ mountScreen({
         <app-frame @action="guardar">
             <div class="ui-page">
                 <ui-page-title :title="titulo" icon="edit" :dirty="cambios.isDirty" />
-                <ui-alert tone="warning">Las cuentas que son operación recíproca con otra entidad.{{ isEditable ? ' Los cambios quedan al guardar.' : ' Solo consulta: no tiene permiso para actualizar.' }}</ui-alert>
+                <ui-alert tone="warning" hint>Las cuentas que son operación recíproca con otra entidad.{{ isEditable ? ' Los cambios quedan al guardar.' : ' Solo consulta: no tiene permiso para actualizar.' }}</ui-alert>
                 <ui-filters v-if="isEditable" :buttons="false" @search="agregar">
                     <campo-cuenta v-model="nueva.account" :api="deCuentas" label="Cuenta" required solo-auxiliares :hint="nueva.accountName" :error="errorCuenta" @elegido="elegir('accountName', $event)" @change="buscarNombres" />
                     <campo-entidad v-model="nueva.entity" :api="deEntidades" label="Entidad" :hint="nueva.entityName" @elegido="elegir('entityName', $event)" @change="buscarNombres" />

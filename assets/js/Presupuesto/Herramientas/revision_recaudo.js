@@ -108,7 +108,7 @@ mountScreen({
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title title="Revisar Recaudo contra Presupuesto" icon="calculator" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <period-field class="ui-span-3" v-model:from="filtros.fecha_inicial" v-model:to="filtros.fecha_final" required :error="errores.fecha_inicial || errores.fecha_final" />
                     <ui-combobox class="ui-span-2" label="Tipo de recaudo" clearable placeholder="Todos" :options="ORIGENES" :model-value="filtros.origen" @update:model-value="filtros.origen = $event ?? ''" />

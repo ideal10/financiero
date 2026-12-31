@@ -38,7 +38,7 @@ export const FormularioSolicitud = {
         <template v-else>
             <ui-panel title="Motivo de la modificación">
                 <saldo-paa :saldo="datos.saldo" />
-                <ui-alert v-if="datos.saldo.minimum > 0" tone="warning">El valor en la vigencia no puede quedar por debajo de {{ minimo }}, y los códigos ya certificados o solicitados no se pueden quitar.</ui-alert>
+                <ui-alert v-if="datos.saldo.minimum > 0" tone="warning" hint>El valor en la vigencia no puede quedar por debajo de {{ minimo }}, y los códigos ya certificados o solicitados no se pueden quitar.</ui-alert>
                 <ui-textarea v-model="datos.motivo" label="¿Por qué se modifica este PAA?" required rows="2" :max="300" maxlength="300" :error="error('motivo')" />
             </ui-panel>
             <formulario-paa :form="datos.form" :catalogos="catalogos" :faltantes="faltantes" />

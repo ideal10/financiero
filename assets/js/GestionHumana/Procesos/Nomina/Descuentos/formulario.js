@@ -128,7 +128,7 @@ export const PanelCuotas = {
     template: `
         <ui-panel title="Cuotas">
             <template #actions><boton-norma v-for="(norma, clave) in descuento.opciones.normas" :key="clave" :norma="norma" etiqueta="Límites" /></template>
-            <ui-alert v-if="aviso" tone="warning">{{ aviso }}</ui-alert>
+            <ui-alert v-if="aviso" tone="warning" :hint="descuento.clase !== ''">{{ aviso }}</ui-alert>
             <ui-alert v-if="errores.cuotas" tone="danger">{{ errores.cuotas }}</ui-alert>
             <ui-table caption="Cuotas del descuento" :columns="columnas" :rows="cuotas" bare :empty="nuevo ? 'Escriba el valor y el número de cuotas.' : 'Este descuento no tiene cuotas guardadas.'">
                 <template #cell-mes="{ row }">

@@ -75,7 +75,7 @@ mountScreen({
         <app-frame>
             <div class="ui-page">
                 <ui-page-title title="Tablero de contratación" icon="chart" />
-                <ui-alert tone="warning">Haga clic en una barra para filtrar todo el tablero por ella; otro clic la quita. Abajo quedan los contratos que cumplen.</ui-alert>
+                <ui-alert tone="warning" hint>Haga clic en una barra para filtrar todo el tablero por ella; otro clic la quita. Abajo quedan los contratos que cumplen.</ui-alert>
                 <div class="ui-page__body">
                     <ui-panel>
                         <ui-form-row>

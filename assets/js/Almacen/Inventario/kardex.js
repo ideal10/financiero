@@ -90,7 +90,7 @@ mountScreen({
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title title="Ver Kardex por Artículo" icon="book" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="pedir">
                     <ui-form-grid class="ui-span-full" columns="4">
                         <paged-lookup v-bind="ARTICULOS" v-model="articulo" class="ui-span-2" label="Artículo" required placeholder="Clic para buscar el artículo" />

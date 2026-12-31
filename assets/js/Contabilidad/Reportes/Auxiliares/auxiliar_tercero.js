@@ -83,7 +83,7 @@ mountScreen({
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title title="Ver Auxiliar por Tercero" icon="book" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <ui-form-grid class="ui-span-full" columns="4">
                         <campo-tercero v-bind="campo('tercero')" label="Tercero" required :error="errorTercero" />

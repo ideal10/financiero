@@ -110,7 +110,7 @@ export function montarBuscar({ api, el, icono, nota, columnas, clave = "id", eje
             <app-frame @action="exportar">
                 <ui-search-page :icon="icono" :title="titulo" :loading="isLoading" :statuses="situaciones" :status="strSituacion" :results-title="resultados" :columns="columnas" :rows="filas" row-key="clave"
                     :current="strMarcado" empty="No se encontraron registros." @search="buscar" @clear="limpiarFiltros" @status="elegirSituacion" @open="abrirFila($event.clave)">
-                    <template #note><ui-alert tone="warning">{{ nota }} Abra uno con doble clic.</ui-alert></template>
+                    <template #note><ui-alert tone="warning" hint>{{ nota }} Abra uno con doble clic.</ui-alert></template>
                     <template #filters><ui-input v-model="strTexto" label="Buscar" type="search" icon="search" :placeholder="ejemplo" /></template>
                     <template #more-filters><ui-segmented v-if="anomalias.length" aria-label="Filtrar por anomalía: un segundo clic quita el filtro" :model-value="strAnomalia" :options="anomalias" @update:model-value="elegirAnomalia" /></template>
                     <template #cell-anomalies="{ row }">

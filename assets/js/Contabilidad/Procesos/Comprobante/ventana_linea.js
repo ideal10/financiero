@@ -68,7 +68,7 @@ export const VentanaLinea = {
                 <ui-money-input label="Débito" :model-value="datos.debito" :negative="datos.debito < 0" :disabled="estaCerrado('debito')" :error="errores.valor" @update:model-value="escribir('debito', $event)" @keydown.enter.prevent="aplicar" />
                 <ui-money-input label="Crédito" :model-value="datos.credito" :negative="datos.credito < 0" :disabled="estaCerrado('credito')" :error="errores.valor" @update:model-value="escribir('credito', $event)" @keydown.enter.prevent="aplicar" />
             </ui-form-grid>
-            <ui-alert v-if="isPropuesto" tone="warning">El valor propuesto es lo que falta para cuadrar el comprobante; puede escribir otro.</ui-alert>
+            <ui-alert v-if="isPropuesto" tone="warning" hint>El valor propuesto es lo que falta para cuadrar el comprobante; puede escribir otro.</ui-alert>
             <template #footer>
                 <ui-button label="Cerrar" @click="cerrar" />
                 <ui-button variant="primary" :label="isNueva ? 'Agregar' : 'Aplicar a la línea'" @click="aplicar" />

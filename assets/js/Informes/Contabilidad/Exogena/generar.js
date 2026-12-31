@@ -62,7 +62,7 @@ mountScreen({
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title :title="titulo" icon="document" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="pedir">
                     <ui-combobox v-model="filtros.formato" class="ui-span-3" label="Formato" required placeholder="Seleccione" :options="formatos" :error="errores.formato" />
                     <ui-input v-model="filtros.anio" label="Año" required inputmode="numeric" maxlength="4" autocomplete="off" :error="errores.anio" />

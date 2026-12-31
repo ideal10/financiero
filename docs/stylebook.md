@@ -139,6 +139,7 @@ The library's site has the best practices, in **Guías › Buenas prácticas**. 
 - **Taking out a row with a value asks first**; one without a value goes at once.
 - **Buscar offers 25, 50, 100, 250, 500, 1000 and Todos** per page (`PAGE_SIZES`).
 - **Red** for what prevents saving, **amber** for what lets one go on and for how the page works. No blue notes.
+  The amber note on how the page works carries `hint`, which puts it in italics (the `note` of `ui-form-page` has it by itself); what should be looked at does not. In a report, `:hint="!isDesactualizado"`.
 - **Exporting is a single menu** when there are two or more formats: `->menu('export', ['pdf', 'excel'])`. The screen gets the action that was chosen (`pdf`), not `export`.
 - **An answer that comes late is dropped** when the user has already asked for something else.
 - **The domain apart from the screen**: rules in plain functions

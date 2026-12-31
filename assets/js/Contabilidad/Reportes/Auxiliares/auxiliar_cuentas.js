@@ -95,7 +95,7 @@ mountScreen({
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title title="Ver Auxiliar de Varias Cuentas" icon="book" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <ui-form-grid class="ui-span-full" columns="4">
                         <campo-cuenta v-bind="campo('cuenta')" label="Cuenta inicial" />

@@ -47,7 +47,7 @@ export const VentanaCargar = {
     template: `
         <ui-modal :model-value="modelValue" size="lg" title="Cargar descuentos desde Excel" :persistent="isCargando" @update:model-value="$emit('update:modelValue', $event)">
             <template v-if="!resultado">
-                <ui-alert tone="warning">Use la plantilla: trae una hoja con los códigos. La primera cuota es la de este mes. Las filas con errores no se guardan y se muestran aquí.</ui-alert>
+                <ui-alert tone="warning" hint>Use la plantilla: trae una hoja con los códigos. La primera cuota es la de este mes. Las filas con errores no se guardan y se muestran aquí.</ui-alert>
                 <ui-file-input v-model="archivo" label="Archivo de Excel" required accept=".xls,.xlsx" :error="error" />
             </template>
             <template v-else>

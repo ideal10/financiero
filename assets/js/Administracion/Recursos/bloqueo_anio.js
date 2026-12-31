@@ -91,7 +91,7 @@ mountScreen({
         <app-frame @action="hacer">
             <div class="ui-page">
                 <ui-page-title icon="lock" title="Bloqueo de años" />
-                <ui-alert tone="warning" message="En un año bloqueado los módulos no permiten trabajar." />
+                <ui-alert tone="warning" hint message="En un año bloqueado los módulos no permiten trabajar." />
                 <ui-panel flush title="Años" :count="anios.length">
                     <ui-table bare caption="Años" row-key="anio" :columns="COLUMNAS" :rows="anios" :loading="isBuscando" empty="No hay años.">
                         <template #cell-estado="{ row }"><ui-status v-bind="estadoDe(row.bloqueado)" /></template>

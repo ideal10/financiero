@@ -100,7 +100,7 @@ export const InformeContable = {
         <app-frame @action="exportar">
             <div class="ui-page">
                 <ui-page-title :title="titulo" icon="chart" />
-                <ui-alert tone="warning">{{ nota }}</ui-alert>
+                <ui-alert tone="warning" :hint="!isDesactualizado">{{ nota }}</ui-alert>
                 <ui-filters :buttons="false" @search="generar">
                     <slot name="filtros" :errores="errores" />
                     <ui-button type="submit" variant="primary" label="Generar" :loading="isGenerando" />

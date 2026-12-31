@@ -139,6 +139,7 @@ Las buenas prácticas están en el sitio de la librería, en **Guías › Buenas
 - **Quitar una fila con valor pregunta primero**; una sin valor se quita de una vez.
 - **Buscar ofrece 25, 50, 100, 250, 500, 1000 y Todos** por página (`PAGE_SIZES`).
 - **Rojo** para lo que impide guardar, **ámbar** para lo que deja seguir y para cómo funciona la página. No hay notas azules.
+  La nota ámbar de cómo funciona la página lleva `hint`, que la pone en cursiva (la `note` de `ui-form-page` ya lo trae); lo que hay que revisar no lo lleva. En un informe, `:hint="!isDesactualizado"`.
 - **Exportar es un solo menú** cuando hay dos o más formatos: `->menu('export', ['pdf', 'excel'])`. La pantalla recibe la acción escogida (`pdf`), no `export`.
 - **Una respuesta que llega tarde se descarta** si el usuario ya pidió otra cosa.
 - **El dominio aparte de la pantalla**: las reglas en funciones simples

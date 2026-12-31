@@ -21,7 +21,7 @@ mountScreen({
     template: `
         <app-frame>
             <pantalla-buscar :parametro="NORMA" :columnas="COLUMNAS" :listas="['concepto', 'vigencia']" :con-estado="false" paginada ejemplo="Ej. Decreto 1470 o ICBF">
-                <template #nota><ui-alert v-if="!opciones.al_dia" tone="warning">No se pudo consultar ideal-10.com. Se muestra la última copia guardada.</ui-alert></template>
+                <template #nota><ui-alert v-if="!opciones.al_dia" tone="warning" hint>No se pudo consultar ideal-10.com. Se muestra la última copia guardada.</ui-alert></template>
                 <template #filtros="{ filtros }">
                     <ui-select v-model="filtros.concepto" class="ui-span-2" label="Concepto" placeholder="Todos" :options="opciones.conceptos" value-key="clave" label-key="titulo" />
                     <ui-input v-model="filtros.vigencia" label="Vigencia" type="search" inputmode="numeric" maxlength="4" placeholder="Ej. 2026" />
