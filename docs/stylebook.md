@@ -83,6 +83,18 @@ outside Vue, and the buttons at the right of a window title, until `ui-modal` ta
 A module does one thing. When a second screen needs something of the first, it
 moves here; it is not copied.
 
+## How the page loads
+
+Going to another screen loads the whole page, so two things make it quick:
+
+- `App\Stylebook\ModuleGraph` finds what the script imports and the page announces it
+  with `modulepreload`: the browser asks for every file at once. There is no list to keep.
+- A script or stylesheet linked with `?v=<modification time>` (`Html::assetVersion()`) stays in
+  the browser for a year. An `import` has no version, so the page gives each file its own with an
+  `importmap`: import as always, without `?v=`. A file loaded later with `import()` is not in the map
+  and is checked every time.
+  The rule is in `docker/Caddyfile` and `.htaccess`.
+
 ## Rules
 
 The library's site has the best practices, in **Guías › Buenas prácticas**. The ones that are seen most here:

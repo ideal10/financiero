@@ -44,6 +44,17 @@
 	@assets path *.css *.js
 	header @assets Cache-Control "no-cache"
 
+	# Except the ones linked with the modification time of the file
+	# (App\Html::assetVersion()): a change gives them another address, so the
+	# browser keeps them without asking. Only those ten digits: a version
+	# written by hand (?v=123) does not change with the file.
+	@versioned {
+		path *.css *.js
+		file
+		expression {query}.matches("^v=[0-9]{10}$")
+	}
+	header @versioned Cache-Control "public, max-age=31536000, immutable"
+
 	# Hosted AMS modules: /ams-treasury and /ams-treasury/<AMS path> are served
 	# by ams-treasury.php, which reads the AMS path from the original request
 	# URI (the browser keeps the pretty URL). Keep in sync with .htaccess and

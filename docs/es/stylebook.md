@@ -83,6 +83,18 @@ dibujan fuera de Vue, y los botones a la derecha del título de una ventana, has
 Cada módulo hace una sola cosa. Cuando una segunda pantalla necesita algo de la
 primera, se trae aquí; no se copia.
 
+## Cómo carga la página
+
+Pasar a otra pantalla carga la página completa; dos cosas la hacen rápida:
+
+- `App\Stylebook\ModuleGraph` busca lo que importa el script y la página lo anuncia con
+  `modulepreload`: el navegador pide todos los archivos a la vez. No hay una lista que mantener.
+- Un script o una hoja de estilos con `?v=<fecha de modificación>` (`Html::assetVersion()`) se guarda
+  un año en el navegador. Un `import` no lleva versión, así que la página le da a cada archivo la suya
+  con un `importmap`: se importa como siempre, sin `?v=`. Un archivo que se carga después con `import()`
+  no está en el mapa y se revisa cada vez.
+  La regla está en `docker/Caddyfile` y `.htaccess`.
+
 ## Reglas
 
 Las buenas prácticas están en el sitio de la librería, en **Guías › Buenas prácticas**. Las que más se ven aquí:

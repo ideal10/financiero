@@ -26,6 +26,17 @@ final class StylebookTemplateTest extends TestCase
         $this->assertLessThan(strpos($template, '<body>'), strpos($template, 'documentElement.dataset'));
     }
 
+    /** A map after the first module, or a preload of another address, is ignored or loads the files twice. */
+    public function test_the_map_of_versions_goes_before_every_module(): void
+    {
+        $template = $this->read('Vistas/Templates/stylebook.php');
+        $map = strpos($template, 'type="importmap"');
+
+        $this->assertIsInt($map);
+        $this->assertLessThan(strpos($template, 'rel="modulepreload"'), $map);
+        $this->assertLessThan(strpos($template, 'type="module"'), $map);
+    }
+
     public function test_the_page_puts_every_choice_of_the_appearance_before_it_paints(): void
     {
         preg_match_all('~key: "(ui\w+)"~', $this->read('assets/js/stylebook/appearance.js'), $offered);

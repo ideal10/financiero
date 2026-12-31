@@ -19,6 +19,7 @@
 use App\Database;
 use App\Html;
 use App\Stylebook\FrameFactory;
+use App\Stylebook\ModuleGraph;
 
 header('Cache-control: no-cache, no-store, must-revalidate');
 header('Content-Type: text/html;charset=utf8');
@@ -30,7 +31,8 @@ $frame = (new FrameFactory(Database::connection(), URL))->make(
     getRutaLogo(),
 );
 $page = ['url' => URL, 'actions' => $data['acciones'], 'frame' => $frame->toArray(), 'screen' => $data['pantalla'] ?? []];
-$asset = static fn (string $file): string => Html::escape(URL.'/'.$file.'?v='.Html::assetVersion(BASE_URL.'/'.$file));
+$versioned = static fn (string $file): string => URL.'/'.$file.'?v='.Html::assetVersion(BASE_URL.'/'.$file);
+$asset = static fn (string $file): string => Html::escape($versioned($file));
 $library = 'node_modules/@ideal10/stylebook/dist';
 ?>
 <!DOCTYPE html>
@@ -48,8 +50,19 @@ $library = 'node_modules/@ideal10/stylebook/dist';
     <body>
         <div id="app"></div>
         <script type="application/json" id="page"><?= json_encode($page, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
-        <script src="<?= Html::escape(URL) ?>/node_modules/vue3/dist/vue.global.prod.js"></script>
+        <script src="<?= $asset('node_modules/vue3/dist/vue.global.prod.js') ?>"></script>
         <script src="<?= $asset("{$library}/stylebook.global.js") ?>"></script>
+        <?php
+        /* The imports have no version: the map gives each one its own, so the browser keeps them too. It goes before any module. */
+        $imports = [];
+        foreach ((new ModuleGraph(BASE_URL))->importsOf("assets/js/{$data['js']}") as $file) {
+            $imports[URL.'/'.$file] = $versioned($file);
+        }
+        ?>
+        <script type="importmap"><?= json_encode(['imports' => (object) $imports], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?></script>
+        <?php foreach ($imports as $address) { ?>
+        <link rel="modulepreload" href="<?= Html::escape($address) ?>">
+        <?php } ?>
         <script type="module" src="<?= $asset("assets/js/{$data['js']}") ?>"></script>
         <?php /* data-user tells apart who shares the browser, without naming them. */ ?>
         <script defer src="<?= $asset('assets/js/utils/avisos_agenda.js') ?>" data-url="<?= Html::escape(URL) ?>/mipg/procesos/agenda/avisos" data-user="<?= substr(hash('sha256', (string) ($_SESSION['cedulausu'] ?? '')), 0, 12) ?>"></script>
