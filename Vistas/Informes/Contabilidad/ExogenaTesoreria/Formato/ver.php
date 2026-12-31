@@ -10,7 +10,7 @@ $numeroIdentidad = 'objRegistro.id';
 $nombreNumero = 'Documento';
 $estadoIdentidad = ['texto' => 'estadoNombre(objRegistro.estado)', 'clase' => 'estadoClase(objRegistro.estado)'];
 $datosIdentidad = ['Fecha' => 'fechaCorta(objRegistro.fecha)', 'Vigencia' => 'objRegistro.vigencia', 'Concepto' => 'objRegistro.descripcion'];
-require dirname(__DIR__, 2).'/Exogena/_ver_encabezado.php';
+require dirname(__DIR__).'/_ver_encabezado.php';
 ?>
     <input type="hidden" id="formato" value="<?= htmlspecialchars($data['formato'], ENT_QUOTES, 'UTF-8') ?>">
     <template v-if="isCargado">

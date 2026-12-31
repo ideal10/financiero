@@ -201,6 +201,19 @@ antes y no se debe a esta causa.
 - El Buscar muestra las configuraciones cuyo concepto ya no está en el catálogo;
   antes no aparecían.
 
+## Cambios al pasar al stylebook
+
+El cálculo, los permisos y lo que se guarda no cambiaron. En las pantallas:
+
+- El índice agrupa las siete opciones en Catálogos, Configuración e Informe, en
+  el mismo orden.
+- Los Buscar de los catálogos muestran si cada registro está en uso.
+- Configurar formatos reparte las columnas y las cuentas en dos pestañas.
+- Las cuentas de un concepto se agregan desde una ventana que queda abierta para
+  escoger varias.
+- La carga dice cuántos registros agregó, renombró y eliminó, y pide escoger el
+  archivo otra vez después de cada intento.
+
 ## Dónde vive el código
 
 | Qué | Dónde |
@@ -211,8 +224,8 @@ antes y no se debe a esta causa.
 | Columnas de los formatos | `modules/Contabilidad/Exogena/Formato/` |
 | Carga | `modules/Contabilidad/Exogena/Carga/` |
 | Controladores | `app/Http/Controllers/Informes/Contabilidad/` |
-| Vistas y Vue | `Vistas/Informes/Contabilidad/Exogena/`, `assets/js/Informes/Contabilidad/` |
-| Pruebas | `tests/Unit/Modules/Contabilidad/Exogena/` |
+| Pantallas | `assets/js/Informes/Contabilidad/Exogena/`, sobre el stylebook y sin vistas propias; `PantallaExogena` arma su página y su barra |
+| Pruebas | `tests/Unit/Modules/Contabilidad/Exogena/`, `tests/Unit/Stylebook/PantallasExogenaTest.php` |
 
 Tablas: `contexogenaformatos`, `contexogenaconceptos`, `contexogenacolumnas`
 (catálogos), `contexogenaconce_cab` y `_det` (cuentas de los conceptos),
@@ -224,7 +237,7 @@ Todas bajo `/informes/contabilidad/informacion-exogena`, en
 `routes/informes.php`:
 
 - `GET /`, `GET /carga`, `GET /carga/plantilla`, `POST /carga/cargar`;
-- `GET /generar`, `POST /generar/{formatos,datos,excel}`;
+- `GET /generar`, `POST /generar/{formatos,getReporte,excel}`;
 - `/{formatos|conceptos|columnas}`, `/configurar-conceptos` y
   `/configurar-formatos`, cada una con `GET buscar`, `GET crear`, `GET ver/{id}`
   y `POST busqueda`, `datos`, `guardar`, `actualizar`. Todas menos
@@ -238,9 +251,10 @@ Todas bajo `/informes/contabilidad/informacion-exogena`, en
   también las celdas del Excel. Después de la corrección, 130 siguen iguales y 9
   cambian como dice su tabla.
 - **Lo que se guarda**: con pruebas sobre una base temporal.
-- **Las pantallas**: cada una respondió por sus rutas con datos reales y su
-  plantilla se montó con su componente de Vue fuera del navegador. Falta
-  revisarlas en el navegador.
+- **Las pantallas** (stylebook, 2026-12-31): cada una respondió por sus rutas con
+  datos reales y se montó con la librería fuera del navegador, con sus filtros,
+  validaciones y lo que envía al guardar, con las respuestas de guardar
+  simuladas. Falta revisarlas en el navegador.
 
 ## Enlaces anteriores
 

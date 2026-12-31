@@ -187,7 +187,7 @@ Solicitudes and Aprobar solicitudes); Administración > Recursos (Firmas pdf, In
 año, Bloqueo año and Vigencias usuarios); Parametrización > Nómina (its eight options) and
 Contabilidad (all its options);
 Gestión Humana > Contratos laborales; Contratación > Tablero, Seguimiento de contratos and
-Reportes. Add each new one here.
+Reportes; Informes > Información exógena, with its seven screens. Add each new one here.
 
 ### Screens still on the old style
 
@@ -205,7 +205,7 @@ classes of `css/style.css` (sections "Formularios de las pantallas nuevas" and
 | Form in guided steps | `Vistas/Presupuesto/Procesos/RegistroContrato/_formulario.php` |
 | Several tables, in tabs | `Vistas/GestionHumana/Procesos/Nomina/Preliquidacion/preliquidacion-ver.php` |
 | Search (the standard, see [below](#search-screens)) | `Vistas/Tesoreria/Recaudos/RecaudoIngresosInternos/buscar.php` |
-| Search or report with foldable filters | `Vistas/Informes/Contabilidad/Exogena/generar.php` |
+| Search or report with foldable filters | `Vistas/Presupuesto/Reportes/Otros/saldos-rp.php` |
 | Panel contents (summary, editable lines, badges) | `Vistas/Presupuesto/Procesos/Cdp/ver.php` (its look, not its scroll) |
 
 ### Scroll: the page stays still, its content scrolls

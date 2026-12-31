@@ -27,25 +27,18 @@ class InformacionExogenaController extends Controller
 {
     use PantallaExogena;
 
-    private const string TITLE = 'Información exógena';
-
     public function menu(): void
     {
         $this->requirePermission('r');
 
-        $this->render('menu', self::TITLE, 'Menú', 1, ['js' => 'menu.js', 'vue' => false, 'cargando' => false, 'puede_cargar' => $this->can('w'), 'botones' => [
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL],
-        ]]);
+        $this->screen('Información exógena', 'menu.js', $this->toolbar()->windows(self::MODULE_URL), ['puedeCargar' => $this->can('w')]);
     }
 
     public function carga(): void
     {
         $this->requirePermission('w');
 
-        $this->render('carga', 'Carga de información base', 'Cargar', 1, ['js' => 'Informes/Contabilidad/exogena_carga.js', 'botones' => [
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'/carga'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL],
-        ]]);
+        $this->screen('Cargar información base', 'carga.js', $this->toolbar()->windows(self::MODULE_URL)->link('back', ''));
     }
 
     /**
@@ -87,12 +80,12 @@ class InformacionExogenaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->render('generar', 'Generar exógena', 'Reporte', 1, ['js' => 'Informes/Contabilidad/exogena_generar.js', 'anio' => (int) self::now()->format('Y'), 'botones' => [
-            'nuevo' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'/generar'],
-            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::BASE_URL.'/generar'],
-            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
-            'atras' => ['mostrar' => true, 'url' => URL.self::BASE_URL],
-        ]]);
+        $this->screen(
+            'Generar exógena',
+            'generar.js',
+            $this->toolbar()->link('new', '/generar')->action('excel')->windows(self::MODULE_URL)->link('back', ''),
+            ['anio' => self::now()->format('Y')],
+        );
     }
 
     /**

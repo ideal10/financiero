@@ -43,6 +43,16 @@ enum Catalogo: string
         };
     }
 
+    /** One of them, for the titles of Crear and Ver. */
+    public function noun(): string
+    {
+        return match ($this) {
+            self::Formatos => 'formato de exógena',
+            self::Conceptos => 'concepto de exógena',
+            self::Columnas => 'columna calculada de exógena',
+        };
+    }
+
     /**
      * @return list<string>
      */

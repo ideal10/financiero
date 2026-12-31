@@ -29,7 +29,7 @@
                     </section>
                     <section v-if="isEditable" class="panel-formulario">
                         <header class="panel-formulario__encabezado"><h2>Para guardar</h2></header>
-<?php require dirname(__DIR__, 2).'/Exogena/_resumen_guardar.php'; ?>
+<?php require dirname(__DIR__).'/_resumen_guardar.php'; ?>
                     </section>
                 </div>
                 <section class="panel-formulario">

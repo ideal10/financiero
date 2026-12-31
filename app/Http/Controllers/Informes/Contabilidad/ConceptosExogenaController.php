@@ -28,14 +28,14 @@ class ConceptosExogenaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->page('buscar', 'Buscar', 3, self::listState());
+        $this->searchScreen(self::PATH, 'conceptos configurados', 'Conceptos');
     }
 
     public function crear(): void
     {
         $this->requirePermission('w');
 
-        $this->page('crear', 'Crear', 1);
+        $this->createScreen(self::PATH, 'configuración de concepto', 'Conceptos');
     }
 
     /**
@@ -45,7 +45,7 @@ class ConceptosExogenaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->page('ver', 'Ver', 2, ['consecutivo' => (int) $id, 'editable' => $this->can('u')], (string) (int) $id);
+        $this->recordScreen(self::PATH, 'configuración de concepto', 'Conceptos', (int) $id, true);
     }
 
     public function getBusqueda(): void
@@ -130,17 +130,6 @@ class ConceptosExogenaController extends Controller
 
             return ['msg' => 'Estado actualizado.'];
         });
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function page(string $page, string $pageName, int $pageType, array $data = [], string $id = ''): void
-    {
-        $this->render('Conceptos/'.$page, 'Configurar conceptos de exógena', $pageName, $pageType, $data + [
-            'js' => 'Informes/Contabilidad/exogena_conceptos.js',
-            'botones' => $this->buttons(self::PATH, $page, $id),
-        ]);
     }
 
     private function recorder(): ConfiguracionConceptoRecorder

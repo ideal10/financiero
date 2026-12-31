@@ -42,7 +42,7 @@ headerAdmin(['seccion' => true] + $data);
                     <td class="text-center text-nowrap">{{ fila.id }}</td>
                     <td class="text-center text-nowrap">{{ fila.code }}</td>
                     <td>{{ fila.name }}</td>
-<?php require dirname(__DIR__, 2).'/Exogena/_fila_estado.php'; ?>
+<?php require dirname(__DIR__).'/_fila_estado.php'; ?>
                 </tr>
                 <tr v-if="!arrVisibles.length">
                     <td :colspan="isEscritura ? 5 : 4" class="text-center">{{ isBuscado ? 'No se encontraron columnas.' : 'Buscando…' }}</td>

@@ -1,5 +1,5 @@
 /**
- * What the lists and forms of the exogenous information share: which page it
+ * What the lists and forms of the Treasury exogenous information share: which page it
  * is, loading the record, saving it and turning it on or off. Goes as a mixin
  * with pantallaComun and listadoParametrizacion; the screen brings llenar(),
  * valores(), datos() and requisitos.
@@ -7,8 +7,6 @@
 import { EstadoFormulario, huella, permitirSalida, protegerSalida } from "../../utils/cambios_sin_guardar.js";
 import { listadoParametrizacion } from "../../Tesoreria/listado_parametrizacion.js";
 import { BUSCAR, CREAR, pantallaComun } from "../../Tesoreria/pantalla_comun.js";
-
-export const urlExogena = base_url + "/informes/contabilidad/informacion-exogena/";
 
 /**
  * @param {string} urlBase the screen's URL, ending in "/"

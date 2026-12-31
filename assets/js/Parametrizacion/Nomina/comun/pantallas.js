@@ -62,7 +62,7 @@ export function montarCrear(parametro, { Formulario, Lateral = null, nota }) {
                     const respuesta = await guardar("");
                     if (respuesta) {
                         await alert({ title: respuesta.msg, tone: "success" });
-                        cambios.leaveTo(api.urlOf(`ver/${respuesta.id}`));
+                        cambios.leaveTo(api.urlOf(`ver/${encodeURIComponent(respuesta.id)}`));
                     }
                 },
             };
@@ -80,14 +80,16 @@ export function montarCrear(parametro, { Formulario, Lateral = null, nota }) {
 /**
  * Ver, y Editar para quien tiene permiso.
  *
- * @param {{nota: string, notaLectura: string, datos?: (registro, usos) => object[], etiqueta?: string}} pantalla
- *   datos, los de la tarjeta; etiqueta, el nombre del número entre las flechas, o null si solo hay un registro
+ * @param {{nota: string, notaLectura: string, datos?: (registro, usos) => object[], etiqueta?: string, estadoDe?: (registro) => {label: string, tone: string}}} pantalla
+ *   datos, los de la tarjeta; etiqueta, el nombre del número entre las flechas, o null si solo hay un registro;
+ *   estadoDe, el estado de lo que no se activa ni se inactiva
  */
-export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLectura, datos = () => [], etiqueta = "Código" }) {
+export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLectura, datos = () => [], etiqueta = "Código", estadoDe = null }) {
     const atributos = "v-if=\"registro\" :form=\"form\" :opciones=\"opciones\" :errores=\"errores\" :editable=\"isEditable\" :registro=\"registro\" :usos=\"usos\" :fijo=\"fijo\"";
     const { api, el, femenino } = parametro;
     const { id } = page.screen;
     const isEditable = can("save");
+    const leerEstado = estadoDe ?? (({ estado }) => (estado ? { label: (estado === "S" ? "Activ" : "Inactiv") + (femenino ? "a" : "o"), tone: estado === "S" ? "success" : "danger" } : null));
     const vecino = (numero) => (numero || (parametro.conCero && numero === 0) ? numero : null);
 
     mountScreen({
@@ -152,8 +154,8 @@ export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLec
 
             return {
                 form, ...Vue.toRefs(guardado), cambios, errores, irA, isEditable, vecino, etiqueta: etiqueta ?? "",
-                titulo: page.screen.titulo, icono: parametro.icono, numero: etiqueta === null ? null : id,
-                estado: computed(() => (guardado.registro?.estado ? { label: (isActivo.value ? "Activ" : "Inactiv") + (femenino ? "a" : "o"), tone: isActivo.value ? "success" : "danger" } : null)),
+                titulo: page.screen.titulo, icono: parametro.icono, numero: etiqueta === null || typeof id !== "number" ? null : id,
+                estado: computed(() => (guardado.registro ? leerEstado(guardado.registro) : null)),
                 tarjeta: computed(() => (guardado.registro ? datos(guardado.registro, guardado.usos) : [])),
                 notaVisible: computed(() => error.value || (isEditable ? nota : notaLectura)),
                 hacer: (accion) => (accion === "save" ? editar() : cambiarEstado()),

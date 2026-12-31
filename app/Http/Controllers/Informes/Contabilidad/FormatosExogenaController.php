@@ -29,14 +29,14 @@ class FormatosExogenaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->page('buscar', 'Buscar', 3, self::listState());
+        $this->searchScreen(self::PATH, 'formatos configurados', 'Formatos');
     }
 
     public function crear(): void
     {
         $this->requirePermission('w');
 
-        $this->page('crear', 'Crear', 1);
+        $this->createScreen(self::PATH, 'configuración de formato', 'Formatos');
     }
 
     /**
@@ -46,8 +46,7 @@ class FormatosExogenaController extends Controller
     {
         $this->requirePermission('r');
 
-        // The header prints `consecutivo` as it comes.
-        $this->page('ver', 'Ver', 2, ['consecutivo' => htmlspecialchars($formato, ENT_QUOTES, 'UTF-8'), 'editable' => $this->can('u')], $formato);
+        $this->recordScreen(self::PATH, 'configuración de formato', 'Formatos', (string) (int) $formato === $formato ? (int) $formato : $formato, false);
     }
 
     public function getBusqueda(): void
@@ -138,17 +137,6 @@ class FormatosExogenaController extends Controller
             static fn (array $line): array => $line + ['column' => $saved[ConfiguracionFormatoForm::lineKey($line['concept'], $line['account'])] ?? 0],
             (new ConfiguracionConceptoRepository(Database::connection()))->linesOf($format),
         );
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function page(string $page, string $pageName, int $pageType, array $data = [], string $id = ''): void
-    {
-        $this->render('Formatos/'.$page, 'Configurar formatos de exógena', $pageName, $pageType, $data + [
-            'js' => 'Informes/Contabilidad/exogena_formatos.js',
-            'botones' => $this->buttons(self::PATH, $page, $id),
-        ]);
     }
 
     private function recorder(): ConfiguracionFormatoRecorder

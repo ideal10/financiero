@@ -68,7 +68,7 @@ Route::get('informes/contabilidad/informacion-exogena/carga/plantilla', [Informa
 Route::post('informes/contabilidad/informacion-exogena/carga/cargar', [InformacionExogenaController::class, 'cargar']);
 Route::get('informes/contabilidad/informacion-exogena/generar', [InformacionExogenaController::class, 'generar']);
 Route::post('informes/contabilidad/informacion-exogena/generar/formatos', [InformacionExogenaController::class, 'getFormatos']);
-Route::post('informes/contabilidad/informacion-exogena/generar/datos', [InformacionExogenaController::class, 'getReporte']);
+Route::post('informes/contabilidad/informacion-exogena/generar/getReporte', [InformacionExogenaController::class, 'getReporte']);
 Route::post('informes/contabilidad/informacion-exogena/generar/excel', [InformacionExogenaController::class, 'excel']);
 Route::get('informes/contabilidad/informacion-exogena/{catalogo}/buscar', [CatalogosExogenaController::class, 'buscar'])->whereIn('catalogo', Catalogo::slugs());
 Route::get('informes/contabilidad/informacion-exogena/{catalogo}/crear', [CatalogosExogenaController::class, 'crear'])->whereIn('catalogo', Catalogo::slugs());

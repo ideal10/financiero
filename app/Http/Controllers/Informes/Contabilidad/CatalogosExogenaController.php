@@ -26,14 +26,14 @@ class CatalogosExogenaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->page($catalogo, 'buscar', 'Buscar', 3, self::listState());
+        $this->searchScreen($catalogo, mb_strtolower(Catalogo::from($catalogo)->title()), 'Catalogos', self::settings($catalogo));
     }
 
     public function crear(string $catalogo): void
     {
         $this->requirePermission('w');
 
-        $this->page($catalogo, 'crear', 'Crear', 1);
+        $this->createScreen($catalogo, Catalogo::from($catalogo)->noun(), 'Catalogos', self::settings($catalogo));
     }
 
     /**
@@ -43,7 +43,7 @@ class CatalogosExogenaController extends Controller
     {
         $this->requirePermission('r');
 
-        $this->page($catalogo, 'ver', 'Ver', 2, ['consecutivo' => (int) $id, 'editable' => $this->can('u')], (string) (int) $id);
+        $this->recordScreen($catalogo, Catalogo::from($catalogo)->noun(), 'Catalogos', (int) $id, true, self::settings($catalogo));
     }
 
     public function getBusqueda(string $catalogo): void
@@ -135,15 +135,13 @@ class CatalogosExogenaController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $data
+     * Which catalog it is and how long its texts can be.
+     *
+     * @return array{catalogo: string, largoCodigo: int, largoNombre: int}
      */
-    private function page(string $catalogo, string $page, string $pageName, int $pageType, array $data = [], string $id = ''): void
+    private static function settings(string $catalogo): array
     {
-        $this->render('Catalogos/'.$page, Catalogo::from($catalogo)->title(), $pageName, $pageType, $data + [
-            'catalogo' => $catalogo,
-            'js' => 'Informes/Contabilidad/exogena_catalogos.js',
-            'botones' => $this->buttons($catalogo, $page, $id),
-        ]);
+        return ['catalogo' => $catalogo, 'largoCodigo' => CatalogoForm::CODE_LENGTH, 'largoNombre' => CatalogoForm::NAME_LENGTH];
     }
 
     private function recorder(): CatalogoRecorder
