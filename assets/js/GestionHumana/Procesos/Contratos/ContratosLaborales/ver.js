@@ -161,7 +161,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page :title="titulo" icon="contract" :dirty="cambios.isDirty" label="Contrato" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" @go="irA">
+            <ui-form-page :title="titulo" icon="contract" :dirty="cambios.isDirty" label="Contrato" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <ui-tabs v-if="guardado" v-model="pestana" label="Partes del contrato" :tabs="pestanas" lazy>
                     <template #panel-general>
                         <panel-cargo :contrato="contrato" />

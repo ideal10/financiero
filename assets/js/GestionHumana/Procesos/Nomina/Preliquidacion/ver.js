@@ -108,7 +108,7 @@ mountScreen({
         const acciones = { save: editar, anular: () => cambiarEstado(false), activar: () => cambiarEstado(true), delete: eliminar };
 
         return {
-            preliquidacion, cambios, guardada, vecinos, irA, id, titulo, isEditable,
+            preliquidacion, cambios, guardada, vecinos, error, irA, id, titulo, isEditable,
             hacer: (accion) => acciones[accion]?.(),
             errores: computed(() => ({ ...errores.value, ...(preliquidacion.rechazo?.campo === "mes" ? { mes: preliquidacion.rechazo.msg } : {}) })),
             estado: computed(() => guardada.value && ESTADOS[guardada.value.estado === "N" ? "anulada" : guardada.value.liquidacion ? "liquidada" : "pendiente"]),
@@ -135,7 +135,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page :title="titulo" icon="calculator" :dirty="cambios.isDirty" label="Número" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" @go="irA">
+            <ui-form-page :title="titulo" icon="calculator" :dirty="cambios.isDirty" label="Número" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <template v-if="guardada">
                     <ui-alert v-if="guardada.cambios.length" tone="warning" :title="isEditable ? 'Cambió algo después de guardarla. Revise y oprima Guardar para actualizarla' : 'Cambió algo después de guardarla y todavía no se ha actualizado'">
                         <div v-for="cambio in guardada.cambios" :key="cambio">{{ cambio }}</div>

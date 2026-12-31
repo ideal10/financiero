@@ -85,7 +85,7 @@ mountScreen({
         });
 
         return {
-            novedad, cambios, guardada, vecinos, irA, id, titulo, isEditable, CLASE,
+            novedad, cambios, guardada, vecinos, error, irA, id, titulo, isEditable, CLASE,
             errores: computed(() => ({ ...errores.value, ...(novedad.rechazo?.campo ? { [novedad.rechazo.campo]: novedad.rechazo.msg } : {}) })),
             hacer: (accion) => (accion === "save" ? editar() : cambiarEstado(accion === "activar")),
             estado: computed(() => ESTADOS[guardada.value?.estado] ?? null),
@@ -112,7 +112,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page :title="titulo" :icon="CLASE.icono" :dirty="cambios.isDirty" label="Número" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" @go="irA">
+            <ui-form-page :title="titulo" :icon="CLASE.icono" :dirty="cambios.isDirty" label="Número" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <template v-if="guardada">
                     <panel-novedad :novedad="novedad" :errores="errores" :editable="isEditable" />
                     <panel-meses :novedad="novedad" :errores="errores" :editable="isEditable" />

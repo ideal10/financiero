@@ -84,7 +84,7 @@ mountScreen({
         const acciones = { save: editar, anular, pdf: () => openDocument(api.urlOf("pdf"), { id }), excel: () => openDocument(api.urlOf("detalle"), { id }) };
 
         return {
-            pago, cambios, errores, guardado, vecinos, irA, id, titulo, isEditable,
+            pago, cambios, errores, guardado, vecinos, error, irA, id, titulo, isEditable,
             hacer: (accion) => acciones[accion]?.(),
             estado: computed(() => guardado.value && ESTADOS[guardado.value.estado]),
             tarjeta: computed(() => (guardado.value ? [
@@ -116,7 +116,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page :title="titulo" icon="money" :dirty="cambios.isDirty" label="Número" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" @go="irA">
+            <ui-form-page :title="titulo" icon="money" :dirty="cambios.isDirty" label="Número" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <formulario-pago v-if="guardado" :pago="pago" :errores="errores" :editable="isEditable" :guardado="guardado" />
             </ui-form-page>
         </app-frame>`,

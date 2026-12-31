@@ -57,7 +57,7 @@ mountScreen({
         const conAprobacion = (armar, vacio) => computed(() => (aprobacion.value ? armar(aprobacion.value) : vacio));
 
         return {
-            aprobacion, vecinos, vista, id, titulo, COLUMNAS_RUBROS,
+            aprobacion, vecinos, error, vista, id, titulo, COLUMNAS_RUBROS,
             VISTAS: [{ value: "contable", label: "Afectación contable" }, { value: "presupuesto", label: "Afectación presupuestal" }],
             hacer: (accion) => acciones[accion]?.(),
             irA: (numero) => { window.location.href = api.urlOf(`ver/${numero}`); },
@@ -84,7 +84,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page :title="titulo" icon="check" label="Número" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" @go="irA">
+            <ui-form-page :title="titulo" icon="check" label="Número" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <template v-if="aprobacion">
                     <ui-panel title="Datos"><ui-details :items="datos" /></ui-panel>
                     <ui-panel title="Cómo quedó">

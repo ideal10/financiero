@@ -133,7 +133,7 @@ mountScreen({
         });
 
         return {
-            COLUMNAS_CERTIFICADOS, api, paa, uso, vecinos, isEditable, catalogos, form, motivo, cambios, senalados, nota, errorDe, irA,
+            COLUMNAS_CERTIFICADOS, api, paa, uso, vecinos, isEditable, catalogos, form, motivo, cambios, senalados, nota, error, errorDe, irA,
             hacer: (accion) => acciones[accion](),
             titulo: computed(() => `${isEditable.value ? "Editar" : "Ver"} PAA`),
             numero: computed(() => (paa.value ? Number(paa.value.number) : null)),
@@ -144,7 +144,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page :title="titulo" icon="list" :dirty="cambios.isDirty" label="PAA" :number="numero" :previous="vecinos.previous" :next="vecinos.next" :status="estado" :data="ficha" :note="nota" @go="irA">
+            <ui-form-page :title="titulo" icon="list" :dirty="cambios.isDirty" label="PAA" :number="numero" :previous="vecinos.previous" :next="vecinos.next" :status="estado" :data="ficha" :note="nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <template v-if="paa && isEditable">
                     <ui-panel title="Motivo de la edición">
                         <ui-textarea v-model="motivo" label="¿Por qué se modifica este PAA?" required rows="2" :max="300" maxlength="300" hint="Obligatorio para guardar los cambios. Queda en la auditoría." :error="errorDe(senalados, 'motivo')" />

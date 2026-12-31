@@ -69,7 +69,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page title="Ver contrato" icon="contract" :status="estado" :data="tarjeta" :note="error">
+            <ui-form-page title="Ver contrato" icon="contract" :status="estado" :data="tarjeta" :note="error" note-tone="danger">
                 <template v-if="contrato">
                     <ui-steps :steps="contrato.pasos" />
                     <ui-tabs v-model="pestana" label="Partes de la hoja de vida" :tabs="pestanas" lazy>

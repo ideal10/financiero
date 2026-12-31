@@ -165,7 +165,7 @@ export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLec
             onMounted(cargar);
 
             return {
-                form, ...Vue.toRefs(guardado), cambios, errores, irA, isEditable, vecino, etiqueta: etiqueta ?? "",
+                form, ...Vue.toRefs(guardado), cambios, error, errores, irA, isEditable, vecino, etiqueta: etiqueta ?? "",
                 titulo: page.screen.titulo, icono: parametro.icono, numero: etiqueta === null || typeof id !== "number" ? null : id,
                 estado: computed(() => (guardado.registro ? leerEstado(guardado.registro) : null)),
                 tarjeta: computed(() => (guardado.registro ? datos(guardado.registro, guardado.usos) : [])),
@@ -180,7 +180,7 @@ export function montarVer(parametro, { Formulario, Lateral = null, nota, notaLec
         },
         template: `
             <app-frame @action="hacer">
-                <ui-form-page :title="titulo" :icon="icono" :dirty="cambios.isDirty" :label="etiqueta" :number="numero" :previous="vecino(vecinos.anterior)" :next="vecino(vecinos.siguiente)" :status="estado" :data="tarjeta" :note="notaVisible" @go="irA">
+                <ui-form-page :title="titulo" :icon="icono" :dirty="cambios.isDirty" :label="etiqueta" :number="numero" :previous="vecino(vecinos.anterior)" :next="vecino(vecinos.siguiente)" :status="estado" :data="tarjeta" :note="notaVisible" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                     <formulario ${atributos} />
                     ${lateral(Lateral, atributos)}
                 </ui-form-page>

@@ -82,7 +82,7 @@ mountScreen({
         const quedan = computed(() => guardado.value?.cuotas.some(({ estado }) => estado === "pendiente") ?? false);
 
         return {
-            descuento, cambios, errores, guardado, vecinos, irA, id, titulo, isEditable,
+            descuento, cambios, errores, guardado, vecinos, error, irA, id, titulo, isEditable,
             hacer: (accion) => (accion === "save" ? editar() : cambiarEstado(accion === "activar")),
             estado: computed(() => ESTADOS[guardado.value?.estado] ?? null),
             tarjeta: computed(() => (guardado.value ? [
@@ -107,7 +107,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="hacer">
-            <ui-form-page :title="titulo" icon="receipt" :dirty="cambios.isDirty" label="Descuento" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" @go="irA">
+            <ui-form-page :title="titulo" icon="receipt" :dirty="cambios.isDirty" label="Descuento" :number="id" :previous="vecinos.anterior ?? null" :next="vecinos.siguiente ?? null" :status="estado" :data="tarjeta" :note="nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <template v-if="guardado">
                     <panel-descuento :descuento="descuento" :errores="errores" :editable="isEditable" />
                     <panel-cuotas :descuento="descuento" :errores="errores" :editable="isEditable" />

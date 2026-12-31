@@ -48,7 +48,7 @@ mountScreen({
         onMounted(cargar);
 
         return {
-            form, opciones, vigencia, cambios, errores, irA, isEditable,
+            form, opciones, vigencia, cambios, error, errores, irA, isEditable,
             anterior: vecina(-1),
             siguiente: vecina(1),
             nota: computed(() => error.value || (isEditable
@@ -69,7 +69,7 @@ mountScreen({
     },
     template: `
         <app-frame @action="editar">
-            <ui-form-page :title="(isEditable ? 'Editar' : 'Ver') + ' variables generales'" icon="calendar" :dirty="cambios.isDirty" label="Vigencia" :number="vigencia" :previous="anterior" :next="siguiente" :note="nota" @go="irA">
+            <ui-form-page :title="(isEditable ? 'Editar' : 'Ver') + ' variables generales'" icon="calendar" :dirty="cambios.isDirty" label="Vigencia" :number="vigencia" :previous="anterior" :next="siguiente" :note="nota" :note-tone="error ? 'danger' : 'warning'" @go="irA">
                 <formulario-generales v-if="vigencia" :form="form" :opciones="opciones" :errores="errores" :editable="isEditable" />
                 <template v-if="vigencia" #aside><aportes-generales :form="form" :opciones="opciones" :errores="errores" :editable="isEditable" /></template>
             </ui-form-page>
