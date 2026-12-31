@@ -22,10 +22,10 @@ final class PantallasContratacionTest extends TestCase
 
     public function test_cada_controlador_usa_su_opcion_y_un_script_que_existe(): void
     {
-        foreach (['Tablero' => 'contratacion/tablero', 'Contratos' => 'contratacion/contratos/buscar', 'Reportes' => 'contratacion/reportes'] as $controlador => $opcion) {
+        foreach (['Tablero' => 'contratacion/tablero', 'Contratos' => 'contratacion/contratos/buscar', 'Reportes' => 'contratacion/reportes', 'ReporteContratos' => 'contratacion/reportes/contratos/buscar'] as $controlador => $opcion) {
             $codigo = self::leer("app/Http/Controllers/Contratacion/{$controlador}Controller.php");
             $this->assertStringContainsString("OPCION = '{$opcion}'", $codigo);
-            preg_match_all("#pagina\('[^']+', '([^']+)'#", $codigo, $scripts);
+            preg_match_all("#pagina\((?:'[^']+'|[\w:]+), '([^']+)'#", $codigo, $scripts);
             $this->assertNotSame([], $scripts[1]);
             foreach ($scripts[1] as $script) {
                 $this->assertFileExists(self::RAIZ.'assets/js/Contratacion/'.$script);

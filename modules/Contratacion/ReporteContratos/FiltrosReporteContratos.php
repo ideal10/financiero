@@ -31,8 +31,15 @@ final readonly class FiltrosReporteContratos
         'dependencia' => 'Dependencia',
     ];
 
+    /** Las de la sección SGP: no filtran los demás datos. */
+    public const array LISTAS_SGP = [
+        'participacion' => 'Participación',
+        'recurso' => 'Recurso',
+        'alerta_sgp' => 'Revisión SGP',
+    ];
+
     /**
-     * @param  array<string, list<string>>  $listas  por las claves de LISTAS
+     * @param  array<string, list<string>>  $listas  por las claves de LISTAS y LISTAS_SGP
      */
     public function __construct(
         public string $fechaInicial,
@@ -65,7 +72,7 @@ final readonly class FiltrosReporteContratos
         }
 
         $listas = [];
-        foreach (array_keys(self::LISTAS) as $clave) {
+        foreach (array_keys(self::LISTAS + self::LISTAS_SGP) as $clave) {
             $valores = array_map(static fn (mixed $valor): string => is_scalar($valor) ? trim((string) $valor) : '', (array) ($entrada[$clave] ?? []));
             $listas[$clave] = array_values(array_unique(array_filter($valores, static fn (string $valor): bool => $valor !== '')));
         }
@@ -79,7 +86,10 @@ final readonly class FiltrosReporteContratos
         );
     }
 
-    public function admite(ContratoReportado $contrato): bool
+    /**
+     * @param  list<string>  $salvo  las listas que no se miran, para contar cuántos hay en cada opción de ellas
+     */
+    public function admite(ContratoReportado $contrato, array $salvo = []): bool
     {
         $registro = $contrato->principal;
         if ($registro->fecha < $this->fechaInicial || $registro->fecha > $this->fechaFinal) {
@@ -91,8 +101,8 @@ final readonly class FiltrosReporteContratos
 
         return $this->contiene('tipo', [(string) $registro->tipo])
             && $this->contiene('modalidad', [$registro->modalidad])
-            && $this->contiene('estado', [$contrato->estado()->value])
-            && $this->contiene('alerta', array_map(static fn (AlertaContrato $alerta): string => $alerta->value, $contrato->alertas()))
+            && (in_array('estado', $salvo, true) || $this->contiene('estado', [$contrato->estado()->value]))
+            && (in_array('alerta', $salvo, true) || $this->contiene('alerta', array_map(static fn (AlertaContrato $alerta): string => $alerta->value, $contrato->alertas())))
             && $this->contiene('supervisor', [$contrato->supervisor()->supervisor])
             && $this->contiene('dependencia', array_map(strval(...), array_keys($contrato->dependencias())))
             && $this->coincide($contrato);
@@ -107,14 +117,15 @@ final readonly class FiltrosReporteContratos
      * Los filtros elegidos, para el encabezado del Excel.
      *
      * @param  array<string, array<string, string>>  $nombres  por lista y código
+     * @param  array<string, string>  $listas  las que se dicen, con su título
      */
-    public function descripcion(array $nombres = []): string
+    public function descripcion(array $nombres = [], array $listas = self::LISTAS): string
     {
         $partes = [self::CLASES[$this->clase]];
         if ($this->texto !== '') {
             $partes[] = 'Búsqueda: '.$this->texto;
         }
-        foreach (self::LISTAS as $clave => $titulo) {
+        foreach ($listas as $clave => $titulo) {
             if (($this->listas[$clave] ?? []) !== []) {
                 $partes[] = $titulo.': '.implode(', ', array_map(static fn (string $codigo): string => $nombres[$clave][$codigo] ?? $codigo, $this->listas[$clave]));
             }
@@ -136,7 +147,7 @@ final readonly class FiltrosReporteContratos
     /**
      * @param  list<string>  $valores
      */
-    private function contiene(string $lista, array $valores): bool
+    public function contiene(string $lista, array $valores): bool
     {
         $elegidos = $this->listas[$lista] ?? [];
 

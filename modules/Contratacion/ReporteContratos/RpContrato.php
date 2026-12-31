@@ -19,6 +19,9 @@ final class RpContrato
     /** @var array<string, true> las secciones presupuestales de sus rubros */
     public array $dependencias = [];
 
+    /** @var array<string, array{compromiso: float, obligacion: float, pago: float}> lo de cada fuente de financiación, por su código CUIPO */
+    public array $fuentes = [];
+
     public function __construct(
         public readonly string $vigencia,
         public readonly string $numero,
@@ -28,12 +31,18 @@ final class RpContrato
     ) {
     }
 
-    public function sumar(float $compromiso, float $obligacion, float $pago, string $dependencia): void
+    public function sumar(float $compromiso, float $obligacion, float $pago, string $dependencia, string $fuente = ''): void
     {
         $this->compromiso = round($this->compromiso + $compromiso, 2);
         $this->obligacion = round($this->obligacion + $obligacion, 2);
         $this->pago = round($this->pago + $pago, 2);
         $this->dependencias[$dependencia] = true;
+        $suya = $this->fuentes[$fuente] ?? ['compromiso' => 0.0, 'obligacion' => 0.0, 'pago' => 0.0];
+        $this->fuentes[$fuente] = [
+            'compromiso' => round($suya['compromiso'] + $compromiso, 2),
+            'obligacion' => round($suya['obligacion'] + $obligacion, 2),
+            'pago' => round($suya['pago'] + $pago, 2),
+        ];
     }
 
     /**

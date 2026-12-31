@@ -19,4 +19,10 @@ final class InvalidReporteContratos extends RuntimeException
     {
         parent::__construct($message);
     }
+
+    /** El mensaje con lo que falla en cada campo. */
+    public function detalle(): string
+    {
+        return trim($this->getMessage().' '.implode(' ', array_merge(...array_values($this->errors))));
+    }
 }

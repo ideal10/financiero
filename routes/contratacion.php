@@ -27,10 +27,9 @@ Route::post('contratacion/reportes/datos', [ReportesController::class, 'datos'])
 Route::post('contratacion/reportes/pdf', [ReportesController::class, 'pdf']);
 Route::post('contratacion/reportes/excel', [ReportesController::class, 'excel']);
 
-// Reporte de contratos
+// Reporte de contratos, con su sección SGP
 Route::get('contratacion/reportes/contratos/buscar', [ReporteContratosController::class, 'buscar']);
-Route::post('contratacion/reportes/contratos/opciones', [ReporteContratosController::class, 'getOpciones']);
-Route::post('contratacion/reportes/contratos/datos', [ReporteContratosController::class, 'getDatos']);
-Route::post('contratacion/reportes/contratos/movimientos', [ReporteContratosController::class, 'getMovimientos']);
-Route::get('contratacion/reportes/contratos/pdf', [ReporteContratosController::class, 'pdf']);
-Route::get('contratacion/reportes/contratos/excel', [ReporteContratosController::class, 'excel']);
+Route::post('contratacion/reportes/contratos/datos', [ReporteContratosController::class, 'datos']);
+Route::post('contratacion/reportes/contratos/movimientos', [ReporteContratosController::class, 'movimientos']);
+Route::post('contratacion/reportes/contratos/pdf', [ReporteContratosController::class, 'pdf']);
+Route::post('contratacion/reportes/contratos/excel', [ReporteContratosController::class, 'excel']);

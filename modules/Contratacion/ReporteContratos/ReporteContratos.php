@@ -27,11 +27,13 @@ final readonly class ReporteContratos
     /**
      * @param  list<ContratoReportado>  $contratos
      * @param  array<string, array<string, string>>  $nombres  los de los filtros, por lista y código
+     * @param  list<ContratoReportado>|null  $admitidos  los que admiten los demás filtros, sin mirar el estado ni la alerta; para los conteos
      */
     public function __construct(
         public FiltrosReporteContratos $filtros,
         public array $contratos,
-        private array $nombres = [],
+        public array $nombres = [],
+        private ?array $admitidos = null,
     ) {
     }
 
@@ -67,7 +69,8 @@ final readonly class ReporteContratos
 
     /**
      * Cuántos contratos hay en cada estado y con cada alerta, en el orden de
-     * los enum y sin los que están en cero.
+     * los enum y sin los que están en cero. Cada lista cuenta sin mirar lo que
+     * se eligió en ella, para que sus otras opciones no desaparezcan.
      *
      * @return array{estados: array<string, int>, alertas: list<array{nombre: string, cantidad: int, explicacion: string}>}
      */
@@ -75,10 +78,14 @@ final readonly class ReporteContratos
     {
         $estados = array_fill_keys(array_column(EstadoContrato::cases(), 'value'), 0);
         $alertas = array_fill_keys(array_column(AlertaContrato::cases(), 'value'), 0);
-        foreach ($this->contratos as $contrato) {
-            $estados[$contrato->estado()->value]++;
-            foreach ($contrato->alertas() as $alerta) {
-                $alertas[$alerta->value]++;
+        foreach ($this->admitidos ?? $this->contratos as $contrato) {
+            if ($this->filtros->admite($contrato, ['estado'])) {
+                $estados[$contrato->estado()->value]++;
+            }
+            if ($this->filtros->admite($contrato, ['alerta'])) {
+                foreach ($contrato->alertas() as $alerta) {
+                    $alertas[$alerta->value]++;
+                }
             }
         }
         $filas = [];

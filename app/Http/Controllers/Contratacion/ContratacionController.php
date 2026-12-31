@@ -8,10 +8,12 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Http\Controllers\Controller;
 use App\Pdf\Issuer;
+use App\Pdf\ListingPdf;
 use App\Storage\Branding;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
+use Modules\Contratacion\ReporteContratos\InvalidReporteContratos;
 use Modules\Contratacion\ReporteContratos\ReporteContratosQuery;
 use Modules\Contratacion\Seguimiento\ContratoSeguido;
 use Modules\Contratacion\Seguimiento\ContratosSearch;
@@ -22,6 +24,7 @@ use Modules\Contratacion\Seguimiento\ReporteSeguimientoSpreadsheet;
 use Modules\Contratacion\Seguimiento\ReportesQuery;
 use Modules\Contratacion\Seguimiento\TipoReporte;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Throwable;
 
 /**
@@ -90,16 +93,27 @@ abstract class ContratacionController extends Controller
     protected function mostrarPdf(ReporteSeguimiento $reporte): never
     {
         date_default_timezone_set('America/Bogota');
-        (new ReporteSeguimientoPdf(Issuer::current(Database::mysqli()), $reporte, Branding::logoPath(), $this->usuario(), (string) getRealIP(), $this->ahora('d/m/Y H:i')))
-            ->build()->render()->Output($reporte->nombreArchivo('pdf'), 'I');
+        $this->enviarPdf(
+            (new ReporteSeguimientoPdf(Issuer::current(Database::mysqli()), $reporte, Branding::logoPath(), $this->usuario(), (string) getRealIP(), $this->ahora('d/m/Y H:i')))->build(),
+            $reporte->nombreArchivo('pdf'),
+        );
+    }
+
+    protected function enviarPdf(ListingPdf $pdf, string $nombre): never
+    {
+        $pdf->render()->Output($nombre, 'I');
         die();
     }
 
     protected function descargarExcel(ReporteSeguimiento $reporte): never
     {
-        $libro = (new ReporteSeguimientoSpreadsheet(Issuer::current(Database::mysqli()), $reporte, $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build();
+        $this->enviarExcel((new ReporteSeguimientoSpreadsheet(Issuer::current(Database::mysqli()), $reporte, $this->ahora('d/m/Y H:i'), Branding::logoPath()))->build(), $reporte->nombreArchivo('xlsx'));
+    }
+
+    protected function enviarExcel(Spreadsheet $libro, string $nombre): never
+    {
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.$reporte->nombreArchivo('xlsx').'"');
+        header('Content-Disposition: attachment;filename="'.$nombre.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($libro, 'Xlsx')->save('php://output');
         die();
@@ -114,6 +128,8 @@ abstract class ContratacionController extends Controller
             $respuesta = ['status' => true, ...$accion()];
         } catch (InvalidNovedad $error) {
             $respuesta = ['status' => false, 'msg' => $error->getMessage(), 'campo' => $error->campo];
+        } catch (InvalidReporteContratos $error) {
+            $respuesta = ['status' => false, 'msg' => $error->detalle()];
         } catch (Throwable $error) {
             error_log('Contratación: '.$error->getMessage().' en '.$error->getFile().':'.$error->getLine());
             $respuesta = ['status' => false, 'msg' => $fallo];

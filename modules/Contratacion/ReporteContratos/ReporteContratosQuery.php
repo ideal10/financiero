@@ -62,7 +62,7 @@ final readonly class ReporteContratosQuery
         $registros = $this->registros($filtros->fechaFinal);
         $rps = $registros === [] ? [] : $this->rps($registros, $filtros->fechaFinal);
 
-        $contratos = [];
+        $admitidos = [];
         $grupos = AgrupadorContratos::agrupar($registros);
         $repetidos = AgrupadorContratos::numerosRepetidos($grupos);
         foreach ($grupos as $grupo) {
@@ -72,15 +72,21 @@ final readonly class ReporteContratosQuery
                 $suyos += $rps[$registro->vigencia.'|'.$registro->cdp] ?? [];
             }
             $contrato = new ContratoReportado($grupo['principal'], $grupo['adiciones'], $grupo['repetidos'], array_values($suyos), $filtros->fechaFinal, isset($repetidos[AgrupadorContratos::numero($grupo['principal'])]));
-            if ($filtros->admite($contrato)) {
-                $contratos[] = $contrato;
+            if ($filtros->admite($contrato, ['estado', 'alerta'])) {
+                $admitidos[] = $contrato;
             }
         }
-        usort($contratos, static fn (ContratoReportado $a, ContratoReportado $b): int => $b->principal->id <=> $a->principal->id);
+        usort($admitidos, static fn (ContratoReportado $a, ContratoReportado $b): int => $b->principal->id <=> $a->principal->id);
 
         $nombres = array_map(static fn (array $lista): array => array_column($lista, 'nombre', 'codigo'), $this->opciones());
 
-        return new ReporteContratos($filtros, $contratos, $nombres);
+        return new ReporteContratos($filtros, array_values(array_filter($admitidos, $filtros->admite(...))), $nombres, $admitidos);
+    }
+
+    /** Los contratos del reporte que se pagan con el SGP. */
+    public function sgp(ReporteContratos $reporte): ReporteContratosSgp
+    {
+        return new ReporteContratosSgp($reporte, $this->db->table('ccpet_fuentes_cuipo')->pluck('nombre', 'codigo_fuente')->all());
     }
 
     /**
@@ -208,7 +214,7 @@ final readonly class ReporteContratosQuery
             $rps[$fila->vigencia.'|'.$fila->consvigencia] = new RpContrato((string) $fila->vigencia, (string) $fila->consvigencia, (string) $fila->idcdp, (string) $fila->fecha, trim((string) $fila->tercero));
         }
         foreach ((new ConsolidadoRpQuery($this->db))->valores(new FiltrosConsolidadoRp($inicio, $corte)) as $llave => $valor) {
-            ($rps[RepartoRubros::documento($llave)] ?? null)?->sumar($valor['compromiso'], $valor['obligacion'], $valor['pago'], (string) $valor['linea']->dependencia);
+            ($rps[RepartoRubros::documento($llave)] ?? null)?->sumar($valor['compromiso'], $valor['obligacion'], $valor['pago'], (string) $valor['linea']->dependencia, trim((string) $valor['linea']->fuente));
         }
 
         $porCdp = [];

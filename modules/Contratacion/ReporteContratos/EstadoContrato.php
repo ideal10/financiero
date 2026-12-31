@@ -21,6 +21,27 @@ enum EstadoContrato: string
     public const int DIAS_POR_VENCER = 30;
 
     /**
+     * El nombre y el tono de cada uno, para la pantalla.
+     *
+     * @return array<string, array{label: string, tone: string}>
+     */
+    public static function opciones(): array
+    {
+        $opciones = [];
+        foreach (self::cases() as $estado) {
+            $opciones[$estado->value] = ['label' => $estado->value, 'tone' => match ($estado) {
+                self::SinRp => 'danger',
+                self::SinIniciar => 'neutral',
+                self::EnEjecucion => 'info',
+                self::PorVencer, self::TerminadoConSaldo => 'warning',
+                self::Terminado => 'success',
+            }];
+        }
+
+        return $opciones;
+    }
+
+    /**
      * Las fechas van como aaaa-mm-dd; una terminación vacía no vence.
      */
     public static function en(string $corte, bool $tieneRp, string $inicio, string $terminacion, float $saldo): self

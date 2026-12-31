@@ -220,6 +220,17 @@ final class ReporteContratosTest extends TestCase
         $this->assertSame([['mes' => '02/2026', 'inician' => 3, 'terminan' => 0], ['mes' => '06/2026', 'inician' => 0, 'terminan' => 2], ['mes' => '08/2026', 'inician' => 0, 'terminan' => 1]], $graficas['meses']);
     }
 
+    public function test_cada_conteo_mira_los_demas_filtros_y_no_el_suyo(): void
+    {
+        $admitidos = self::reporte()->contratos;
+        $filtros = FiltrosReporteContratos::desde(['fecha_inicial' => '2026-01-01', 'fecha_final' => '2026-05-16', 'estado' => ['Sin RP']]);
+        $reporte = new ReporteContratos($filtros, array_values(array_filter($admitidos, $filtros->admite(...))), [], $admitidos);
+
+        $this->assertCount(1, $reporte->contratos);
+        $this->assertSame(['Sin RP' => 1, 'En ejecución' => 2], $reporte->conteos()['estados'], 'Los otros estados siguen a la vista.');
+        $this->assertSame([], $reporte->conteos()['alertas'], 'Las alertas son las de los contratos sin RP.');
+    }
+
     public function test_el_pdf_y_el_excel_se_arman_y_el_total_no_suma_las_adiciones_dos_veces(): void
     {
         $issuer = new Issuer('Municipio de prueba', '800.000.000-1');

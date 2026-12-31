@@ -156,6 +156,26 @@ final readonly class ContratoReportado
     }
 
     /**
+     * Lo de cada fuente de financiación en todos sus RP, por código. Una que
+     * se reversó del todo no sale.
+     *
+     * @return array<string, array{compromiso: float, obligacion: float, pago: float}>
+     */
+    public function fuentes(): array
+    {
+        $fuentes = [];
+        foreach ($this->rps as $rp) {
+            foreach ($rp->fuentes as $codigo => $valores) {
+                foreach ($valores as $campo => $valor) {
+                    $fuentes[$codigo][$campo] = round(($fuentes[$codigo][$campo] ?? 0.0) + $valor, 2);
+                }
+            }
+        }
+
+        return array_filter($fuentes, static fn (array $valores): bool => array_filter($valores, static fn (float $valor): bool => $valor !== 0.0) !== []);
+    }
+
+    /**
      * Las cifras, en el orden de la pantalla, el PDF y el Excel.
      *
      * @return array{valor: float, adiciones: float, total: float, compromiso: float, obligacion: float, saldo: float, pago: float, por_pagar: float}

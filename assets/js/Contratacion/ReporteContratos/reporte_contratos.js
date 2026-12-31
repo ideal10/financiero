@@ -1,183 +1,157 @@
-/**
- * Contratación > Reportes > Reporte Contratos. Los datos, el PDF
- * y el Excel vienen de
- * app/Http/Controllers/Contratacion/ReporteContratosController.php
- * (ver docs/es/contratacion/reporte-contratos.md).
- */
-import { Grafica } from "../../Presupuesto/Reportes/Ejecuciones/graficas/grafica.js";
-import { parametros, tomarDeUrl } from "../../Presupuesto/Reportes/Ejecuciones/parametros.js";
-import { SelectorMultiple } from "../../Presupuesto/Reportes/Ejecuciones/selector_multiple.js";
-import { cargarChart } from "../../Presupuesto/Reportes/Otros/expedidos_por_mes.js";
-import { barras, iniciosYFinales } from "./graficas_contratos.js";
+/** Contratación > Reportes > Reporte Contratos (docs/es/contratacion/reporte-contratos.md). Los datos vienen de Modules\Contratacion\ReporteContratos. */
+import { alert, mountScreen, openDocument, page, server } from "../../stylebook/index.js";
+import { opcionesDe, pesos, porciento, recortar, situacionDe } from "../comun/contratos.js";
+import { aplanar, columnasDe, opcionesDeAlertas, parte } from "./comun.js";
+import { VentanaContrato } from "./detalle.js";
+import { GraficasReporte } from "./graficas.js";
+import { SeccionSgp } from "./sgp.js";
 
-const URL_REPORTE = "contratacion/reportes/contratos/";
-const PESTANAS = { contratos: "Contratos", contratistas: "Por contratista", graficas: "Gráficas" };
-const LISTAS = [
-    { clave: "tipo", nombre: "Tipo de contrato", vacio: "Todos" },
-    { clave: "modalidad", nombre: "Modalidad", vacio: "Todas" },
-    { clave: "estado", nombre: "Estado", vacio: "Todos" },
-    { clave: "alerta", nombre: "Para revisar", vacio: "Todo" },
-    { clave: "supervisor", nombre: "Supervisor", vacio: "Todos" },
-    { clave: "dependencia", nombre: "Dependencia", vacio: "Todas" },
+const { computed, reactive, ref } = Vue;
+const { listas, clases, situaciones, cifras, fecha_inicial, fecha_final } = page.screen;
+const api = server("contratacion/reportes/contratos");
+
+const CIFRAS = columnasDe(cifras);
+const CONTRATOS = [
+    { key: "numero", label: "Contrato", align: "center", nowrap: true, fit: true, sortable: true },
+    { key: "contratista", label: "Contratista", width: "15rem", sortable: true },
+    { key: "objeto", label: "Objeto", width: "22rem" },
+    { key: "terminacion", label: "Plazo", align: "center", nowrap: true, fit: true },
+    { key: "estado", label: "Estado", align: "center", nowrap: true, fit: true },
+    // Las otras cuatro cifras van debajo de estas: ocho columnas no caben.
+    ...columnasDe(cifras, ["total", "compromiso", "obligacion", "pago"]),
+    { key: "alertas", label: "Por revisar", align: "center", fit: true },
 ];
-const MAXIMO_CONTRATISTAS = 10;
+const CONTRATISTAS = [
+    { key: "documento", label: "Documento", align: "center", nowrap: true, fit: true, sortable: true },
+    { key: "contratista", label: "Contratista", sortable: true },
+    { key: "contratos", label: "Contratos", align: "center", fit: true, sortable: true },
+    { key: "parte", label: "% de lo contratado", align: "right", nowrap: true, fit: true, sortable: true, format: porciento },
+    ...CIFRAS,
+];
 
-const filtrosVacios = () => ({ fecha_inicial: "", fecha_final: "", texto: "", clase: "contratos", ...Object.fromEntries(LISTAS.map((lista) => [lista.clave, []])) });
-const alerta = (texto) => Swal.fire({ icon: "warning", title: "Atención!", text: texto, confirmButtonText: "Continuar" });
+const vacios = () => ({
+    fecha_inicial, fecha_final, texto: "", clase: "contratos", tipo: [], modalidad: [], supervisor: [], dependencia: [],
+    /** Uno o ninguno, en los botones; el servidor lo recibe como lista. */
+    estado: "", alerta: [], participacion: [], recurso: [], alerta_sgp: [],
+});
 
-const app = {
-    components: { Grafica, SelectorMultiple },
-    data() {
+mountScreen({
+    components: { GraficasReporte, SeccionSgp, VentanaContrato },
+    setup() {
+        const filtros = reactive(vacios());
+        const seccion = ref("contratos");
+        const resultado = ref(null);
+        /** Los de la última consulta: con ellos salen el PDF y el Excel. */
+        const pedido = ref(null);
+        const isCargando = ref(false);
+        const elegido = ref(null);
+        const isAbierto = ref(false);
+        let pregunta = 0;
+
+        async function consultar() {
+            const mia = ++pregunta;
+            const enviados = aplanar({ ...filtros, estado: filtros.estado ? [filtros.estado] : [] });
+            isCargando.value = true;
+            const respuesta = await api.post("datos", enviados, { quiet: true });
+            // Llegó tarde: ya se preguntó otra cosa.
+            if (mia !== pregunta) {
+                return;
+            }
+            isCargando.value = false;
+            if (!respuesta.status) {
+                alert({ title: respuesta.msg, tone: "danger" });
+                return;
+            }
+            pedido.value = enviados;
+            resultado.value = respuesta;
+        }
+        consultar();
+
+        const contratos = computed(() => resultado.value?.contratos ?? []);
+        const sgp = computed(() => resultado.value?.sgp);
+        const totales = computed(() => resultado.value?.totales ?? {});
+
         return {
-            pestanas: PESTANAS,
-            listas: LISTAS,
-            strPestana: "contratos",
-            objFiltros: filtrosVacios(),
-            objPorDefecto: {},
-            objErrores: {},
-            objListas: {},
-            objClases: {},
-            objCifras: {},
-            arrContratos: [],
-            arrContratistas: [],
-            objTotales: {},
-            objConteos: { estados: {}, alertas: [] },
-            objGraficas: null,
-            /** Los filtros de la última consulta: con ellos salen el PDF y el Excel. */
-            objGenerado: null,
-            strRango: "",
-            /** El estado y la alerta elegidos en el resumen: solo filtran la tabla. */
-            strEstado: "",
-            strAlerta: "",
-            intAbierto: 0,
-            /** Las órdenes y los egresos del contrato abierto; null mientras cargan. */
-            arrMovimientos: null,
-            blnCargando: false,
+            filtros, seccion, resultado, isCargando, elegido, isAbierto, consultar, contratos, sgp, totales, listas, situacionDe, pesos, porciento, recortar, parte, CONTRATOS, CONTRATISTAS,
+            clases: opcionesDe(clases),
+            secciones: computed(() => [
+                { value: "contratos", label: "Contratos", icon: "contract", count: contratos.value.length },
+                { value: "sgp", label: "Con recursos del SGP", icon: "money", count: sgp.value?.contratos.length ?? 0 },
+                { value: "contratistas", label: "Por contratista", icon: "users", count: resultado.value?.contratistas.length ?? 0 },
+                { value: "graficas", label: "Gráficas", icon: "chart" },
+            ]),
+            estados: computed(() => {
+                const cuantos = resultado.value?.conteos.estados ?? {};
+                return [{ value: "", label: "Todos", count: Object.values(cuantos).reduce((suma, uno) => suma + uno, 0) }, ...Object.keys(situaciones).filter((estado) => cuantos[estado] || estado === filtros.estado).map((estado) => ({ value: estado, label: estado, count: cuantos[estado] ?? 0 }))];
+            }),
+            alertas: computed(() => opcionesDeAlertas(resultado.value?.conteos.alertas ?? [], filtros.alerta)),
+            contratistas: computed(() => (resultado.value?.contratistas ?? []).map((fila) => ({ ...fila, parte: parte(fila.total, totales.value.total) }))),
+            fuentes: computed(() => sgp.value?.fuentes[elegido.value?.id] ?? []),
+            corte: computed(() => pedido.value?.fecha_final ?? fecha_final),
+            limpiar() {
+                Object.assign(filtros, vacios());
+                consultar();
+            },
+            abrir({ id }) {
+                elegido.value = contratos.value.find((contrato) => contrato.id === id);
+                isAbierto.value = true;
+            },
+            exportar(formato) {
+                const filas = seccion.value === "sgp" ? sgp.value?.contratos : contratos.value;
+                if (filas?.length) {
+                    openDocument(api.urlOf(formato), { ...pedido.value, seccion: seccion.value });
+                } else {
+                    alert({ title: "No puede exportar sin datos.", tone: "warning" });
+                }
+            },
         };
     },
-    computed: {
-        contratosVisibles() {
-            return this.arrContratos.filter((contrato) => (!this.strEstado || contrato.estado == this.strEstado) && (!this.strAlerta || contrato.alertas.includes(this.strAlerta)));
-        },
-        alertaElegida() {
-            return this.objConteos.alertas.find((dato) => dato.nombre == this.strAlerta);
-        },
-        graficas() {
-            return {
-                tipos: barras(this.objGraficas.tipos),
-                modalidades: barras(this.objGraficas.modalidades),
-                contratistas: barras(this.arrContratistas.slice(0, MAXIMO_CONTRATISTAS).map((fila) => ({ nombre: fila.contratista || fila.documento, cantidad: fila.contratos, valor: fila.total }))),
-                meses: iniciosYFinales(this.objGraficas.meses),
-            };
-        },
-    },
-    async mounted() {
-        const respuesta = await this.enviar("opciones");
-        if (!respuesta.status) {
-            alerta(respuesta.msg);
-            return;
-        }
-        this.objListas = respuesta.listas;
-        this.objClases = respuesta.clases;
-        this.objCifras = respuesta.cifras;
-        this.objPorDefecto = { fecha_inicial: respuesta.fecha_inicial, fecha_final: respuesta.fecha_final };
-        Object.assign(this.objFiltros, this.objPorDefecto);
-        if (tomarDeUrl(this.objFiltros)) {
-            await this.generar();
-        }
-    },
-    methods: {
-        async enviar(accion, datos = {}) {
-            try {
-                return await (await fetch(base_url + "/" + URL_REPORTE + accion, { method: "POST", body: parametros(new FormData(), datos) })).json();
-            } catch (error) {
-                return { status: false, msg: "No se pudo comunicar con el servidor." };
-            }
-        },
-        async generar() {
-            this.objErrores = {};
-            this.blnCargando = true;
-            const respuesta = await this.enviar("datos", this.objFiltros);
-            this.blnCargando = false;
-            if (!respuesta.status) {
-                this.objErrores = respuesta.errores || {};
-                alerta(Object.values(this.objErrores)[0]?.[0] || respuesta.msg);
-                return;
-            }
-            this.intAbierto = 0;
-            this.strEstado = "";
-            this.strAlerta = "";
-            this.objGraficas = respuesta.graficas;
-            this.arrContratistas = respuesta.contratistas;
-            this.objTotales = respuesta.totales;
-            // Sin filas, PHP manda los estados como lista vacía.
-            this.objConteos = respuesta.conteos;
-            this.strRango = respuesta.rango;
-            this.objGenerado = respuesta.filtros;
-            this.arrContratos = respuesta.contratos;
-        },
-        limpiar() {
-            this.objFiltros = { ...filtrosVacios(), ...this.objPorDefecto };
-            this.objErrores = {};
-        },
-        alternar(campo, valor) {
-            this[campo] = this[campo] == valor ? "" : valor;
-            this.strPestana = "contratos";
-        },
-        async abrir(contrato) {
-            if (this.intAbierto == contrato.id) {
-                this.intAbierto = 0;
-                return;
-            }
-            this.intAbierto = contrato.id;
-            this.arrMovimientos = contrato.rps.length ? null : [];
-            if (!contrato.rps.length) {
-                return;
-            }
-            const respuesta = await this.enviar("movimientos", { rps: contrato.rps.map((rp) => rp.vigencia + "|" + rp.numero), fecha_final: this.objGenerado.fecha_final });
-            // Mientras respondía pudo abrirse otro contrato.
-            if (this.intAbierto != contrato.id) {
-                return;
-            }
-            this.arrMovimientos = respuesta.status ? respuesta.movimientos : [];
-            if (!respuesta.status) {
-                alerta(respuesta.msg);
-            }
-        },
-        exportar(formato) {
-            if (!this.objGenerado) {
-                alerta("Genere el reporte antes de exportarlo.");
-                return;
-            }
-            // Lo elegido en el resumen también filtra los archivos.
-            const filtros = { ...this.objGenerado };
-            if (this.strEstado) {
-                filtros.estado = [this.strEstado];
-            }
-            if (this.strAlerta) {
-                filtros.alerta = [this.strAlerta];
-            }
-            window.open(base_url + "/" + URL_REPORTE + formato + "?" + parametros(new URLSearchParams(), filtros).toString(), "_blank");
-        },
-        enlace(ruta, numero, vigencia) {
-            return `${base_url}/${ruta}/${encodeURIComponent(numero)}${vigencia ? "?vigencia=" + encodeURIComponent(vigencia) : ""}`;
-        },
-        formato(valor) {
-            return Number(valor || 0).toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        },
-        porciento(valor) {
-            return valor === null ? "—" : Number(valor).toLocaleString("es-CO", { maximumFractionDigits: 1 }) + " %";
-        },
-        parte(valor, total) {
-            return this.porciento(total ? (valor / total) * 100 : null);
-        },
-        totalVisible(campo) {
-            return this.contratosVisibles.reduce((total, contrato) => total + Number(contrato[campo] || 0), 0);
-        },
-    },
-};
-
-await cargarChart();
-
-const App = Vue.createApp(app);
-App.mount("#myapp");
+    template: `
+        <app-frame @action="exportar">
+            <div class="ui-page">
+                <ui-page-title title="Reporte de contratos" icon="contract" />
+                <ui-filters :loading="isCargando" @search="consultar" @clear="limpiar">
+                    <period-field v-model:from="filtros.fecha_inicial" v-model:to="filtros.fecha_final" class="ui-span-3" label="Fecha del registro (la final es la de corte)" />
+                    <ui-input v-model="filtros.texto" class="ui-span-2" label="Buscar" type="search" placeholder="Número, contratista, objeto, SECOP, CDP 45 o RP 45" />
+                    <ui-segmented v-model="filtros.clase" class="ui-span-auto" label="Mostrar" :options="clases" @update:model-value="consultar" />
+                    <template #more>
+                        <ui-form-row>
+                            <ui-combobox v-model="filtros.tipo" label="Tipo" multiple clearable :max-tags="1" placeholder="Todos" :options="listas.tipo" @update:model-value="consultar" />
+                            <ui-combobox v-model="filtros.modalidad" label="Modalidad" multiple clearable :max-tags="1" placeholder="Todas" :options="listas.modalidad" @update:model-value="consultar" />
+                            <ui-combobox v-model="filtros.supervisor" label="Supervisor" multiple clearable :max-tags="1" placeholder="Todos" :options="listas.supervisor" @update:model-value="consultar" />
+                            <ui-combobox v-model="filtros.dependencia" label="Dependencia" multiple clearable :max-tags="1" placeholder="Todas" :options="listas.dependencia" @update:model-value="consultar" />
+                            <ui-combobox v-model="filtros.alerta" label="Por revisar" multiple clearable :max-tags="1" placeholder="Todo" :options="alertas" @update:model-value="consultar" />
+                        </ui-form-row>
+                        <ui-segmented v-model="filtros.estado" label="Estado" :options="estados" @update:model-value="consultar" />
+                    </template>
+                </ui-filters>
+                <ui-segmented v-model="seccion" aria-label="Sección del reporte" :options="secciones" />
+                <ui-skeleton v-if="!resultado && isCargando" height="24rem" />
+                <template v-else-if="resultado && seccion === 'contratos'">
+                    <div class="ui-stats">
+                        <ui-stat label="Contratado" :value="totales.total" format="money" :note="'Adiciones ' + porciento(parte(totales.adiciones, totales.total))" />
+                        <ui-stat label="Comprometido" :value="totales.compromiso" format="money" :note="porciento(parte(totales.compromiso, totales.total)) + ' de lo contratado'" />
+                        <ui-stat label="Ejecutado" :value="totales.obligacion" format="money" :note="porciento(parte(totales.obligacion, totales.compromiso)) + ' de lo comprometido'" />
+                        <ui-stat label="Por ejecutar" :value="totales.saldo" format="money" />
+                        <ui-stat label="Pagado" :value="totales.pago" format="money" />
+                    </div>
+                    <ui-table fill caption="Contratos" :columns="CONTRATOS" :rows="contratos" :loading="isCargando" client-sort openable open-text="Doble clic para ver sus registros, RP y pagos" :totals="{ contratista: 'Total', ...totales }" empty="Ningún contrato cumple los filtros." @open="abrir">
+                        <template #cell-contratista="{ row, value }">{{ value || 'No está en terceros' }}<span class="ui-secondary">{{ row.documento }}</span></template>
+                        <template #cell-objeto="{ row, value }">{{ recortar(value, 70) }}<span class="ui-secondary">{{ row.tipo }}</span></template>
+                        <template #cell-terminacion="{ row, value }">{{ row.inicio || '—' }}<br>{{ value || '—' }}<span v-if="value !== row.terminacion_inicial" class="ui-secondary">Con prórroga</span></template>
+                        <template #cell-estado="{ row, value }"><ui-status v-bind="situacionDe(value)" /><span class="ui-secondary">Ejecutado {{ porciento(row.ejecutado) }}</span></template>
+                        <template #cell-total="{ row, value }">{{ pesos(value) }}<span v-if="row.adiciones" class="ui-secondary">Adiciones {{ pesos(row.adiciones) }}</span></template>
+                        <template #cell-obligacion="{ row, value }">{{ pesos(value) }}<span v-if="row.saldo" class="ui-secondary">Faltan {{ pesos(row.saldo) }}</span></template>
+                        <template #cell-pago="{ row, value }">{{ pesos(value) }}<span v-if="row.por_pagar" class="ui-secondary">Por pagar {{ pesos(row.por_pagar) }}</span></template>
+                        <template #cell-alertas="{ value }"><ui-tooltip v-if="value.length" :text="value.join(', ')"><ui-badge tone="warning" :label="String(value.length)" /></ui-tooltip><template v-else>—</template></template>
+                    </ui-table>
+                </template>
+                <seccion-sgp v-else-if="resultado && seccion === 'sgp'" :sgp="sgp" :filtros="filtros" :total="contratos.length" :cargando="isCargando" @filtrar="consultar" @abrir="abrir" />
+                <ui-table v-else-if="resultado && seccion === 'contratistas'" fill row-key="documento" caption="Por contratista" :columns="CONTRATISTAS" :rows="contratistas" :loading="isCargando" client-sort :totals="{ contratista: 'Total', contratos: contratos.length, ...totales }" empty="Ningún contrato cumple los filtros.">
+                    <template #cell-contratista="{ value }">{{ value || 'No está en terceros' }}</template>
+                </ui-table>
+                <div v-else-if="resultado" class="ui-page__body"><graficas-reporte :graficas="resultado.graficas" :contratistas="resultado.contratistas" /></div>
+            </div>
+            <ventana-contrato v-model="isAbierto" :contrato="elegido" :fuentes="fuentes" :corte="corte" />
+        </app-frame>`,
+});

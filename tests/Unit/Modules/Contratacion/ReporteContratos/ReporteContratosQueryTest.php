@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Contratacion\ReporteContratos;
 
 use Modules\Contratacion\ReporteContratos\ContratoReportado;
+use Modules\Contratacion\ReporteContratos\ContratoSgp;
 use Modules\Contratacion\ReporteContratos\FiltrosReporteContratos;
 use Modules\Contratacion\ReporteContratos\ReporteContratos;
 use Modules\Contratacion\ReporteContratos\ReporteContratosQuery;
@@ -102,6 +103,21 @@ final class ReporteContratosQueryTest extends TestCase
         $this->assertSame(['1'], self::numeros($this->reporte(['dependencia' => ['160']])));
         $this->assertSame([], self::numeros($this->reporte(['dependencia' => ['17']])));
         $this->assertSame([], self::numeros($this->reporte(['fecha_inicial' => '2025-02-01'])), 'Cuenta la fecha del contrato, no la de su adición.');
+    }
+
+    public function test_la_seccion_sgp_lee_la_fuente_de_los_rubros_del_rp(): void
+    {
+        $query = new ReporteContratosQuery($this->db);
+        $this->assertSame([], $query->sgp($this->reporte())->contratos, 'Sus rubros son de ingresos corrientes.');
+
+        foreach (['ccpetrp_detalle', 'tesoordenpago_det'] as $tabla) {
+            $this->db->table($tabla)->update(['fuente' => '1.2.4.3.03']);
+        }
+        $this->db->table('ccpet_fuentes_cuipo')->insert(['codigo_fuente' => '1.2.4.3.03', 'nombre' => 'Libre inversión']);
+        $sgp = $query->sgp($this->reporte());
+        $this->assertSame(['1'], array_map(static fn (ContratoSgp $contrato): string => $contrato->contrato->numero(), $sgp->contratos));
+        $this->assertSame(['Libre inversión', 2050.0, 1300.0, 1300.0], [$sgp->contratos[0]->fuentes[0]->nombre, $sgp->totales()['compromiso'], $sgp->totales()['obligacion'], $sgp->totales()['pago']]);
+        $this->assertSame(1, $sgp->sinRp());
     }
 
     public function test_los_movimientos_son_las_ordenes_y_los_egresos_vigentes(): void
