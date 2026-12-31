@@ -17,11 +17,12 @@ use SplFileInfo;
  * header(): the session never starts, so controllers answer an HTML fatal
  * instead of JSON. Apache's output_buffering used to hide it.
  *
- * Database/ is left out: its migrations run from the command line.
+ * Database/ is left out: its migrations run from the command line. So is
+ * .claude/, which holds worktrees of other branches.
  */
 final class LeadingOutputTest extends TestCase
 {
-    private const SKIPPED_DIRECTORIES = ['.git', 'vendor', 'node_modules', 'ams-dfu', 'Database'];
+    private const SKIPPED_DIRECTORIES = ['.git', '.claude', 'vendor', 'node_modules', 'ams-dfu', 'Database'];
 
     public function test_no_php_file_sends_output_before_its_opening_tag(): void
     {

@@ -35,8 +35,8 @@ final class UserTableScanner
     /** The columns of `usuarios`, in table order. */
     public const array COLUMNS = ['id_usu', 'nom_usu', 'usu_usu', 'cc_usu', 'pass_usu', 'est_usu', 'id_rol', 'foto_usu', 'correo'];
 
-    /** Directories never scanned: dependencies, tests and documentation. */
-    public const array EXCLUDED_DIRECTORIES = ['.git', '.phpunit.cache', 'docs', 'node_modules', 'tests', 'vendor'];
+    /** Directories never scanned: dependencies, tests, documentation and `.claude` (worktrees of other branches). */
+    public const array EXCLUDED_DIRECTORIES = ['.claude', '.git', '.phpunit.cache', 'docs', 'node_modules', 'tests', 'vendor'];
 
     /** Paths that may query `usuarios` without being allowlisted: the legacy directory behind App\Identity. */
     public const array EXEMPT_PREFIXES = ['app/Identity/Legacy'];

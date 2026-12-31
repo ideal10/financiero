@@ -164,6 +164,7 @@ final class UserTableScannerTest extends TestCase
             'page.php.rej' => $sql,
             'clean.php' => '<?php echo "Usuarios";',
             'vendor/lib/a.php' => $sql,
+            '.claude/worktrees/other-branch/lib/a.php' => $sql,
             'tests/Unit/a.php' => $sql,
             'docs/a.php' => $sql,
         ];
