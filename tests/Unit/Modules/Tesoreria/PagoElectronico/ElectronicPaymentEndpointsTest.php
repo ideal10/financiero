@@ -260,6 +260,29 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->assertSame(['1', 'S'], $this->liquidation($con));
     }
 
+    public function test_an_installment_booked_while_its_payment_is_reversed_is_undone_too(): void
+    {
+        $con = $this->serve();
+        $this->bookIca(1);
+        // As if that booking had not finished: it has locked its payment, and its rows are not seen yet.
+        $other = $this->secondConnection();
+        $tables = ['ams_ica_payment_vouchers', 'ams_registro_contable'];
+        foreach ($tables as $table) {
+            $con->query("CREATE TABLE booked_{$table} AS SELECT * FROM {$table}");
+            $con->query("DELETE FROM {$table}");
+        }
+        $other->begin_transaction();
+        $other->query("SELECT 1 FROM ams_registro_contable WHERE tipo_documento = 'electronic_payment' AND documento = '" . self::PAYMENT . "' FOR UPDATE");
+        foreach ($tables as $table) {
+            $other->query("INSERT INTO {$table} SELECT * FROM booked_{$table}");
+        }
+        $this->commitShortly($other);
+
+        $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
+        $this->assertSame(['0', 'S'], $this->liquidation($con));
+        $this->assertSame([['1', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
+    }
+
     public function test_the_installment_of_an_annulled_ica_liquidation_is_refused(): void
     {
         $con = $this->serve();

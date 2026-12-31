@@ -301,6 +301,62 @@ final class RegistroContableTest extends TestCase
         $this->assertSame([], $this->rows($con, self::PREVIOUS));
     }
 
+    public function test_a_document_is_locked_in_both_registries_while_it_changes(): void
+    {
+        $con = $this->database();
+        $other = $this->secondConnection();
+        $this->book($con, 0, 7);
+
+        $locked = [];
+        (new RegistroContable($con, $this->request('reversal-0')))->reverse([$this->payment(0)], function () use ($other, &$locked): void {
+            foreach (['ams_registro_contable', 'ams_electronic_payment_vouchers'] as $table) {
+                try {
+                    $other->query("SELECT 1 FROM {$table} FOR UPDATE NOWAIT");
+                } catch (mysqli_sql_exception $e) {
+                    $locked[$table] = $e->getCode();
+                }
+            }
+        });
+
+        $this->assertSame(['ams_registro_contable' => 1205, 'ams_electronic_payment_vouchers' => 1205], $locked);
+    }
+
+    public function test_a_booking_that_arrives_between_the_look_and_the_mark_is_reversed(): void
+    {
+        $con = $this->database();
+        $other = $this->secondConnection();
+        $payments = array_map(fn (string $id): DocumentoContable => DocumentoContable::electronicPayment($id, 0), ['P1', 'P5', 'P9']);
+        $book = fn (mysqli $connection, int $index): AmsAnswer => (new RegistroContable($connection, new AmsRequest([])))->book($payments[$index], fn (): AsientoContable => $this->receipt($connection, $index + 1));
+        $book($con, 0);
+        // Between the two, so the locks on the first do not reach the last.
+        $book($con, 1);
+
+        $undone = [];
+        (new RegistroContable($con, new AmsRequest([])))->reverse([$payments[0], $payments[2]], function (DocumentoContable $document) use ($book, $other, &$undone): void {
+            if ($undone === []) {
+                $book($other, 2);
+            }
+            $undone[] = $document->id;
+        });
+
+        $this->assertSame(['P1', 'P1', 'P9'], $undone, 'The first pass was rolled back.');
+        $this->assertSame([['P1', '1'], ['P5', '0'], ['P9', '1']], $this->rows($con, 'SELECT documento, reversado_en IS NOT NULL FROM ams_registro_contable ORDER BY documento'));
+    }
+
+    public function test_of_two_audits_at_once_the_second_answers_what_the_first_wrote(): void
+    {
+        $con = $this->database();
+        $other = $this->secondConnection();
+        $con->query(RegistroContable::CREATE_TABLE);
+        $other->begin_transaction();
+        $other->query("INSERT INTO ams_registro_contable (tipo_documento, documento, ciclo, llave, referencia, creado_en) VALUES ('payroll_sheet', '41', 0, 'key', '{\"id\":8}', NOW())");
+        $this->commitShortly($other);
+
+        $answer = (new RegistroContable($con, $this->request('key')))->record(DocumentoContable::payrollSheet('41', false), 'Guardada.', $this->neverPrepared(...));
+
+        $this->assertSame([200, 'recorded', 8, true], [$answer->status, $answer->body['outcome'], $answer->body['id'], $answer->body['replayed']]);
+    }
+
     public function test_the_reversal_of_a_payment_waits_for_an_ica_installment_being_booked(): void
     {
         $con = $this->database();
@@ -490,15 +546,6 @@ final class RegistroContableTest extends TestCase
     {
         $con = $this->throwawayDatabase();
         $this->createVoucherTables($con);
-
-        return $con;
-    }
-
-    private function secondConnection(): mysqli
-    {
-        $con = new mysqli((string) getenv('PROPERTY_TAX_TEST_DB_HOST'), (string) getenv('PROPERTY_TAX_TEST_DB_USER'), (string) getenv('PROPERTY_TAX_TEST_DB_PASSWORD'), (string) $this->database, (int) (getenv('PROPERTY_TAX_TEST_DB_PORT') ?: 3306));
-        // One that would wait for the first fails its test instead of hanging the run.
-        $con->query('SET SESSION innodb_lock_wait_timeout = 3, lock_wait_timeout = 3');
 
         return $con;
     }

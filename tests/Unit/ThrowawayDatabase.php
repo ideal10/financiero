@@ -71,6 +71,28 @@ trait ThrowawayDatabase
     }
 
     /**
+     * Another connection to the throwaway database, for what two requests do
+     * at once.
+     */
+    private function secondConnection(): mysqli
+    {
+        $con = new mysqli((string) getenv('PROPERTY_TAX_TEST_DB_HOST'), (string) getenv('PROPERTY_TAX_TEST_DB_USER'), (string) getenv('PROPERTY_TAX_TEST_DB_PASSWORD'), (string) $this->database, (int) (getenv('PROPERTY_TAX_TEST_DB_PORT') ?: 3306));
+        // One that would wait for the first fails its test instead of hanging the run.
+        $con->query('SET SESSION innodb_lock_wait_timeout = 3, lock_wait_timeout = 3');
+
+        return $con;
+    }
+
+    /**
+     * Commits the connection's transaction in half a second, in the server,
+     * while the test goes on and waits for its locks.
+     */
+    private function commitShortly(mysqli $con): void
+    {
+        $con->multi_query('SELECT 1; DO SLEEP(0.5); COMMIT');
+    }
+
+    /**
      * The throwaway database through illuminate/database, configured as the
      * tenant connection is (DatabaseServiceProvider), for `modules/` classes
      * that query through the builder. Call throwawayDatabase() first.
