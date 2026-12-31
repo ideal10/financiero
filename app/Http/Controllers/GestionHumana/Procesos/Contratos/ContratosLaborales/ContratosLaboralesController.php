@@ -142,6 +142,7 @@ class ContratosLaboralesController extends Controller
                 'titulo' => $titulo,
                 'terminado' => $terminado,
                 'motivosCargo' => MotivoCargo::opciones(),
+                'normaEncargo' => (new NormaRepository(Database::connection()))->catalogo(ConceptoNorma::Encargo)[ConceptoNorma::Encargo->value],
                 'permisos' => ['crear' => (bool) checkPermiso("w", self::OPCION), 'editar' => (bool) checkPermiso("u", self::OPCION), 'eliminar' => (bool) checkPermiso("d", self::OPCION)],
             ]);
     }

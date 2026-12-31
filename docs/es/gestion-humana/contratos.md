@@ -142,16 +142,17 @@ siendo el mismo, con su fecha de ingreso: la persona no pierde el tiempo que lle
 - Mientras hay un encargo, la ventana propone terminarlo. La persona vuelve al cargo que tenía, y el
   acto es opcional.
 - No se puede pasar a un cargo que ya tiene en otro contrato vigente.
-- La nómina lee el cargo actual, como siempre: las que se hagan después usan el salario del cargo
-  nuevo para **todo el mes**. No reparte el mes entre los dos cargos.
+- En un **encargo** se responde si se le paga la diferencia salarial. Solo se paga si el titular no
+  recibe ese sueldo: la norma está en la ventana.
+- [Preliquidación](preliquidacion.md#sueldo-y-auxilios) reparte el mes: los días de cada cargo, con su salario.
 
 ## Renovar
 
 Conserva la persona, el cargo y la fecha de ingreso. Se cambian el contrato de trabajo, las fechas,
 el periodo de pago y la cuenta. Se puede repetir; antes había que retirar para renovar otra vez.
 
-La nómina toma las fechas de la renovación desde que se guarda, aunque empiece después: la ventana lo
-avisa para que se pague primero lo que falte.
+Preliquidación cuenta la renovación desde su fecha. Pago de empleados la toma desde que se guarda,
+aunque empiece después: la ventana lo avisa para que se pague primero lo que falte.
 
 ## Retirar
 

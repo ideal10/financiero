@@ -7,6 +7,7 @@ namespace Tests\Unit\Modules\GestionHumana\Contrato;
 use Illuminate\Database\Connection;
 use Modules\GestionHumana\Contrato\ContratoForm;
 use Modules\GestionHumana\Contrato\ContratoRecorder;
+use Modules\GestionHumana\Contrato\CargoRepository;
 use Modules\GestionHumana\Contrato\ContratoRepository;
 use Modules\GestionHumana\Contrato\HistorialContrato;
 use Modules\GestionHumana\Contrato\InvalidContrato;
@@ -49,8 +50,12 @@ final class NovedadContratoRecorderTest extends TestCase
 
     public function test_al_terminar_un_encargo_vuelve_a_su_cargo(): void
     {
-        $this->novedades->cambiarCargo($this->id, ['motivo' => 'encargo'] + self::ASCENSO, self::auditoria());
+        $this->novedades->cambiarCargo($this->id, ['motivo' => 'encargo', 'paga_diferencia' => 'N'] + self::ASCENSO, self::auditoria());
         $this->assertSame('Conductor', $this->historial()['titular']);
+        $this->assertSame('Encargo, sin la diferencia salarial', $this->cargos()[1][1]);
+        $this->assertContains('Paga la diferencia salarial|No', $this->ultimaAuditoria()['cabecera']);
+        // Se le sigue pagando con su cargo.
+        $this->assertSame(1, (new CargoRepository($this->db))->todos()[$this->id]->pagado('2026-07-01'));
 
         $this->novedades->cambiarCargo($this->id, ['motivo' => 'fin_encargo', 'desde' => '2026-09-01'], self::auditoria());
 
@@ -167,6 +172,7 @@ final class NovedadContratoRecorderTest extends TestCase
         yield 'antes del ingreso' => ['cambiarCargo', ['desde' => '2026-02-01'] + self::ASCENSO, 'desde'];
         yield 'sin acto' => ['cambiarCargo', ['acto' => ''] + self::ASCENSO, 'acto'];
         yield 'acto sin fecha' => ['cambiarCargo', ['acto_fecha' => '2026-02-30'] + self::ASCENSO, 'acto_fecha'];
+        yield 'encargo sin decir si se paga la diferencia' => ['cambiarCargo', ['motivo' => 'encargo'] + self::ASCENSO, 'paga_diferencia'];
         yield 'no está encargada' => ['cambiarCargo', ['motivo' => 'fin_encargo'] + self::ASCENSO, 'motivo'];
         yield 'renovar antes de lo que tiene' => ['renovar', ['fecha_ingreso' => '2026-02-01'] + self::RENOVACION, 'fecha_ingreso'];
         yield 'fijo sin terminación' => ['renovar', ['fecha_terminacion' => ''] + self::RENOVACION, 'fecha_terminacion'];

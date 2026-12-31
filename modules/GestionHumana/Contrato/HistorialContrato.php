@@ -37,7 +37,11 @@ final readonly class HistorialContrato
             'cargos' => $this->cargos->delContrato($id)->map(static fn (object $cargo): array => [
                 'id' => (int) $cargo->id,
                 'cargo' => trim((string) $cargo->cargo),
-                'motivo' => MotivoCargo::from($cargo->motivo)->nombre(),
+                'motivo' => MotivoCargo::from($cargo->motivo)->nombre().match ($cargo->paga_diferencia ?? null) {
+                    'S' => ', con la diferencia salarial',
+                    'N' => ', sin la diferencia salarial',
+                    default => '',
+                },
                 'desde' => ContratoRepository::fecha($cargo->desde),
                 'hasta' => ContratoRepository::fecha($cargo->hasta) ?? $retiro,
                 'acto' => (string) $cargo->acto_numero,
@@ -92,10 +96,10 @@ final readonly class HistorialContrato
     }
 
     /**
-     * Cada vez que se guarda una preliquidación sus renglones son nuevos: los del contrato que
-     * van después de la novedad ya se liquidaron con ella. El número de la preliquidación no
-     * sirve para esto, porque cambia al eliminar otra. De las novedades anteriores a este dato
-     * se mira la fecha.
+     * Cada vez que cambia una preliquidación sus renglones son nuevos: los del contrato que van
+     * después de la novedad ya se liquidaron con ella. El número de la preliquidación no sirve
+     * para esto, porque una anterior a la novedad se puede volver a guardar. De las novedades
+     * anteriores a este dato se mira la fecha.
      */
     private function nomina(int $contrato, mixed $linea, string $registrada): string
     {

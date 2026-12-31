@@ -90,6 +90,7 @@ trait TablasContrato
             $con->query($sql);
         }
         $this->migrate($con, '2026_12_30_000175_create_hum_contratos_cargos');
+        $this->migrate($con, '2026_12_31_000183_add_cargo_preliquidacion');
 
         return $this->throwawayConnection();
     }

@@ -83,6 +83,7 @@ muestra las veintiocho primeras normas.
 | `bonificacion_servicios` (Bonificación por servicios prestados) | Sí, o `null` |
 | `prima_servicios` (Prima de servicios) | No, siempre `null` |
 | `prima_navidad` (Prima de Navidad) | Sí, o `null` |
+| `encargo` (Salario en un encargo) | No, siempre `null` |
 | `cesantias` (Cesantías) | No, siempre `null` |
 | `intereses_cesantias` (Intereses de las cesantías) | No, siempre `null` |
 | `vacaciones` (Vacaciones) | No, siempre `null` |

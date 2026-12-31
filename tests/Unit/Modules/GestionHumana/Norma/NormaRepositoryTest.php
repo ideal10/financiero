@@ -47,6 +47,8 @@ final class NormaRepositoryTest extends TestCase
         $this->migrate($con, '2026_12_30_000172_insert_hum_normas_aprobacion');
         $this->migrate($con, '2026_12_30_000170_insert_hum_normas_retroactivos');
         $this->migrate($con, '2026_12_30_000170_insert_hum_normas_retroactivos');
+        $this->migrate($con, '2026_12_31_000184_insert_hum_normas_encargo');
+        $this->migrate($con, '2026_12_31_000184_insert_hum_normas_encargo');
 
         $con->query('CREATE TABLE adm_firma (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(200), modulo_id INT, estado INT, fecha DATE, llave VARCHAR(80))');
         $this->migrate($con, '2026_12_30_000174_create_hum_certificados_laborales');
@@ -55,7 +57,7 @@ final class NormaRepositoryTest extends TestCase
 
         $filas = $con->query('SELECT * FROM hum_normas ORDER BY id')->fetch_all(MYSQLI_ASSOC);
 
-        $this->assertCount(104, $filas);
+        $this->assertCount(107, $filas);
         $this->assertEqualsCanonicalizing(array_column(ConceptoNorma::cases(), 'value'), array_values(array_unique(array_column($filas, 'concepto'))));
         foreach ($filas as $fila) {
             $this->assertEquals(Cita::fromRow((object) $fila), Cita::fromApi($fila));

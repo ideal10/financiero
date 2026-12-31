@@ -39,7 +39,7 @@ final readonly class NovedadContratoRecorder
     }
 
     /**
-     * @param  array<string, mixed>  $entrada  motivo (MotivoCargo), cargo, desde, acto y acto_fecha.
+     * @param  array<string, mixed>  $entrada  motivo (MotivoCargo), cargo, desde, acto, acto_fecha y, en un encargo, paga_diferencia (S o N).
      *                                         Al terminar un encargo vuelve a su cargo: `cargo` no cuenta, y el acto es opcional
      *
      * @throws InvalidContrato
@@ -81,16 +81,23 @@ final readonly class NovedadContratoRecorder
                 throw new InvalidContrato('La fecha del acto administrativo no puede ser futura.', 'acto_fecha');
             }
 
+            $esEncargo = $motivo === MotivoCargo::Encargo;
+            $diferencia = self::texto($entrada, 'paga_diferencia');
+            if ($esEncargo && ! in_array($diferencia, ['S', 'N'], true)) {
+                throw new InvalidContrato('Diga si se paga la diferencia salarial.', 'paga_diferencia');
+            }
+
             $this->cargos->cambiar($id, $nuevo, $motivo, $desde, [
                 'acto_numero' => $acto,
                 'acto_fecha' => $fechaActo,
                 'novedad_id' => (int) $this->db->table(RetiroRepository::TABLA)->where('contrato_id', $id)->max('id'),
                 'linea_nomina' => $this->historial->lineaNomina(),
                 'creado' => $auditoria->recordedAt,
+                ...($esEncargo ? ['paga_diferencia' => $diferencia] : []),
             ]);
             $this->ponerCargo($id, $nuevo);
 
-            return ['Novedad' => $motivo->nombre(), 'Cargo nuevo' => trim((string) $nombre), 'Desde' => $desde] + ($sinActo ? [] : ['Acto administrativo' => "$acto del $fechaActo"]);
+            return ['Novedad' => $motivo->nombre(), 'Cargo nuevo' => trim((string) $nombre), 'Desde' => $desde] + ($esEncargo ? ['Paga la diferencia salarial' => $diferencia === 'S' ? 'Sí' : 'No'] : []) + ($sinActo ? [] : ['Acto administrativo' => "$acto del $fechaActo"]);
         });
     }
 

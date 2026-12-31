@@ -49,6 +49,7 @@ enum ConceptoNorma: string
     case Retroactivos = 'retroactivos';
     case AprobacionNomina = 'aprobacion_nomina';
     case CertificadoLaboral = 'certificado_laboral';
+    case Encargo = 'encargo';
 
     public function titulo(): string
     {
@@ -91,6 +92,7 @@ enum ConceptoNorma: string
             self::Retroactivos => 'Retroactivos',
             self::AprobacionNomina => 'Aprobación de la nómina',
             self::CertificadoLaboral => 'Certificado laboral',
+            self::Encargo => 'Salario en un encargo',
         };
     }
 
@@ -135,6 +137,7 @@ enum ConceptoNorma: string
             self::Retroactivos => 'Cuando el aumento del año se aprueba después de pagar algunas nóminas, se paga la diferencia desde el 1 de enero, con sus aportes.',
             self::AprobacionNomina => 'Una liquidación se aprueba cuando su solicitud, su CDP y sus RP valen lo mismo.',
             self::CertificadoLaboral => 'Dice desde cuándo trabaja la persona, en qué cargo y, si se pide, cuánto gana y qué funciones cumple.',
+            self::Encargo => 'Quien reemplaza a otro en su cargo recibe el sueldo de ese cargo solo si el titular no lo está recibiendo.',
         };
     }
 
@@ -144,7 +147,7 @@ enum ConceptoNorma: string
         return match ($this) {
             self::FondoSolidaridad, self::Arl, self::Parafiscales, self::BaseCotizacion, self::Salud, self::Pension, self::HorasMensuales, self::PeriodoPago, self::Descuentos, self::RedondeoAportes,
             self::RetencionPagos, self::RetencionProcedimiento, self::RetencionDeducciones, self::RetencionExenta, self::RetencionTope, self::RetencionTarifa,
-            self::HorasExtras, self::Incapacidades, self::TipoVinculacion, self::PrimaServicios, self::Cesantias, self::InteresesCesantias, self::Vacaciones, self::PrimaVacaciones, self::IndemnizacionVacaciones, self::Retroactivos, self::AprobacionNomina, self::CertificadoLaboral => false,
+            self::HorasExtras, self::Incapacidades, self::TipoVinculacion, self::PrimaServicios, self::Cesantias, self::InteresesCesantias, self::Vacaciones, self::PrimaVacaciones, self::IndemnizacionVacaciones, self::Retroactivos, self::AprobacionNomina, self::CertificadoLaboral, self::Encargo => false,
             default => true,
         };
     }
