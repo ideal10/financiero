@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ReciboCaja;
 
+use App\Money\Cents;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
+
 /**
  * The voucher and budget lines of a property tax receipt, as
  * teso-recibocaja.php wrote them after the receipt's header: the charge per
@@ -15,15 +18,18 @@ namespace Modules\Tesoreria\ReciboCaja;
  * - after each year on the screen it appends a detail line with the income
  *   of the settlement's last year and the year's total, so the receipt's
  *   detail repeats that year;
- * - the property tax of the year on the screen is credited with its discount
- *   and its budget line takes the environmental surcharge off only when it is
- *   collected with the tax; the other years' budget lines take the discount
- *   off;
+ * - the property tax's budget line takes the environmental surcharge off
+ *   only when it is collected with the tax;
  * - the accounts are those of the latest parametrization dated strictly
  *   before the receipt, and a concept with none keeps the previous concept's
  *   date;
  * - descriptions are written as the legacy screen wrote them, typos
  *   included ("Sobtretasa", "Reconocimiento deIntereses").
+ *
+ * What changed: the property tax of every year is credited with its discount
+ * and collected without it (`predial` is already net; the legacy screen took
+ * the discount off again in the other years), and a receipt whose voucher
+ * would leave part of the settlement out is refused.
  */
 final class ContabilizacionPredial
 {
@@ -39,13 +45,19 @@ final class ContabilizacionPredial
     /**
      * @param  list<ReciboCajaLine>  $lines  the receipt's lines as the screen listed them
      * @return list<ReciboCajaLine> the lines appended to the receipt's detail
+     *
+     * @throws InvalidReciboCaja when a component has no accounting account, or the cash or bank account is not debited the settlement's total
      */
     public function post(ContabilizacionContext $context, string $settlement, CobroRecibo $fee, array $lines): array
     {
+        $missing = [];
         if ($fee->applies) {
             foreach ($lines as $line) {
                 if ($line->code === $fee->incomeCode) {
-                    $this->feeLine($context, $line);
+                    $isBooked = $this->books(fn () => $this->feeLine($context, $line));
+                    if (! $isBooked && $line->value > 0) {
+                        $missing[] = "cobro por recibo (ingreso {$line->code})";
+                    }
                 }
             }
         }
@@ -69,8 +81,15 @@ final class ContabilizacionPredial
                 'SELECT * FROM tesoingresos_predial_det WHERE codigo = ? AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = ?) GROUP BY concepto ORDER BY concepto ASC',
                 [$income, $income],
             );
+            $booked = [];
             foreach ($concepts as $concept) {
-                $this->concept($context, $year, $income, (string) $concept['concepto'], (string) $concept['cuentapres'], (string) $concept['fuente']);
+                $code = (string) $concept['concepto'];
+                if ($this->books(fn () => $this->concept($context, $year, $income, $code, (string) $concept['cuentapres'], (string) $concept['fuente']))) {
+                    $booked[ContabilizacionReciboCaja::AMOUNT_BY_CONCEPT[$code]] = true;
+                }
+            }
+            foreach (array_diff_key(array_filter($this->components($year), static fn (int|float $value): bool => $value > 0), $booked) as $component => $value) {
+                $missing[] = "{$year['vigliquidada']}: ".ContabilizacionReciboCaja::AMOUNT_LABELS[$component]." (ingreso predial {$income})";
             }
 
             if ($this->isCurrentYear) {
@@ -78,7 +97,73 @@ final class ContabilizacionPredial
             }
         }
 
+        if ($missing !== []) {
+            throw new InvalidReciboCaja('Faltan cuentas contables para recaudar esta liquidación: '.implode('; ', $missing).'. Revise la programación contable de esos conceptos.');
+        }
+        $this->assertCollected($context->debitAccount, $lines);
+
         return $appended;
+    }
+
+    /** Whether posting a concept added lines to the voucher. */
+    private function books(callable $post): bool
+    {
+        $before = count($this->ledger->voucherLines());
+        $post();
+
+        return count($this->ledger->voucherLines()) > $before;
+    }
+
+    /**
+     * What each concept of the year has to post, with the names of
+     * ContabilizacionReciboCaja::AMOUNT_BY_CONCEPT.
+     *
+     * @param  array<string, mixed>  $year
+     * @return array<string, int|float>
+     */
+    private function components(array $year): array
+    {
+        $amount = static fn (?string $value): int|float => ReciboCajaQueries::number($value);
+
+        return [
+            'property' => $amount($year['predial']) + $amount($year['descuentos']),
+            'property_incentive_discount' => $amount($year['descuentos']),
+            'property_interest' => $amount($year['intpredial']) - $amount($this->yearCharge($year, 'descuentointpredial')),
+            'fire_department' => $amount($year['bomberil']),
+            'fire_department_interest' => $amount($year['intbomb']) - $amount($this->yearCharge($year, 'descuentointbomberil')),
+            'environmental' => $amount($year['medioambiente']),
+            'environmental_interest' => $amount($year['intmedioambiente']) - $amount($this->yearCharge($year, 'descuentointambiental')),
+            'street_lighting' => $amount($this->yearCharge($year, 'val_alumbrado')),
+            'administrative_charge' => $amount($this->yearCharge($year, 'cobro_papeleria')),
+        ];
+    }
+
+    /**
+     * What enters the cash or bank account is what the settlement collects:
+     * a concept with two accounts, or a year whose parts are not its total,
+     * balances and still collects something else.
+     *
+     * @param  list<ReciboCajaLine>  $lines
+     *
+     * @throws InvalidReciboCaja
+     */
+    private function assertCollected(string $debitAccount, array $lines): void
+    {
+        $collected = $total = 0;
+        foreach ($this->ledger->voucherLines() as $line) {
+            if ($line->account === $debitAccount) {
+                $collected += Cents::nearest($line->debit) - Cents::nearest($line->credit);
+            }
+        }
+        foreach ($lines as $line) {
+            $total += Cents::nearest($line->value);
+        }
+        if ($collected !== $total) {
+            throw new InvalidReciboCaja(
+                'El comprobante lleva a la caja o al banco $'.number_format($collected / 100, 2).' y el recibo es de $'.number_format($total / 100, 2)
+                .'. Revise que los valores de la liquidación sumen su total y que ningún concepto tenga más de una cuenta por cobrar.',
+            );
+        }
     }
 
     /**
@@ -121,23 +206,23 @@ final class ContabilizacionPredial
         $vig = (string) $year['vigliquidada'];
 
         match (true) {
-            $this->isCurrentYear && in_array($concept, ['20', '21'], true) => $this->currentPropertyTax($context, $year, $concept, $budget),
-            ! $this->isCurrentYear && in_array($concept, ['22', '23'], true) => $this->previousPropertyTax($context, $year, $concept, $budget),
+            $this->isCurrentYear && in_array($concept, ['20', '21'], true) => $this->propertyTax($context, $year, $concept, $budget, 'Ingreso Impuesto Predial Vigente'),
+            ! $this->isCurrentYear && in_array($concept, ['22', '23'], true) => $this->propertyTax($context, $year, $concept, $budget, 'Ingreso Impuesto Predial Otras Vigencias'),
             in_array($concept, ['24', '25'], true) => $this->surcharge($context, $concept, $year['medioambiente'], $budget, 'Ingreso Sobretasa Ambiental', $vig),
             in_array($concept, ['26', '27'], true) => $this->recognized($context, $concept, $year['bomberil'], $budget, 'Reconocimiento de Ingreso Sobretasa Bomberil', 'Reconocimiento de Ingreso Sobretasa Bomberil', 'Ingreso Sobretasa Bomberil', $vig),
             $concept === '31' => $this->earlyPaymentDiscount($context, $year, $concept),
-            $concept === '28' => $this->recognized($context, $concept, $year['intpredial'] - $this->interestDiscount($year, 'descuentointpredial'), $budget, 'Reconocimiento de Intereses Predial', 'Reconocimiento de Intereses Predial', 'Intereses Predial', $vig),
+            $concept === '28' => $this->recognized($context, $concept, $year['intpredial'] - $this->yearCharge($year, 'descuentointpredial'), $budget, 'Reconocimiento de Intereses Predial', 'Reconocimiento de Intereses Predial', 'Intereses Predial', $vig),
             $concept === '30' => $this->recognized(
                 $context,
                 $concept,
-                $year['intbomb'] - $this->interestDiscount($year, 'descuentointbomberil'),
+                $year['intbomb'] - $this->yearCharge($year, 'descuentointbomberil'),
                 $budget,
                 $this->isCurrentYear ? 'Reconocimiento de Intereses Sobretasa Bomberil' : 'Reconocimiento deIntereses Sobretasa Bomberil',
                 'Reconocimiento de Intereses Sobretasa Bomberil',
                 'Intereses Sobretasa Bomberil',
                 $vig,
             ),
-            $concept === '29' => $this->surcharge($context, $concept, $year['intmedioambiente'] - $this->interestDiscount($year, 'descuentointambiental'), $budget, 'Intereses Sobtretasa Ambiental', $vig, 'Reconocimiento de Intereses Sobtretasa Ambiental'),
+            $concept === '29' => $this->surcharge($context, $concept, $year['intmedioambiente'] - $this->yearCharge($year, 'descuentointambiental'), $budget, 'Intereses Sobtretasa Ambiental', $vig, 'Reconocimiento de Intereses Sobtretasa Ambiental'),
             $concept === '34' => $this->charge($context, $year, $concept, 'val_alumbrado', $budget, 'Ingreso Impuesto sobre el Servicio de Alumbrado Publico'),
             $concept === '35' => $this->charge($context, $year, $concept, 'cobro_papeleria', $budget, $this->isCurrentYear ? 'Ingreso Impuesto sobre el Servicio de impresion de documentos' : 'Ingreso Impuesto sobre el Servicio de Impresion de documentos'),
             default => null,
@@ -145,49 +230,26 @@ final class ContabilizacionPredial
     }
 
     /**
-     * Concepts 20/21: the property tax of the year on the screen, credited
-     * with its discount and collected without it.
+     * Concepts 20/21 (the year on the screen) and 22/23 (the others): the
+     * property tax, credited with its discount and collected without it.
      *
      * @param  array<string, mixed>  $year
      */
-    private function currentPropertyTax(ContabilizacionContext $context, array $year, string $concept, callable $budget): void
+    private function propertyTax(ContabilizacionContext $context, array $year, string $concept, callable $budget, string $label): void
     {
+        $collected = ReciboCajaQueries::round($year['predial'], 0);
         $credit = $year['predial'] + $year['descuentos'];
         if ($credit > 0) {
-            $budget($this->chargesEnvironmentalSurcharge ? ReciboCajaQueries::round($year['predial'], 0) - $year['medioambiente'] : ReciboCajaQueries::round($year['predial'], 0));
+            $budget($this->chargesEnvironmentalSurcharge ? $collected - $year['medioambiente'] : $collected);
         }
 
         $this->ledger->causationDate($concept, 'PR', $context->date);
         foreach ($this->ledger->conceptAccounts($concept, 'PR') as $account) {
             $costCenter = str_pad($account['cc'], 2, '0', STR_PAD_LEFT);
             if ($account['debito'] === 'S' && $account['tipocuenta'] === 'N' && $credit > 0) {
-                $detail = 'Ingreso Impuesto Predial Vigente '.$year['vigliquidada'];
+                $detail = "{$label} {$year['vigliquidada']}";
                 $this->ledger->voucherLine($context, $account['cuenta'], $costCenter, $detail, '0', ReciboCajaQueries::round($credit, 0));
-                $this->ledger->voucherLine($context, $context->debitAccount, $costCenter, $detail, ReciboCajaQueries::round(ReciboCajaQueries::round($year['predial'], 0), 0), '0');
-            }
-        }
-    }
-
-    /**
-     * Concepts 22/23: the property tax of the other years, collected without
-     * its discount.
-     *
-     * @param  array<string, mixed>  $year
-     */
-    private function previousPropertyTax(ContabilizacionContext $context, array $year, string $concept, callable $budget): void
-    {
-        $credit = $year['predial'];
-        if ($credit > 0) {
-            $budget($this->chargesEnvironmentalSurcharge ? $year['predial'] - $year['descuentos'] - $year['medioambiente'] : $year['predial'] - $year['descuentos']);
-        }
-
-        $this->ledger->causationDate($concept, 'PR', $context->date);
-        foreach ($this->ledger->conceptAccounts($concept, 'PR') as $account) {
-            $costCenter = str_pad($account['cc'], 2, '0', STR_PAD_LEFT);
-            if ($account['debito'] === 'S' && $account['tipocuenta'] === 'N' && $credit > 0) {
-                $detail = 'Ingreso Impuesto Predial Otras Vigencias '.$year['vigliquidada'];
-                $this->ledger->voucherLine($context, $account['cuenta'], $costCenter, $detail, ReciboCajaQueries::round(0, 0), ReciboCajaQueries::round($credit, 0));
-                $this->ledger->voucherLine($context, $context->debitAccount, $costCenter, $detail, ReciboCajaQueries::round($credit - $year['descuentos'], 0), 0);
+                $this->ledger->voucherLine($context, $context->debitAccount, $costCenter, $detail, $collected, '0');
             }
         }
     }
@@ -249,10 +311,7 @@ final class ContabilizacionPredial
      */
     private function charge(ContabilizacionContext $context, array $year, string $concept, string $column, callable $budget, string $label): void
     {
-        $charged = 0;
-        foreach ($this->ledger->select("SELECT CAST({$column} AS CHAR) AS valor FROM tesoliquidapredial_desc WHERE id_predial = ? AND vigencia = ? ORDER BY vigencia ASC", [$year['idpredial'], $year['vigliquidada']]) as $row) {
-            $charged = $row['valor'];
-        }
+        $charged = $this->yearCharge($year, $column) ?? 0;
         if (! ($charged > 0)) {
             return;
         }
@@ -318,12 +377,12 @@ final class ContabilizacionPredial
     }
 
     /**
-     * An interest discount of the settlement's discounts row for the year,
-     * null when there is none.
+     * An interest discount or a charge of the settlement's discounts row for
+     * the year, null when there is none.
      *
      * @param  array<string, mixed>  $year
      */
-    private function interestDiscount(array $year, string $column): ?string
+    private function yearCharge(array $year, string $column): ?string
     {
         $row = $this->ledger->select("SELECT CAST({$column} AS CHAR) AS valor FROM tesoliquidapredial_desc WHERE id_predial = ? AND vigencia = ?", [$year['idpredial'], $year['vigliquidada']])[0] ?? null;
 

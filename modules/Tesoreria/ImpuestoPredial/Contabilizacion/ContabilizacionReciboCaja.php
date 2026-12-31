@@ -87,7 +87,7 @@ final class ContabilizacionReciboCaja
     private const DETAIL_TYPES = ['property', 'environmental', 'fire_department', 'street_lighting'];
 
     /** How each amount of a fiscal year is named to staff. */
-    private const AMOUNT_LABELS = [
+    public const AMOUNT_LABELS = [
         'property' => 'predial',
         'property_interest' => 'interés del predial',
         'environmental' => 'sobretasa ambiental',

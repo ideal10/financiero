@@ -6,7 +6,6 @@ namespace Tests\Unit\Modules\Tesoreria\ReciboCaja;
 
 use AMS\ApiException;
 use Modules\Contabilidad\PeriodoCerrado;
-use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use App\Audit\AuditContext;
 use Modules\Tesoreria\ReciboCaja\ReciboCaja;
@@ -353,7 +352,7 @@ final class ReciboCajaRecorderTest extends TestCase
             $this->record($con, $this->receipt('1', '31'));
             $this->fail('A receipt without voucher lines was saved.');
         } catch (InvalidReciboCaja $e) {
-            $this->assertSame(ComprobanteChangeRules::NO_LINES, $e->getMessage());
+            $this->assertStringContainsString('Faltan cuentas contables para recaudar esta liquidación: 2026: predial', $e->getMessage());
         }
 
         $this->assertSame([], $this->amsPayments);
@@ -504,7 +503,7 @@ final class ReciboCajaRecorderTest extends TestCase
         $recorder = $this->recorder($con);
 
         $this->assertStringContainsString('Los porcentajes suman 70', $recorder->preview($this->receipt('3', '40'), CobroRecibo::none())['error']);
-        $this->assertStringContainsString('no tienen cuentas contables', $recorder->preview($this->receipt('1', '31'), CobroRecibo::none())['error']);
+        $this->assertStringContainsString('Faltan cuentas contables', $recorder->preview($this->receipt('1', '31'), CobroRecibo::none())['error']);
 
         $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 3, 'id_recaudo' => 31, 'tipo' => '1', 'estado' => 'S']);
         $this->assertSame('Ya Existe un Recibo de Caja para esta Liquidacion Predial', $recorder->preview($this->receipt('1', '31'), CobroRecibo::none())['error']);

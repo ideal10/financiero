@@ -92,7 +92,10 @@ Comunes a los tres tipos:
 3. Escribe el comprobante y la contabilidad y presupuesto de cada año, por
    concepto (predial, sobretasa ambiental y bomberil, intereses, descuentos,
    alumbrado, papelería), en `Modules\Tesoreria\ReciboCaja\ContabilizacionPredial`.
-   El recibo guarda en `id_comp` el id de su comprobante.
+   El recibo guarda en `id_comp` el id de su comprobante. Antes de repartir en
+   varias cuentas revisa que cada componente con valor tenga su asiento y que a la
+   caja o al banco llegue el total de la liquidación; si no, no guarda y dice qué
+   cuentas faltan.
 4. Al final registra el pago en AMS (`AMS\PropertyTax::recordPaymentReceipt`).
    Si AMS lo rechaza, o si algo local falló antes, no queda nada guardado.
 
@@ -436,6 +439,10 @@ que tesorería y contabilidad decidan cuáles corregir.
    la pantalla**, no por la fecha del recibo.
 8. Varias descripciones del comprobante tienen errores de texto
    ("Reconocimiento deIntereses", "Sobtretasa", "impresion" e "Impresion").
+   **Corregido:** en los años que no son el de la pantalla, el descuento por
+   pronto pago se restaba dos veces (`predial` ya viene neto): al banco y al
+   presupuesto llegaba menos de lo recaudado. Pasaba al recaudar en enero una
+   factura del año anterior con descuento. Reflejar ya lo hacía bien.
 
 ### Industria y Comercio
 
