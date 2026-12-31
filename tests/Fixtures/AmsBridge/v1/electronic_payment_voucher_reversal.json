@@ -1,0 +1,147 @@
+{
+    "message": "electronic_payment_voucher_reversal",
+    "contract": 1,
+    "direction": "ams_to_financiero",
+    "method": "POST",
+    "path": "/api/electronic-payment-voucher-reversal",
+    "headers": {
+        "Idempotency-Key": "electronic_payment:01JGF0000000000000000000EP:voucher_reversal:0",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "electronic_payment_id": "01JGF0000000000000000000EP",
+        "booking_cycle": 0,
+        "user_document": "1000000001"
+    },
+    "content_hash": "7e655ac56d2ec4ebd586b59776b1f0478e7db0037a4beec0a7d16a7ce8fa438c",
+    "answers": [
+        {
+            "name": "reversed",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "reversed",
+                "code": null,
+                "retryable": false,
+                "message": "Reversado.",
+                "reversed": true,
+                "replayed": false
+            }
+        },
+        {
+            "name": "replayed",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "reversed",
+                "code": null,
+                "retryable": false,
+                "message": "Reversado.",
+                "already_reversed": true,
+                "replayed": true
+            }
+        },
+        {
+            "name": "nothing_to_reverse",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "nothing_to_reverse",
+                "code": null,
+                "retryable": false,
+                "message": "No había nada contabilizado; queda anotada la reversión.",
+                "nothing_to_reverse": true,
+                "replayed": false
+            }
+        },
+        {
+            "name": "period_closed",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.period_closed",
+                "retryable": false,
+                "message": "El periodo contable de la fecha está cerrado."
+            }
+        },
+        {
+            "name": "user_missing",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.user_missing",
+                "retryable": false,
+                "message": "El funcionario no existe en Financiero."
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

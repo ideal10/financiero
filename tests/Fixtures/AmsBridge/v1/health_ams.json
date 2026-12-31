@@ -1,0 +1,80 @@
+{
+    "message": "health_ams",
+    "contract": 1,
+    "direction": "financiero_to_ams",
+    "method": "GET",
+    "path": "/office/api/financiero/health",
+    "headers": {
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "query": {},
+    "request": null,
+    "answers": [
+        {
+            "name": "ready",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "ready",
+                "code": null,
+                "retryable": false,
+                "message": "Listo.",
+                "status": "ok",
+                "tenant": "demo",
+                "time": "2026-12-30T20:04:05+00:00",
+                "contract": 1,
+                "capabilities": [
+                    "receipt_keys",
+                    "live_debt",
+                    "authorized_invoices",
+                    "receipt_reversal_by_key"
+                ]
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

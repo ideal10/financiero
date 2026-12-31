@@ -1,0 +1,150 @@
+{
+    "message": "payment_receipt_short",
+    "contract": 1,
+    "direction": "financiero_to_ams",
+    "method": "POST",
+    "path": "/office/api/financiero/property-tax/payment-receipts",
+    "headers": {
+        "Idempotency-Key": "fin:receipt:505:0",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "document_type": "authorized_invoice",
+        "consecutive": 1204,
+        "amount": "270000",
+        "received": "274500",
+        "desk_fee": "5000",
+        "adjustment": {
+            "kind": "short",
+            "amount": "500"
+        },
+        "collected_on": "2026-12-30",
+        "receipt_number": 505,
+        "allocation": [
+            {
+                "fiscal_year": 2025,
+                "concept": "property",
+                "amount": "100000"
+            },
+            {
+                "fiscal_year": 2025,
+                "concept": "property_interest",
+                "amount": "20000"
+            },
+            {
+                "fiscal_year": 2025,
+                "concept": "environmental",
+                "amount": "15000"
+            },
+            {
+                "fiscal_year": 2025,
+                "concept": "environmental_interest",
+                "amount": "3000"
+            },
+            {
+                "fiscal_year": 2026,
+                "concept": "property",
+                "amount": "99000"
+            },
+            {
+                "fiscal_year": 2026,
+                "concept": "environmental",
+                "amount": "16500"
+            },
+            {
+                "fiscal_year": 2026,
+                "concept": "street_lighting",
+                "amount": "4500"
+            },
+            {
+                "fiscal_year": 2026,
+                "concept": "administrative_charge",
+                "amount": "12000"
+            }
+        ],
+        "ip": "192.0.2.20"
+    },
+    "content_hash": "28fe14c4a22eff83b462a624f65760597901eb8b0710438343c11ba7f0e636fd",
+    "answers": [
+        {
+            "name": "recorded",
+            "status": 201,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Pago registrado.",
+                "receipt_consecutive": 45,
+                "replayed": false
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

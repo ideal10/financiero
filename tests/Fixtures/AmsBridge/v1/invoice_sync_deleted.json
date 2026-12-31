@@ -1,0 +1,105 @@
+{
+    "message": "invoice_sync_deleted",
+    "contract": 1,
+    "direction": "ams_to_financiero",
+    "method": "POST",
+    "path": "/api/property-tax-liquidations",
+    "headers": {
+        "Idempotency-Key": "invoice:1202:sync:2",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "document_type": "invoice",
+        "document_id": null,
+        "consecutive": 1202,
+        "revision": 2,
+        "state": "N",
+        "deleted": true
+    },
+    "content_hash": "11d8161fb895896e7c2b17290eef2a5c69fdb4c4c7a1bca8ab1f0596a7b454ea",
+    "answers": [
+        {
+            "name": "synced",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "synced",
+                "code": null,
+                "retryable": false,
+                "message": "Copia anulada.",
+                "consecutive": 1202,
+                "revision": 2,
+                "state": "N",
+                "skipped": false,
+                "replayed": false
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

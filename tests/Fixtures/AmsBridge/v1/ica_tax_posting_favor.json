@@ -1,0 +1,182 @@
+{
+    "message": "ica_tax_posting_favor",
+    "contract": 1,
+    "direction": "ams_to_financiero",
+    "method": "POST",
+    "path": "/api/ica-tax-posting",
+    "headers": {
+        "Idempotency-Key": "declaration:01JGF0000000000000000000DF:voucher:0",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "posting_key": "declaration:01JGF0000000000000000000DF:voucher:0",
+        "operation": "accrual",
+        "date": "2026-12-30",
+        "tercero": "900000001",
+        "declaration": {
+            "number": 13,
+            "version": 1,
+            "form_type": "annual",
+            "fiscal_year": 2025,
+            "period": null,
+            "income_code": "05"
+        },
+        "replaces_number": null,
+        "lines": [
+            {
+                "code": "P01",
+                "amount": "100000",
+                "label": "Industria y comercio"
+            },
+            {
+                "code": "P11",
+                "amount": "-300000",
+                "label": "Retenciones"
+            },
+            {
+                "code": "04",
+                "amount": "5000",
+                "label": "Pago voluntario"
+            }
+        ],
+        "rounding_adjustment": "0",
+        "favor_balance": "200000",
+        "total": "5000",
+        "user_document": "1000000001"
+    },
+    "content_hash": "576ebd9fbbc70d559ba6ef785090de4ccf0c0150cd92320cd5f75cc9e14f3832",
+    "answers": [
+        {
+            "name": "booked",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "booked",
+                "code": null,
+                "retryable": false,
+                "message": "Contabilizado.",
+                "already_processed": false,
+                "replayed": false,
+                "tipo_comp": 3,
+                "numerotipo": 13
+            }
+        },
+        {
+            "name": "replayed",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "booked",
+                "code": null,
+                "retryable": false,
+                "message": "Contabilizado.",
+                "already_processed": true,
+                "replayed": true,
+                "tipo_comp": 3,
+                "numerotipo": 13
+            }
+        },
+        {
+            "name": "dry_run",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "would_book",
+                "code": null,
+                "retryable": false,
+                "message": "No se guardó nada.",
+                "entries": [
+                    {
+                        "account": "111006",
+                        "debit": "270000",
+                        "credit": "0"
+                    },
+                    {
+                        "account": "130507",
+                        "debit": "0",
+                        "credit": "270000"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "amount_mismatch",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.amount_mismatch",
+                "retryable": false,
+                "message": "Las partes no suman el total."
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ],
+    "since": "feature/ica-tax"
+}

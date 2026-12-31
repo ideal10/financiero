@@ -1,0 +1,114 @@
+{
+    "message": "payroll_sheet_audit",
+    "contract": 1,
+    "direction": "ams_to_financiero",
+    "method": "POST",
+    "path": "/api/payroll-sheet-audit",
+    "headers": {
+        "Idempotency-Key": "payroll_sheet:41:audit:0",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "accion": "Create",
+        "payroll_sheet_id": 41,
+        "username": "funcionario",
+        "ip": "192.0.2.10",
+        "occurred_at": "2026-12-30T15:04:05-05:00"
+    },
+    "content_hash": "0728b100ab2adec7e078e13beb6d7466e88483cc27377705be1d943cc947fe6a",
+    "answers": [
+        {
+            "name": "recorded",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Auditoría guardada.",
+                "id": 88,
+                "replayed": false
+            }
+        },
+        {
+            "name": "replayed",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Auditoría guardada.",
+                "id": 88,
+                "replayed": true
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

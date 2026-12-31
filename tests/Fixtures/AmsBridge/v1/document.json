@@ -1,0 +1,140 @@
+{
+    "message": "document",
+    "contract": 1,
+    "direction": "financiero_to_ams",
+    "method": "GET",
+    "path": "/office/api/financiero/property-tax/documents/1201",
+    "headers": {
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "query": {},
+    "request": null,
+    "answers": [
+        {
+            "name": "open",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "ready",
+                "code": null,
+                "retryable": false,
+                "message": "Documento por pagar.",
+                "document_type": "invoice",
+                "consecutive": 1201,
+                "state": "open",
+                "issued_at": "2026-12-30",
+                "due_date": "2027-01-31",
+                "paid_at": null,
+                "annulled_at": null,
+                "amount": "270000",
+                "administrative_charge": "12000",
+                "concept": "Años Liquidados: 2025 2026",
+                "cadastral_code": "010000010001000",
+                "property_id": "01JGF0000000000000000000PR",
+                "address": "CALLE 1 1-01",
+                "payer": {
+                    "identification_number": "900000001",
+                    "name": "PERSONA DE PRUEBA",
+                    "order": 1,
+                    "owner_total": 1
+                },
+                "years": [
+                    {
+                        "fiscal_year": 2025,
+                        "appraisal": "20000000",
+                        "rate_per_mille": "5.5",
+                        "property": "100000",
+                        "property_interest": "25000",
+                        "property_interest_discount": "5000",
+                        "incentive_discount": "0",
+                        "fire_department": "0",
+                        "fire_department_interest": "0",
+                        "fire_department_interest_discount": "0",
+                        "environmental": "15000",
+                        "environmental_interest": "3000",
+                        "environmental_interest_discount": "0",
+                        "street_lighting": "0",
+                        "administrative_charge": "0",
+                        "total": "138000"
+                    },
+                    {
+                        "fiscal_year": 2026,
+                        "appraisal": "20000000",
+                        "rate_per_mille": "5.5",
+                        "property": "99000",
+                        "property_interest": "0",
+                        "property_interest_discount": "0",
+                        "incentive_discount": "11000",
+                        "fire_department": "0",
+                        "fire_department_interest": "0",
+                        "fire_department_interest_discount": "0",
+                        "environmental": "16500",
+                        "environmental_interest": "0",
+                        "environmental_interest_discount": "0",
+                        "street_lighting": "4500",
+                        "administrative_charge": "12000",
+                        "total": "132000"
+                    }
+                ],
+                "previous_consecutive": null,
+                "next_consecutive": null
+            }
+        },
+        {
+            "name": "document_missing",
+            "status": 404,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.document_missing",
+                "retryable": false,
+                "message": "El documento no existe en AMS."
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

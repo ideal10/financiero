@@ -1,0 +1,222 @@
+{
+    "message": "ica_tax_posting_receipt",
+    "contract": 1,
+    "direction": "ams_to_financiero",
+    "method": "POST",
+    "path": "/api/ica-tax-posting",
+    "headers": {
+        "Idempotency-Key": "payment_slip:01JGF0000000000000000000PS:voucher:0",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "posting_key": "payment_slip:01JGF0000000000000000000PS:voucher:0",
+        "operation": "receipt",
+        "date": "2026-12-30",
+        "tercero": "900000001",
+        "declaration": {
+            "number": 12,
+            "version": 1,
+            "form_type": "annual",
+            "fiscal_year": 2025,
+            "period": null,
+            "income_code": "05"
+        },
+        "slip": {
+            "number": 7,
+            "installment": 1
+        },
+        "debit_account": "111006001",
+        "lines": [
+            {
+                "code": "P01",
+                "amount": "210000",
+                "label": "Industria y comercio"
+            }
+        ],
+        "rounding_adjustment": "0",
+        "total": "210000",
+        "user_document": "1000000001"
+    },
+    "content_hash": "d777563c9c602c55f8656a0a8c03f8ea8207ac84f7b53863390cd0eb3d1a887f",
+    "answers": [
+        {
+            "name": "booked",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "booked",
+                "code": null,
+                "retryable": false,
+                "message": "Contabilizado.",
+                "already_processed": false,
+                "replayed": false,
+                "tipo_comp": 5,
+                "numerotipo": 506
+            }
+        },
+        {
+            "name": "replayed",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "booked",
+                "code": null,
+                "retryable": false,
+                "message": "Contabilizado.",
+                "already_processed": true,
+                "replayed": true,
+                "tipo_comp": 5,
+                "numerotipo": 506
+            }
+        },
+        {
+            "name": "dry_run",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "would_book",
+                "code": null,
+                "retryable": false,
+                "message": "No se guardó nada.",
+                "entries": [
+                    {
+                        "account": "111006",
+                        "debit": "270000",
+                        "credit": "0"
+                    },
+                    {
+                        "account": "130507",
+                        "debit": "0",
+                        "credit": "270000"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "booking_reversed",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.booking_reversed",
+                "retryable": false,
+                "message": "La reversión de este registro ya se recibió."
+            }
+        },
+        {
+            "name": "amount_mismatch",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.amount_mismatch",
+                "retryable": false,
+                "message": "Las partes no suman el total."
+            }
+        },
+        {
+            "name": "period_closed",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.period_closed",
+                "retryable": false,
+                "message": "El periodo contable de la fecha está cerrado."
+            }
+        },
+        {
+            "name": "accounts_missing",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.accounts_missing",
+                "retryable": false,
+                "message": "Falta parametrizar cuentas contables.",
+                "missing": [
+                    "concepto 35"
+                ]
+            }
+        },
+        {
+            "name": "user_missing",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.user_missing",
+                "retryable": false,
+                "message": "El funcionario no existe en Financiero."
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ],
+    "since": "feature/ica-tax"
+}

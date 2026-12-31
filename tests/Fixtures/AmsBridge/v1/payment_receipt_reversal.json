@@ -1,0 +1,140 @@
+{
+    "message": "payment_receipt_reversal",
+    "contract": 1,
+    "direction": "financiero_to_ams",
+    "method": "POST",
+    "path": "/office/api/financiero/property-tax/payment-receipt-reversals",
+    "headers": {
+        "Idempotency-Key": "fin:receipt:501:0:reversal",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "receipt_key": "fin:receipt:501:0",
+        "receipt_number": 501,
+        "document_type": "invoice",
+        "consecutive": 1201,
+        "reversed_on": "2026-12-30"
+    },
+    "content_hash": "3c84e617a4b0894c2a6ff89b782f9846b1db916c510a957a25a00f6b00536d7e",
+    "answers": [
+        {
+            "name": "reversed",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "reversed",
+                "code": null,
+                "retryable": false,
+                "message": "Reversado.",
+                "reversed": true,
+                "replayed": false,
+                "receipt_consecutive": 44
+            }
+        },
+        {
+            "name": "replayed",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "reversed",
+                "code": null,
+                "retryable": false,
+                "message": "Reversado.",
+                "already_reversed": true,
+                "replayed": true,
+                "receipt_consecutive": 44
+            }
+        },
+        {
+            "name": "nothing_to_reverse",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "nothing_to_reverse",
+                "code": null,
+                "retryable": false,
+                "message": "No había nada contabilizado; queda anotada la reversión.",
+                "nothing_to_reverse": true,
+                "replayed": false
+            }
+        },
+        {
+            "name": "receipt_ambiguous",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.receipt_ambiguous",
+                "retryable": false,
+                "message": "El documento tiene varios recibos activos; indique cuál."
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

@@ -1,0 +1,201 @@
+{
+    "message": "invoice_sync",
+    "contract": 1,
+    "direction": "ams_to_financiero",
+    "method": "POST",
+    "path": "/api/property-tax-liquidations",
+    "headers": {
+        "Idempotency-Key": "invoice:1201:sync:1",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "document_type": "invoice",
+        "document_id": "01JGF0000000000000000000NV",
+        "consecutive": 1201,
+        "revision": 1,
+        "state": "S",
+        "cadastral_code": "010000010001000",
+        "payer_identification": "900000001",
+        "owner_order": 1,
+        "owner_total": 1,
+        "issued_at": "2026-12-30",
+        "due_date": "2027-01-31",
+        "concept": "Años Liquidados: 2025 2026",
+        "property_tax_rate": "5.5",
+        "total": "270000",
+        "user": "AMS",
+        "years": [
+            {
+                "fiscal_year": 2025,
+                "appraisal": "20000000",
+                "rate_per_mille": "5.5",
+                "property": "100000",
+                "property_interest": "25000",
+                "property_interest_discount": "5000",
+                "incentive_discount": "0",
+                "fire_department": "0",
+                "fire_department_interest": "0",
+                "fire_department_interest_discount": "0",
+                "environmental": "15000",
+                "environmental_interest": "3000",
+                "environmental_interest_discount": "0",
+                "street_lighting": "0",
+                "administrative_charge": "0",
+                "total": "138000"
+            },
+            {
+                "fiscal_year": 2026,
+                "appraisal": "20000000",
+                "rate_per_mille": "5.5",
+                "property": "99000",
+                "property_interest": "0",
+                "property_interest_discount": "0",
+                "incentive_discount": "11000",
+                "fire_department": "0",
+                "fire_department_interest": "0",
+                "fire_department_interest_discount": "0",
+                "environmental": "16500",
+                "environmental_interest": "0",
+                "environmental_interest_discount": "0",
+                "street_lighting": "4500",
+                "administrative_charge": "12000",
+                "total": "132000"
+            }
+        ]
+    },
+    "content_hash": "0009403c9eff556f611b3e9f69b503ed3b59635a217acd877be9ec07872a0f1f",
+    "answers": [
+        {
+            "name": "synced",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "synced",
+                "code": null,
+                "retryable": false,
+                "message": "Copia actualizada.",
+                "consecutive": 1201,
+                "revision": 1,
+                "state": "S",
+                "skipped": false,
+                "replayed": false
+            }
+        },
+        {
+            "name": "superseded",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "superseded",
+                "code": null,
+                "retryable": false,
+                "message": "Ya se tenía una versión más nueva.",
+                "consecutive": 1201,
+                "revision": 3,
+                "state": "P",
+                "skipped": true,
+                "replayed": false
+            }
+        },
+        {
+            "name": "payer_missing",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payer_missing",
+                "retryable": false,
+                "message": "El predio no tiene propietario principal."
+            }
+        },
+        {
+            "name": "document_number_taken",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.document_number_taken",
+                "retryable": false,
+                "message": "Ese número ya pertenece a otro documento de AMS."
+            }
+        },
+        {
+            "name": "amount_mismatch",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.amount_mismatch",
+                "retryable": false,
+                "message": "Las partes no suman el total."
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

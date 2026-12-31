@@ -1,0 +1,125 @@
+{
+    "message": "invoice_annulment",
+    "contract": 1,
+    "direction": "financiero_to_ams",
+    "method": "POST",
+    "path": "/office/api/financiero/property-tax/invoice-annulments",
+    "headers": {
+        "Idempotency-Key": "fin:desk:7b0e4b9e-0000-4000-8000-000000000001:annul",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "invoice_key": "fin:desk:7b0e4b9e-0000-4000-8000-000000000001:invoice",
+        "document_type": "authorized_invoice",
+        "consecutive": null
+    },
+    "content_hash": "299d0da5d22cc00b876bad6e0a13445bf5ddc0340c2c638fea491f0065a65e03",
+    "answers": [
+        {
+            "name": "recorded",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Documento anulado.",
+                "document_type": "authorized_invoice",
+                "consecutive": 1203,
+                "replayed": false
+            }
+        },
+        {
+            "name": "nothing_to_reverse",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "nothing_to_reverse",
+                "code": null,
+                "retryable": false,
+                "message": "La factura no se alcanzó a crear; queda anotada la anulación.",
+                "nothing_to_reverse": true,
+                "replayed": false
+            }
+        },
+        {
+            "name": "document_paid",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.document_paid",
+                "retryable": false,
+                "message": "El documento ya está pagado.",
+                "paid_by": "payment_receipt"
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

@@ -1,0 +1,163 @@
+{
+    "message": "agreement_payment",
+    "contract": 1,
+    "direction": "financiero_to_ams",
+    "method": "POST",
+    "path": "/office/api/financiero/property-tax/agreement-payments",
+    "headers": {
+        "Idempotency-Key": "fin:agreement-payment:61:0",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "agreement_consecutive": 9,
+        "installments": [
+            {
+                "number": 1,
+                "amount": "129000"
+            }
+        ],
+        "collected_on": "2026-12-30",
+        "receipt_number": 61,
+        "ip": "192.0.2.20"
+    },
+    "content_hash": "f53fcee5ea4c313b93a579ca2b3ddbfaa0ad0e9ad3535d6e525e673bbc5340be",
+    "answers": [
+        {
+            "name": "recorded",
+            "status": 201,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Abono registrado.",
+                "payment_consecutive": 31,
+                "replayed": false
+            }
+        },
+        {
+            "name": "replayed",
+            "status": 201,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Abono registrado.",
+                "payment_consecutive": 31,
+                "replayed": true
+            }
+        },
+        {
+            "name": "installment_not_open",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.installment_not_open",
+                "retryable": false,
+                "message": "La cuota ya está pagada."
+            }
+        },
+        {
+            "name": "document_annulled",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.document_annulled",
+                "retryable": false,
+                "message": "El acuerdo está anulado."
+            }
+        },
+        {
+            "name": "booking_reversed",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.booking_reversed",
+                "retryable": false,
+                "message": "La reversión de este registro ya se recibió."
+            }
+        },
+        {
+            "name": "amount_mismatch",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.amount_mismatch",
+                "retryable": false,
+                "message": "Las partes no suman el total."
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

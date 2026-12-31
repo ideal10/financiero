@@ -1,0 +1,135 @@
+{
+    "message": "health_financiero",
+    "contract": 1,
+    "direction": "ams_to_financiero",
+    "method": "GET",
+    "path": "/api/health",
+    "headers": {
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "query": {},
+    "request": null,
+    "answers": [
+        {
+            "name": "ready",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "ready",
+                "code": null,
+                "retryable": false,
+                "message": "Listo.",
+                "status": "ok",
+                "time": "2026-12-30T15:04:05-05:00",
+                "contract": 1,
+                "capabilities": [
+                    "booking_cycles",
+                    "invoice_state",
+                    "electronic_reversal",
+                    "dry_run",
+                    "bridge_records",
+                    "open_years",
+                    "payroll_approvals",
+                    "outbox",
+                    "ica_tax_posting",
+                    "terceros",
+                    "quality"
+                ],
+                "database": true,
+                "accounts": {
+                    "missing": []
+                },
+                "period": {
+                    "open_today": true
+                },
+                "outbox": {
+                    "pending": 0,
+                    "failed": 0,
+                    "oldest_at": null
+                }
+            }
+        },
+        {
+            "name": "contract_zero",
+            "status": 200,
+            "body": {
+                "status": "ok",
+                "time": "2026-12-30T15:04:05-05:00"
+            }
+        },
+        {
+            "name": "accounts_missing",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "ready",
+                "code": "config.accounts_missing",
+                "retryable": false,
+                "message": "Faltan cuentas.",
+                "status": "ok",
+                "time": "2026-12-30T15:04:05-05:00",
+                "contract": 1,
+                "capabilities": [],
+                "database": true,
+                "accounts": {
+                    "missing": [
+                        "concepto 35"
+                    ]
+                },
+                "period": {
+                    "open_today": true
+                },
+                "outbox": {
+                    "pending": 0,
+                    "failed": 0,
+                    "oldest_at": null
+                }
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

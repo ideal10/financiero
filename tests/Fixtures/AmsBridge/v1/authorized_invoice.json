@@ -1,0 +1,219 @@
+{
+    "message": "authorized_invoice",
+    "contract": 1,
+    "direction": "financiero_to_ams",
+    "method": "POST",
+    "path": "/office/api/financiero/property-tax/authorized-invoices",
+    "headers": {
+        "Idempotency-Key": "fin:desk:7b0e4b9e-0000-4000-8000-000000000001:invoice",
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "request": {
+        "account_statement_consecutive": 300,
+        "assessment_ids": [
+            "01JGF0000000000000000000A1",
+            "01JGF0000000000000000000A2"
+        ],
+        "purpose": "agreement_payment"
+    },
+    "content_hash": "6a907e3eadc74f058c173030614c7a9078ab9a4a4c37d5c9fe54b2a48b3e9b0e",
+    "answers": [
+        {
+            "name": "recorded",
+            "status": 201,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Factura autorizada creada.",
+                "document_type": "authorized_invoice",
+                "consecutive": 1203,
+                "amount": "258000",
+                "administrative_charge": "0",
+                "years": [
+                    {
+                        "fiscal_year": 2025,
+                        "appraisal": "20000000",
+                        "rate_per_mille": "5.5",
+                        "property": "100000",
+                        "property_interest": "25000",
+                        "property_interest_discount": "5000",
+                        "incentive_discount": "0",
+                        "fire_department": "0",
+                        "fire_department_interest": "0",
+                        "fire_department_interest_discount": "0",
+                        "environmental": "15000",
+                        "environmental_interest": "3000",
+                        "environmental_interest_discount": "0",
+                        "street_lighting": "0",
+                        "administrative_charge": "0",
+                        "total": "138000"
+                    },
+                    {
+                        "fiscal_year": 2026,
+                        "appraisal": "20000000",
+                        "rate_per_mille": "5.5",
+                        "property": "99000",
+                        "property_interest": "0",
+                        "property_interest_discount": "0",
+                        "incentive_discount": "11000",
+                        "fire_department": "0",
+                        "fire_department_interest": "0",
+                        "fire_department_interest_discount": "0",
+                        "environmental": "16500",
+                        "environmental_interest": "0",
+                        "environmental_interest_discount": "0",
+                        "street_lighting": "4500",
+                        "administrative_charge": "0",
+                        "total": "120000"
+                    }
+                ],
+                "replayed": false
+            }
+        },
+        {
+            "name": "replayed",
+            "status": 201,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Factura autorizada creada.",
+                "document_type": "authorized_invoice",
+                "consecutive": 1203,
+                "amount": "258000",
+                "administrative_charge": "0",
+                "years": [
+                    {
+                        "fiscal_year": 2025,
+                        "appraisal": "20000000",
+                        "rate_per_mille": "5.5",
+                        "property": "100000",
+                        "property_interest": "25000",
+                        "property_interest_discount": "5000",
+                        "incentive_discount": "0",
+                        "fire_department": "0",
+                        "fire_department_interest": "0",
+                        "fire_department_interest_discount": "0",
+                        "environmental": "15000",
+                        "environmental_interest": "3000",
+                        "environmental_interest_discount": "0",
+                        "street_lighting": "0",
+                        "administrative_charge": "0",
+                        "total": "138000"
+                    },
+                    {
+                        "fiscal_year": 2026,
+                        "appraisal": "20000000",
+                        "rate_per_mille": "5.5",
+                        "property": "99000",
+                        "property_interest": "0",
+                        "property_interest_discount": "0",
+                        "incentive_discount": "11000",
+                        "fire_department": "0",
+                        "fire_department_interest": "0",
+                        "fire_department_interest_discount": "0",
+                        "environmental": "16500",
+                        "environmental_interest": "0",
+                        "environmental_interest_discount": "0",
+                        "street_lighting": "4500",
+                        "administrative_charge": "0",
+                        "total": "120000"
+                    }
+                ],
+                "replayed": true
+            }
+        },
+        {
+            "name": "years_not_open",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.years_not_open",
+                "retryable": false,
+                "message": "Una de las vigencias ya está pagada o en otro documento."
+            }
+        },
+        {
+            "name": "booking_reversed",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.booking_reversed",
+                "retryable": false,
+                "message": "La reversión de este registro ya se recibió."
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta un dato obligatorio."
+            }
+        },
+        {
+            "name": "idempotency_conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.idempotency_conflict",
+                "retryable": false,
+                "message": "Este mensaje ya se recibió con otro contenido."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}

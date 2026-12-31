@@ -1,0 +1,138 @@
+{
+    "message": "bridge_records",
+    "contract": 1,
+    "direction": "ams_to_financiero",
+    "method": "GET",
+    "path": "/api/bridge-records",
+    "headers": {
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "query": {
+        "kind": "invoices",
+        "after": "0",
+        "limit": "500",
+        "since": "2026-01-01"
+    },
+    "request": null,
+    "answers": [
+        {
+            "name": "invoices",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "listed",
+                "code": null,
+                "retryable": false,
+                "message": "Registros.",
+                "kind": "invoices",
+                "items": [
+                    {
+                        "consecutive": 1201,
+                        "state": "S",
+                        "total": "270000",
+                        "revision": 1,
+                        "synced_at": "2026-12-30T15:04:05-05:00"
+                    }
+                ],
+                "next_after": 1201
+            }
+        },
+        {
+            "name": "bookings",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "listed",
+                "code": null,
+                "retryable": false,
+                "message": "Registros.",
+                "kind": "bookings",
+                "items": [
+                    {
+                        "document_type": "electronic_payment",
+                        "document_id": "01JGF0000000000000000000EP",
+                        "booking_cycle": 0,
+                        "reference": {
+                            "id_recibos": 501
+                        },
+                        "amount": "270000",
+                        "debit": "270000",
+                        "credit": "270000",
+                        "booked_on": "2026-12-30",
+                        "reversed_at": null
+                    }
+                ],
+                "next_after": 17
+            }
+        },
+        {
+            "name": "receipts",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "listed",
+                "code": null,
+                "retryable": false,
+                "message": "Registros.",
+                "kind": "receipts",
+                "items": [
+                    {
+                        "receipt_number": 501,
+                        "source_type": "invoice",
+                        "source_id": "1201",
+                        "amount": "270000",
+                        "received": "270000",
+                        "collected_on": "2026-12-30",
+                        "state": "S"
+                    }
+                ],
+                "next_after": 501
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ]
+}
