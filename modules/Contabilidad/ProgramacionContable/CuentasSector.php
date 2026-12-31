@@ -14,14 +14,15 @@ use Modules\Contabilidad\EntradaParametro;
 use Modules\Contabilidad\InvalidParametro;
 
 /**
- * La cuenta de gasto público social (55) de cada sector de inversión
- * (`ccpet_cuentasectores`): con ella se buscan las cuentas débito de sus gastos.
+ * Las cuentas de gasto de cada sector de inversión (`ccpet_cuentasectores`): con
+ * ellas se buscan las cuentas débito de sus gastos. El orden importa: la nómina
+ * (AprobarModel, funcionesnomima.inc) solo usa la primera.
  */
 final readonly class CuentasSector
 {
     private const string FUNCION = 'Cuentas de los sectores';
 
-    /** Entre las cuentas de un sector que tiene varias, de cuando se podía. */
+    /** Entre las cuentas de un sector, en Auditoría. */
     private const string SEPARADOR = ', ';
 
     public function __construct(private Connection $db)
@@ -29,9 +30,9 @@ final readonly class CuentasSector
     }
 
     /**
-     * Los sectores con su cuenta; vacía si no tiene.
+     * Los sectores con sus cuentas, en el orden en que se escogieron.
      *
-     * @return list<array{sector: string, nombre: string, cuenta: string}>
+     * @return list<array{sector: string, nombre: string, cuentas: list<string>}>
      */
     public function sectores(): array
     {
@@ -40,23 +41,25 @@ final readonly class CuentasSector
         return $this->db->table('ccpetsectores')->where('version', $this->db->table('ccpetsectores')->max('version'))->orderBy('codigo')->get()
             ->map(static fn (object $fila): array => [
                 'sector' => (string) $fila->codigo, 'nombre' => trim((string) $fila->nombre),
-                'cuenta' => $cuentas->get('s'.$fila->codigo)?->pluck('id_cuenta')->implode(self::SEPARADOR) ?? '',
+                'cuentas' => $cuentas->get('s'.$fila->codigo)?->pluck('id_cuenta')->map(static fn (mixed $cuenta): string => (string) $cuenta)->all() ?? [],
             ])->all();
     }
 
     /**
-     * Las que se pueden escoger: las de cuatro cifras del grupo 55.
+     * Las que se pueden escoger: las de cuatro cifras del grupo 55 y las que ya use algún sector,
+     * como la 5423 de Educación.
      *
      * @return list<array{codigo: string, nombre: string}>
      */
     public function cuentas(): array
     {
-        return $this->db->table('cuentasnicsp')->where('cuenta', 'like', '55__')->orderBy('cuenta')->get(['cuenta', 'nombre'])
+        return $this->db->table('cuentasnicsp')->where('cuenta', 'like', '55__')
+            ->orWhereIn('cuenta', $this->db->table('ccpet_cuentasectores')->distinct()->pluck('id_cuenta')->all())->orderBy('cuenta')->get(['cuenta', 'nombre'])
             ->map(static fn (object $fila): array => ['codigo' => (string) $fila->cuenta, 'nombre' => trim((string) $fila->nombre)])->all();
     }
 
     /**
-     * @param  array<string, mixed>  $entrada  filas, una lista en JSON de {sector, cuenta} con los que cambian; sin cuenta, se le quita
+     * @param  array<string, mixed>  $entrada  filas, una lista en JSON de {sector, cuentas} con los que cambian; sin cuentas, se le quitan
      * @return bool false si no había cambios: no escribe nada
      *
      * @throws InvalidParametro
@@ -71,21 +74,21 @@ final readonly class CuentasSector
             $validas = array_column($this->cuentas(), 'codigo');
             $cambios = [];
             foreach ($filas as $fila) {
-                [$sector, $cuenta] = [$fila->texto('sector'), $fila->texto('cuenta')];
+                [$sector, $cuentas] = [$fila->texto('sector'), $fila->textos('cuentas')];
                 if (! isset($antes[$sector])) {
                     throw new InvalidParametro("El sector {$sector} no existe.", 'filas');
                 }
-                if ($cuenta === $antes[$sector]['cuenta']) {
+                if ($cuentas === $antes[$sector]['cuentas']) {
                     continue;
                 }
-                if ($cuenta !== '' && ! in_array($cuenta, $validas, true)) {
+                foreach (array_diff($cuentas, $validas, $antes[$sector]['cuentas']) as $cuenta) {
                     throw new InvalidParametro("La cuenta {$cuenta} no es una de cuatro cifras del grupo 55.", 'filas');
                 }
                 $this->db->table('ccpet_cuentasectores')->where('id_sector', $sector)->delete();
-                if ($cuenta !== '') {
+                foreach ($cuentas as $cuenta) {
                     $this->db->table('ccpet_cuentasectores')->insert(['id_sector' => $sector, 'id_cuenta' => $cuenta]);
                 }
-                $cambios[] = [$sector.' - '.$antes[$sector]['nombre'], $antes[$sector]['cuenta'] ?: AuditDetail::EMPTY, $cuenta ?: AuditDetail::EMPTY];
+                $cambios[] = [$sector.' - '.$antes[$sector]['nombre'], implode(self::SEPARADOR, $antes[$sector]['cuentas']) ?: AuditDetail::EMPTY, implode(self::SEPARADOR, $cuentas) ?: AuditDetail::EMPTY];
             }
             if ($cambios === []) {
                 return false;

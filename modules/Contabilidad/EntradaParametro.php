@@ -41,6 +41,24 @@ final readonly class EntradaParametro
     }
 
     /**
+     * Los textos de un campo que trae varios, sin vacíos ni repetidos y en su orden.
+     *
+     * @return list<string>
+     *
+     * @throws InvalidParametro si no es una lista: guardarla vacía borraría lo que hay
+     */
+    public function textos(string $campo): array
+    {
+        $valores = $this->campos[$campo] ?? null;
+        if (! is_array($valores)) {
+            throw new InvalidParametro('No llegaron todos los datos. Vuelva a intentarlo.', $campo);
+        }
+        $textos = array_map(static fn (mixed $valor): string => is_scalar($valor) ? trim((string) $valor) : '', $valores);
+
+        return array_values(array_unique(array_filter($textos, static fn (string $texto): bool => $texto !== '')));
+    }
+
+    /**
      * Las filas de un campo que va en JSON.
      *
      * @return list<self>

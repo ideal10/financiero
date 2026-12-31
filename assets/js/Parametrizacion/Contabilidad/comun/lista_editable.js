@@ -20,7 +20,7 @@ export function useListaEditable(ruta, { lista, llave, campos }) {
     const form = reactive({ valores: {} });
     let guardados = {};
     const cambios = reactive(useUnsavedChanges(() => form.valores));
-    const cambiadas = computed(() => Object.keys(form.valores).filter((codigo) => campos.some((campo) => form.valores[codigo][campo] !== guardados[codigo]?.[campo])));
+    const cambiadas = computed(() => Object.keys(form.valores).filter((codigo) => campos.some((campo) => JSON.stringify(form.valores[codigo][campo]) !== JSON.stringify(guardados[codigo]?.[campo]))));
     const copia = (valores) => JSON.parse(JSON.stringify(valores));
 
     const { guardar } = useGuardar(form, {

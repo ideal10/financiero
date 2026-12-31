@@ -39,6 +39,9 @@ y Servicios públicos (`serv-concecontables.php`, sin migrar), si la entidad la 
 - IVA descontable y generado: llevan porcentaje obligatorio, entero de 0 a 100.
 - Activos: un solo registro por tipo de activo, con las cuentas de todos sus centros de costo.
 - CCPET: solo se escogen conceptos en las cuentas de detalle de la última versión.
+- Sectores: cada uno puede llevar varias cuentas de gasto. Se ofrecen las de cuatro cifras del
+  grupo 55 y las que ya use algún sector (como la 5423 de Educación). Los gastos de inversión
+  aceptan todas; **la nómina solo usa la primera**, la que se escogió antes.
 - Todo queda en Auditoría con lo que cambió.
 
 ## Diferencias con las pantallas anteriores
@@ -53,7 +56,6 @@ y Servicios públicos (`serv-concecontables.php`, sin migrar), si la entidad la 
   exacto.
 - CCPET guarda un solo tipo para los dos conceptos de una cuenta: si hay de nómina, el suyo
   (antes, el último escogido). La pantalla avisa cuando son distintos.
-- Un sector con varias cuentas las conserva hasta que se escoge una.
 
 ## Qué no se cambió
 
