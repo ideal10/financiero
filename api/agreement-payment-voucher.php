@@ -104,11 +104,10 @@ AmsEndpoint::post('agreement-payment-voucher', static function (AmsRequest $requ
         $bridgeAccount = $parameters->bridgeAccount;
         $debitAccount = $input['payment_method'] === 'bank' ? (string) $input['debit_account'] : $parameters->cashAccount;
 
-        if ($bridgeAccount === '' || $debitAccount === '') {
-            throw new MissingAccounts(
-                'tesoparametros no tiene la cuenta puente (cuentapuente) o la de caja (cuentacaja).',
-                [$bridgeAccount === '' ? 'cuenta puente (tesoparametros)' : 'cuenta de caja (tesoparametros)']
-            );
+        $missing = array_keys(['cuenta puente (tesoparametros)' => $bridgeAccount, 'cuenta de caja (tesoparametros)' => $debitAccount], '', true);
+
+        if ($missing !== []) {
+            throw new MissingAccounts('Falta parametrizar: ' . implode(' y ', $missing) . '.', $missing);
         }
 
         $receiptIds = [];

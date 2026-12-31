@@ -29,13 +29,15 @@ final class AmsRequest
      * The tenant's connection, opened on first use, so a request refused for
      * what it carries needs no database.
      *
-     * @throws AmsFailure when the database cannot be reached
+     * @throws AmsFailure when the database cannot be reached; why goes only to the log
      */
     public function mysqli(): mysqli
     {
         try {
             return $this->connection ??= Database::mysqli();
         } catch (RuntimeException $e) {
+            error_log('[ams-bridge] no se puede conectar: '.$e->getMessage());
+
             throw new AmsFailure(AmsAnswer::DATABASE_UNAVAILABLE, previous: $e);
         }
     }

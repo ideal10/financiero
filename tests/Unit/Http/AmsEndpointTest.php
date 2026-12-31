@@ -92,6 +92,42 @@ final class AmsEndpointTest extends TestCase
         ], $this->call('health'));
     }
 
+    public function test_a_php_warning_does_not_reach_the_answer(): void
+    {
+        $this->serve();
+
+        // "Array to string conversion".
+        $this->assertSame([200, []], $this->call('terceros-search?q[]=ana'));
+    }
+
+    public function test_why_the_database_cannot_be_reached_is_logged_and_not_answered(): void
+    {
+        $this->throwawayDatabase();
+        $this->serverLog = (string) tempnam(sys_get_temp_dir(), 'ams-log-');
+        $this->serveScripts(['DB_PASSWORD' => 'not-the-password']);
+
+        foreach (['cash-receipt?receipt=1', 'health'] as $endpoint) {
+            file_put_contents($this->serverLog, '');
+            $this->assertStringNotContainsString('Access denied', (string) json_encode($this->call($endpoint)));
+            $this->assertStringContainsString('Access denied', (string) file_get_contents($this->serverLog), $endpoint);
+        }
+    }
+
+    /**
+     * A script outside AmsEndpoint would answer without the token check or
+     * the envelope; the name it gives is the one in the log.
+     */
+    public function test_every_script_runs_in_the_endpoint_under_its_own_name(): void
+    {
+        $scripts = glob(dirname(__DIR__, 3).'/api/*.php') ?: [];
+        $this->assertNotSame([], $scripts);
+
+        foreach ($scripts as $script) {
+            $name = basename($script, '.php');
+            $this->assertMatchesRegularExpression("/^AmsEndpoint::(get|post)\\('{$name}', /m", (string) file_get_contents($script), $name);
+        }
+    }
+
     public function test_a_service_that_does_not_exist_answers_json(): void
     {
         $this->serve();

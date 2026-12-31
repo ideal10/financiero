@@ -61,7 +61,8 @@ trait ServesApiScripts
             ...$environment,
         ];
         $discard = ['file', '/dev/null', 'w'];
-        $settings = $this->serverLog === null ? [] : ['-d', "error_log={$this->serverLog}"];
+        // PHP shows its errors here, so a test sees one that reaches an answer.
+        $settings = ['-d', 'display_errors=1', '-d', 'error_reporting=-1', ...($this->serverLog === null ? [] : ['-d', "error_log={$this->serverLog}"])];
         $server = proc_open([PHP_BINARY, ...$settings, '-S', $this->address, '-t', dirname(__DIR__, 3)], [['file', '/dev/null', 'r'], $discard, $discard], $pipes, null, $environment);
         $this->assertNotFalse($server);
         $this->server = $server;

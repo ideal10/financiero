@@ -7,7 +7,6 @@ use App\Http\AmsAnswer;
 use App\Http\AmsEndpoint;
 use App\Http\AmsFailure;
 use App\Http\AmsRequest;
-use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
@@ -93,12 +92,5 @@ AmsEndpoint::post('ica-electronic-payment-voucher', static function (AmsRequest 
 
     $document = ['id_industria' => $idIndustria, 'installment' => $cuota];
 
-    try {
-        return AmsAnswer::booked(ContabilizacionRegistry::industryAndCommerce($linkbd)->book($paymentId, $document, $cycle, $write));
-    } catch (mysqli_sql_exception|MissingAccounts $e) {
-        throw $e;
-    } catch (RuntimeException $e) {
-        // The liquidation cannot be posted automatically (its figures cannot be split into installments).
-        throw new AmsFailure(AmsAnswer::PAYLOAD_INVALID, $e->getMessage(), previous: $e);
-    }
+    return AmsAnswer::booked(ContabilizacionRegistry::industryAndCommerce($linkbd)->book($paymentId, $document, $cycle, $write));
 });

@@ -8,7 +8,7 @@
  *   php artisan financiero:ensure-service-token {tenant}
  *
  * Also provisions AMS_INBOUND_TOKEN, the counterpart credential financiero
- * expects AMS to present on inbound calls (ams_require_inbound_token()).
+ * expects AMS to present on inbound calls (ams_inbound_token_refusal()).
  * Unlike AMS_TOKEN, financiero is the *receiving* side of this credential,
  * so it mints its own value here instead of requiring one as input — copy
  * the printed value into however AMS's side of the pair is configured.

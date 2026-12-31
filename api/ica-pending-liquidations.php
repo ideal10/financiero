@@ -69,7 +69,7 @@ AmsEndpoint::get('ica-pending-liquidations', static function (AmsRequest $reques
 
         try {
             $componentes = ica_calcular_componentes($liq, $det, $parametros);
-        } catch (RuntimeException) {
+        } catch (InvalidPayloadException) {
             continue;
         }
 

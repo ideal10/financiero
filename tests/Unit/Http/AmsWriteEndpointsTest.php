@@ -47,7 +47,37 @@ final class AmsWriteEndpointsTest extends TestCase
         $this->assertAnswer(422, ['code' => 'data.period_closed', 'message' => 'Fecha de comprobante se encuentra bloqueada!'], $pay());
         $con->query("UPDATE tesoparametros SET cuentapuente = ''");
         $this->assertAnswer(422, ['code' => 'config.accounts_missing', 'missing' => ['cuenta puente (tesoparametros)']], $pay());
+        $con->query("UPDATE tesoparametros SET cuentacaja = ''");
+        $this->assertAnswer(
+            422,
+            ['code' => 'config.accounts_missing', 'missing' => ['cuenta puente (tesoparametros)', 'cuenta de caja (tesoparametros)']],
+            $pay(['payment_method' => 'cash']),
+        );
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
+    }
+
+    public function test_an_ica_installment_that_cannot_be_booked_is_refused_with_its_code(): void
+    {
+        $con = $this->serve();
+        $pay = fn (array $overrides = []): array => $this->call('ica-electronic-payment-voucher', [
+            'electronic_payment_id' => 'P1', 'id_industria' => 50, 'installment' => 1, 'amount' => 300, 'debit_account' => '111005', ...$overrides,
+        ]);
+
+        $this->assertAnswer(409, ['code' => 'data.installment_not_open', 'message' => 'La liquidación de ICA 50 va en la cuota 1, no en la 2.'], $pay(['installment' => 2]));
+        $this->assertAnswer(409, ['code' => 'data.installment_not_open'], $pay(['id_industria' => 51]));
+        $this->assertAnswer(422, ['code' => 'data.amount_mismatch'], $pay(['amount' => 200]));
+
+        $con->query("UPDATE conceptoscontables_det SET estado = 'N' WHERE codigo = '04' AND tipo = 'C'");
+        $this->assertAnswer(422, ['code' => 'config.accounts_missing', 'missing' => ['concepto 04']], $pay());
+        $con->query("UPDATE conceptoscontables_det SET estado = 'S' WHERE codigo = '04' AND tipo = 'C'");
+
+        $con->query('ALTER TABLE tesoindustria_det ADD COLUMN retenciones DOUBLE NOT NULL DEFAULT 1000');
+        $this->assertAnswer(
+            422,
+            ['code' => 'data.payload_invalid', 'message' => 'La liquidación 50 deja un saldo negativo en ica; debe registrarse el recibo en caja.'],
+            $pay(),
+        );
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM tesoreciboscaja'));
     }
 
     public function test_a_forgiveness_is_booked_once_and_reversed_once(): void

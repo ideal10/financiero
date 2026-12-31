@@ -24,6 +24,7 @@
 
 use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 
 const ICA_TIPO_COMP_RECIBO_CAJA = 5;
 const ICA_TIPO_RECIBO = 2;
@@ -141,7 +142,7 @@ function ica_calcular_componentes(array $liq, array $det, array $parametros): ar
 
     foreach ($componentes as $nombre => $valor) {
         if ($valor < -0.005) {
-            throw new RuntimeException("La liquidacion {$liq['id_industria']} deja un saldo negativo en {$nombre}; debe registrarse el recibo en caja.");
+            throw new InvalidPayloadException("La liquidación {$liq['id_industria']} deja un saldo negativo en {$nombre}; debe registrarse el recibo en caja.");
         }
 
         $componentes[$nombre] = round($valor / $ncuotas, 2);
@@ -428,7 +429,7 @@ function ica_registrar_recibo_caja(mysqli $con, array $liq, array $asientos, int
     $stmt->execute();
 
     if ($stmt->affected_rows !== 1) {
-        throw new RuntimeException("La liquidacion {$idIndustria} ya no esta en la cuota {$cuota}.");
+        throw new InvalidPayloadException("La liquidación {$idIndustria} ya no está en la cuota {$cuota}.");
     }
 
     return $idRecibo;

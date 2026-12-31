@@ -38,7 +38,7 @@ if [ -z "${DB_PASSWORD+x}" ]; then
 fi
 
 # NOTE: inbound requests from AMS (api/*.php, guarded by
-# ams_require_inbound_token() in ams/Helpers.php) are authenticated via
+# ams_inbound_token_refusal() in ams/Helpers.php) are authenticated via
 # AMS_INBOUND_TOKEN in financiero's own .env — a distinct credential from
 # AMS_TOKEN (ams_service_token(), which instead authenticates *outbound*
 # requests from financiero to AMS). See `ams-configure`, which generates and
