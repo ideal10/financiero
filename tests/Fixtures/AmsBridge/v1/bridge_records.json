@@ -60,7 +60,8 @@
                         "debit": "270000",
                         "credit": "270000",
                         "booked_on": "2026-12-30",
-                        "reversed_at": null
+                        "reversed_at": null,
+                        "active": true
                     }
                 ],
                 "next_after": 17

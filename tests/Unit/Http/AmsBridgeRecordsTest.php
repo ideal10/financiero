@@ -70,12 +70,8 @@ final class AmsBridgeRecordsTest extends TestCase
         // The interest is recognized and collected, so its receivable goes up and down; what left the bank again did not come in.
         $this->voucher($con, 5, 501, [['111006', 250005, 0], ['111006', 0, 5], ['130507', 0, 250000], ['130508', 20000, 0], ['410507', 0, 20000], ['130508', 0, 20000], ['111006', 20000, 0]]);
         $this->booking($con, 17, 'electronic_payment', '01JGF0000000000000000000EP', '{"id_recibos":501}', 270000);
-        $expected = self::example('bookings');
 
-        [$status, $body] = $this->list('bookings', 'since=2026-01-01');
-
-        $this->assertSame([200, $expected], [$status, [...$body, 'items' => [array_diff_key($body['items'][0], ['active' => true])]]]);
-        $this->assertTrue($body['items'][0]['active']);
+        $this->assertSame([200, self::example('bookings')], $this->list('bookings', 'since=2026-01-01'));
 
         // A peso that did not reach the bank, which the book still balances.
         $con->query("UPDATE comprobante_det SET cuenta = '130507' WHERE cuenta = '111006' AND valdebito = 20000");

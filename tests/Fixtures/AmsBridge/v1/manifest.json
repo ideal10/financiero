@@ -6,7 +6,7 @@
         "agreement_payment_voucher.json": "bf4742b6d4cbf3ae888cfc04f87406befd9371e73686e3879421708ec0317d47",
         "agreement_payment_voucher_reversal.json": "80066f4ba5033fee764f14f152f01ddf6cc368371a90a51761fa28554c377b6e",
         "authorized_invoice.json": "eee3df5e756155fe4c7efb15b1968f3984bb056324d84d08b16326f654a78555",
-        "bridge_records.json": "6a7035b55eb9ccbefe3393069f4dc9c07335a2b475e65a698d778ba4d30664f9",
+        "bridge_records.json": "613a98fd8bc4400e067465196517173b420d79102f063c69599254953aa3726f",
         "document.json": "5afe7484f31ffdeae9948635469c71dbc81f39b319761cb9a976761b2328eeb6",
         "electronic_payment_voucher.json": "2724b16bef8c5fd380c2ecd482fcd74d1cca27fe38073a3adad8bd763a13a4ad",
         "electronic_payment_voucher_reversal.json": "d179e13a1d4c6842cb0e4cb339a656113213bb50929561f344a0d0dfd3e6e17b",
@@ -31,5 +31,5 @@
         "payroll_approvals.json": "21f26e2d3e52c3b704184047c34545499fd67b15f49fd6f368ddfe4d15e2a8c0",
         "payroll_sheet_audit.json": "fa025530d04f27b60b35682bf4451daeb62786bd5325af8a429f36bbeeb14040"
     },
-    "digest": "ff96ef4a7240cb6ec5e700265c208ba526120e42ca2e810e6b05acd063529c50"
+    "digest": "68f64f3668a68fcf4e879cd9d598d6006d7be826916bd15cca4acd7e6019faa4"
 }
