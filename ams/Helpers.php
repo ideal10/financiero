@@ -120,3 +120,31 @@ if (! function_exists('ams_inbound_token_refusal')) {
             : AmsAnswer::failure(AmsAnswer::TOKEN_INVALID);
     }
 }
+
+if (! function_exists('identity_client_refusal')) {
+    /**
+     * The check of the api/identity-*.php endpoints, instead of
+     * ams_inbound_token_refusal(): AMS's sign-in presents the secret of this
+     * entity's client (OidcClientConfig), as it registers entities that have no
+     * tenant in AMS and so no bridge token. It works in both identity modes.
+     * Null when the secret is accepted, else the answer that refuses it.
+     */
+    function identity_client_refusal(): ?AmsAnswer
+    {
+        $provided = bearer_token();
+
+        if ($provided === null) {
+            return AmsAnswer::failure(AmsAnswer::TOKEN_MISSING);
+        }
+
+        try {
+            $secret = \App\Identity\Oidc\OidcClientConfig::fromEnv()->clientSecret;
+        } catch (\RuntimeException $e) {
+            error_log('[ams-bridge] '.$e->getMessage());
+
+            return AmsAnswer::failure(AmsAnswer::TOKEN_INVALID, 'Financiero no tiene configurado el ingreso con IDEAL.10.');
+        }
+
+        return hash_equals($secret, $provided) ? null : AmsAnswer::failure(AmsAnswer::TOKEN_INVALID);
+    }
+}

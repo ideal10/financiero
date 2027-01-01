@@ -44,10 +44,11 @@ final class AmsEndpoint
      * Serves a read.
      *
      * @param  Closure(AmsRequest): AmsAnswer  $handle
+     * @param  Closure(): ?AmsAnswer|null  $refusal  checks who calls, instead of ams_inbound_token_refusal()
      */
-    public static function get(string $type, Closure $handle): void
+    public static function get(string $type, Closure $handle, ?Closure $refusal = null): void
     {
-        self::serve('GET', $type, $handle);
+        self::serve('GET', $type, $handle, refusal: $refusal);
     }
 
     /**
@@ -55,10 +56,11 @@ final class AmsEndpoint
      *
      * @param  Closure(AmsRequest): AmsAnswer  $handle
      * @param  bool  $takesDryRun  whether the handler can say what it would book without saving it
+     * @param  Closure(): ?AmsAnswer|null  $refusal  checks who calls, instead of ams_inbound_token_refusal()
      */
-    public static function post(string $type, Closure $handle, bool $takesDryRun = false): void
+    public static function post(string $type, Closure $handle, bool $takesDryRun = false, ?Closure $refusal = null): void
     {
-        self::serve('POST', $type, $handle, $takesDryRun);
+        self::serve('POST', $type, $handle, $takesDryRun, $refusal);
     }
 
     /**
@@ -72,8 +74,9 @@ final class AmsEndpoint
 
     /**
      * @param  Closure(AmsRequest): AmsAnswer  $handle
+     * @param  Closure(): ?AmsAnswer|null  $refusal
      */
-    private static function serve(string $method, string $type, Closure $handle, bool $takesDryRun = false): void
+    private static function serve(string $method, string $type, Closure $handle, bool $takesDryRun = false, ?Closure $refusal = null): void
     {
         ini_set('display_errors', '0');
         self::$serving = true;
@@ -87,7 +90,7 @@ final class AmsEndpoint
             // The legacy bootstrap starts the session, which needs the tenant.
             require_once dirname(__DIR__, 2).'/comun.inc';
 
-            $answer = ams_inbound_token_refusal();
+            $answer = ($refusal ?? ams_inbound_token_refusal(...))();
             if ($answer === null) {
                 $request = self::request($method, $takesDryRun);
                 // api/*.php work with exceptions, unlike the legacy pages comun.inc is for.

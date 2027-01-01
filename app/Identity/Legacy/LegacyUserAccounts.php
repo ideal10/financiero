@@ -38,6 +38,17 @@ final readonly class LegacyUserAccounts
     }
 
     /**
+     * The accounts after an id, in order of id and without the Ideal 10
+     * support account, for whoever reads them all by pages.
+     *
+     * @return list<User>
+     */
+    public function page(int $after, int $limit): array
+    {
+        return $this->users($this->query()->where('u.id_usu', '>', max($after, User::SUPPORT_ID))->orderBy('u.id_usu')->limit($limit));
+    }
+
+    /**
      * @return list<User> every account of the role, by name
      */
     public function ofRole(int $roleId): array
