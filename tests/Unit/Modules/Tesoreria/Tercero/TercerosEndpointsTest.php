@@ -61,6 +61,28 @@ final class TercerosEndpointsTest extends TestCase
         $this->assertSame([200, ['items' => [], 'next_after' => null]], $this->get('terceros-fingerprints', 'after=1006'));
     }
 
+    /**
+     * The example of the contract with AMS, value by value: what it sends and
+     * each answer that depends on the third party.
+     */
+    public function test_a_save_and_its_answers_are_those_of_the_contract(): void
+    {
+        $example = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/Fixtures/AmsBridge/v1/terceros_save.json'), true, flags: JSON_THROW_ON_ERROR);
+        $answers = array_column($example['answers'], null, 'name');
+        $answer = static fn (string $name): array => [$answers[$name]['status'], self::oldKeys(['error' => $answers[$name]['body']['message'], ...$answers[$name]['body']])];
+        $saved = static fn (string $name): array => [$answer($name)[0], array_diff_key($answer($name)[1], ['error' => ''])];
+        $this->serve();
+
+        $this->assertSame($saved('created'), $this->post('terceros-save', array_diff_key($example['request'], ['expected_fingerprint' => ''])));
+
+        $this->db->table('terceros')->update(['celular' => '']);
+        $this->assertSame($saved('updated'), $this->post('terceros-save', $example['request']), 'The fingerprint sent is the one of the third party before the change.');
+
+        $this->db->table('terceros')->update(['direccion' => 'CALLE 2']);
+        $this->assertSame($answer('conflict'), $this->post('terceros-save', $example['request']));
+        $this->assertSame($answer('payload_invalid'), $this->post('terceros-save', array_diff_key($example['request'], ['identification_number' => ''])));
+    }
+
     public function test_conflicts_and_invalid_requests_are_refused(): void
     {
         $this->serve();

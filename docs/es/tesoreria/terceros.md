@@ -217,8 +217,8 @@ campos compartidos: AMS escribe aquí primero y luego actualiza su copia con
 lo que le responden. Tres endpoints JSON en `api/`, con el mismo token que
 los demás (`AMS_INBOUND_TOKEN`) y el sobre del puente
 ([arquitectura.md](../arquitectura.md#endpoints-json-para-ams-api)); AMS solo los
-llama con sus flags `parties` y `financiero-main-line` activos para la
-entidad. Código: `TerceroBridge` y `TerceroRecord` en
+llama con su función `parties` activa para la entidad y si la salud de este
+Financiero informa la capacidad `terceros`. Código: `TerceroBridge` y `TerceroRecord` en
 `modules/Tesoreria/Tercero/`.
 
 | Endpoint | Entrada | Salida |
@@ -232,6 +232,11 @@ de documento, dígito de verificación, tipo de persona, nombres, razón
 social, contacto, departamento, municipio, régimen, contribuyente, activo),
 el `name` para mostrar y el `fingerprint`: sha256 de los campos compartidos,
 calculado solo aquí. AMS lo compara para saber qué terceros cambiaron.
+
+Lo que AMS envía al guardar y cada respuesta están en el ejemplo del contrato
+(`tests/Fixtures/AmsBridge/v1/terceros_save.json`), igual en los dos
+repositorios. Guardar no deja nada pendiente: si este Financiero no responde,
+AMS no guarda el tercero y se lo dice al funcionario.
 
 Guardar pasa por `TerceroRecorder`, así que aplica las mismas reglas y la
 misma limpieza que la pantalla, y audita en `gen_auditoria` con el

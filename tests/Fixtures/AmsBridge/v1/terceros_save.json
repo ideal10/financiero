@@ -1,0 +1,193 @@
+{
+    "message": "terceros_save",
+    "contract": 1,
+    "direction": "ams_to_financiero",
+    "method": "POST",
+    "path": "/api/terceros-save",
+    "headers": {
+        "X-Bridge-Contract": "1",
+        "X-Correlation-Id": "01JGF0000000000000000000CR"
+    },
+    "query": {},
+    "request": {
+        "document_type": "13",
+        "person_type": "natural",
+        "identification_number": "1000000001",
+        "first_name": "ANA",
+        "first_surname": "PEREZ",
+        "address": "CALLE 1",
+        "mobile_phone": "3000000000",
+        "email": "ana@example.com",
+        "department_code": "41",
+        "municipality_code": "001",
+        "tax_regime": "2",
+        "is_taxpayer": true,
+        "expected_fingerprint": "358129651eff01d4c20a13a62537bb818c1392327e8d48c19213a19a6bf1fc02",
+        "user_document": "1000000002"
+    },
+    "answers": [
+        {
+            "name": "created",
+            "status": 201,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Tercero guardado.",
+                "created": true,
+                "tercero": {
+                    "financiero_id": 1,
+                    "identification_number": "1000000001",
+                    "document_type": "13",
+                    "verification_digit": "",
+                    "person_type": "natural",
+                    "first_name": "ANA",
+                    "middle_name": "",
+                    "first_surname": "PEREZ",
+                    "second_surname": "",
+                    "business_name": "",
+                    "address": "CALLE 1",
+                    "phone": "",
+                    "mobile_phone": "3000000000",
+                    "email": "ana@example.com",
+                    "website": "",
+                    "department_code": "41",
+                    "municipality_code": "001",
+                    "tax_regime": "2",
+                    "is_taxpayer": true,
+                    "is_active": true,
+                    "name": "ANA PEREZ",
+                    "fingerprint": "74057ca81c2fa6053f31f6a210e45ff615600ddfb112ca2cd6847aad168f0cca"
+                }
+            }
+        },
+        {
+            "name": "updated",
+            "status": 200,
+            "body": {
+                "ok": true,
+                "outcome": "recorded",
+                "code": null,
+                "retryable": false,
+                "message": "Tercero guardado.",
+                "created": false,
+                "tercero": {
+                    "financiero_id": 1,
+                    "identification_number": "1000000001",
+                    "document_type": "13",
+                    "verification_digit": "",
+                    "person_type": "natural",
+                    "first_name": "ANA",
+                    "middle_name": "",
+                    "first_surname": "PEREZ",
+                    "second_surname": "",
+                    "business_name": "",
+                    "address": "CALLE 1",
+                    "phone": "",
+                    "mobile_phone": "3000000000",
+                    "email": "ana@example.com",
+                    "website": "",
+                    "department_code": "41",
+                    "municipality_code": "001",
+                    "tax_regime": "2",
+                    "is_taxpayer": true,
+                    "is_active": true,
+                    "name": "ANA PEREZ",
+                    "fingerprint": "74057ca81c2fa6053f31f6a210e45ff615600ddfb112ca2cd6847aad168f0cca"
+                }
+            }
+        },
+        {
+            "name": "conflict",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.conflict",
+                "retryable": false,
+                "message": "El tercero cambió en Financiero desde la última vez que AMS lo leyó.",
+                "tercero": {
+                    "financiero_id": 1,
+                    "identification_number": "1000000001",
+                    "document_type": "13",
+                    "verification_digit": "",
+                    "person_type": "natural",
+                    "first_name": "ANA",
+                    "middle_name": "",
+                    "first_surname": "PEREZ",
+                    "second_surname": "",
+                    "business_name": "",
+                    "address": "CALLE 2",
+                    "phone": "",
+                    "mobile_phone": "3000000000",
+                    "email": "ana@example.com",
+                    "website": "",
+                    "department_code": "41",
+                    "municipality_code": "001",
+                    "tax_regime": "2",
+                    "is_taxpayer": true,
+                    "is_active": true,
+                    "name": "ANA PEREZ",
+                    "fingerprint": "92b13f1309c55b7f3efcf76ed9932ea5f611a460afd3c176c27f7e1d30202d7e"
+                }
+            }
+        },
+        {
+            "name": "token_missing",
+            "status": 401,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_missing",
+                "retryable": false,
+                "message": "La solicitud llegó sin token."
+            }
+        },
+        {
+            "name": "token_invalid",
+            "status": 403,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "config.token_invalid",
+                "retryable": false,
+                "message": "El token no es el de esta entidad."
+            }
+        },
+        {
+            "name": "payload_invalid",
+            "status": 422,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.payload_invalid",
+                "retryable": false,
+                "message": "Falta el campo identification_number."
+            }
+        },
+        {
+            "name": "internal",
+            "status": 500,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.internal",
+                "retryable": true,
+                "message": "Error inesperado."
+            }
+        },
+        {
+            "name": "database_unavailable",
+            "status": 503,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "temporary.database_unavailable",
+                "retryable": true,
+                "message": "La base de datos no está disponible."
+            }
+        }
+    ],
+    "since": "feature/parties"
+}

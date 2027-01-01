@@ -29,7 +29,8 @@
         "payment_receipt_reversal.json": "6c8a25cb977f5b8be3eba11b77e82b390455d410a4f2678f3f12e0b92b8575a7",
         "payment_receipt_short.json": "b1964c7eaf694eaa63c86966ffc3f4dcf21f01906945bb3caf28959000b4e690",
         "payroll_approvals.json": "21f26e2d3e52c3b704184047c34545499fd67b15f49fd6f368ddfe4d15e2a8c0",
-        "payroll_sheet_audit.json": "fa025530d04f27b60b35682bf4451daeb62786bd5325af8a429f36bbeeb14040"
+        "payroll_sheet_audit.json": "fa025530d04f27b60b35682bf4451daeb62786bd5325af8a429f36bbeeb14040",
+        "terceros_save.json": "e65f48f6a81b292716e37ccb65a0e49fc15277111c176e1f482f6c4b60dc1492"
     },
-    "digest": "7bfc429794d39ce71ee6080b5108909065c5951e0d122b7d48445c81396871ec"
+    "digest": "14f8698d7df5cc6f42ffc8e7c8f70971874e01b3fe94658be86b2a39a52df30c"
 }

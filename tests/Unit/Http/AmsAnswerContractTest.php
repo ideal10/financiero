@@ -20,7 +20,10 @@ final class AmsAnswerContractTest extends TestCase
     /**
      * The message the examples give these codes is one case of them.
      */
-    private const array VARYING_MESSAGES = [AmsAnswer::PAYLOAD_INVALID];
+    private const array VARYING_MESSAGES = [AmsAnswer::PAYLOAD_INVALID, AmsAnswer::CONFLICT];
+
+    /** The keys a failure may carry of its own. */
+    private const array OWN_KEYS = ['missing', 'tercero'];
 
     #[DataProvider('failures')]
     public function test_a_failure_of_the_examples_has_that_status_and_envelope(int $status, array $body): void
@@ -34,7 +37,7 @@ final class AmsAnswerContractTest extends TestCase
 
         $this->assertSame($status, $answer->status);
         foreach ($body as $key => $value) {
-            if ($key !== 'missing') {
+            if (! in_array($key, self::OWN_KEYS, true)) {
                 $this->assertSame($value, $answer->body[$key], $key);
             }
         }

@@ -16,7 +16,7 @@ final class AmsContract
     public const int VERSION = 1;
 
     /** `digest` of the example files' manifest.json. */
-    public const string EXAMPLES_DIGEST = '7bfc429794d39ce71ee6080b5108909065c5951e0d122b7d48445c81396871ec';
+    public const string EXAMPLES_DIGEST = '14f8698d7df5cc6f42ffc8e7c8f70971874e01b3fe94658be86b2a39a52df30c';
 
     /**
      * What tells two contents under one idempotency key apart: AMS hashes the
