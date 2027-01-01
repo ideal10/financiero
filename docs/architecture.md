@@ -392,8 +392,8 @@ that are per tenant rather than per installation, read through
   client against the AMS issuer, read by `App\Identity\Oidc\OidcClientConfig`.
   Each falls back to its `IDENTITY_CLIENT_ID` / `_SECRET` / `_REDIRECT_URI` /
   `_ENTITY_ID` in `.env` while the column is empty, and always with tenancy
-  off. `IDENTITY_MODE` and `IDENTITY_ISSUER` stay in `.env`, shared by every
-  tenant. Set them with `php identity-configure --tenant=<domain>
+  off. `identity_mode` is the tenant's own sign-in mode, `IDENTITY_MODE` while it
+  is empty; `IDENTITY_ISSUER` stays in `.env`, shared by every tenant. Set them with `php identity-configure --tenant=<domain>
   --client-id=<id> --client-secret=<secret> --redirect-uri=<url>
   --entity-id=<ulid>` (all required with tenancy on; `.env` is not written),
   or in the "Cliente SSO" part of the "Puente AMS" screen. See

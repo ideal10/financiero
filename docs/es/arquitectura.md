@@ -412,8 +412,9 @@ ajustes que son de cada inquilino y no de la instalación, leídos con
   `App\Identity\Oidc\OidcClientConfig`. Cada uno recurre a su
   `IDENTITY_CLIENT_ID` / `_SECRET` / `_REDIRECT_URI` / `_ENTITY_ID` de `.env`
   mientras la columna esté vacía, y siempre con la tenencia apagada.
-  `IDENTITY_MODE` e `IDENTITY_ISSUER` siguen en `.env`, comunes a todos los
-  inquilinos. Se fijan con `php identity-configure --tenant=<dominio>
+  `identity_mode` es el modo de ingreso propio del inquilino, e
+  `IDENTITY_MODE` mientras esté vacío; `IDENTITY_ISSUER` sigue en `.env`, común a
+  todos los inquilinos. Se fijan con `php identity-configure --tenant=<dominio>
   --client-id=<id> --client-secret=<secreto> --redirect-uri=<url>
   --entity-id=<ulid>` (todos obligatorios con la tenencia activa; `.env` no se
   escribe), o en la parte "Cliente SSO" de la pantalla "Puente AMS". Ver

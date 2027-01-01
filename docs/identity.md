@@ -9,12 +9,8 @@ sign-in through AMS (OpenID Connect, AMS plan
 
 ## Status
 
-This work lives on `feature/ideal10-oauth-sso`, the financiero companion of
-the AMS branch of the same name. It is stacked on financiero's
-`feature/ideal10-site-merge` (which reads the help and the publications from
-AMS), itself on `feature/entity-portals` (which calls AMS under `/office`),
-mirroring the AMS stack described in the AMS roadmap
-`docs/plans/ideal10-ecosystem.md`. Both repositories are rebased together.
+This work lives on `feature/ams-integration`, the one financiero branch of the
+AMS stack; its AMS side is `feature/ideal10-oauth-sso`.
 
 | Phase | What | State |
 |---|---|---|
@@ -24,27 +20,59 @@ mirroring the AMS stack described in the AMS roadmap
 | 3 | Module-by-module move of the queries ([inventory](user-table-inventory.md)) | pending |
 | 4 | User administration screens | pending |
 | 5 | `user_access` table replaces `usuarios` as the store | pending |
-| 6 | Sign-in through AMS (`IDENTITY_MODE=idp`) | done, off by default ([below](#sign-in-through-ams)) |
+| 6 | Sign-in through AMS (mode `idp`) | done, off by default ([below](#sign-in-through-ams)) |
 | 7 | `usuarios` renamed to `usuarios_retired`, then dropped | pending |
 
 ## Modes
 
-`IDENTITY_MODE` (`.env` or the container environment, read by
-`App\Identity\IdentityConfig`) picks how staff sign in and where users are read
-from:
+The mode says how staff sign in and where users are read from. With
+`TENANCY_ENABLED=true` each tenant has its own, in `tenants.identity_mode` of
+the central registry (`Database/Central/2027_01_01_000000`, applied with
+`php central-migrate`); while that column is empty, and always with tenancy off,
+it is `IDENTITY_MODE` (`.env` or the container environment).
+`App\Identity\IdentityConfig::mode()` is the one place that decides it.
 
-- `legacy` (the default when unset or empty): password login against
+- `legacy` (the default when neither says anything): password login against
   `usuarios`, exactly as before.
 - `idp`: sign-in through AMS's central identity provider (one OpenID Connect
   issuer for the whole IDEAL.10 ecosystem, not one per tenant), and only
   through it. The login page goes straight to the issuer, so whoever already
   has an IDEAL.10 session enters without a click, and `Auth/Login/loginUser`
-  refuses every password (403). There is no fallback form, so check the issuer
-  before switching. Users are still read from `usuarios` (until phase 5), and
-  AMS subjects resolve through `identity_subjects`. See [Sign-in through AMS](#sign-in-through-ams).
+  refuses every password (403). There is no fallback form. Users are still read
+  from `usuarios` (until phase 5), and the AMS token says which one it is. See
+  [Sign-in through AMS](#sign-in-through-ams).
 
 Any other value throws instead of falling back, so a typo cannot silently
 change how people log in.
+
+### Changing the mode
+
+```sh
+php identity-configure --tenant=<domain> --check        # could people sign in through AMS?
+php identity-configure --tenant=<domain> --mode=idp     # the same check, then the change
+php identity-configure --tenant=<domain> --mode=legacy  # back to passwords
+php identity-configure --tenant=<domain> --mode=default # whatever IDENTITY_MODE says
+```
+
+`--all` instead of `--tenant` does it for every active tenant: each gets its
+line, one that fails does not stop the others, and the exit code is 1 if any
+did. With tenancy off the same options work without `--tenant` and write
+`.env`; where it cannot be written, or the container already sets the variable
+(Coolify), the command says what to set there instead.
+
+The change takes effect on the next request, without a restart, and open
+sessions stay open. Save the client ([below](#one-client-per-tenant)) before the
+mode, in its own run.
+
+The check (`App\Identity\Oidc\SignInCheck`) asks the issuer, from this server,
+whether the address, the clocks, the client, its secret and the redirect URI
+work, and whether AMS says which user enters (`financiero_user` in
+`claims_supported`). `--mode=idp` changes nothing when it fails. It cannot tell
+whether the entity id is the right one, nor whether anyone has verified their
+user in AMS: sign in once with a real account after turning it on.
+
+**With AMS down**, `--mode=legacy` brings the passwords back: it never contacts
+AMS. People use the password they had before.
 
 ## Reading users
 
@@ -81,7 +109,7 @@ finds.
 | `User` | `usuarios` | Notes |
 |---|---|---|
 | `localId` | `id_usu` | Stays the key in both modes: `usuarios_privilegios`, `modulo_rol.usuario_id`, `adm_firma_det.usuario` and `$_SESSION['idusuario']` store it. |
-| `sub` | — | AMS subject: the ULID of the user's central AMS account (not a tenant user id). Always null in legacy mode. |
+| `sub` | — | AMS subject: the ULID of the central AMS account. Always null: the sign-in resolves the user by `id_usu`. |
 | `document` | `cc_usu` | Not unique, see below. |
 | `username` | `usu_usu` | Unique. |
 | `displayName` | `nom_usu` | |
@@ -166,7 +194,7 @@ What the code and the data do today, which the services keep or make explicit:
 
 ## Sign-in through AMS
 
-`IDENTITY_MODE=idp` with this deployment's registration on the AMS issuer.
+Mode `idp` with this deployment's registration on the AMS issuer.
 AMS prints the values when an operator registers the entity's Financiero
 (`php artisan identity:client {entity}` on AMS):
 
@@ -198,9 +226,11 @@ that column is empty:
 | `identity_redirect_uri` | `IDENTITY_REDIRECT_URI` |
 | `identity_entity_id` | `IDENTITY_ENTITY_ID` |
 
-The fallback is per column, so a tenant can override only some of them.
-`IDENTITY_ISSUER` (one issuer for the whole ecosystem) and `IDENTITY_MODE`
-always come from `.env`, shared by every tenant. With tenancy off nothing
+The fallback is per column, so a tenant can override only some of them. **With
+tenancy on, leave those four variables blank**: a tenant without its own client
+would use another entity's. `IDENTITY_ISSUER` (one issuer for the whole
+ecosystem) always comes from `.env`, and `IDENTITY_MODE` is only the mode of the
+tenants without one of their own. With tenancy off nothing
 changes: the four come from `.env`. A missing setting (empty column and empty
 variable) is named in the error as its `.env` variable.
 
@@ -210,6 +240,9 @@ A tenant's client is set with
 php identity-configure --tenant=<domain> --client-id=<id> \
     --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>
 ```
+
+`--client-secret=-` reads the secret from standard input, which keeps it out of
+the shell history.
 
 With tenancy on `--tenant` and the four values are required, an unknown
 domain is refused, and `.env` is not written (`App\TenantIdentityClient`
@@ -223,8 +256,9 @@ That part is not shown with tenancy off. Like `db_password`, the columns are
 stored in plain text.
 
 Flow (`App\Identity\Oidc`, routes in `routes/general.php`, controller
-`App\Http\Controllers\Auth\IdentityProviderController`; both routes answer 404
-in legacy mode):
+`App\Http\Controllers\Auth\IdentityProviderController`). In legacy mode
+`identity/login` ends the open session and shows the password form, so "Abrir
+Financiero" in AMS works in both modes, and `identity/callback` is not found.
 
 1. `identity/login` (`OidcSignIn::begin()`): reads the issuer's discovery
    document, keeps a random `state`, `nonce` and PKCE verifier in
@@ -236,15 +270,24 @@ in legacy mode):
    (`IdTokenVerifier`: RS256 against the issuer's JWKS, `iss`, `aud`/`azp`,
    `exp`/`iat` with 60 s leeway, `nonce`, `sub`, and `entity.id` equal to
    `IDENTITY_ENTITY_ID`, or the tenant's `identity_entity_id`).
-3. The subject becomes a local user: a linked subject (`identity_subjects`,
-   migration `2026_12_21_000090`) resolves to its `id_usu`; an unlinked one is
-   matched once to the one active user whose `correo` equals the token's
-   `email` and the link is stored. No match, several matches or an inactive
-   user refuse the sign-in. Links are never re-matched, so changing an email
-   later does not move the account.
+3. The token says which local user it is (`OidcSignIn::localUser()`). AMS knows
+   it because the person verified their user there, with their Financiero
+   password or through an operator:
+   - `financiero_user: {id, document_hash}`: `usuarios.id_usu` and the SHA-256 of
+     its `cc_usu`. Both must match an active user with a role, so an id that
+     now belongs to someone else does not enter. Never user 1.
+   - `support: true`, without `financiero_user`: user 1, for the IDEAL.10
+     support staff. Any other value is refused.
+
+   Nothing is matched by email. A token with neither is refused, and the page
+   sends the person to "Sus entidades" in AMS (`IdentityConfig::accountUrl()`)
+   to verify their user. `identity_subjects`, the links by email of the first
+   version, is no longer read or written.
 4. The session is the password login's: the suspended-entity rule
    (`configbasica.estado`), `LoginModel::sessionLogin()`, `login` and the menu
-   timestamp. The ID token is kept in `$_SESSION['identity_id_token']`.
+   timestamp. The ID token is kept in `$_SESSION['identity_id_token']`. Whatever
+   another person's session had in this browser is dropped first, also when the
+   sign-in is refused.
 5. `auth/logout` ends the local session and, with that token, sends the
    browser to the issuer's `end_session_endpoint`, which returns to
    `auth/login`. Without the token (a session from before idp mode) it sends
@@ -253,7 +296,8 @@ in legacy mode):
 
 Failures return to `auth/login?sso=failed` with a Spanish message
 (`$_SESSION['identity_error']`); the technical cause goes to the PHP error
-log.
+log. When AMS does not answer (two seconds to connect) the message says so and
+to call support.
 
 In idp mode `auth/login` has no screen of its own: it redirects to
 `identity/login` (`LoginController::directSignInUrl()`). Financiero cannot read
@@ -270,8 +314,22 @@ where people create or change their central password by mail.
 `LoginController::loginUser()` both use it. No JWT package is used: `RsaJwk`
 builds the PEM key from the JWK and ext-openssl verifies.
 
-AMS side: `docs/plans/ideal10-oauth-sso.md` in AMS (issuer endpoints, the
-`entity` and `roles` claims, how Office users get central accounts).
+AMS side: `docs/plans/ideal10-oauth-sso.md` in AMS.
+
+### What AMS asks about the users
+
+Two endpoints let AMS link a central account to its Financiero user. They work
+in both modes, and their bearer is the **client secret** of the tenant
+(`identity_client_secret`), not the bridge token:
+
+| Endpoint | Answers |
+|---|---|
+| `GET /api/identity-users?after=&limit=` or `?id=` | The users in order of `id_usu`, up to 500 a page; `next` is where the following page starts. Id, document, username, name, email and whether they could sign in today. |
+| `POST /api/identity-verify` `{username, password}` | `verified` with the user, or `not_verified`, always the same for an unknown user, a wrong password, an inactive one or user 1. |
+
+Neither ever gives user 1, the password or its hash. Verifying changes nothing:
+no session, no access log, and a plain text password stays as it was. The
+password is cleaned as the login form does (`App\Identity\Legacy\LoginText`).
 
 ### Where `App\Identity` lives
 
@@ -298,7 +356,9 @@ line.
 ## Tests
 
 `tests/Unit/Identity/` (the sign-in through AMS in `Oidc/`, against a fake
-issuer with Guzzle's MockHandler). `LegacyUserDirectoryDatabaseTest` creates a throwaway
+issuer with Guzzle's MockHandler). `tests/Unit/Http/SignInOverHttpTest.php` goes
+through the front controller with an issuer of its own, and
+`tests/Unit/Http/IdentityEndpointsTest.php` calls the two endpoints. `LegacyUserDirectoryDatabaseTest` creates a throwaway
 database on the server of `TEST_DB_HOST` (`_PORT`, `_USER`, `_PASSWORD`) and is
 skipped when it is not set.
 
