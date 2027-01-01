@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Tesoreria\ImpuestoPredial\Acuerdos;
 
 use AMS\BridgeClient;
-use AMS\PropertyTax;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Database\MissingColumns;
@@ -65,7 +64,7 @@ final readonly class AbonoPredialRecorder
 
     private ComprobanteStore $vouchers;
 
-    public function __construct(private mysqli $connection, BridgeClient $ams = new BridgeClient(), PropertyTax $statements = new PropertyTax())
+    public function __construct(private mysqli $connection, BridgeClient $ams = new BridgeClient(), EstadosCuentaAms $statements = new EstadosCuentaAms())
     {
         $this->invoices = new FacturaVigenciasSaldadas($connection, $ams, $statements);
         $this->notices = new AvisoReciboCaja($connection, $ams);

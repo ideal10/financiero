@@ -301,7 +301,8 @@ contabilizaría un documento cuya reversión llegó primero.
 ### Lo que se le avisa a AMS
 
 Lo que este lado le cuenta a AMS (los recibos de caja de predial, los de los
-abonos a acuerdos, sus anulaciones y la de una factura que pidió) pasa por la bandeja de salida, `ams_salidas`
+abonos a acuerdos, sus anulaciones y la de una factura que pidió) pasa por la
+bandeja de salida, `ams_salidas`
 (`Modules\Tesoreria\PuenteAms\SalidasRepository`). El mensaje se escribe en la
 transacción de lo que cuenta y lo envía después del commit `SalidasSender`, con
 `AMS\BridgeClient`:

@@ -1,16 +1,5 @@
 const URL ='tesoreria/predial_acuerdos/crear/teso-acuerdosPredialCrear.php';
 
-const DETAIL_TYPE = {
-    PROPERTY: 'property',
-    FIRE_DEPARTMENT: 'fire_department',
-    ENVIRONMENTAL: 'environmental',
-    STREET_LIGHTING: 'street_lighting',
-};
-
-function detailByType(assessment, type){
-    return (assessment.details || []).find(d => d.type === type) || null;
-}
-
 function numberOr(value, fallback = 0){
     return value === null || value === undefined ? fallback : Number(value);
 }
@@ -45,10 +34,8 @@ var app = new Vue({
                 total_predial_descuento_intereses:0,
                 total_bomberil: 0,
                 total_intereses_bomberil: 0,
-                total_descuento_intereses_bomberil: 0,
                 total_ambiental: 0,
                 total_intereses_ambiental: 0,
-                total_descuento_intereses_ambiental: 0,
                 total_alumbrado:0,
                 total_liquidacion:0
             },
@@ -62,19 +49,19 @@ var app = new Vue({
         this.getData();
     },
     methods: {
-        detail:function(assessment, type){
-            return detailByType(assessment, type) || {};
-        },
         getData :async function(){
             const formData = new FormData();
             formData.append("action","get");
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrData = objData;
-            this.arrDataCopy = objData;
+            this.arrData = objData.data;
+            this.arrDataCopy = objData.data;
             this.txtResultados = this.arrDataCopy.length;
             this.isLoading = false;
+            if(!objData.status){
+                Swal.fire("Error",objData.msg,"error");
+            }
         },
         save: async function(){
             const vueContext = this;
@@ -90,24 +77,16 @@ var app = new Vue({
                 Swal.fire("Error","Las cuotas no pueden ser menores o iguales a cero","error");
                 return false;
             }
-            const periodos = this.arrVigencias.filter(e=>e.is_checked).map(this.periodoParaGuardar);
-            if(periodos.length === 0){
+            const vigencias = this.arrVigencias.filter(e=>e.is_checked).map(e=>e.fiscal_year);
+            if(vigencias.length === 0){
                 Swal.fire("Error","Debe seleccionar al menos una vigencia","error");
                 return false;
             }
-            const owner = this.objData.property?.latest_main_owner;
+            // The property, its owner and the amounts are read from the AMS account statement when it is saved.
             const obj = {
-                codigo:this.objData.property?.cadastral_code,
-                vigencia:periodos[0].vigencia,
-                total_cuotas:this.txtCuotas,
-                fecha: new Date().toISOString().split("T")[0],
-                total:this.objTotales.total_liquidacion,
-                documento:owner?.identification_number,
-                periodos:periodos,
-                // The statement's consecutive (not its AMS id): the abono turns the years it settles into an AMS invoice from it.
                 estado_cuenta:this.objData.consecutive,
-                cuotas:this.arrCuotas,
-                id_predio:this.objData.property?.id
+                vigencias:vigencias,
+                cuotas:this.arrCuotas.map(e=>({fecha:e.fecha,valor:e.valor}))
             }
             const formData = new FormData();
             formData.append("data",JSON.stringify(obj));
@@ -139,34 +118,6 @@ var app = new Vue({
                     }
                 }
             });
-        },
-        /**
-         * `tesoacuerdopredial_det`/`insertVigencias()` are still legacy
-         * tables/columns (not yet migrated to AMS), so the save payload has
-         * to be shaped to what that insert expects — this is a write-side
-         * requirement of the destination table, not a read-side translation.
-         */
-        periodoParaGuardar:function(assessment){
-            const predial = detailByType(assessment, DETAIL_TYPE.PROPERTY);
-            const bomberil = detailByType(assessment, DETAIL_TYPE.FIRE_DEPARTMENT);
-            const ambiental = detailByType(assessment, DETAIL_TYPE.ENVIRONMENTAL);
-            const alumbrado = detailByType(assessment, DETAIL_TYPE.STREET_LIGHTING);
-
-            return {
-                predial: numberOr(predial?.net_value ?? predial?.value),
-                predial_descuento: numberOr(predial?.incentive_discount),
-                predial_intereses: numberOr(predial?.interest),
-                predial_descuento_intereses: numberOr(predial?.interest_discount),
-                bomberil: numberOr(bomberil?.net_value ?? bomberil?.value),
-                bomberil_intereses: numberOr(bomberil?.interest),
-                ambiental: numberOr(ambiental?.net_value ?? ambiental?.value),
-                ambiental_intereses: numberOr(ambiental?.interest),
-                total_liquidacion: numberOr(assessment.total),
-                tasa_por_mil: numberOr(assessment.record?.rate_per_mille),
-                vigencia: assessment.fiscal_year,
-                dias_mora: numberOr(assessment.days_of_delay),
-                alumbrado: numberOr(alumbrado?.total ?? alumbrado?.value)
-            };
         },
         search:function(type=""){
             this.arrCuotas = [];
@@ -224,7 +175,11 @@ var app = new Vue({
                         Swal.fire("Error","La cuota no puede ser menor o igual a cero, debe corregir.","error");
                         return false;
                     }
-                    totalCuotas += parseFloat(this.arrCuotas[i].valor);
+                    if(!Number.isInteger(Number(this.arrCuotas[i].valor))){
+                        Swal.fire("Error","Las cuotas van en pesos enteros, debe corregir.","error");
+                        return false;
+                    }
+                    totalCuotas += Number(this.arrCuotas[i].valor);
                 }
             }
             lastCuota = this.objTotales.total_liquidacion - totalCuotas;
@@ -243,39 +198,26 @@ var app = new Vue({
                 total_predial_descuento_intereses:0,
                 total_bomberil: 0,
                 total_intereses_bomberil: 0,
-                total_descuento_intereses_bomberil: 0,
                 total_ambiental: 0,
                 total_intereses_ambiental: 0,
-                total_descuento_intereses_ambiental: 0,
                 total_alumbrado:0,
                 total_liquidacion:0
             }
             this.arrVigencias.forEach(e => {
                 if(e.is_checked){
-                    const predial = detailByType(e, DETAIL_TYPE.PROPERTY);
-                    const bomberil = detailByType(e, DETAIL_TYPE.FIRE_DEPARTMENT);
-                    const ambiental = detailByType(e, DETAIL_TYPE.ENVIRONMENTAL);
-                    const alumbrado = detailByType(e, DETAIL_TYPE.STREET_LIGHTING);
-
-                    const predialNeto = numberOr(predial?.net_value ?? predial?.value);
-                    const predialDescuento = numberOr(predial?.incentive_discount);
-                    const bomberilNeto = numberOr(bomberil?.net_value ?? bomberil?.value);
-                    const ambientalNeto = numberOr(ambiental?.net_value ?? ambiental?.value);
-
+                    const valores = e.amounts;
                     this.objTotales.total_avaluo += numberOr(e.record?.appraisal_value);
-                    this.objTotales.total_predial += predialDescuento+predialNeto;
-                    this.objTotales.total_incentivo += predialDescuento;
-                    this.objTotales.total_recaudo += predialNeto;
-                    this.objTotales.total_predial_intereses += numberOr(predial?.interest);
-                    this.objTotales.total_predial_descuento_intereses += numberOr(predial?.interest_discount);
-                    this.objTotales.total_bomberil += bomberilNeto;
-                    this.objTotales.total_intereses_bomberil += numberOr(bomberil?.interest);
-                    this.objTotales.total_descuento_intereses_bomberil += numberOr(bomberil?.interest_discount);
-                    this.objTotales.total_ambiental += ambientalNeto;
-                    this.objTotales.total_intereses_ambiental += numberOr(ambiental?.interest);
-                    this.objTotales.total_descuento_intereses_ambiental += numberOr(ambiental?.interest_discount);
-                    this.objTotales.total_alumbrado += numberOr(alumbrado?.total ?? alumbrado?.value);
-                    this.objTotales.total_liquidacion += numberOr(e.total);
+                    this.objTotales.total_predial += valores.property;
+                    this.objTotales.total_incentivo += valores.incentiveDiscount;
+                    this.objTotales.total_recaudo += valores.property-valores.incentiveDiscount;
+                    this.objTotales.total_predial_intereses += valores.propertyInterest;
+                    this.objTotales.total_predial_descuento_intereses += valores.propertyInterestDiscount;
+                    this.objTotales.total_bomberil += valores.fireDepartment;
+                    this.objTotales.total_intereses_bomberil += valores.fireDepartmentInterest;
+                    this.objTotales.total_ambiental += valores.environmental;
+                    this.objTotales.total_intereses_ambiental += valores.environmentalInterest;
+                    this.objTotales.total_alumbrado += valores.streetLighting;
+                    this.objTotales.total_liquidacion += valores.total;
                 }
             });
         },

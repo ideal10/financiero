@@ -184,17 +184,17 @@ date_default_timezone_set("America/Bogota");
                                             <td>{{data.fiscal_year}}</td>
                                             <td>{{formatNumero(data.record?.appraisal_value)}}</td>
                                             <td>{{data.record?.rate_per_mille}}</td>
-                                            <td>{{formatNumero(detail(data,'property').value)}}</td>
-                                            <td>{{formatNumero(detail(data,'property').incentive_discount)}}</td>
-                                            <td>{{formatNumero(detail(data,'property').net_value)}}</td>
-                                            <td>{{formatNumero(detail(data,'property').interest)}}</td>
-                                            <td>{{formatNumero(detail(data,'property').interest_discount)}}</td>
-                                            <td>{{formatNumero(detail(data,'fire_department').net_value)}}</td>
-                                            <td>{{formatNumero(detail(data,'fire_department').interest)}}</td>
-                                            <td>{{formatNumero(detail(data,'environmental').net_value)}}</td>
-                                            <td>{{formatNumero(detail(data,'environmental').interest)}}</td>
-                                            <td>{{formatNumero(detail(data,'street_lighting').total)}}</td>
-                                            <td>{{formatNumero(data.total)}}</td>
+                                            <td>{{formatNumero(data.amounts.property)}}</td>
+                                            <td>{{formatNumero(data.amounts.incentiveDiscount)}}</td>
+                                            <td>{{formatNumero(data.amounts.property-data.amounts.incentiveDiscount)}}</td>
+                                            <td>{{formatNumero(data.amounts.propertyInterest)}}</td>
+                                            <td>{{formatNumero(data.amounts.propertyInterestDiscount)}}</td>
+                                            <td>{{formatNumero(data.amounts.fireDepartment)}}</td>
+                                            <td>{{formatNumero(data.amounts.fireDepartmentInterest)}}</td>
+                                            <td>{{formatNumero(data.amounts.environmental)}}</td>
+                                            <td>{{formatNumero(data.amounts.environmentalInterest)}}</td>
+                                            <td>{{formatNumero(data.amounts.streetLighting)}}</td>
+                                            <td>{{formatNumero(data.amounts.total)}}</td>
                                             <td>{{data.days_of_delay}}</td>
                                         </tr>
                                         <tr class="bg-white fw-bold">

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Acuerdos;
 
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AcuerdoPredial;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\EstadosCuentaAms;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\FacturaVigenciasSaldadas;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\InvalidAbono;
 use Modules\Tesoreria\PuenteAms\DocumentoPredial;
@@ -73,7 +74,7 @@ final class FacturaVigenciasSaldadasTest extends TestCase
         return [
             'without one of the years' => [static fn (self $test) => $test->amsWillAnswer(200, self::STATEMENT), 'El estado de cuenta 41 de AMS no liquida las vigencias 2025.'],
             'that does not exist' => [static fn (self $test) => $test->amsWillRefuse('data.document_missing', 404), 'El estado de cuenta 41 no existe en AMS.'],
-            'of an AMS from before the contract' => [static fn (self $test) => $test->amsWillAnswer(200, array_diff_key(self::STATEMENT, ['year_amounts' => 1])), 'El AMS de esta entidad todavía no está actualizado para recibir abonos.'],
+            'of an AMS from before the contract' => [static fn (self $test) => $test->amsWillAnswer(200, array_diff_key(self::STATEMENT, ['year_amounts' => 1])), 'El AMS de esta entidad todavía no está actualizado para los acuerdos de pago.'],
             'nobody answers for' => [static fn (self $test) => $test->amsWillNotAnswer(), 'AMS no responde. Intente de nuevo en unos minutos.'],
         ];
     }
@@ -195,6 +196,6 @@ final class FacturaVigenciasSaldadasTest extends TestCase
     /** None of this reaches the database. */
     private function invoices(): FacturaVigenciasSaldadas
     {
-        return new FacturaVigenciasSaldadas(new mysqli(), $this->ams(), $this->amsPropertyTax());
+        return new FacturaVigenciasSaldadas(new mysqli(), $this->ams(), new EstadosCuentaAms($this->amsPropertyTax()));
     }
 }

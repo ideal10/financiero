@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Tesoreria\ImpuestoPredial\Acuerdos;
 
-use AMS\ApiException;
 use AMS\BridgeClient;
-use AMS\PropertyTax;
 use App\Http\AmsAnswer;
 use App\Http\AmsFailure;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
@@ -50,7 +48,7 @@ final readonly class FacturaVigenciasSaldadas
 
     private SalidasSender $sender;
 
-    public function __construct(mysqli $connection, private BridgeClient $ams = new BridgeClient(), private PropertyTax $statements = new PropertyTax())
+    public function __construct(mysqli $connection, private BridgeClient $ams = new BridgeClient(), private EstadosCuentaAms $statements = new EstadosCuentaAms())
     {
         $this->messages = new SalidasRepository($connection);
         $this->sender = new SalidasSender($connection, $ams);
@@ -98,13 +96,9 @@ final readonly class FacturaVigenciasSaldadas
             );
         }
         try {
-            $answer = $this->statements->getAccountStatement((int) $statement);
-        } catch (ApiException $e) {
-            throw new InvalidAbono($e->isMissing() ? "El estado de cuenta {$statement} no existe en AMS." : $e->forStaff(), previous: $e);
-        }
-        // An AMS from before would make the invoice and could not annul it by its key.
-        if (! isset($answer['year_amounts'])) {
-            throw new InvalidAbono('El AMS de esta entidad todavía no está actualizado para recibir abonos.');
+            $answer = $this->statements->find((int) $statement);
+        } catch (InvalidAcuerdo $e) {
+            throw new InvalidAbono($e->getMessage(), previous: $e);
         }
 
         $ids = [];

@@ -10,6 +10,7 @@ use GuzzleHttp\Psr7\Response;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoGuardado;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoPredial;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoPredialRecorder;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\EstadosCuentaAms;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\FacturaVigenciasSaldadas;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\InvalidAbono;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\NumeracionAbonos;
@@ -179,7 +180,7 @@ final class AbonoPredialRecorderTest extends TestCase
             $other = $this->secondConnection();
             $other->begin_transaction();
             $this->assertSame(2, (new NumeracionAbonos($other))->next());
-            $this->assertTrue((new FacturaVigenciasSaldadas($other, $this->ams(), $this->amsPropertyTax()))->keep(self::KEY));
+            $this->assertTrue((new FacturaVigenciasSaldadas($other, $this->ams(), new EstadosCuentaAms($this->amsPropertyTax())))->keep(self::KEY));
             $other->query("INSERT INTO tesoabono (id_abono, idacuerdo, fecha, tercero, valortotal, concepto, estado, tipomovimiento, cierre, recaudado, cuentacaja, cuentabanco, recibo, clave)
                 VALUES (2, 53, '2026-12-29', '900000001', 257000, 'x', 'S', '201', 1203, 'caja', '', '', 501, '".self::KEY."')");
             $this->commitShortly($other);
@@ -494,7 +495,7 @@ final class AbonoPredialRecorderTest extends TestCase
 
     private function recorder(mysqli $con): AbonoPredialRecorder
     {
-        return new AbonoPredialRecorder($con, $this->ams(), $this->amsPropertyTax());
+        return new AbonoPredialRecorder($con, $this->ams(), new EstadosCuentaAms($this->amsPropertyTax()));
     }
 
     private function audit(): AuditContext

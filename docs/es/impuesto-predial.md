@@ -118,6 +118,21 @@ Ninguna pantalla la usa mientras los acuerdos se lleven en financiero (ver
 "Acuerdos y abonos"); `api/agreement-payment-voucher*.php` siguen numerando sus
 comprobantes con sus tipos 34 / 2034.
 
+### `modules/Tesoreria/ImpuestoPredial/Acuerdos/AcuerdoPredialRecorder`
+
+Crea un acuerdo a partir de un estado de cuenta de AMS, para
+`tesoreria/predial_acuerdos/crear`. La pantalla envía el estado de cuenta, las
+vigencias y las cuotas; el predio, su propietario y todos los valores se leen otra
+vez de AMS al guardar. Cada vigencia vale los pesos enteros en que AMS reparte el
+estado de cuenta (`year_amounts`, `VigenciaAcuerdo`), los mismos que le da a la
+factura que la salda, sin el cobro administrativo. Antes del 2026-12-31 la pantalla
+guardaba los centavos de la liquidación, y cada lector los cortaba por su cuenta.
+Las cuotas van en pesos enteros y suman el total.
+
+`EstadosCuentaAms` lee los estados de cuenta. Si AMS no responde, o es de antes de
+los pesos enteros, lo dice: la lista vacía es solo la que AMS dice que está vacía.
+Los acuerdos ya firmados conservan sus valores.
+
 ### `modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoPredialRecorder`
 
 Guarda y reversa los abonos de la caja a un acuerdo de financiero
@@ -300,9 +315,9 @@ atrás.
 | `searchProperties`, `getPropertyOwners` | `GET properties`, `…/owners` | búsqueda y PDF del histórico predial (`teso-historicoBuscar.php`, `teso-historicoPredialPdf.php`) |
 | `lookupProperty`, `getAssessments` | `GET properties/lookup`, `…/{id}/assessments` | pantalla de edición de acuerdos (retirada; su listado aún carga) |
 | `bulkAssessments` | `GET properties/bulk-assessments` | `teso-causacionpredial.php`, `teso-reconocimientoPredial.php` |
-| `getUnconvertedAccountStatements` | `GET account-statements?unconverted` | pantalla de creación de acuerdos (bloqueada) |
+| `getUnconvertedAccountStatements` | `GET account-statements?unconverted` | `EstadosCuentaAms`: pantalla de creación de acuerdos |
 | `softDeleteInvoice` | `DELETE invoices/{c}` | `teso-buscapredial.php` (bloqueada) |
-| `getAccountStatement` | `GET account-statements/{c}` | `FacturaVigenciasSaldadas`, pantalla de creación de acuerdos |
+| `getAccountStatement` | `GET account-statements/{c}` | `EstadosCuentaAms`: pantalla de creación de acuerdos y vigencias que salda un abono |
 | `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AbonoAcuerdoService` |
 | `generateExogenaReport` | `GET exogena-1476` | `teso-exogena1476.php`, `teso-exogena1476excel.php` |
 | `getEnvironmentalRate` | `GET concepts/environmental` | `teso-reconocimientoPredial.php` |
@@ -508,6 +523,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionReciboCaja.php` | autocargado | `conceptoscontables_det`, `tesoingresos_predial`, `tesoingresos_predial_det` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionLiquidacion.php` | autocargado | `conceptoscontables_det`, `configbasica` | `comprobante_cab`, `comprobante_det` |
 | `modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoAcuerdoService.php` | autocargado | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoparametros`, `tesoreciboscaja` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det`, `tesoreciboscaja`, `tesoreciboscaja_det`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto` |
+| `modules/Tesoreria/ImpuestoPredial/Acuerdos/AcuerdoPredialRecorder.php` | autocargado | `tesoacuerdopredial` | `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` |
 | `modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoPredialRecorder.php` | autocargado | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesobancosctas`, `tesoparametros`, `tesoreciboscaja` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det`, `tesoprediosavaluos`, `tesoliquidapredial`, `tesoreciboscaja`, `tesoreciboscaja_det`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `ams_salidas` |
 | `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php` | autocargado | — | `ams_salidas` |
 | `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment.php` | autocargado | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
@@ -625,7 +641,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `tesoreria/predial_abonos/crear/teso-abonosPredialCrear.php` | activo | `tesoabono`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos`, `tesobancosctas` | — (`AbonoPredialRecorder`) |
 | `tesoreria/predial_abonos/editar/teso-abonosPredialEditar.php` | activo | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det` | — |
 | `tesoreria/predial_acuerdos/buscar/teso-acuerdosPredialBuscar.php` | bloqueado | `tesoabono`, `tesoacuerdopredial`, `tesoacuerdopredial_pagos` | `tesoacuerdopredial` |
-| `tesoreria/predial_acuerdos/crear/teso-acuerdosPredialCrear.php` | activo | `tesoacuerdopredial` | `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` |
+| `tesoreria/predial_acuerdos/crear/teso-acuerdosPredialCrear.php` | activo | — | — (`AcuerdoPredialRecorder`) |
 | `tesoreria/predial_acuerdos/editar/teso-acuerdosPredialEditar.php` | retirado | `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` | — |
 
 ### Liquidaciones y estados de cuenta
