@@ -226,24 +226,15 @@ activa, ver [Un cliente por inquilino](#un-cliente-por-inquilino).
 
 Con `TENANCY_ENABLED=true` una instalación atiende a varias entidades, y AMS
 registra un cliente para cada una. `App\Identity\Oidc\OidcClientConfig` toma
-entonces cada ajuste del cliente de la fila del inquilino actual en el registro
-central `tenants` (con `Tenancy::setting()`), y la variable de `.env` solo
-mientras esa columna esté vacía:
-
-| Columna | Si está vacía, usa |
-|---|---|
-| `identity_client_id` | `IDENTITY_CLIENT_ID` |
-| `identity_client_secret` | `IDENTITY_CLIENT_SECRET` |
-| `identity_redirect_uri` | `IDENTITY_REDIRECT_URI` |
-| `identity_entity_id` | `IDENTITY_ENTITY_ID` |
-
-El respaldo es por columna, así que un inquilino puede fijar solo algunas.
-**Con la tenencia activa deje esas cuatro variables vacías**: un inquilino sin
-cliente propio usaría el de otra entidad. `IDENTITY_ISSUER` (un solo emisor para
-todo el ecosistema) sale siempre de `.env`, e `IDENTITY_MODE` es solo el modo de
-los inquilinos que no tienen uno propio. Con la tenencia
-apagada nada cambia: los cuatro salen de `.env`. Un ajuste que falta (columna
-y variable vacías) se nombra en el error con su variable de `.env`.
+entonces el cliente solo de la fila del inquilino actual en el registro central
+`tenants` (con `Tenancy::setting()`): `identity_client_id`,
+`identity_client_secret`, `identity_redirect_uri` e `identity_entity_id`. Las
+cuatro variables de `.env` no se leen, ni siquiera para una columna vacía: serían
+el cliente de otra entidad, cuyo secreto abriría esta. `IDENTITY_ISSUER` (un solo
+emisor para todo el ecosistema) sale siempre de `.env`, e `IDENTITY_MODE` es solo
+el modo de los inquilinos que no tienen uno propio. Con la tenencia apagada los
+cuatro salen de `.env`. Un ajuste que falta se nombra en el error y en el log, y
+a la persona se le dice que el ingreso no está configurado.
 
 El cliente de un inquilino se fija con
 
@@ -261,7 +252,7 @@ escribe la fila). O bien, con el superadministrador en el host del inquilino,
 en la parte "Cliente SSO" de la pantalla "Puente AMS"
 (`administracion/sistema/ams-bridge/estado`, acciones `guardar-identidad` y
 `revelar-identidad`): el ID del cliente, la URI de retorno y el ID de la
-entidad se muestran y se guardan como se escriben (vaciar uno vuelve a `.env`),
+entidad se muestran y se guardan como se escriben,
 el secreto se ve oculto hasta que "Mostrar secreto" lo trae, y un secreto en
 blanco conserva el guardado. Esa parte no aparece con la tenencia apagada. Como
 `db_password`, las columnas se guardan en texto plano.
@@ -378,8 +369,8 @@ datos desechable en el servidor de `TEST_DB_HOST` (`_PORT`, `_USER`,
 `_PASSWORD`) y se omite si no está definido.
 
 El cliente por inquilino: `Oidc/OidcClientConfigTest` (tenencia apagada sin
-cambios, las columnas del inquilino ganan, las vacías recurren a `.env`, el
-emisor sigue en `.env`), `tests/Unit/TenantIdentityClientTest.php` (las
+cambios, el cliente solo de las columnas del inquilino, el emisor de
+`.env`), `tests/Unit/TenantIdentityClientTest.php` (las
 columnas del registro) y `tests/Unit/IdentityConfigureTest.php` (el comando,
 ejecutado como proceso; los casos sin tenencia ejecutan una copia del script en
 un directorio temporal para no escribir nunca el `.env` del checkout). Los dos

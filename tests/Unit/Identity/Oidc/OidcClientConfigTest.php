@@ -87,17 +87,20 @@ final class OidcClientConfigTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function test_each_empty_tenant_column_falls_back_to_the_env(): void
+    public function test_an_empty_tenant_column_never_takes_the_client_of_the_env(): void
     {
         self::useEnvRegistration();
-        self::startTenantRequest(['identity_client_id' => 'tenant-client', 'identity_client_secret' => '', 'identity_redirect_uri' => null]);
+        $row = ['identity_client_id' => 'tenant-client', 'identity_client_secret' => '', 'identity_redirect_uri' => null];
+        self::startTenantRequest($row);
 
-        $config = OidcClientConfig::fromEnv();
-
-        $this->assertSame('tenant-client', $config->clientId);
-        $this->assertSame('env-secret', $config->clientSecret);
-        $this->assertSame('https://env.test/identity/callback', $config->redirectUri);
-        $this->assertSame('01JENVENTITY00000000000000', $config->entityId);
+        foreach ([OidcClientConfig::fromEnv(...), static fn () => OidcClientConfig::forTenant($row)] as $config) {
+            try {
+                $config();
+                $this->fail('The client of the environment was used.');
+            } catch (RuntimeException $e) {
+                $this->assertSame('IDENTITY_MODE=idp needs identity_client_secret, identity_redirect_uri, identity_entity_id.', $e->getMessage());
+            }
+        }
     }
 
     #[RunInSeparateProcess]
@@ -117,13 +120,13 @@ final class OidcClientConfigTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function test_a_setting_missing_from_both_the_tenant_and_the_env_is_named(): void
+    public function test_a_setting_missing_from_the_tenant_is_named(): void
     {
         putenv('IDENTITY_ISSUER=https://accounts.test');
         self::startTenantRequest(['identity_client_id' => 'tenant-client', 'identity_redirect_uri' => 'https://demo.example.com/identity/callback']);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('IDENTITY_MODE=idp needs IDENTITY_CLIENT_SECRET, IDENTITY_ENTITY_ID.');
+        $this->expectExceptionMessage('IDENTITY_MODE=idp needs identity_client_secret, identity_entity_id.');
 
         OidcClientConfig::fromEnv();
     }

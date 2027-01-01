@@ -59,29 +59,29 @@
 </div>
 <p class="mb-2">
     Cliente SSO del inquilino para ingresar con IDEAL.10 (lo imprime <code>php artisan identity:client</code> en AMS), guardado en el registro central.
-    Un campo vacío usa la variable IDENTITY_* de .env. El emisor (IDENTITY_ISSUER) es común a todos los inquilinos y solo se cambia en .env. El modo de ingreso es de cada inquilino y se cambia en el servidor con php identity-configure --tenant=&lt;dominio&gt; --mode=idp, que antes comprueba estos datos.
+    Con un campo vacío nadie puede ingresar con IDEAL.10. El emisor (IDENTITY_ISSUER) es común a todos los inquilinos y solo se cambia en .env. El modo de ingreso es de cada inquilino y se cambia en el servidor con php identity-configure --tenant=&lt;dominio&gt; --mode=idp, que antes comprueba estos datos.
 </p>
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label" for="identity-client-id-inquilino">ID del cliente (identity_client_id):</label>
-        <input id="identity-client-id-inquilino" type="text" autocomplete="off" v-model="identidad.identity_client_id" placeholder="Sin configurar: se usa IDENTITY_CLIENT_ID de .env">
+        <input id="identity-client-id-inquilino" type="text" autocomplete="off" v-model="identidad.identity_client_id" placeholder="Sin configurar">
         <small class="text-danger" v-if="erroresIdentidad.client_id">{{erroresIdentidad.client_id}}</small>
     </div>
     <div class="form-control">
         <label class="form-label" for="identity-client-secret-inquilino">Secreto del cliente (identity_client_secret) &mdash; déjelo vacío para conservar el actual:</label>
-        <input id="identity-client-secret-inquilino" :type="isMostrarSecreto ? 'text' : 'password'" autocomplete="off" v-model="strSecretoCliente" :placeholder="identidad.identity_client_secret ? 'Configurado en el inquilino' : 'Sin configurar: se usa IDENTITY_CLIENT_SECRET de .env'">
+        <input id="identity-client-secret-inquilino" :type="isMostrarSecreto ? 'text' : 'password'" autocomplete="off" v-model="strSecretoCliente" :placeholder="identidad.identity_client_secret ? 'Configurado en el inquilino' : 'Sin configurar'">
         <small class="text-danger" v-if="erroresIdentidad.client_secret">{{erroresIdentidad.client_secret}}</small>
     </div>
 </div>
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label" for="identity-redirect-uri-inquilino">URI de retorno (identity_redirect_uri):</label>
-        <input id="identity-redirect-uri-inquilino" type="text" autocomplete="off" v-model="identidad.identity_redirect_uri" placeholder="Sin configurar: se usa IDENTITY_REDIRECT_URI de .env">
+        <input id="identity-redirect-uri-inquilino" type="text" autocomplete="off" v-model="identidad.identity_redirect_uri" placeholder="Sin configurar">
         <small class="text-danger" v-if="erroresIdentidad.redirect_uri">{{erroresIdentidad.redirect_uri}}</small>
     </div>
     <div class="form-control">
         <label class="form-label" for="identity-entity-id-inquilino">ID de la entidad en AMS (identity_entity_id):</label>
-        <input id="identity-entity-id-inquilino" type="text" autocomplete="off" v-model="identidad.identity_entity_id" placeholder="Sin configurar: se usa IDENTITY_ENTITY_ID de .env">
+        <input id="identity-entity-id-inquilino" type="text" autocomplete="off" v-model="identidad.identity_entity_id" placeholder="Sin configurar">
         <small class="text-danger" v-if="erroresIdentidad.entity_id">{{erroresIdentidad.entity_id}}</small>
     </div>
 </div>

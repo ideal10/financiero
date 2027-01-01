@@ -8,6 +8,7 @@ use App\Identity\Identity;
 use App\Identity\User;
 use App\Identity\UserDirectory;
 use Closure;
+use RuntimeException;
 
 /**
  * Signing in through the central AMS issuer (IDENTITY_MODE=idp): the
@@ -43,9 +44,16 @@ final readonly class OidcSignIn
     ) {
     }
 
+    /**
+     * @throws SignInFailed when this entity has no client, or not a complete one
+     */
     public static function forRequest(): self
     {
-        $config = OidcClientConfig::fromEnv();
+        try {
+            $config = OidcClientConfig::fromEnv();
+        } catch (RuntimeException $e) {
+            throw new SignInFailed('El ingreso con IDEAL.10 no está configurado en esta entidad. Llame a soporte.', 0, $e);
+        }
 
         return new self(
             $config,

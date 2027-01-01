@@ -390,9 +390,8 @@ that are per tenant rather than per installation, read through
 - **SSO client.** `identity_client_id`, `identity_client_secret`,
   `identity_redirect_uri` and `identity_entity_id`, the tenant's sign-in
   client against the AMS issuer, read by `App\Identity\Oidc\OidcClientConfig`.
-  Each falls back to its `IDENTITY_CLIENT_ID` / `_SECRET` / `_REDIRECT_URI` /
-  `_ENTITY_ID` in `.env` while the column is empty, and always with tenancy
-  off. `identity_mode` is the tenant's own sign-in mode, `IDENTITY_MODE` while it
+  `IDENTITY_CLIENT_ID` / `_SECRET` / `_REDIRECT_URI` / `_ENTITY_ID` in `.env`
+  are read only with tenancy off. `identity_mode` is the tenant's own sign-in mode, `IDENTITY_MODE` while it
   is empty; `IDENTITY_ISSUER` stays in `.env`, shared by every tenant. Set them with `php identity-configure --tenant=<domain>
   --client-id=<id> --client-secret=<secret> --redirect-uri=<url>
   --entity-id=<ulid>` (all required with tenancy on; `.env` is not written),

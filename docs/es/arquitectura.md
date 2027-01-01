@@ -409,9 +409,9 @@ ajustes que son de cada inquilino y no de la instalación, leídos con
 - **Cliente SSO.** `identity_client_id`, `identity_client_secret`,
   `identity_redirect_uri` e `identity_entity_id`, el cliente de inicio de sesión
   del inquilino contra el emisor de AMS, leídos por
-  `App\Identity\Oidc\OidcClientConfig`. Cada uno recurre a su
+  `App\Identity\Oidc\OidcClientConfig`. Las variables
   `IDENTITY_CLIENT_ID` / `_SECRET` / `_REDIRECT_URI` / `_ENTITY_ID` de `.env`
-  mientras la columna esté vacía, y siempre con la tenencia apagada.
+  solo se leen con la tenencia apagada.
   `identity_mode` es el modo de ingreso propio del inquilino, e
   `IDENTITY_MODE` mientras esté vacío; `IDENTITY_ISSUER` sigue en `.env`, común a
   todos los inquilinos. Se fijan con `php identity-configure --tenant=<dominio>

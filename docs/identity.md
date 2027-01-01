@@ -215,24 +215,15 @@ the rest. It prints what it saved, never the secret. With tenancy on, see
 
 With `TENANCY_ENABLED=true` one installation serves several entities, and AMS
 registers a client for each. `App\Identity\Oidc\OidcClientConfig` then takes
-each client setting from the current tenant's row of the central `tenants`
-registry (through `Tenancy::setting()`), and the `.env` variable only while
-that column is empty:
-
-| Column | Falls back to |
-|---|---|
-| `identity_client_id` | `IDENTITY_CLIENT_ID` |
-| `identity_client_secret` | `IDENTITY_CLIENT_SECRET` |
-| `identity_redirect_uri` | `IDENTITY_REDIRECT_URI` |
-| `identity_entity_id` | `IDENTITY_ENTITY_ID` |
-
-The fallback is per column, so a tenant can override only some of them. **With
-tenancy on, leave those four variables blank**: a tenant without its own client
-would use another entity's. `IDENTITY_ISSUER` (one issuer for the whole
-ecosystem) always comes from `.env`, and `IDENTITY_MODE` is only the mode of the
-tenants without one of their own. With tenancy off nothing
-changes: the four come from `.env`. A missing setting (empty column and empty
-variable) is named in the error as its `.env` variable.
+the client only from the current tenant's row of the central `tenants` registry
+(through `Tenancy::setting()`): `identity_client_id`, `identity_client_secret`,
+`identity_redirect_uri` and `identity_entity_id`. The four `.env` variables are
+not read, not even for an empty column: they would be the client of another
+entity, whose secret would open this one. `IDENTITY_ISSUER` (one issuer for the
+whole ecosystem) always comes from `.env`, and `IDENTITY_MODE` is only the mode
+of the tenants without one of their own. With tenancy off the four come from
+`.env`. A missing setting is named in the error and in the log, and the person
+is told that the sign-in is not configured.
 
 A tenant's client is set with
 
@@ -250,7 +241,7 @@ writes the row). Or, signed in as the superadmin on the tenant's host, in the
 "Cliente SSO" part of the "Puente AMS" screen
 (`administracion/sistema/ams-bridge/estado`, actions `guardar-identidad` and
 `revelar-identidad`): client id, redirect URI and entity id are shown and
-saved as typed (emptying one falls back to `.env`), the secret is masked
+saved as typed, the secret is masked
 until "Mostrar secreto" fetches it, and a blank secret keeps the saved one.
 That part is not shown with tenancy off. Like `db_password`, the columns are
 stored in plain text.
@@ -363,7 +354,7 @@ database on the server of `TEST_DB_HOST` (`_PORT`, `_USER`, `_PASSWORD`) and is
 skipped when it is not set.
 
 The per-tenant client: `Oidc/OidcClientConfigTest` (tenancy off unchanged,
-tenant columns win, empty ones fall back to `.env`, the issuer stays in
+the client only from the tenant's columns, the issuer from
 `.env`), `tests/Unit/TenantIdentityClientTest.php` (the registry columns) and
 `tests/Unit/IdentityConfigureTest.php` (the CLI, run as a process; the
 tenancy-off cases run a copy of the script in a temporary directory so the

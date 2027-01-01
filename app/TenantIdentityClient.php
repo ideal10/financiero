@@ -14,10 +14,9 @@ use RuntimeException;
 /**
  * A tenant's SSO client against the AMS issuer in its central `tenants` row:
  * `identity_client_id`, `identity_client_secret`, `identity_redirect_uri` and
- * `identity_entity_id`; and how its staff sign in, `identity_mode`. Written by `identity-configure --tenant` and the
- * "Puente AMS" screen; read per request through Tenancy::setting() by
- * App\Identity\Oidc\OidcClientConfig, which falls back to the IDENTITY_*
- * variables of `.env` while a column is empty.
+ * `identity_entity_id`; and how its staff sign in, `identity_mode`. Written by
+ * `identity-configure --tenant` and (the client) the "Puente AMS" screen; read
+ * per request through Tenancy::setting() by App\Identity\Oidc\OidcClientConfig.
  */
 final class TenantIdentityClient
 {
@@ -73,8 +72,7 @@ final class TenantIdentityClient
 
     /**
      * Writes only the settings given; the other columns keep their value. An
-     * empty value (or null) empties the column, so that setting falls back to
-     * `.env` again.
+     * empty value (or null) empties the column.
      *
      * @param  array{identity_client_id?: string|null, identity_client_secret?: string|null, identity_redirect_uri?: string|null, identity_entity_id?: string|null}  $settings
      *
