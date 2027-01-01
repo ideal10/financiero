@@ -275,26 +275,20 @@ final class ContabilizacionReciboCaja
      */
     public static function incomeConcepts(mysqli $con, string $incomeCode): array
     {
-        $stmt = $con->prepare('SELECT codigo FROM tesoingresos_predial WHERE codigo = ?');
-        $stmt->bind_param('s', $incomeCode);
-        $stmt->execute();
-
-        if (! $stmt->get_result()->fetch_assoc()) {
+        if (Query::select($con, 'SELECT codigo FROM tesoingresos_predial WHERE codigo = ?', [$incomeCode]) === []) {
             throw new MissingAccounts(
                 "No existe el código de ingreso predial {$incomeCode} (tesoingresos_predial).",
                 ["código de ingreso predial {$incomeCode}"]
             );
         }
 
-        $stmt = $con->prepare(
+        return Query::select(
+            $con,
             'SELECT concepto AS concept, cuentapres AS budget_account, fuente AS source FROM tesoingresos_predial_det
              WHERE codigo = ? AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = ?)
-             GROUP BY concepto ORDER BY concepto ASC'
+             GROUP BY concepto ORDER BY concepto ASC',
+            [$incomeCode, $incomeCode]
         );
-        $stmt->bind_param('ss', $incomeCode, $incomeCode);
-        $stmt->execute();
-
-        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
     /**
@@ -304,14 +298,14 @@ final class ContabilizacionReciboCaja
      */
     public static function conceptAccounts(mysqli $con, string $concept): array
     {
-        $stmt = $con->prepare(
+        $rows = Query::select(
+            $con,
             "SELECT cuenta, debito, credito FROM conceptoscontables_det
              WHERE estado = 'S' AND modulo = '4' AND codigo = ? AND tipo = 'PR'
              AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det
-                                 WHERE estado = 'S' AND modulo = '4' AND codigo = ? AND tipo = 'PR')"
+                                 WHERE estado = 'S' AND modulo = '4' AND codigo = ? AND tipo = 'PR')",
+            [$concept, $concept]
         );
-        $stmt->bind_param('ss', $concept, $concept);
-        $stmt->execute();
 
         return array_map(function (array $row): array {
             return [
@@ -319,7 +313,7 @@ final class ContabilizacionReciboCaja
                 'is_debit' => $row['debito'] === 'S',
                 'is_credit' => $row['credito'] === 'S',
             ];
-        }, $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
+        }, $rows);
     }
 
     /**
@@ -774,17 +768,13 @@ final class ContabilizacionReciboCaja
         string $collectedIn = 'banco',
         string $user = 'AMS'
     ): int {
-        $year = self::fiscalYear($date);
-        $movementType = self::MOVEMENT_TYPE;
-        $description = mb_substr($concept, 0, 100);
-        $value = Cents::toString($total);
-        $stmt = $con->prepare(
+        Query::execute(
+            $con,
             "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor,
                 estado, tipo, descripcion, usuario, tipo_mov)
-             VALUES (0, ?, ?, ?, ?, '', ?, ?, 'S', 1, ?, ?, ?)"
+             VALUES (0, ?, ?, ?, ?, '', ?, ?, 'S', 1, ?, ?, ?)",
+            [$date, self::fiscalYear($date), $sourceConsecutive, $collectedIn, $bankAccount, Cents::toString($total), mb_substr($concept, 0, 100), $user, self::MOVEMENT_TYPE]
         );
-        $stmt->bind_param('siissssss', $date, $year, $sourceConsecutive, $collectedIn, $bankAccount, $value, $description, $user, $movementType);
-        $stmt->execute();
         $receiptId = (int) $con->insert_id;
 
         $voucherLines = array_map(
@@ -801,37 +791,20 @@ final class ContabilizacionReciboCaja
         $voucherId = (new ComprobanteStore($con))
             ->create(self::VOUCHER_TYPE, $receiptId, $date, $concept, $voucherLines, CabeceraTotals::Full, $guard)
             ->headerId;
-        $stmt = $con->prepare('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?');
-        $stmt->bind_param('ii', $voucherId, $receiptId);
-        $stmt->execute();
-
-        $stmt = $con->prepare(
-            "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio,
-                seccion_presupuestal, medio_pago, vigencia_gasto)
-             VALUES (?, ?, ?, ?, 'N', ?, ?, '', '16', 'CSF', '1')"
-        );
+        Query::execute($con, 'UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?', [$voucherId, $receiptId]);
 
         foreach ($entries['budget'] as $line) {
-            $budgetYear = (string) $line['fiscal_year'];
-            $value = Cents::toString($line['amount']);
-            $stmt->bind_param(
-                'sissss',
-                $line['account'],
-                $receiptId,
-                $value,
-                $budgetYear,
-                $line['income_code'],
-                $line['source']
+            Query::execute(
+                $con,
+                "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio,
+                    seccion_presupuestal, medio_pago, vigencia_gasto)
+                 VALUES (?, ?, ?, ?, 'N', ?, ?, '', '16', 'CSF', '1')",
+                [$line['account'], $receiptId, Cents::toString($line['amount']), $line['fiscal_year'], $line['income_code'], $line['source']]
             );
-            $stmt->execute();
         }
 
-        $stmt = $con->prepare("INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')");
-
         foreach ($entries['receipt_details'] as $detail) {
-            $value = Cents::toString($detail['amount']);
-            $stmt->bind_param('iss', $receiptId, $detail['income_code'], $value);
-            $stmt->execute();
+            Query::execute($con, "INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')", [$receiptId, $detail['income_code'], Cents::toString($detail['amount'])]);
         }
 
         return $receiptId;

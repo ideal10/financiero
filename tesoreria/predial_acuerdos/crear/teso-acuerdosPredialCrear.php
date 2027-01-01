@@ -37,6 +37,8 @@ App\Http\LoginRequired::check();
                 if(!is_array($arrData)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
+                    // comun.inc turns these off for the legacy pages: a commit that fails has to be known.
+                    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
                     try {
                         $intAcuerdo = (new AcuerdoPredialRecorder($this->linkbd))->record(
                             (int) ($arrData['estado_cuenta'] ?? 0),
@@ -54,6 +56,9 @@ App\Http\LoginRequired::check();
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$intAcuerdo);
                     } catch (InvalidAcuerdo $e) {
                         $arrResponse = array("status"=>false,"msg"=>$e->getMessage());
+                    } catch (\Throwable $e) {
+                        error_log("Acuerdo de pago predial: ".$e);
+                        $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error inesperado. Revise si el acuerdo quedó guardado antes de intentar de nuevo.");
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

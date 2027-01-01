@@ -346,6 +346,27 @@ final class AbonoPredialRecorderTest extends TestCase
         $this->assertNothingSaved($con);
     }
 
+    /** comun.inc turns the errors of mysqli off for the legacy screens. */
+    public function test_a_line_that_cannot_be_written_undoes_it_all_on_a_legacy_screen(): void
+    {
+        $con = $this->database();
+        $con->query("CREATE TRIGGER refuse BEFORE INSERT ON tesoreciboscaja_det FOR EACH ROW SIGNAL SQLSTATE '45000'");
+        $this->amsWillAnswerStatement();
+        $this->amsWillAnswerAs('authorized_invoice', 'recorded');
+        $this->amsWillAnswerAs('invoice_annulment', 'recorded');
+        $log = ini_set('error_log', '/dev/null');
+        mysqli_report(MYSQLI_REPORT_OFF);
+
+        try {
+            $this->assertRefused('No se guardó el abono: ocurrió un error inesperado. Intente de nuevo.', true, fn () => $this->pay($con, '258000'));
+        } finally {
+            mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+            ini_set('error_log', (string) $log);
+        }
+
+        $this->assertNothingSaved($con);
+    }
+
     /** The annulment left while AMS was making the invoice: the payment is not saved on an annulled one. */
     public function test_an_invoice_whose_annulment_left_meanwhile_is_not_used(): void
     {

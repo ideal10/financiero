@@ -32,6 +32,8 @@ App\Http\LoginRequired::check();
                 if(!is_array($arrData) || !in_array($strMovimiento,["201","401"],true)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
+                    // comun.inc turns these off for the legacy pages: a commit that fails has to be known.
+                    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
                     try {
                         $arrResponse = $strMovimiento == "201" ? $this->insertAbono($arrData) : $this->revertAbono($arrData);
                     } catch (InvalidAbono $e) {
