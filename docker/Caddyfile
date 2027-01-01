@@ -22,7 +22,25 @@
 :80 {
 	root /var/www/html
 	encode zstd br gzip
-	log
+
+	# The sign-in code and the identity token of the sign-out travel in the
+	# address, and a redirect or a Referer repeats it: none of them is logged.
+	log {
+		format filter {
+			request>uri query {
+				replace code REDACTED
+				replace id_token_hint REDACTED
+			}
+			request>headers>Referer query {
+				replace code REDACTED
+				replace id_token_hint REDACTED
+			}
+			resp_headers>Location query {
+				replace code REDACTED
+				replace id_token_hint REDACTED
+			}
+		}
+	}
 
 	# Not part of the site: dotfiles (.env, .git), the .inc includes (Apache
 	# served them as plain-text source), logs/, which Apache hid with the
