@@ -137,7 +137,7 @@ final readonly class CopiaEnviada
         }
         // A deleted document that was never copied has nothing to annul.
         $copy->mark($this->consecutive, $state);
-        $copy->saveVersion($this->consecutive, $this->revision, $hash);
+        $copy->saveVersion($this->consecutive, $this->revision, $hash, $this->state);
         $connection->commit();
 
         return $this->answer('synced', match (true) {

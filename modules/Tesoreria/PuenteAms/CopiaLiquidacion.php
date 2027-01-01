@@ -28,8 +28,9 @@ final readonly class CopiaLiquidacion
 {
     /**
      * The migrations add them too. `ams_revision` and `ams_huella`, the hash of
-     * its content, are of the last message AMS sent (CopiaEnviada);
-     * `ams_synced_at` is the age of the copy.
+     * its content, are of the last message AMS sent (CopiaEnviada), and so is
+     * `ams_estado`, the state it gave: a document collected here stays paid
+     * meanwhile. `ams_synced_at` is the age of the copy.
      */
     public const array COLUMNS = [
         'ams_revision' => 'INT NULL',
@@ -37,6 +38,7 @@ final readonly class CopiaLiquidacion
         'ams_document_id' => 'CHAR(26) NULL',
         'ams_synced_at' => 'DATETIME NULL',
         'ams_huella' => 'CHAR(64) NULL',
+        'ams_estado' => 'CHAR(1) NULL',
     ];
 
     public function __construct(private mysqli $connection)
@@ -79,10 +81,25 @@ final readonly class CopiaLiquidacion
         ];
     }
 
-    /** Keeps which message of AMS the copy is of. */
-    public function saveVersion(int $consecutive, int $revision, string $hash): void
+    /**
+     * Keeps which message of AMS the copy is of.
+     *
+     * @param  'S'|'P'|'N'  $state  the one AMS gave, whatever the copy has
+     */
+    public function saveVersion(int $consecutive, int $revision, string $hash, string $state): void
     {
-        Query::execute($this->connection, 'UPDATE tesoliquidapredial SET ams_revision = ?, ams_huella = ?, ams_synced_at = NOW() WHERE idpredial = ?', [$revision, $hash, (string) $consecutive]);
+        Query::execute($this->connection, 'UPDATE tesoliquidapredial SET ams_revision = ?, ams_huella = ?, ams_estado = ?, ams_synced_at = NOW() WHERE idpredial = ?', [$revision, $hash, $state, (string) $consecutive]);
+    }
+
+    /**
+     * Opens what an annulled receipt had collected, or annuls it when that is
+     * the last thing AMS said of it: it was annulled while the receipt was on
+     * its way.
+     */
+    public function reopen(int $consecutive): void
+    {
+        $state = Query::select($this->connection, 'SELECT ams_estado FROM tesoliquidapredial WHERE idpredial = ?', [(string) $consecutive])[0]['ams_estado'] ?? null;
+        $this->mark($consecutive, $state === 'N' ? 'N' : 'S');
     }
 
     /** The type AMS gave the document, or null when the copy does not say. */

@@ -8,6 +8,7 @@ use App\Audit\AuditContext;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
 use Modules\Tesoreria\PuenteAms\AvisoReciboCaja;
+use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
 use Modules\Tesoreria\PuenteAms\SalidasSender;
 use Modules\Tesoreria\ReciboCaja\CobroRecibo;
 use Modules\Tesoreria\ReciboCaja\DeudaPredial;
@@ -304,6 +305,21 @@ final class CajaPredialAmsTest extends TestCase
 
         $this->assertCount($calls, $this->amsCalls);
         $this->assertSame([['resuelto'], ['resuelto']], $this->rows($con, 'SELECT estado FROM ams_salidas'));
+        $this->assertSame([['S']], $this->rows($con, 'SELECT estado FROM tesoliquidapredial'));
+    }
+
+    /** AMS annulled the document meanwhile, and nothing more will come from it: it never knew of the receipt. */
+    public function test_a_document_ams_annulled_meanwhile_is_not_owed_when_its_receipt_is_annulled(): void
+    {
+        $con = $this->database(501);
+        $this->amsWillAnswerDocument();
+        $this->amsWillRefuse('config.token_invalid', 403);
+        $this->collect($con, 1201);
+        (new CopiaLiquidacion($con))->saveVersion(1201, 2, str_repeat('0', 64), 'N');
+
+        $this->annul($con, 501);
+
+        $this->assertSame([['N']], $this->rows($con, 'SELECT estado FROM tesoliquidapredial'));
     }
 
     /** The citizen paid online in the seconds between the answer and the notice. */

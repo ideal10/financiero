@@ -87,6 +87,6 @@ class ReciboPredialAnnulment
             return;
         }
 
-        (new CopiaLiquidacion($this->con))->mark((int) $receipt[4], 'S');
+        (new CopiaLiquidacion($this->con))->reopen((int) $receipt[4]);
     }
 }

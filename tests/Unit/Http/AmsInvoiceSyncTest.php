@@ -135,6 +135,25 @@ final class AmsInvoiceSyncTest extends TestCase
     }
 
     /** One nobody collected here is not paid only because something of it has still to be told. */
+    /** Annulled in AMS while its receipt was on its way: that is its state once the receipt is annulled. */
+    public function test_a_document_annulled_meanwhile_is_not_opened_when_its_receipt_is_annulled(): void
+    {
+        $con = $this->serve();
+        $copy = new CopiaLiquidacion($con);
+        $this->send($this->invoice());
+        $copy->mark(1201, 'P');
+        (new SalidasRepository($con))->queue(TipoSalida::PaymentReceipt, 'k', AvisoReciboCaja::group('invoice', 1201), [], 'ana');
+        $this->assertAnswer(200, ['state' => 'P'], $this->send($this->invoice(['revision' => 2, 'state' => 'N'])));
+
+        $copy->reopen(1201);
+        $this->assertSame([['270000', 'N', '2', 'N', 'N,N,N']], $this->rows($con, self::STORED));
+
+        $this->send($this->invoice(['revision' => 3]));
+        $copy->mark(1201, 'P');
+        $copy->reopen(1201);
+        $this->assertSame([['270000', 'S', '3', 'S', 'N,N,N']], $this->rows($con, self::STORED));
+    }
+
     public function test_an_undelivered_notice_does_not_pay_an_open_copy(): void
     {
         $con = $this->serve();
@@ -270,15 +289,17 @@ final class AmsInvoiceSyncTest extends TestCase
     public function test_the_columns_are_added_before_the_migration(): void
     {
         $con = $this->serve();
-        $con->query('ALTER TABLE tesoliquidapredial DROP COLUMN ams_huella');
+        $con->query('ALTER TABLE tesoliquidapredial DROP COLUMN ams_huella, DROP COLUMN ams_estado');
         $con->query('DROP TABLE IF EXISTS ams_salidas');
 
         $this->assertAnswer(200, ['outcome' => 'synced'], $this->send($this->invoice()));
 
-        $column = fn (): array => $this->rows($con, "SHOW COLUMNS FROM tesoliquidapredial LIKE 'ams_huella'");
+        $column = fn (): array => $this->rows($con, "SHOW COLUMNS FROM tesoliquidapredial WHERE Field IN ('ams_huella', 'ams_estado')");
         $added = $column();
-        $con->query('ALTER TABLE tesoliquidapredial DROP COLUMN ams_huella');
+        $this->assertCount(2, $added);
+        $con->query('ALTER TABLE tesoliquidapredial DROP COLUMN ams_huella, DROP COLUMN ams_estado');
         $this->migrate($con, '2026_12_31_000189_add_huella_to_tesoliquidapredial');
+        $this->migrate($con, '2026_12_31_000190_add_ams_estado_to_tesoliquidapredial');
         $this->assertSame($added, $column());
     }
 
