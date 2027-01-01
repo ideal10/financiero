@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Http;
 
 use App\CentralMigrator;
+use App\Http\Controllers\Auth\LoginController;
 use App\Identity\IdentityMode;
 use App\TenantIdentityClient;
 use PDO;
@@ -67,6 +68,42 @@ final class SignInOverHttpTest extends TestCase
         $this->assertStringNotContainsString('login|', $session);
     }
 
+    public function test_nothing_is_left_of_the_session_another_person_had_open(): void
+    {
+        $this->serve(IdentityMode::Idp);
+
+        foreach ([TestIssuer::financieroUser(2, '200'), null] as $user) {
+            [, $session] = $this->signIn(['financiero_user' => $user], 'login|b:1;id|s:1:"3";cedulausu|s:3:"300";of_another_screen|s:4:"left";');
+
+            $this->assertStringNotContainsString('300', $session);
+            $this->assertStringNotContainsString('of_another_screen', $session);
+            $this->assertSame($user !== null, str_contains($session, 'login|b:1'));
+            $this->assertStringContainsString('tenant_id|s:26:"'.self::TENANT_ID.'"', $session);
+        }
+    }
+
+    public function test_an_answer_nobody_asked_for_does_not_end_the_open_session(): void
+    {
+        $this->serve(IdentityMode::Idp);
+        $session = $this->openSession('login|b:1;id|s:1:"3";');
+
+        $this->visit('identity/callback?code=c&state=unknown', $session);
+
+        $this->assertStringContainsString('login|b:1', (string) file_get_contents($this->sessions[0]));
+    }
+
+    public function test_passwords_work_again_after_going_back(): void
+    {
+        $this->serve(IdentityMode::Idp);
+        $this->con?->query("UPDATE usuarios SET pass_usu = SHA2('Clave 123', 256) WHERE id_usu = 2");
+        $client = new TenantIdentityClient($this->central ?? self::fail('No central database.'));
+        $this->assertSame(['status' => false, 'msg' => LoginController::PASSWORD_LOGIN_REFUSED], $this->logIn());
+
+        $client->saveMode(self::TENANT_ID, IdentityMode::Legacy);
+
+        $this->assertSame(['status' => true, 'msg' => 'Sesión iniciada.'], $this->logIn());
+    }
+
     public function test_with_passwords_it_ends_the_open_session_and_shows_the_form(): void
     {
         $this->serve(IdentityMode::Legacy);
@@ -94,6 +131,25 @@ final class SignInOverHttpTest extends TestCase
         [, $location] = $this->visit("identity/callback?code=c&state={$query['state']}", $id);
 
         return [$location, (string) file_get_contents((string) end($this->sessions))];
+    }
+
+    /**
+     * Ana's username and password, as the sign-in form sends them.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function logIn(): ?array
+    {
+        $context = stream_context_create(['http' => [
+            'method' => 'POST',
+            'header' => 'Host: '.self::HOST."\r\nContent-Type: application/x-www-form-urlencoded\r\nCookie: PHPSESSID=".$this->openSession(''),
+            'content' => http_build_query(['usuario' => 'ana', 'contrasena' => 'Clave 123']),
+            'ignore_errors' => true,
+        ]]);
+        $answer = json_decode((string) file_get_contents("http://{$this->address}/index.php?url=Auth/Login/loginUser", false, $context), true);
+        $this->rememberSessions();
+
+        return $answer;
     }
 
     /**
@@ -130,15 +186,24 @@ final class SignInOverHttpTest extends TestCase
             if (stripos($header, 'Location: ') === 0) {
                 $location = substr($header, 10);
             }
-            // A sign-in gives the session another id.
-            if (preg_match('/^Set-Cookie: PHPSESSID=([^;]+)/i', $header, $matches) === 1) {
-                $this->sessions[] = $this->sessionFile($matches[1]);
-            }
         }
+        $this->rememberSessions();
         $status = (int) explode(' ', (http_get_last_response_headers() ?? [])[0] ?? '0 0')[1];
         $this->assertSame(302, $status, $body);
 
         return [$status, $location];
+    }
+
+    /**
+     * A sign-in gives the session another id.
+     */
+    private function rememberSessions(): void
+    {
+        foreach (http_get_last_response_headers() ?? [] as $header) {
+            if (preg_match('/^Set-Cookie: PHPSESSID=([^;]+)/i', $header, $matches) === 1) {
+                $this->sessions[] = $this->sessionFile($matches[1]);
+            }
+        }
     }
 
     private function serve(IdentityMode $mode): void

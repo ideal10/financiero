@@ -191,7 +191,8 @@ final class OidcSignInTest extends TestCase
     {
         [$state] = $this->begin();
 
-        $this->expectException(SignInFailed::class);
+        // It must not send anyone to a password form this mode does not have.
+        $this->expectExceptionObject(new SignInFailed('No fue posible comunicarse con IDEAL.10. Intente en unos minutos o llame a soporte.'));
 
         $this->signIn([self::json(TestIssuer::metadata()), self::json(['error' => 'invalid_grant'], 400)])
             ->complete(['code' => 'c', 'state' => $state], $this->session);

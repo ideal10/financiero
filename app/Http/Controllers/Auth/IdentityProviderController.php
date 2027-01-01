@@ -65,6 +65,10 @@ final class IdentityProviderController
             throw new NotFoundHttpException();
         }
         self::startSession();
+        $state = $request->query('state');
+        if (is_string($state) && isset($_SESSION[OidcSignIn::SESSION_KEY][$state])) {
+            self::forgetPreviousUser();
+        }
 
         try {
             $signedIn = OidcSignIn::forRequest()->complete($request->query(), $_SESSION);
@@ -119,6 +123,16 @@ final class IdentityProviderController
     private static function entityAllows(User $user): bool
     {
         return (configBasica()['estado'] ?? '') === 'S' || $user->localId === User::SUPPORT_ID;
+    }
+
+    /**
+     * On a shared computer the session may still be another person's: whoever
+     * comes back from AMS, signed in or refused, must not go on with it. Only
+     * the tenant and the sign-ins other tabs started stay.
+     */
+    private static function forgetPreviousUser(): void
+    {
+        $_SESSION = array_intersect_key($_SESSION, array_flip(['tenant_id', 'codigo_dominio', OidcSignIn::SESSION_KEY]));
     }
 
     /**

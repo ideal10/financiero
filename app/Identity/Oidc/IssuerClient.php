@@ -31,7 +31,8 @@ final class IssuerClient
 
     public static function httpClient(): GuzzleClient
     {
-        return new GuzzleClient(['connect_timeout' => 3, 'timeout' => 10]);
+        // An AMS that is off must not hold the server's threads for long.
+        return new GuzzleClient(['connect_timeout' => 2, 'timeout' => 10]);
     }
 
     /**
@@ -189,7 +190,7 @@ final class IssuerClient
     private static function unavailable(string $reason, ?\Throwable $previous = null): SignInFailed
     {
         return new SignInFailed(
-            'El servicio de inicio de sesión de IDEAL.10 no está disponible. Intente de nuevo o ingrese con su usuario y contraseña.',
+            'No fue posible comunicarse con IDEAL.10. Intente en unos minutos o llame a soporte.',
             0,
             new \RuntimeException('AMS issuer: '.$reason.'.', 0, $previous),
         );
