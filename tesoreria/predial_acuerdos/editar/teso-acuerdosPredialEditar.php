@@ -46,7 +46,7 @@ App\Http\LoginRequired::check();
                             echo json_encode(array("status"=>false,"msg"=>"El predio ".$cabecera['codcatastral']." del acuerdo no existe en AMS con ese propietario."),JSON_UNESCAPED_UNICODE);
                             die();
                         }
-                        $detalle = $this->selectDetalle($cabecera['idacuerdo'],$predio['id']);
+                        $detalle = $this->selectDetalle($cabecera['idacuerdo'],$predio['avaluos']);
                         $cuotas = $this->selectCuotas($cabecera['idacuerdo']);
                         $arrData = array(
                             "consecutivo"=>$cabecera['idacuerdo'],
@@ -76,7 +76,7 @@ App\Http\LoginRequired::check();
             $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             return $request;
         }
-        public function selectDetalle($id,$idPredio){
+        public function selectDetalle($id,array $avaluos){
             $sql = "SELECT
             tasa as tasa_por_mil,
             predial,
@@ -96,19 +96,13 @@ App\Http\LoginRequired::check();
             WHERE idacuerdo = $id ORDER BY vigencia DESC";
             $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
-            $assessmentsByYear = [];
-            foreach ((new PropertyTax())->getAssessments($idPredio) as $assessment) {
-                $assessmentsByYear[$assessment['fiscal_year']] = $assessment;
-            }
-
             $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
-                $request_avaluo = $assessmentsByYear[(int) $request[$i]['vigencia']] ?? null;
-
-                $request[$i]['valor_avaluo'] = intval($request_avaluo['total_value'] ?? 0);
+                $request[$i]['valor_avaluo'] = intval($avaluos[(int) $request[$i]['vigencia']] ?? 0);
                 $request[$i]['predial'] = intval($request[$i]['predial']);
                 $request[$i]['predial_descuento'] = intval($request[$i]['predial_descuento']);
                 $request[$i]['predial_intereses'] = intval($request[$i]['predial_intereses']);
+                $request[$i]['predial_descuento_intereses'] = intval($request[$i]['predial_descuento_intereses']);
                 $request[$i]['bomberil'] = intval($request[$i]['bomberil']);
                 $request[$i]['bomberil_intereses'] = intval($request[$i]['bomberil_intereses']);
                 $request[$i]['ambiental'] = intval($request[$i]['ambiental']);
@@ -124,21 +118,26 @@ App\Http\LoginRequired::check();
             return $request;
         }
         public function selectInfoPredio($codcatastral,$tercero){
-            $property = (new PropertyTax())->lookupProperty($codcatastral, $tercero);
+            $ams = new PropertyTax();
+            $owner = $ams->lookupProperty($codcatastral, $tercero);
 
-            if (!$property) {
+            if (!$owner) {
                 return null;
             }
+            $property = $ams->lookupProperties([$codcatastral])['data'][0] ?? [];
 
             return [
-                'id' => $property['id'],
-                'codigo_catastro' => $property['cadastral_code'],
-                'documento' => $property['identification_number'] ?? null,
-                'nombrepropietario' => $property['owner_name'] ?? null,
-                'tasa' => $property['rate_per_mille'] ?? null,
-                'vigencia' => $property['fiscal_year'] ?? null,
-                'destino' => $property['economic_destination'] ?? null,
-                'tipopredio' => $property['property_type'] ?? null,
+                'id' => $owner['id'],
+                'codigo_catastro' => $owner['cadastral_code'],
+                'documento' => $owner['identification_number'] ?? null,
+                'nombre_propietario' => $owner['owner_name'] ?? null,
+                'direccion' => $property['address'] ?? null,
+                'hectareas' => $property['hectares'] ?? 0,
+                'metros_cuadrados' => $property['square_meters'] ?? 0,
+                'area_construida' => $property['built_area'] ?? 0,
+                'destino_economico' => $property['economic_destination'] ?? null,
+                'predio_tipo' => $property['property_type'] ?? null,
+                'avaluos' => array_column($property['years'] ?? [], 'appraisal', 'fiscal_year'),
             ];
         }
         public function selectConsecutivo(){

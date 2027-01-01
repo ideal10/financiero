@@ -9,7 +9,6 @@ App\Http\LoginRequired::check();
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
-    require '../../../Librerias/vendor/autoload.php';
     require_once '../../../vendor/autoload.php';
     require '../../../comun.inc';
     require '../../../funciones.inc';
