@@ -217,7 +217,7 @@ devuelve una cuota de un acuerdo gen-1. A AMS le avisa `AvisoReciboCaja`, abajo.
   lo que pasa cuando AMS restaura un respaldo; migración 189, `ams_huella`). El
   mismo mensaje otra vez no cambia nada. Otro `document_id` para el número es
   `data.document_number_taken`. Una copia en `P` sigue así mientras la bandeja de
-  salida tenga algo del documento: AMS todavía no tiene su recibo. Una factura
+  salida tenga un recibo del documento: AMS todavía no lo tiene. Una factura
   pagada o anulada de antes de los pesos enteros puede traer una diferencia en el
   total de su última vigencia.
 - `AvisoReciboCaja` deja en la bandeja de salida el recibo y su anulación

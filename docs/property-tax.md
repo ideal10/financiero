@@ -211,8 +211,8 @@ copy of the invoice (`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago`
   (that is AMS after restoring a backup; migration 189, `ams_huella`). The same
   message again changes nothing. Another `document_id` for the number is
   `data.document_number_taken`. A copy that is `P` stays so while the
-  outbox holds anything of the document: AMS does not have its receipt yet. A paid or annulled
-  invoice from before the whole pesos may carry a difference in the total of its
+  outbox holds a receipt of the document: AMS does not have it yet. A paid or
+  annulled invoice from before the whole pesos may carry a difference in the total of its
   latest year.
 - `AvisoReciboCaja` queues the receipt and its annulment in the outbox
   ([architecture.md](architecture.md#what-ams-is-told)).

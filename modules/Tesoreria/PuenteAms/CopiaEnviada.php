@@ -9,6 +9,8 @@ use App\Http\AmsContract;
 use App\Http\AmsFailure;
 use App\Http\AmsRequest;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use mysqli;
+use mysqli_sql_exception;
 
 /**
  * The copy AMS sends of a property tax document with its `revision`, which
@@ -25,6 +27,10 @@ use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 final readonly class CopiaEnviada
 {
     private const array STATES = ['S', 'P', 'N'];
+
+    private const int DEADLOCK = 1213;
+
+    private const int ATTEMPTS = 3;
 
     /**
      * @param  DocumentoPredial|null  $document  null when AMS deleted it
@@ -80,6 +86,10 @@ final readonly class CopiaEnviada
     }
 
     /**
+     * Two new documents sent at once may lock each other out: each holds the
+     * place of its number, which is where the other goes. The one MariaDB
+     * undoes is saved again.
+     *
      * @throws AmsFailure when the number is of another document
      */
     public function save(): AmsAnswer
@@ -91,6 +101,22 @@ final readonly class CopiaEnviada
         $copy->ensureColumns();
         $messages->createTable();
 
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return $this->saveOver($connection, $copy, $messages, $hash);
+            } catch (mysqli_sql_exception $e) {
+                if ($e->getCode() !== self::DEADLOCK || $attempt === self::ATTEMPTS) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    /**
+     * @throws AmsFailure
+     */
+    private function saveOver(mysqli $connection, CopiaLiquidacion $copy, SalidasRepository $messages, string $hash): AmsAnswer
+    {
         $connection->begin_transaction();
         $held = $copy->lockVersion($this->consecutive);
         if ($this->documentId !== null && ! in_array($held['document_id'] ?? null, [null, '', $this->documentId], true)) {
@@ -104,7 +130,7 @@ final readonly class CopiaEnviada
                 : $this->answer('superseded', 'Ya se tenía una versión más nueva.', $held['revision'], $held['state'], isSkipped: true);
         }
 
-        $isCollectedHere = ($held['state'] ?? null) === 'P' && $messages->hasUndelivered(AvisoReciboCaja::group($this->type, $this->consecutive));
+        $isCollectedHere = ($held['state'] ?? null) === 'P' && $messages->hasUndelivered(AvisoReciboCaja::group($this->type, $this->consecutive), TipoSalida::PaymentReceipt);
         $state = $isCollectedHere ? 'P' : $this->state;
         if ($this->document !== null) {
             $copy->write($this->document);

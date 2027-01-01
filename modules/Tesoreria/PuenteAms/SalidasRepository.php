@@ -237,10 +237,18 @@ final readonly class SalidasRepository
         return array_map(static fn (string $body): array => json_decode($body, true, flags: JSON_THROW_ON_ERROR), array_column($rows, 'cuerpo', 'llave'));
     }
 
-    /** Whether there is something of the document that AMS has not taken: what it answers of it may be old. */
-    public function hasUndelivered(string $group): bool
+    /**
+     * Whether there is something of the document that AMS has not taken: what it answers of it may be old.
+     *
+     * @param  TipoSalida|null  $type  only of these messages
+     */
+    public function hasUndelivered(string $group, ?TipoSalida $type = null): bool
     {
-        return Query::select($this->connection, 'SELECT 1 FROM '.self::TABLE." WHERE grupo = ? AND estado IN ('pendiente', 'enviando', 'revisar') LIMIT 1", [$group]) !== [];
+        return Query::select(
+            $this->connection,
+            'SELECT 1 FROM '.self::TABLE." WHERE grupo = ? AND estado IN ('pendiente', 'enviando', 'revisar')".($type === null ? '' : ' AND tipo = ?').' LIMIT 1',
+            $type === null ? [$group] : [$group, $type->value],
+        ) !== [];
     }
 
     /**

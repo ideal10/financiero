@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http;
 
+use Closure;
 use Modules\Tesoreria\PuenteAms\AvisoReciboCaja;
 use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
 use Modules\Tesoreria\PuenteAms\SalidasRepository;
@@ -132,6 +133,53 @@ final class AmsInvoiceSyncTest extends TestCase
         $this->assertAnswer(200, ['outcome' => 'synced', 'state' => 'S'], $this->send($this->invoice(['revision' => 2])));
     }
 
+    /** AMS said it was paid after the cash desk annulled the receipt, and takes the annulment before this side reads its answer. */
+    public function test_an_undelivered_annulment_does_not_keep_a_copy_paid(): void
+    {
+        $con = $this->serve();
+        $this->send($this->invoice(['state' => 'P']));
+        (new SalidasRepository($con))->queue(TipoSalida::PaymentReceiptReversal, 'k', AvisoReciboCaja::group('invoice', 1201), [], 'ana');
+        $con->query("UPDATE ams_salidas SET estado = 'enviando'");
+
+        $this->assertAnswer(200, ['outcome' => 'synced', 'state' => 'S'], $this->send($this->invoice(['revision' => 2])));
+        $this->assertSame([['270000', 'S', '2', 'S', 'N,N,N']], $this->rows($con, self::STORED));
+    }
+
+    public function test_a_message_waits_for_the_cash_desk_that_is_collecting(): void
+    {
+        $con = $this->serve();
+        $this->send($this->invoice());
+        $desk = $this->secondConnection();
+        $desk->begin_transaction();
+        (new CopiaLiquidacion($desk))->mark(1201, 'P');
+        (new SalidasRepository($desk))->queue(TipoSalida::PaymentReceipt, 'k', AvisoReciboCaja::group('invoice', 1201), [], 'ana');
+        $this->commitShortly($desk);
+
+        $this->assertAnswer(200, ['outcome' => 'synced', 'state' => 'P', 'revision' => 2], $this->send($this->invoice(['revision' => 2], '270001')));
+        $this->assertSame([['270001', 'P', '2', 'S', 'S,S,N']], $this->rows($con, self::STORED));
+    }
+
+    /** Two workers of AMS send two new invoices at once, and each holds the gap the other inserts into. */
+    public function test_a_new_invoice_that_meets_another_is_saved_all_the_same(): void
+    {
+        $con = $this->serve();
+        $con->begin_transaction();
+        // MariaDB undoes the one that has written less.
+        foreach (range(1, 50) as $number) {
+            $this->insert($con, 'tesoprediosavaluos', ['codigocatastral' => 'X', 'vigencia' => '2026', 'pago' => 'N', 'tot' => $number]);
+        }
+        (new CopiaLiquidacion($con))->lock(1202);
+
+        $answer = $this->startSending($this->invoice());
+        $this->waitUntilOneIsBlocked($con);
+        $this->insert($con, 'tesoliquidapredial', ['idpredial' => 1202, 'estado' => 'S']);
+        $con->query("DELETE FROM tesoprediosavaluos WHERE codigocatastral = 'X'");
+        $con->commit();
+
+        $this->assertAnswer(200, ['outcome' => 'synced', 'state' => 'S', 'revision' => 1, 'replayed' => false], $answer());
+        $this->assertSame([['270000', 'S', '1', 'S', 'N,N,N']], $this->rows($con, self::STORED));
+    }
+
     public function test_a_document_deleted_in_ams_is_annulled(): void
     {
         $con = $this->serve();
@@ -248,6 +296,42 @@ final class AmsInvoiceSyncTest extends TestCase
         $key = "invoice:{$body['consecutive']}:sync:{$body['revision']}";
 
         return $this->call('property-tax-liquidations', $body, headers: ["Idempotency-Key: {$key}", 'X-Bridge-Contract: 1']);
+    }
+
+    /**
+     * Sends it without waiting for the answer, which the returned function reads.
+     *
+     * @param  array<string, mixed>  $body
+     * @return Closure(): array{0: int, 1: array<mixed>}
+     */
+    private function startSending(array $body): Closure
+    {
+        $json = json_encode($body, JSON_THROW_ON_ERROR);
+        $connection = stream_socket_client("tcp://{$this->address}");
+        $this->assertNotFalse($connection);
+        fwrite($connection, implode("\r\n", [
+            'POST /api/property-tax-liquidations.php HTTP/1.0', 'Authorization: Bearer '.self::TOKEN, 'X-Bridge-Contract: 1',
+            "Idempotency-Key: invoice:{$body['consecutive']}:sync:{$body['revision']}", 'Content-Type: application/json', 'Content-Length: '.strlen($json), '', $json,
+        ]));
+
+        return static function () use ($connection): array {
+            [$head, $answer] = explode("\r\n\r\n", (string) stream_get_contents($connection), 2);
+
+            return [(int) explode(' ', $head)[1], (array) json_decode($answer, true)];
+        };
+    }
+
+    /** Until another connection to the test's database waits for a lock. */
+    private function waitUntilOneIsBlocked(mysqli $con): void
+    {
+        for ($attempt = 0; $attempt < 40; $attempt++) {
+            if ($this->rows($con, "SELECT 1 FROM information_schema.INNODB_TRX t JOIN information_schema.PROCESSLIST p ON p.ID = t.trx_mysql_thread_id WHERE t.trx_state = 'LOCK WAIT' AND p.DB = DATABASE()") !== []) {
+                return;
+            }
+            // The table is only read again when nobody has asked for it in a tenth of a second.
+            usleep(150_000);
+        }
+        $this->fail('The message did not wait for the lock.');
     }
 
     private function serve(): mysqli
