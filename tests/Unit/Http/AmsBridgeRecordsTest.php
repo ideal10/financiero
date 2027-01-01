@@ -152,13 +152,17 @@ final class AmsBridgeRecordsTest extends TestCase
             // The number of these may be of an agreement payment, and nothing says so.
             ['id_recibos' => 5, 'tipo' => '1', 'id_recaudo' => 31, 'usuario' => 'AMS'],
             ['id_recibos' => 6, 'tipo' => '1', 'id_recaudo' => 31, 'usuario' => 'AMS', 'origen_tipo' => 'electronic_payment', 'origen_id' => '01JP'],
+            // Payments of two agreements with the same number: one of AMS, and one of the desk here, which AMS knows by the invoice it collected.
+            ['id_recibos' => 7, 'tipo' => '1', 'id_recaudo' => 9, 'usuario' => 'AMS', 'origen_tipo' => 'agreement_payment', 'origen_id' => '9'],
+            ['id_recibos' => 8, 'tipo' => '1', 'id_recaudo' => 33, 'origen_tipo' => 'agreement_payment', 'origen_id' => '9'],
         ] as $receipt) {
             $this->receipt($con, $receipt);
         }
 
         $this->assertSame([
             [1, 'authorized_invoice', '31', 'S'], [2, 'invoice', '32', 'S'], [3, 'ica_liquidation', '31', 'N'], [4, 'other_collection', '31', 'S'],
-            [5, null, null, 'S'], [6, 'electronic_payment', '01JP', 'S'], [501, 'invoice', '1201', 'S'],
+            [5, null, null, 'S'], [6, 'electronic_payment', '01JP', 'S'],
+            [7, 'agreement_payment', '9', 'S'], [8, 'authorized_invoice', '33', 'S'], [501, 'invoice', '1201', 'S'],
         ], array_map(static fn (array $item): array => [$item['receipt_number'], $item['source_type'], $item['source_id'], $item['state']], $this->list('receipts')[1]['items']));
     }
 

@@ -207,10 +207,17 @@ final readonly class RegistrosPuente
      * A receipt from before the origin collected what its type and number
      * say, but for those booked for AMS: their number may be of a payment.
      *
+     * The payments to the agreements of this side have numbers of their own,
+     * which others have in AMS. What AMS knows of their receipt is the
+     * authorized invoice it collected.
+     *
      * @param  array<string, mixed>  $row
      */
     private static function originOf(array $row): ?OrigenRecibo
     {
+        if ($row['origen_tipo'] === OrigenRecibo::AGREEMENT_PAYMENT && $row['usuario'] !== 'AMS') {
+            return new OrigenRecibo(OrigenRecibo::AUTHORIZED_INVOICE, (string) (int) $row['id_recaudo']);
+        }
         if ($row['origen_tipo'] !== null) {
             return new OrigenRecibo((string) $row['origen_tipo'], (string) $row['origen_id']);
         }

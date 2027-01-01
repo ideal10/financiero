@@ -363,7 +363,9 @@ documento.
   todos sus comprobantes, caso en que `reversed_at` sigue vacío.
 - `receipts`: los recibos de caja, también los anulados. `received` es el dinero
   y `amount` lo que pagó del documento. Uno anterior a `origen_tipo` dice lo que
-  indiquen su tipo y su número, o nada si se registró para AMS.
+  indiquen su tipo y su número, o nada si se registró para AMS. El de un abono a un
+  acuerdo de este lado dice la factura autorizada que recaudó, que es lo que AMS conoce:
+  `agreement_payment` es solo de los acuerdos de AMS.
 
 ### Estado del puente
 

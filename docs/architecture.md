@@ -344,7 +344,9 @@ next one starts at `next_after`; `since` is the date of the document.
   which leaves `reversed_at` empty.
 - `receipts`: the cash receipts, annulled ones too. `received` is the money and
   `amount` what it paid of the document. One from before `origen_tipo` says what
-  its type and number say, or nothing when it was booked for AMS.
+  its type and number say, or nothing when it was booked for AMS. That of a payment
+  to an agreement of this side says the authorized invoice it collected, which is what
+  AMS knows of it: `agreement_payment` is only of the agreements of AMS.
 
 ### Health
 
