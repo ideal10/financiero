@@ -23,4 +23,11 @@ final class NotasBancariasMenuTest extends TestCase
         preg_match_all('/"llave"=>"menus\.legacy\.\d+"/', $before, $menus);
         $this->assertSame('"llave"=>"menus.legacy.16"', end($menus[0]));
     }
+
+    public function test_las_paginas_viejas_llevan_a_la_pantalla_nueva(): void
+    {
+        foreach (['teso-notasbancarias.php' => 'crear', 'teso-buscarnotasbancarias.php' => 'buscar'] as $page => $screen) {
+            $this->assertStringContainsString("/tesoreria/pagos/notas-bancarias/{$screen}'", (string) file_get_contents(dirname(__DIR__, 3)."/{$page}"));
+        }
+    }
 }
