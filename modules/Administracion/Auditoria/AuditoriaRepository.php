@@ -131,6 +131,8 @@ final class AuditoriaRepository
             ->groupBy('a.usuario_id', 'funcion', 'tipo')
             ->orderByDesc('total')
             ->orderBy('funcion')
+            ->orderBy('tipo')
+            ->orderBy('a.usuario_id')
             ->get()
             ->all();
         $users = $this->people(array_map(static fn (object $row): int => (int) $row->usuario_id, $rows));
