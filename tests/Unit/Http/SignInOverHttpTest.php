@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Http;
 
 use App\CentralMigrator;
+use App\Identity\IdentityMode;
 use App\TenantIdentityClient;
 use PDO;
 use PHPUnit\Framework\Attributes\After;
@@ -61,7 +62,7 @@ final class SignInOverHttpTest extends TestCase
 
     public function test_the_token_opens_the_session_of_its_user(): void
     {
-        $this->serve('idp');
+        $this->serve(IdentityMode::Idp);
 
         [$location, $session] = $this->signIn(['financiero_user' => TestIssuer::financieroUser(2, '200')]);
 
@@ -72,7 +73,7 @@ final class SignInOverHttpTest extends TestCase
 
     public function test_a_user_who_is_not_linked_gets_the_page_that_says_so(): void
     {
-        $this->serve('idp');
+        $this->serve(IdentityMode::Idp);
 
         [$location, $session] = $this->signIn(['financiero_user' => null, 'email' => 'ana@x.co']);
 
@@ -83,7 +84,7 @@ final class SignInOverHttpTest extends TestCase
 
     public function test_with_passwords_it_ends_the_open_session_and_shows_the_form(): void
     {
-        $this->serve('legacy');
+        $this->serve(IdentityMode::Legacy);
         $session = $this->openSession('login|b:1;id|s:1:"3";cedulausu|s:3:"300";');
 
         $this->assertSame([302, self::APP.'/auth/login'], $this->visit('identity/login', $session));
@@ -157,17 +158,18 @@ final class SignInOverHttpTest extends TestCase
         return [$status, $location];
     }
 
-    private function serve(string $mode): void
+    private function serve(IdentityMode $mode): void
     {
         $con = $this->createAdministracion();
         $con->query("CREATE TABLE configbasica (estado VARCHAR(1), depto VARCHAR(5), mnpio VARCHAR(5), sena_doc VARCHAR(20), cajac_doc VARCHAR(20), icbf_doc VARCHAR(20), istec_doc VARCHAR(20), esap_cod VARCHAR(20), arl_doc VARCHAR(20))");
         $con->query("INSERT INTO configbasica VALUES ('S', '', '', '', '', '', '', '', '')");
         $con->query('CREATE TABLE danemnpio (nom_mnpio VARCHAR(50), danemnpio VARCHAR(5), danedpto VARCHAR(5))');
         $this->serveIssuer();
-        $this->registerTenant();
+        $this->registerTenant($mode);
         $this->serveScripts([
             'TENANCY_ENABLED' => 'true',
-            'IDENTITY_MODE' => $mode,
+            // The tenant's own mode wins.
+            'IDENTITY_MODE' => $mode === IdentityMode::Idp ? 'legacy' : 'idp',
             'IDENTITY_ISSUER' => "http://{$this->issuerAddress}",
             // The access log of the sign-in is not written anywhere.
             'STORAGE_PATH' => '/dev/null',
@@ -177,7 +179,7 @@ final class SignInOverHttpTest extends TestCase
     /**
      * The throwaway database as the central one too, with tenant "demo".
      */
-    private function registerTenant(): void
+    private function registerTenant(IdentityMode $mode): void
     {
         $host = (string) getenv('PROPERTY_TAX_TEST_DB_HOST');
         $port = (int) (getenv('PROPERTY_TAX_TEST_DB_PORT') ?: 3306);
@@ -187,7 +189,9 @@ final class SignInOverHttpTest extends TestCase
         (new CentralMigrator($this->central, dirname(__DIR__, 3).'/Database/Central'))->migrate();
         $this->central->prepare("INSERT INTO tenants (id, name, domain, db_host, db_port, db_database, db_username, db_password) VALUES (?, 'Demo', 'demo', ?, ?, ?, ?, ?)")
             ->execute([self::TENANT_ID, $host, $port, $this->database, $user, $password]);
-        (new TenantIdentityClient($this->central))->save(self::TENANT_ID, [
+        $client = new TenantIdentityClient($this->central);
+        $client->saveMode(self::TENANT_ID, $mode);
+        $client->save(self::TENANT_ID, [
             'identity_client_id' => TestIssuer::CLIENT_ID,
             'identity_client_secret' => 'secret',
             'identity_redirect_uri' => self::APP.'/identity/callback',

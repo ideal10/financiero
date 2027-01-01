@@ -16,7 +16,7 @@ use RuntimeException;
  */
 class Tenancy
 {
-    /** @var array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string, ams_token: string|null, ams_inbound_token: string|null, ams_inbound_token_previous?: string|null, ams_inbound_token_previous_until?: string|null, identity_client_id: string|null, identity_client_secret: string|null, identity_redirect_uri: string|null, identity_entity_id: string|null}|null */
+    /** @var array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string, ams_token: string|null, ams_inbound_token: string|null, ams_inbound_token_previous?: string|null, ams_inbound_token_previous_until?: string|null, identity_client_id: string|null, identity_client_secret: string|null, identity_redirect_uri: string|null, identity_entity_id: string|null, identity_mode?: string|null}|null */
     private static ?array $current = null;
 
     /**
@@ -36,7 +36,7 @@ class Tenancy
     }
 
     /**
-     * @return array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string, ams_token: string|null, ams_inbound_token: string|null, ams_inbound_token_previous?: string|null, ams_inbound_token_previous_until?: string|null, identity_client_id: string|null, identity_client_secret: string|null, identity_redirect_uri: string|null, identity_entity_id: string|null}
+     * @return array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string, ams_token: string|null, ams_inbound_token: string|null, ams_inbound_token_previous?: string|null, ams_inbound_token_previous_until?: string|null, identity_client_id: string|null, identity_client_secret: string|null, identity_redirect_uri: string|null, identity_entity_id: string|null, identity_mode?: string|null}
      */
     public static function current(): array
     {
@@ -47,11 +47,11 @@ class Tenancy
 
     /**
      * One of the current tenant's own settings from its registry row (the
-     * AMS bridge tokens, the SSO client), or null when it should come from
+     * AMS bridge tokens, the SSO client, the sign-in mode), or null when it should come from
      * `.env` instead: tenancy off, no request host (the CLI has no tenant)
      * or the tenant's column empty.
      *
-     * @param  'ams_token'|'ams_inbound_token'|'ams_inbound_token_previous'|'ams_inbound_token_previous_until'|'identity_client_id'|'identity_client_secret'|'identity_redirect_uri'|'identity_entity_id'  $key
+     * @param  'ams_token'|'ams_inbound_token'|'ams_inbound_token_previous'|'ams_inbound_token_previous_until'|'identity_client_id'|'identity_client_secret'|'identity_redirect_uri'|'identity_entity_id'|'identity_mode'  $key
      */
     public static function setting(string $key): ?string
     {
@@ -122,6 +122,8 @@ class Tenancy
             'identity_client_secret' => $tenant['identity_client_secret'],
             'identity_redirect_uri' => $tenant['identity_redirect_uri'],
             'identity_entity_id' => $tenant['identity_entity_id'],
+            // Absent until `php central-migrate` adds it.
+            'identity_mode' => $tenant['identity_mode'] ?? null,
         ];
     }
 }

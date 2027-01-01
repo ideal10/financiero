@@ -187,7 +187,8 @@ class AmsBridgeController extends Controller
      * central registry row). Client id, redirect URI and entity id are saved as sent,
      * an empty one emptying its column so App\Identity\Oidc\OidcClientConfig falls back
      * to its IDENTITY_* variable in .env; a blank secret keeps the saved one. .env is
-     * never written here, and IDENTITY_ISSUER / IDENTITY_MODE stay shared in .env.
+     * never written here, and IDENTITY_ISSUER stays shared in .env. The tenant's
+     * mode is changed with `identity-configure --mode`, which checks it first.
      */
     public function guardarIdentidad()
     {

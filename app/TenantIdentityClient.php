@@ -4,21 +4,31 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Identity\IdentityConfig;
+use App\Identity\IdentityMode;
 use PDO;
+use PDOException;
+use PDOStatement;
 use RuntimeException;
 
 /**
  * A tenant's SSO client against the AMS issuer in its central `tenants` row:
  * `identity_client_id`, `identity_client_secret`, `identity_redirect_uri` and
- * `identity_entity_id`. Written by `identity-configure --tenant` and the
+ * `identity_entity_id`; and how its staff sign in, `identity_mode`. Written by `identity-configure --tenant` and the
  * "Puente AMS" screen; read per request through Tenancy::setting() by
  * App\Identity\Oidc\OidcClientConfig, which falls back to the IDENTITY_*
  * variables of `.env` while a column is empty.
  */
 final class TenantIdentityClient
 {
-    /** The columns this class reads and writes. */
+    /**
+     * The columns of the client. `identity_mode` is apart: the Puente AMS
+     * screen reads these by name, also before `central-migrate` adds that one.
+     */
     public const array COLUMNS = ['identity_client_id', 'identity_client_secret', 'identity_redirect_uri', 'identity_entity_id'];
+
+    /** SQLSTATE of a column that does not exist. */
+    private const string UNKNOWN_COLUMN = '42S22';
 
     public function __construct(private readonly PDO $central)
     {
@@ -82,6 +92,61 @@ final class TenantIdentityClient
         $assignments = implode(', ', array_map(fn (string $column): string => "{$column} = ?", array_keys($settings)));
         $this->central->prepare("UPDATE tenants SET {$assignments}, updated_at = NOW() WHERE id = ?")
             ->execute([...array_map(self::nullIfEmpty(...), array_values($settings)), $tenantId]);
+    }
+
+    /**
+     * The tenant's own mode, null when it follows IDENTITY_MODE.
+     *
+     * @throws RuntimeException when no tenant has $tenantId or the column is missing
+     */
+    public function mode(string $tenantId): ?IdentityMode
+    {
+        $statement = $this->onMode('SELECT identity_mode FROM tenants WHERE id = ? LIMIT 1', [$tenantId]);
+        $mode = $statement->fetchColumn();
+
+        if ($mode === false) {
+            throw new RuntimeException("Unknown tenant: {$tenantId}");
+        }
+
+        return $mode === null || $mode === '' ? null : IdentityConfig::parseMode((string) $mode);
+    }
+
+    /**
+     * Takes effect on the tenant's next request; open sessions stay open.
+     *
+     * @param  IdentityMode|null  $mode  null to follow IDENTITY_MODE
+     *
+     * @throws RuntimeException when no tenant has $tenantId or the column is missing
+     */
+    public function saveMode(string $tenantId, ?IdentityMode $mode): void
+    {
+        $this->find($tenantId);
+        $this->onMode('UPDATE tenants SET identity_mode = ?, updated_at = NOW() WHERE id = ?', [$mode?->value, $tenantId]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function activeDomains(): array
+    {
+        return $this->central->query('SELECT domain FROM tenants WHERE is_active = 1 ORDER BY domain')->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /**
+     * @param  list<string|null>  $values
+     */
+    private function onMode(string $sql, array $values): PDOStatement
+    {
+        try {
+            $statement = $this->central->prepare($sql);
+            $statement->execute($values);
+
+            return $statement;
+        } catch (PDOException $e) {
+            throw $e->getCode() === self::UNKNOWN_COLUMN
+                ? new RuntimeException('The central registry has no identity_mode yet: run `php central-migrate`.', 0, $e)
+                : $e;
+        }
     }
 
     private static function nullIfEmpty(mixed $value): ?string

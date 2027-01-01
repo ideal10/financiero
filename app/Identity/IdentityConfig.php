@@ -4,30 +4,32 @@ declare(strict_types=1);
 
 namespace App\Identity;
 
+use App\Tenancy;
 use RuntimeException;
 
 /**
- * Reads the identity settings from the environment (`.env`, loaded by app/Helpers.php).
+ * Reads the identity settings from the environment (`.env`, loaded by
+ * app/Helpers.php) and, with tenancy on, from the current tenant.
  */
 final class IdentityConfig
 {
     /**
-     * IDENTITY_MODE: `legacy` (the default when unset or empty) or `idp`.
-     * An unrecognized value throws rather than falling back, so a typo cannot
+     * The tenant's `identity_mode`, else IDENTITY_MODE, else `legacy`. An
+     * unrecognized value throws rather than falling back, so a typo cannot
      * silently keep or drop a login method.
      *
-     * @throws RuntimeException when IDENTITY_MODE is not a known mode
+     * @throws RuntimeException when the value is not a known mode
      */
     public static function mode(): IdentityMode
     {
-        return self::parseMode(env('IDENTITY_MODE'));
+        return self::parseMode(Tenancy::setting('identity_mode') ?? env('IDENTITY_MODE'));
     }
 
     /**
      * Whether staff may sign in with a Financiero username and password: only
      * in legacy mode. In idp mode the central AMS issuer is the only way in.
      *
-     * @throws RuntimeException when IDENTITY_MODE is not a known mode
+     * @throws RuntimeException when the mode is not a known one
      */
     public static function acceptsPasswordLogin(): bool
     {

@@ -59,7 +59,7 @@
 </div>
 <p class="mb-2">
     Cliente SSO del inquilino para ingresar con IDEAL.10 (lo imprime <code>php artisan identity:client</code> en AMS), guardado en el registro central.
-    Un campo vacío usa la variable IDENTITY_* de .env. El emisor (IDENTITY_ISSUER) y el modo (IDENTITY_MODE) son comunes a todos los inquilinos y solo se cambian en .env.
+    Un campo vacío usa la variable IDENTITY_* de .env. El emisor (IDENTITY_ISSUER) es común a todos los inquilinos y solo se cambia en .env. El modo de ingreso es de cada inquilino y se cambia en el servidor con php identity-configure --tenant=&lt;dominio&gt; --mode=idp, que antes comprueba estos datos.
 </p>
 <div class="d-flex">
     <div class="form-control">
