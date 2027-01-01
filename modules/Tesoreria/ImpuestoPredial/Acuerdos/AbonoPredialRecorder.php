@@ -41,7 +41,8 @@ use Throwable;
  *
  * Saving the same payment twice (its key) gives the first one back.
  *
- * A reversal leaves the vouchers as they were and books their opposite: type
+ * Only the newest payment of an agreement is reversed: each settles years with
+ * what the ones before it left. A reversal leaves the vouchers as they were and books their opposite: type
  * 2034 with the reversal's number, and type 2005 with the receipt's.
  */
 final readonly class AbonoPredialRecorder
@@ -355,7 +356,7 @@ final readonly class AbonoPredialRecorder
     /**
      * @return array{agreement: int, third_party: string, amount: string, invoice: int, collected_in: string, account: string, receipt: int, cadastral_code: string, years: array<int, string>}
      *
-     * @throws InvalidAbono when there is none to reverse
+     * @throws InvalidAbono when there is none to reverse, or a newer one of its agreement stands
      */
     private function active(int $number, bool $lock = false): array
     {
@@ -366,6 +367,10 @@ final readonly class AbonoPredialRecorder
               WHERE a.tipomovimiento = ? AND a.estado = 'S' AND a.id_abono = ?".($lock ? ' FOR UPDATE' : ''),
             [self::PAYMENT, $number],
         )[0] ?? throw new InvalidAbono("El abono {$number} no existe o ya fue reversado.");
+        $newest = (int) Query::select($this->connection, "SELECT MAX(id_abono) AS newest FROM tesoabono WHERE tipomovimiento = ? AND estado = 'S' AND idacuerdo = ?".($lock ? ' FOR UPDATE' : ''), [self::PAYMENT, $row['idacuerdo']])[0]['newest'];
+        if ($newest !== $number) {
+            throw new InvalidAbono("Solo se puede reversar el último abono del acuerdo {$row['idacuerdo']}, que es el {$newest}.");
+        }
         $years = Query::select($this->connection, "SELECT vigencia, valor FROM tesoabono_det WHERE tipomovimiento = ? AND estado = 'S' AND id_abono = ? ORDER BY vigencia", [self::PAYMENT, $number]);
 
         return [

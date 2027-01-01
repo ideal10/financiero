@@ -388,6 +388,7 @@ date_default_timezone_set("America/Bogota");
                                                 <th>No. Acuerdo</th>
                                                 <th>Concepto</th>
                                                 <th>Documento</th>
+                                                <th>Reversar</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -396,6 +397,7 @@ date_default_timezone_set("America/Bogota");
                                                 <td>{{data.idacuerdo}}</td>
                                                 <td>{{data.concepto}}</td>
                                                 <td>{{data.documento}}</td>
+                                                <td>{{data.ultimo == data.idabono ? "Sí" : "Primero el "+data.ultimo}}</td>
                                             </tr>
                                         </tbody>
                                     </table>

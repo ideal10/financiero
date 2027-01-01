@@ -185,7 +185,9 @@ App\Http\LoginRequired::check();
             return $request;
         }
         public function selectAbonos(){
-            $sql = "SELECT id_abono as idabono,idacuerdo,concepto,tercero as documento, valortotal as total
+            // "ultimo": the only one of its agreement AbonoPredialRecorder reverses.
+            $sql = "SELECT id_abono as idabono,idacuerdo,concepto,tercero as documento, valortotal as total,
+            MAX(id_abono) OVER (PARTITION BY idacuerdo) as ultimo
             FROM tesoabono WHERE tipomovimiento = '201' AND estado = 'S' ORDER BY id_abono DESC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;

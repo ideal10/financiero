@@ -535,6 +535,38 @@ final class AbonoPredialRecorderTest extends TestCase
         $this->assertSame([[self::BRIDGE, '100000', '0'], [self::CASH, '0', '100000']], $this->rows($con, 'SELECT cuenta, valdebito, valcredito FROM comprobante_det WHERE tipo_comp = 2034 AND numerotipo = 2 ORDER BY cuenta DESC'));
     }
 
+    /** AMS is not even asked. The payments of other agreements, and the reversed ones, do not count. */
+    public function test_only_the_newest_payment_of_an_agreement_is_reversed(): void
+    {
+        $con = $this->database();
+        $this->pay($con, '1000');
+        $this->pay($con, '2000', ['clave' => self::OTHER_KEY]);
+        $con->query("INSERT INTO tesoabono (id_abono, idacuerdo, fecha, tercero, valortotal, concepto, estado, tipomovimiento, cierre, recaudado, cuentacaja, cuentabanco, recibo) VALUES (3, 54, '2026-12-30', '1', 1, 'x', 'S', '201', 0, 'caja', '', '', 0)");
+
+        $this->assertRefused('Solo se puede reversar el último abono del acuerdo 53, que es el 2.', false, fn () => $this->reverse($con, 1));
+        $this->assertSame([], $this->amsPaths());
+        $this->assertSame([['1', 'S'], ['2', 'S'], ['3', 'S']], $this->rows($con, 'SELECT id_abono, estado FROM tesoabono ORDER BY id_abono'));
+
+        $this->assertSame([4, 5], [$this->reverse($con, 2)->number, $this->reverse($con, 1)->number]);
+    }
+
+    public function test_a_payment_saved_while_ams_answers_is_reversed_first(): void
+    {
+        $con = $this->database();
+        $this->amsWillSettle([2025]);
+        $this->pay($con, '150000');
+        $this->amsAnswers->append(function (): Response {
+            $other = $this->secondConnection();
+            $other->query("INSERT INTO tesoabono (id_abono, idacuerdo, fecha, tercero, valortotal, concepto, estado, tipomovimiento, cierre, recaudado, cuentacaja, cuentabanco, recibo) VALUES (2, 53, '2026-12-30', '1', 1, 'x', 'S', '201', 0, 'caja', '', '', 0)");
+
+            return new Response(200, [], json_encode(['document_type' => 'authorized_invoice', 'consecutive' => 1203, 'state' => 'paid', 'years' => $this->invoiceOf([2025], 1203)['years']] + self::contractExample('document')['answers'][0]['body'], JSON_THROW_ON_ERROR));
+        });
+
+        $this->assertRefused('No se reversó el abono: Solo se puede reversar el último abono del acuerdo 53, que es el 2.', false, fn () => $this->reverse($con, 1));
+
+        $this->assertSame([['1', 'S'], ['2', 'S']], $this->rows($con, 'SELECT id_abono, estado FROM tesoabono ORDER BY id_abono'));
+    }
+
     /** It is reversed here all the same, and AMS hears of it when it is back. */
     public function test_a_reversal_waits_for_ams_in_the_outbox(): void
     {

@@ -173,7 +173,9 @@ El estado de cuenta tiene que ser del mismo predio del acuerdo, porque `recibo` 
 corrige a mano y versiones antiguas guardaban otros números, y la factura tiene que
 ser de las vigencias que se marcan como pagas.
 
-`reverse()` comprueba que el `cierre` sea el documento de AMS del mismo predio y
+`reverse()` solo admite el último abono vigente del acuerdo, porque cada uno salda
+vigencias con lo que sobró de los anteriores: se revisa antes de preguntarle a AMS y
+otra vez con el tipo bloqueado, y la pantalla dice cuál va primero. Comprueba que el `cierre` sea el documento de AMS del mismo predio y
 vigencias, y deshace todo aquí en una transacción. Deja la reversión del recibo y,
 después, la anulación de la factura por su número, así que también sirve para los
 abonos anteriores a las llaves. Los comprobantes se conservan y reciben su
@@ -199,8 +201,8 @@ Qué cambió el 2026-12-31, cuando reemplazó el código de la pantalla:
 ### `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment`
 
 Reabre lo que pagó un recibo predial anulado: `reopenLocally()` abre la factura
-en el espejo (`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago` 'N') o
-devuelve una cuota de un acuerdo gen-1. A AMS le avisa `AvisoReciboCaja`, abajo.
+en el espejo (`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago` 'N'), la
+anula si eso fue lo último que dijo AMS de ella (`ams_estado`), o devuelve una cuota de un acuerdo gen-1. A AMS le avisa `AvisoReciboCaja`, abajo.
 
 ### `modules/Tesoreria/PuenteAms`: el documento, su copia y sus avisos
 
@@ -217,7 +219,9 @@ devuelve una cuota de un acuerdo gen-1. A AMS le avisa `AvisoReciboCaja`, abajo.
   lo que pasa cuando AMS restaura un respaldo; migración 189, `ams_huella`). El
   mismo mensaje otra vez no cambia nada. Otro `document_id` para el número es
   `data.document_number_taken`. Una copia en `P` sigue así mientras la bandeja de
-  salida tenga un recibo del documento: AMS todavía no lo tiene. Una factura
+  salida tenga un recibo del documento: AMS todavía no lo tiene. El estado que dio
+  AMS se guarda de todos modos (migración 190, `ams_estado`), por si ese recibo se
+  anula. Una factura
   pagada o anulada de antes de los pesos enteros puede traer una diferencia en el
   total de su última vigencia.
 - `AvisoReciboCaja` deja en la bandeja de salida el recibo y su anulación

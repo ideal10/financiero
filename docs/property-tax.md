@@ -166,7 +166,10 @@ The statement has to be of the agreement's own property, because `recibo` is
 corrected by hand and older releases kept other numbers in it, and the invoice has
 to be of the years that are marked as paid.
 
-`reverse()` checks that the `cierre` is the AMS document of the same property and
+`reverse()` takes only the newest standing abono of the agreement, because each
+one settles years with what the earlier ones left over: it is checked before AMS
+is asked and again with the type locked, and the screen says which one goes
+first. It checks that the `cierre` is the AMS document of the same property and
 years, and undoes everything here in one transaction. It queues the reversal of
 the receipt and, after it, the annulment of the invoice by its number, so it also
 works for the abonos from before the keys. The vouchers stay and get their
@@ -193,7 +196,7 @@ What changed on 2026-12-31, when it replaced the code of the screen:
 
 Reopens what an annulled property tax receipt paid: `reopenLocally()` opens the
 copy of the invoice (`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago`
-'N') or takes back one gen-1 agreement installment. AMS is told by
+'N'), annuls it when that is the last thing AMS said of it (`ams_estado`), or takes back one gen-1 agreement installment. AMS is told by
 `AvisoReciboCaja`, below.
 
 ### `modules/Tesoreria/PuenteAms`: the document, its copy and its notices
@@ -211,7 +214,9 @@ copy of the invoice (`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago`
   (that is AMS after restoring a backup; migration 189, `ams_huella`). The same
   message again changes nothing. Another `document_id` for the number is
   `data.document_number_taken`. A copy that is `P` stays so while the
-  outbox holds a receipt of the document: AMS does not have it yet. A paid or
+  outbox holds a receipt of the document: AMS does not have it yet. The state
+  AMS gave is kept all the same (migration 190, `ams_estado`), for when that
+  receipt is annulled. A paid or
   annulled invoice from before the whole pesos may carry a difference in the total of its
   latest year.
 - `AvisoReciboCaja` queues the receipt and its annulment in the outbox

@@ -176,10 +176,23 @@ var app = new Vue({
                 this.objCuenta = {};
                 this.objCuenta = {...this.arrCuentas.filter(e=>e.banco==search)[0]};
             }else if(type == "cod_abono"){
-                this.objAbono = {};
-                this.objAbono = {...this.arrAbonos.filter(e=>e.idabono==search)[0]};
-                this.txtDescripcion = "Reversión del Abono al acuerdo de pago predial Nro. "+this.objAbono.idacuerdo;
+                this.selectAbono(this.arrAbonos.filter(e=>e.idabono==search)[0]);
             }
+        },
+        selectAbono:function(abono){
+            this.objAbono = {idabono:"",idacuerdo:"",documento:"",total:""};
+            this.txtDescripcion = "";
+            if(!abono){
+                Swal.fire("Error","Ese abono no existe o ya fue reversado.","error");
+                return false;
+            }
+            if(abono.ultimo != abono.idabono){
+                Swal.fire("Error","Solo se puede reversar el último abono del acuerdo "+abono.idacuerdo+", que es el "+abono.ultimo+".","error");
+                return false;
+            }
+            this.objAbono = {...abono};
+            this.txtDescripcion = "Reversión del Abono al acuerdo de pago predial Nro. "+abono.idacuerdo;
+            return true;
         },
         changeStatus:function(index){
             const cuotas =  this.objAcuerdo.cuotas;
@@ -276,9 +289,9 @@ var app = new Vue({
                 this.objCuenta = item;
                 this.isModalCuenta = false;
             }else if(type == "modal_abono"){
-                this.objAbono = item;
-                this.isModalAbono = false;
-                this.txtDescripcion = "Reversión del Abono al acuerdo de pago predial Nro. "+this.objAbono.idacuerdo;
+                if(this.selectAbono(item)){
+                    this.isModalAbono = false;
+                }
             }
         },
         formatNumero: function(valor){
