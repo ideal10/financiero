@@ -2228,6 +2228,14 @@
 						"ruta"=>"almacen/movimientos/certificado-paa/buscar",
 					],
 
+					[
+						"llave"=>"opciones.kardex-prueba",
+						"nombre"=>"Kardex (prueba)",
+						"comando"=>"",
+						"orden"=>5,
+						"estado"=>1,
+						"ruta"=>"almacen/movimientos/kardex/menu",
+					],
 				],
 
 				"secciones"=>[

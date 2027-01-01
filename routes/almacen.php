@@ -5,6 +5,11 @@ use App\Http\Controllers\Almacen\Movimientos\AprobarSolicitudPaaController;
 use App\Http\Controllers\Almacen\Movimientos\CarguePaaController;
 use App\Http\Controllers\Almacen\Movimientos\CertificadoPaaController;
 use App\Http\Controllers\Almacen\Movimientos\EntradaNoContableController;
+use App\Http\Controllers\Almacen\Movimientos\KardexCatalogosController;
+use App\Http\Controllers\Almacen\Movimientos\KardexDocumentosController;
+use App\Http\Controllers\Almacen\Movimientos\KardexMenuController;
+use App\Http\Controllers\Almacen\Movimientos\KardexParametrosController;
+use App\Http\Controllers\Almacen\Movimientos\KardexReportesController;
 use App\Http\Controllers\Almacen\Movimientos\PlanAdquisicionesController;
 use App\Http\Controllers\Almacen\Movimientos\SalidaNoContableController;
 use App\Http\Controllers\Almacen\Movimientos\SolicitudPaaController;
@@ -93,6 +98,34 @@ Route::post('almacen/movimientos/aprobar-solicitud-paa/certificado', [AprobarSol
 /* certificado de paa */
 Route::any('almacen/movimientos/certificado-paa/buscar', [CertificadoPaaController::class, 'buscar']);
 Route::any('almacen/movimientos/certificado-paa/ver/{consecutivo?}', [CertificadoPaaController::class, 'ver']);
+
+/* Kardex de prueba: todo cuelga de la opción de su menú */
+Route::get('almacen/movimientos/kardex/menu', [KardexMenuController::class, 'menu']);
+
+Route::get('almacen/movimientos/kardex/documentos/buscar', [KardexDocumentosController::class, 'buscar']);
+Route::get('almacen/movimientos/kardex/documentos/crear', [KardexDocumentosController::class, 'crear']);
+Route::get('almacen/movimientos/kardex/documentos/ver/{id}', [KardexDocumentosController::class, 'ver'])->whereNumber('id');
+Route::post('almacen/movimientos/kardex/documentos/busqueda', [KardexDocumentosController::class, 'getBusqueda']);
+Route::post('almacen/movimientos/kardex/documentos/numero', [KardexDocumentosController::class, 'getNumero']);
+Route::post('almacen/movimientos/kardex/documentos/articulos', [KardexDocumentosController::class, 'getArticulos']);
+Route::post('almacen/movimientos/kardex/documentos/terceros', [KardexDocumentosController::class, 'getTerceros']);
+Route::post('almacen/movimientos/kardex/documentos/devolvibles', [KardexDocumentosController::class, 'getDevolvibles']);
+Route::post('almacen/movimientos/kardex/documentos/existencia', [KardexDocumentosController::class, 'getExistencia']);
+Route::post('almacen/movimientos/kardex/documentos/guardar', [KardexDocumentosController::class, 'guardar']);
+Route::post('almacen/movimientos/kardex/documentos/descartar', [KardexDocumentosController::class, 'descartar']);
+Route::post('almacen/movimientos/kardex/documentos/revertir', [KardexDocumentosController::class, 'revertir']);
+Route::post('almacen/movimientos/kardex/documentos/anular', [KardexDocumentosController::class, 'anular']);
+
+Route::get('almacen/movimientos/kardex/catalogos/{catalogo}/buscar', [KardexCatalogosController::class, 'buscar']);
+Route::post('almacen/movimientos/kardex/catalogos/{catalogo}/busqueda', [KardexCatalogosController::class, 'getBusqueda']);
+Route::post('almacen/movimientos/kardex/catalogos/{catalogo}/guardar', [KardexCatalogosController::class, 'guardar']);
+
+Route::get('almacen/movimientos/kardex/parametros', [KardexParametrosController::class, 'ver']);
+Route::post('almacen/movimientos/kardex/parametros/guardar', [KardexParametrosController::class, 'guardar']);
+
+Route::get('almacen/movimientos/kardex/reportes/{reporte}', [KardexReportesController::class, 'ver']);
+Route::post('almacen/movimientos/kardex/reportes/{reporte}/getReporte', [KardexReportesController::class, 'getReporte']);
+Route::post('almacen/movimientos/kardex/reportes/{reporte}/exportar', [KardexReportesController::class, 'exportar']);
 
 /* INFORMES */
 
