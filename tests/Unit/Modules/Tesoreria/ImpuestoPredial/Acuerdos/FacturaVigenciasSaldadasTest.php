@@ -25,7 +25,7 @@ final class FacturaVigenciasSaldadasTest extends TestCase
 
     private const string KEY = '7b0e4b9e-0000-4000-8000-000000000001';
 
-    private const array STATEMENT = ['consecutive' => 41, 'year_amounts' => [], 'assessments' => [
+    private const array STATEMENT = ['consecutive' => 41, 'property' => ['cadastral_code' => '010000010001000'], 'year_amounts' => [], 'assessments' => [
         ['id' => '01AAA', 'fiscal_year' => 2022],
         ['id' => '01BBB', 'fiscal_year' => 2023],
         ['id' => '01CCC', 'fiscal_year' => 2024],
@@ -35,16 +35,24 @@ final class FacturaVigenciasSaldadasTest extends TestCase
     {
         $this->amsWillAnswer(200, self::STATEMENT);
 
-        $this->assertSame(['01AAA', '01CCC'], $this->invoices()->assessments('41', [2024, 2022]));
+        $this->assertSame([2022 => '01AAA', 2024 => '01CCC'], $this->invoices()->assessments($this->agreement('41'), [2024, 2022]));
 
         $this->assertSame(['GET /account-statements/41'], $this->amsPaths());
+    }
+
+    /** AMS compares the order too when the same key comes back. */
+    public function test_the_years_go_from_the_oldest_one_whatever_the_order_of_ams(): void
+    {
+        $this->amsWillAnswer(200, ['assessments' => array_reverse(self::STATEMENT['assessments'])] + self::STATEMENT);
+
+        $this->assertSame([2022 => '01AAA', 2023 => '01BBB', 2024 => '01CCC'], $this->invoices()->assessments($this->agreement('41'), [2022, 2023, 2024]));
     }
 
     public function test_it_refuses_a_statement_that_is_not_a_consecutive_before_calling_ams(): void
     {
         foreach (['01JF3Q8Z5W6X7Y8Z9A0B1C2D3E', '', '0'] as $statement) {
             try {
-                $this->invoices()->assessments($statement, [2024]);
+                $this->invoices()->assessments($this->agreement($statement), [2024]);
                 $this->fail('An AMS id instead of a consecutive must be refused.');
             } catch (InvalidAbono $e) {
                 $this->assertStringContainsString('tesoacuerdopredial.recibo', $e->getMessage());
@@ -63,7 +71,7 @@ final class FacturaVigenciasSaldadasTest extends TestCase
         $answer($this);
 
         $this->expectExceptionObject(new InvalidAbono($message));
-        $this->invoices()->assessments('41', [2022, 2025]);
+        $this->invoices()->assessments($this->agreement('41'), [2022, 2025]);
     }
 
     /**
@@ -185,12 +193,19 @@ final class FacturaVigenciasSaldadasTest extends TestCase
 
     private function create(): DocumentoPredial
     {
+        $assessments = array_combine([2025, 2026], self::contractExample('authorized_invoice')['request']['assessment_ids']);
+
+        return $this->invoices()->create(self::KEY, $this->agreement('300'), $assessments, 'Años liquidados: 2025 2026', '2026-12-30');
+    }
+
+    private function agreement(string $statement): AcuerdoPredial
+    {
         $agreement = (new ReflectionClass(AcuerdoPredial::class))->newInstanceWithoutConstructor();
-        foreach (['cadastralCode' => '010000010001000', 'payer' => '900000001', 'statement' => '300'] as $property => $value) {
+        foreach (['cadastralCode' => '010000010001000', 'payer' => '900000001', 'statement' => $statement] as $property => $value) {
             (new ReflectionClass(AcuerdoPredial::class))->getProperty($property)->setValue($agreement, $value);
         }
 
-        return $this->invoices()->create(self::KEY, $agreement, self::contractExample('authorized_invoice')['request']['assessment_ids'], 'Años liquidados: 2025 2026', '2026-12-30');
+        return $agreement;
     }
 
     /** None of this reaches the database. */

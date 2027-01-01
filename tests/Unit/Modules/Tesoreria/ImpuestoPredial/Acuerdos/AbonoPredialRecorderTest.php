@@ -18,6 +18,7 @@ use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
 use Modules\Tesoreria\PuenteAms\SalidasRepository;
 use Modules\Tesoreria\PuenteAms\SalidasSender;
 use mysqli;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\FakesAmsAnswers;
 use Tests\Unit\Modules\Tesoreria\ReciboCaja\PredialChart;
@@ -169,6 +170,39 @@ final class AbonoPredialRecorderTest extends TestCase
         $this->assertSame([['1']], $this->rows($con, 'SELECT COUNT(*) FROM tesoreciboscaja'));
     }
 
+    /**
+     * The answer was lost, and the person goes on with another payment without
+     * opening the screen again: it is not taken for the first one.
+     *
+     * @param  array<string, string>  $input
+     */
+    #[DataProvider('otherPayments')]
+    public function test_the_key_of_a_saved_payment_is_not_used_for_another(string $amount, array $input): void
+    {
+        $con = $this->database();
+        $this->insert($con, 'tesoacuerdopredial', ['idacuerdo' => 54, 'codcatastral' => '010000010001001', 'tercero' => '900000001', 'recibo' => '301', 'vigencia' => '2026', 'valor_pago' => 90000, 'estado' => 'S']);
+        $this->insert($con, 'tesoacuerdopredial_det', ['idacuerdo' => 54, 'vigencia' => '2026', 'valtotal' => 90000, 'estado' => 'S']);
+        $this->pay($con, '1000');
+
+        $this->assertRefused('La pantalla ya guardó el abono 1 (acuerdo 53, $1,000.00), que no es este. Si este falta, guárdelo otra vez.', true, fn () => $this->pay($con, $amount, $input));
+
+        $this->assertSame([['1', '1000']], $this->rows($con, 'SELECT id_abono, valortotal FROM tesoabono'));
+        $this->assertSame(2, $this->pay($con, $amount, ['clave' => self::OTHER_KEY] + $input)->number);
+    }
+
+    /**
+     * @return array<string, array{string, array<string, string>}>
+     */
+    public static function otherPayments(): array
+    {
+        return [
+            'of another agreement' => ['1000', ['acuerdo' => '54']],
+            'of another amount' => ['1000.01', []],
+            'of another day' => ['1000', ['fecha' => '2026-12-28']],
+            'in a bank' => ['1000', ['recaudado' => 'banco', 'cuenta' => self::BANK]],
+        ];
+    }
+
     /** Both clicks got the same invoice; the second waits for the number of the first. */
     public function test_two_clicks_at_once_are_one_payment(): void
     {
@@ -268,6 +302,48 @@ final class AbonoPredialRecorderTest extends TestCase
 
         $this->amsWillSettle([2025, 2026]);
         $this->assertSame(1, $this->pay($con, '258000', ['clave' => self::OTHER_KEY])->number);
+    }
+
+    /** Its annulment failed once and waits for an hour: AMS would refuse the years until it leaves. */
+    public function test_the_annulment_of_a_spent_key_does_not_wait(): void
+    {
+        $con = $this->database();
+        $this->amsWillAnswerStatement();
+        $this->amsWillNotAnswer();
+        $this->assertRefused(null, false, fn () => $this->pay($con, '258000'));
+        $con->query('UPDATE ams_salidas SET intentos = 5, proximo_intento = NOW() + INTERVAL 1 HOUR');
+
+        $this->amsWillAnswerStatement();
+        $this->amsWillAnswerAs('invoice_annulment', 'recorded');
+        $this->assertRefused(null, true, fn () => $this->pay($con, '258000'));
+
+        $this->assertSame([['enviado']], $this->rows($con, 'SELECT estado FROM ams_salidas'));
+    }
+
+    /** The years of the invoice are the ones marked as paid: it cannot be of others. */
+    public function test_an_invoice_of_other_years_is_not_used(): void
+    {
+        $con = $this->database();
+        $this->amsWillAnswerStatement();
+        $this->amsWillAnswer(201, $this->invoiceOf([2025], 1203));
+        $this->amsWillAnswerAs('invoice_annulment', 'recorded');
+
+        $this->assertRefused('AMS creó la liquidación con otras vigencias.', true, fn () => $this->pay($con, '258000'));
+
+        $this->assertNothingSaved($con);
+        $this->assertSame('POST /invoice-annulments', $this->amsPaths()[2]);
+    }
+
+    /** `recibo` is corrected by hand, and older releases kept other numbers in it. */
+    public function test_the_statement_of_another_property_is_not_used(): void
+    {
+        $con = $this->database();
+        $this->amsWillAnswer(200, $this->statement('019999990001000'));
+
+        $this->assertRefused('El estado de cuenta 300 de AMS no es del predio 010000010001000 del acuerdo. Corrija tesoacuerdopredial.recibo antes de registrar el abono.', false, fn () => $this->pay($con, '258000'));
+
+        $this->assertSame(['GET /account-statements/300'], $this->amsPaths());
+        $this->assertNothingSaved($con);
     }
 
     /** The annulment left while AMS was making the invoice: the payment is not saved on an annulled one. */
@@ -393,6 +469,40 @@ final class AbonoPredialRecorderTest extends TestCase
         $this->assertSame(3, $this->pay($con, '258000', ['clave' => self::OTHER_KEY])->number, 'The years can be settled again.');
     }
 
+    /** AMS may have sent the invoice for the copy before the payment was saved: the cash desk would offer it. */
+    public function test_the_copy_of_the_invoice_follows_the_payment(): void
+    {
+        $con = $this->database();
+        $this->insert($con, 'tesoliquidapredial', ['idpredial' => 1203, 'codigocatastral' => '010000010001000', 'estado' => 'S']);
+        $state = fn (): string => $this->rows($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 1203')[0][0];
+        $this->amsWillSettle([2025, 2026]);
+
+        $this->pay($con, '258000');
+        $this->assertSame('P', $state());
+
+        $this->amsWillAnswerDocument(['document_type' => 'authorized_invoice', 'consecutive' => 1203, 'state' => 'paid', 'years' => $this->invoiceOf([2025, 2026], 1203)['years']]);
+        $this->amsWillNotAnswer();
+        $this->reverse($con, 1);
+        $this->assertSame('N', $state());
+    }
+
+    /** The invoice was in the copy before the payment was saved, and a cash desk collected it. */
+    public function test_an_invoice_another_receipt_collected_is_not_used(): void
+    {
+        $con = $this->database();
+        $con->query("INSERT INTO tesoreciboscaja (id_recibos, id_recaudo, tipo, estado, valor, origen_tipo, origen_id) VALUES (77, 1203, '1', 'S', 258000, 'authorized_invoice', '1203')");
+        $this->amsWillAnswerStatement();
+        $this->amsWillAnswerAs('authorized_invoice', 'recorded');
+        $this->amsWillAnswerAs('invoice_annulment', 'document_paid');
+        $log = ini_set('error_log', '/dev/null');
+
+        $this->assertRefused('No se guardó el abono: La liquidación 1203 de las vigencias que salda ya se recaudó en otro recibo de caja.', true, fn () => $this->pay($con, '258000'));
+
+        ini_set('error_log', (string) $log);
+        $this->assertSame([], $this->rows($con, 'SELECT id_abono FROM tesoabono'));
+        $this->assertSame([['77']], $this->rows($con, 'SELECT id_recibos FROM tesoreciboscaja'));
+    }
+
     public function test_a_payment_that_settled_no_year_is_reversed_without_ams(): void
     {
         $con = $this->database();
@@ -416,6 +526,27 @@ final class AbonoPredialRecorderTest extends TestCase
         $this->assertSame('aviso a AMS pendiente', $this->reverse($con, 1)->notice);
 
         $this->assertSame([['authorized_invoice:1203', 'payment_receipt_reversal', 'pendiente'], ['authorized_invoice:1203', 'invoice_annulment', 'pendiente']], $this->rows($con, "SELECT grupo, tipo, estado FROM ams_salidas WHERE estado = 'pendiente' ORDER BY id"));
+    }
+
+    public function test_two_reversals_at_once_are_one(): void
+    {
+        $con = $this->database();
+        $this->amsWillSettle([2025, 2026]);
+        $this->pay($con, '258000');
+        $this->amsAnswers->append(function (): Response {
+            $other = $this->secondConnection();
+            $other->begin_transaction();
+            (new NumeracionAbonos($other))->next();
+            $other->query("UPDATE tesoabono SET estado = 'N' WHERE id_abono = 1");
+            $this->commitShortly($other);
+
+            return new Response(200, [], json_encode(['document_type' => 'authorized_invoice', 'consecutive' => 1203, 'state' => 'paid', 'years' => $this->invoiceOf([2025, 2026], 1203)['years']] + self::contractExample('document')['answers'][0]['body'], JSON_THROW_ON_ERROR));
+        });
+
+        $this->assertRefused('No se reversó el abono: El abono 1 no existe o ya fue reversado.', false, fn () => $this->reverse($con, 1));
+
+        $this->assertSame([['5'], ['34']], $this->rows($con, 'SELECT tipo_comp FROM comprobante_cab ORDER BY tipo_comp'));
+        $this->assertSame([['1']], $this->rows($con, 'SELECT id_abono FROM tesoabono'));
     }
 
     /** One from before the keys, whose invoice was already annulled in AMS. */
@@ -511,10 +642,18 @@ final class AbonoPredialRecorderTest extends TestCase
 
     private function amsWillAnswerStatement(): void
     {
-        $this->amsWillAnswer(200, ['consecutive' => 300, 'year_amounts' => [], 'assessments' => [
+        $this->amsWillAnswer(200, $this->statement());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function statement(string $cadastralCode = '010000010001000'): array
+    {
+        return ['consecutive' => 300, 'property' => ['cadastral_code' => $cadastralCode], 'year_amounts' => [], 'assessments' => [
             ['id' => '01JGF0000000000000000000A1', 'fiscal_year' => 2025],
             ['id' => '01JGF0000000000000000000A2', 'fiscal_year' => 2026],
-        ]]);
+        ]];
     }
 
     /**

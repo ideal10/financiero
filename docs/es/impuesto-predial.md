@@ -165,7 +165,13 @@ sale enseguida. Si AMS nunca recibió la solicitud, guarda la anulación como ma
 rechaza la solicitud cuando llegue. Una anulación que ya salió no se cierra: el
 abono se rechaza y la pantalla recibe otra llave. Si AMS no responde la llave se
 conserva, y guardar otra vez continúa el mismo intento. Guardar un abono que ya
-quedó guardado (`tesoabono.clave`) devuelve ese mismo.
+quedó guardado (`tesoabono.clave`) devuelve ese mismo. Si con esa llave se guarda
+otro (otro acuerdo, valor, fecha o cuenta), se rechaza, se dice cuál quedó guardado y
+la pantalla recibe otra llave.
+
+El estado de cuenta tiene que ser del mismo predio del acuerdo, porque `recibo` se
+corrige a mano y versiones antiguas guardaban otros números, y la factura tiene que
+ser de las vigencias que se marcan como pagas.
 
 `reverse()` comprueba que el `cierre` sea el documento de AMS del mismo predio y
 vigencias, y deshace todo aquí en una transacción. Deja la reversión del recibo y,

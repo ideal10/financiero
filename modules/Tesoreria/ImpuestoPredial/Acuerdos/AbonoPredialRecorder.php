@@ -82,9 +82,9 @@ final readonly class AbonoPredialRecorder
     public function record(AbonoPredial $payment, string $user, string $userNick, AuditContext $audit): AbonoGuardado
     {
         $this->ensureSchema();
-        $saved = $this->savedWith($payment->key);
+        $saved = $this->stored($payment);
         if ($saved !== null) {
-            return $saved;
+            return $this->told($saved);
         }
 
         $guard = $this->openGuard($user, $payment->date, $audit);
@@ -96,9 +96,16 @@ final readonly class AbonoPredialRecorder
 
         $invoice = null;
         if ($years !== []) {
-            $assessments = $this->invoices->assessments($agreement->statement, $years);
+            $assessments = $this->invoices->assessments($agreement, $years);
             if (! $this->invoices->arm($payment->key, $user)) {
-                return $this->savedWith($payment->key) ?? throw self::tooLate();
+                $saved = $this->stored($payment);
+                if ($saved !== null) {
+                    return $this->told($saved);
+                }
+                // It may still be waiting for AMS, which refuses the years until it has it.
+                $this->invoices->discard($payment->key);
+
+                throw self::tooLate();
             }
             try {
                 $invoice = $this->invoices->create($payment->key, $agreement, $assessments, $concept, self::today($audit));
@@ -124,7 +131,7 @@ final readonly class AbonoPredialRecorder
             throw new InvalidAbono('No se guardó el abono: '.self::reason($e), true, $e);
         }
 
-        return $this->told($saved['number'], $saved['receipt'], $invoice?->consecutive ?? 0);
+        return $this->told($saved);
     }
 
     /**
@@ -189,7 +196,7 @@ final readonly class AbonoPredialRecorder
      * one before left.
      *
      * @param  list<int>  $years  the ones the invoice was asked for
-     * @return array{number: int, receipt: int}
+     * @return array{number: int, receipt: int, invoice: int}
      */
     private function save(AbonoPredial $payment, array $years, ?DocumentoPredial $invoice, string $receiptConcept, string $account, string $bridgeAccount, WriteGuard $guard, string $user, string $userNick, AuditContext $audit): array
     {
@@ -200,7 +207,7 @@ final readonly class AbonoPredialRecorder
             $this->copy->lock($invoice->consecutive);
         }
 
-        $saved = $this->stored($payment->key);
+        $saved = $this->stored($payment);
         if ($saved !== null) {
             return $saved;
         }
@@ -241,7 +248,7 @@ final readonly class AbonoPredialRecorder
         ], CabeceraTotals::Full, $guard);
         (new AuditLog($this->connection))->record(AbonoPredialAudit::created($audit, $number, $payment, $agreement, $account, $invoice, $receipt));
 
-        return ['number' => $number, 'receipt' => $receipt];
+        return ['number' => $number, 'receipt' => $receipt, 'invoice' => $invoice->consecutive ?? 0];
     }
 
     /**
@@ -374,27 +381,35 @@ final readonly class AbonoPredialRecorder
         ];
     }
 
-    /** The payment already saved with the key, as it is shown, or null. */
-    private function savedWith(string $key): ?AbonoGuardado
+    /**
+     * The payment already saved with its key, or null.
+     *
+     * @return array{number: int, receipt: int, invoice: int}|null
+     *
+     * @throws InvalidAbono when the key saved another one: its answer was lost, and the screen went on with this one
+     */
+    private function stored(AbonoPredial $payment): ?array
     {
-        $saved = $this->stored($key);
+        $row = Query::select($this->connection, 'SELECT id_abono, idacuerdo, fecha, valortotal, recaudado, cuentabanco, recibo, cierre FROM tesoabono WHERE clave = ?', [$payment->key])[0] ?? null;
+        if ($row === null) {
+            return null;
+        }
+        $amount = Cents::nearest((string) $row['valortotal']);
+        $isSame = (int) $row['idacuerdo'] === $payment->agreement && $amount === $payment->amount && $row['fecha'] === $payment->date
+            && $row['recaudado'] === self::collectedIn($payment) && ($payment->bankAccount === null || $row['cuentabanco'] === $payment->bankAccount);
+        if (! $isSame) {
+            throw new InvalidAbono("La pantalla ya guardó el abono {$row['id_abono']} (acuerdo {$row['idacuerdo']}, \$".number_format($amount / 100, 2).'), que no es este. Si este falta, guárdelo otra vez.', true);
+        }
 
-        return $saved === null ? null : $this->told($saved['number'], $saved['receipt'], $saved['invoice']);
+        return ['number' => (int) $row['id_abono'], 'receipt' => (int) $row['recibo'], 'invoice' => (int) $row['cierre']];
     }
 
     /**
-     * @return array{number: int, receipt: int, invoice: int}|null
+     * @param  array{number: int, receipt: int, invoice: int}  $saved
      */
-    private function stored(string $key): ?array
+    private function told(array $saved): AbonoGuardado
     {
-        $row = Query::select($this->connection, 'SELECT id_abono, recibo, cierre FROM tesoabono WHERE clave = ?', [$key])[0] ?? null;
-
-        return $row === null ? null : ['number' => (int) $row['id_abono'], 'receipt' => (int) $row['recibo'], 'invoice' => (int) $row['cierre']];
-    }
-
-    private function told(int $number, int $receipt, int $invoice): AbonoGuardado
-    {
-        return new AbonoGuardado($number, $receipt === 0 ? '' : $this->notices->tellCollected($receipt, DocumentoPredial::AUTHORIZED_INVOICE, $invoice));
+        return new AbonoGuardado($saved['number'], $saved['receipt'] === 0 ? '' : $this->notices->tellCollected($saved['receipt'], DocumentoPredial::AUTHORIZED_INVOICE, $saved['invoice']));
     }
 
     /**

@@ -79,16 +79,18 @@ final readonly class FacturaVigenciasSaldadas
 
     /**
      * The assessments of the fiscal years in the account statement an
-     * agreement was made from.
+     * agreement was made from, whose consecutive is `tesoacuerdopredial.recibo`.
+     * That column is corrected by hand, and older releases kept other numbers
+     * in it, so the statement has to be of the same property.
      *
-     * @param  string  $statement  its consecutive, as `tesoacuerdopredial.recibo` holds it
      * @param  list<int>  $fiscalYears
-     * @return non-empty-list<string> their AMS IDs
+     * @return non-empty-array<int, string> their AMS IDs by fiscal year, from the oldest one: the order is part of what AMS compares when the same key comes back
      *
      * @throws InvalidAbono
      */
-    public function assessments(string $statement, array $fiscalYears): array
+    public function assessments(AcuerdoPredial $agreement, array $fiscalYears): array
     {
+        $statement = $agreement->statement;
         if (! ctype_digit($statement) || (int) $statement <= 0) {
             throw new InvalidAbono(
                 "El acuerdo no guarda el número del estado de cuenta de AMS del que se creó (guarda \"{$statement}\"). "
@@ -101,6 +103,10 @@ final readonly class FacturaVigenciasSaldadas
             throw new InvalidAbono($e->getMessage(), previous: $e);
         }
 
+        if (($answer['property']['cadastral_code'] ?? null) !== $agreement->cadastralCode) {
+            throw new InvalidAbono("El estado de cuenta {$statement} de AMS no es del predio {$agreement->cadastralCode} del acuerdo. Corrija tesoacuerdopredial.recibo antes de registrar el abono.");
+        }
+
         $ids = [];
         foreach ($answer['assessments'] ?? [] as $assessment) {
             if (in_array((int) $assessment['fiscal_year'], $fiscalYears, true)) {
@@ -111,15 +117,16 @@ final readonly class FacturaVigenciasSaldadas
         if ($missing !== [] || $ids === []) {
             throw new InvalidAbono("El estado de cuenta {$statement} de AMS no liquida las vigencias ".implode(', ', $missing).'.');
         }
+        ksort($ids);
 
-        return array_values($ids);
+        return $ids;
     }
 
     /**
      * Asks AMS for the invoice. The same key gets the same invoice back. Arm
      * its annulment first.
      *
-     * @param  non-empty-list<string>  $assessments
+     * @param  non-empty-array<int, string>  $assessments  see assessments()
      * @param  string  $date  today, Y-m-d
      *
      * @throws InvalidAbono with its key spent, unless AMS said nothing or cannot be used: then the same one may be tried again
@@ -128,7 +135,7 @@ final readonly class FacturaVigenciasSaldadas
     {
         $answer = $this->ams->post('/property-tax/authorized-invoices', [
             'account_statement_consecutive' => (int) $agreement->statement,
-            'assessment_ids' => $assessments,
+            'assessment_ids' => array_values($assessments),
             'purpose' => 'agreement_payment',
         ], self::invoiceKey($key), BridgeClient::correlationId(), ['recorded'], self::SECONDS);
 
@@ -138,10 +145,15 @@ final readonly class FacturaVigenciasSaldadas
                 : $answer->forStaff(), $answer->isData());
         }
         try {
-            return DocumentoPredial::fromRequestedInvoice($answer->body ?? [], $agreement->cadastralCode, $agreement->payer, $date, $concept);
+            $invoice = DocumentoPredial::fromRequestedInvoice($answer->body ?? [], $agreement->cadastralCode, $agreement->payer, $date, $concept);
         } catch (AmsFailure|InvalidPayloadException|AmountMismatch $e) {
             throw new InvalidAbono("AMS creó la liquidación con datos que no se pueden recaudar: {$e->getMessage()}", true, $e);
         }
+        // These are the years that are marked as paid here.
+        $years = array_column($invoice->years, 'fiscal_year');
+        sort($years);
+
+        return $years === array_keys($assessments) ? $invoice : throw new InvalidAbono('AMS creó la liquidación con otras vigencias.', true);
     }
 
     /**

@@ -158,7 +158,13 @@ fails, it leaves at once. If AMS never got the request it keeps the annulment as
 a mark, and refuses the request when it arrives. An annulment that already left
 is never closed: the abono is refused and the screen gets another key. When AMS
 says nothing the key stays, so saving again continues the same attempt. Saving
-an abono that was already saved (`tesoabono.clave`) gives that one back.
+an abono that was already saved (`tesoabono.clave`) gives that one back. Another
+one with that key (another agreement, amount, date or account) is refused: the
+message says which one was saved, and the screen gets another key.
+
+The statement has to be of the agreement's own property, because `recibo` is
+corrected by hand and older releases kept other numbers in it, and the invoice has
+to be of the years that are marked as paid.
 
 `reverse()` checks that the `cierre` is the AMS document of the same property and
 years, and undoes everything here in one transaction. It queues the reversal of
