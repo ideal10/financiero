@@ -320,6 +320,17 @@ redirect (never followed), a page, any other status or a missing setting is an
 - **Only AMS can say there is nothing**: a 404 counts as that with a `data.*` code
   (`ApiException::isMissing()`). Any other 404 is a wrong address or an older AMS.
 
+### What AMS reads
+
+Besides the older reads, AMS asks for:
+
+| `GET api/` | Answers |
+|---|---|
+| `open-years.php` | `years`: the ones not locked in `admbloqueoanio`, newest first |
+| `payroll-approvals.php?fiscal_year&month` | `approved` and `payrolls`: the payrolls of the month with an approval that stands |
+
+A read that fails is an error, never an empty list.
+
 ### Health
 
 `GET api/health.php` answers `contract`, `capabilities`, `database`,

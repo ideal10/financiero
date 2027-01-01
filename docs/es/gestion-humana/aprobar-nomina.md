@@ -28,6 +28,14 @@ permisos de liquidar y de aprobar.
 
 Si algo falla no se guarda nada. El botón **Norma** muestra el artículo 71 del Decreto 111 de 1996.
 
+## Lo que AMS pregunta
+
+AMS no deja anular la planilla de nómina de un mes cuya nómina ya está aprobada. Antes de
+anularla pregunta aquí con `GET api/payroll-approvals.php?fiscal_year=2026&month=12`, que responde
+si hay una nómina aprobada de ese mes y cuáles (`NominasAprobadas`). Aquí no queda de qué planilla
+salió cada nómina, así que cuenta cualquiera del mes, también la de aportes. Una con varias
+personas sigue aprobada mientras quede activa la aprobación de una.
+
 ## Se conserva de antes
 
 - El número es mayor que el de toda liquidación y toda aprobación.
@@ -69,7 +77,7 @@ que pide el permiso de Menu Nomina.
 - `modules/GestionHumana/Aprobacion/`: `AsientoNomina` y `CuentasNomina` (las líneas del comprobante),
   `PropuestaAprobacion` (lo que se va a aprobar), `LiquidacionPorAprobar` (lo que lo impide),
   `AprobacionRecorder` (aprueba, anula, refleja y audita), `AprobacionReader`, `AprobacionFinder`,
-  `AprobacionPdf` y `AprobacionesSpreadsheet`.
+  `AprobacionPdf`, `AprobacionesSpreadsheet` y `NominasAprobadas` (lo que pregunta AMS).
 - `app/Http/Controllers/GestionHumana/Procesos/Nomina/Aprobaciones/` y
   `assets/js/GestionHumana/Procesos/Nomina/Aprobaciones/`. POST `busqueda`, `excel`, `opciones`, `datos`,
   `calcular`, `guardar`, `anular` y `pdf` en `gestion-humana/procesos/nomina/aprobar/`.

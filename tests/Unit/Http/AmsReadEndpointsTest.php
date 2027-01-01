@@ -6,6 +6,7 @@ namespace Tests\Unit\Http;
 
 use mysqli;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\FakesAmsAnswers;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
@@ -14,6 +15,7 @@ use Tests\Unit\ThrowawayDatabase;
  */
 final class AmsReadEndpointsTest extends TestCase
 {
+    use FakesAmsAnswers;
     use ServesApiScripts;
     use ThrowawayDatabase;
 
@@ -124,6 +126,45 @@ final class AmsReadEndpointsTest extends TestCase
         $this->assertSame(422, $this->call('ica-pending-liquidations')[0]);
     }
 
+    public function test_the_years_that_are_not_locked(): void
+    {
+        $con = $this->serveTables([
+            'CREATE TABLE admbloqueoanio (anio VARCHAR(10) NOT NULL PRIMARY KEY, bloqueado VARCHAR(2) NOT NULL)',
+            "INSERT INTO admbloqueoanio VALUES ('2024', 'S'), ('2025', 'N'), ('2026', 'N')",
+        ]);
+
+        $this->assertSame([200, self::contractExample('open_years')['answers'][0]['body']], $this->call('open-years'));
+        $con->query("UPDATE admbloqueoanio SET bloqueado = 'S'");
+        $this->assertAnswer(200, ['outcome' => 'listed', 'years' => []], $this->call('open-years'));
+        $con->query('DROP TABLE admbloqueoanio');
+        $this->assertAnswer(500, ['code' => 'temporary.internal'], $this->call('open-years'));
+    }
+
+    public function test_the_approved_payrolls_of_a_month(): void
+    {
+        $con = $this->serveTables([
+            'CREATE TABLE humnomina (id_nom INT PRIMARY KEY, estado VARCHAR(1), tipo TINYINT, mes INT, vigencia INT)',
+            'CREATE TABLE humnomina_aprobado (id_aprob INT, id_nom INT, estado VARCHAR(1), tipo_mov VARCHAR(3))',
+            "INSERT INTO humnomina VALUES (88, 'S', 1, 12, 2026), (89, 'N', 1, 12, 2026), (90, 'P', 1, 12, 2026), (91, 'P', 1, 11, 2026), (92, 'P', 1, 12, 2025)",
+            "INSERT INTO humnomina_aprobado VALUES (200, 88, 'N', '201')",
+        ]);
+
+        $this->assertSame([200, self::contractExample('payroll_approvals')['answers'][0]['body']], $this->call('payroll-approvals?fiscal_year=2026&month=12'));
+        $this->assertAnswer(200, ['outcome' => 'listed', 'month' => 10, 'approved' => false, 'payrolls' => []], $this->call('payroll-approvals?fiscal_year=2026&month=10'));
+
+        // One employee's approval was annulled, and another's stands.
+        $con->query("UPDATE humnomina SET estado = 'S' WHERE id_nom = 90");
+        $con->query("INSERT INTO humnomina_aprobado VALUES (201, 90, 'N', '201'), (202, 90, 'S', '201')");
+        $this->assertAnswer(200, ['approved' => true, 'payrolls' => [['id_nom' => 90, 'state' => 'S', 'approved' => true]]], $this->call('payroll-approvals?fiscal_year=2026&month=12'));
+        $con->query("UPDATE humnomina_aprobado SET estado = 'N'");
+        $con->query("INSERT INTO humnomina_aprobado VALUES (202, 90, 'S', '401')");
+        $this->assertAnswer(200, ['approved' => false, 'payrolls' => []], $this->call('payroll-approvals?fiscal_year=2026&month=12'));
+
+        foreach (['', '?fiscal_year=2026', '?fiscal_year=2026&month=13', '?fiscal_year=2026&month=0', '?fiscal_year=x&month=1'] as $query) {
+            $this->assertAnswer(422, ['code' => 'data.payload_invalid'], $this->call("payroll-approvals{$query}"));
+        }
+    }
+
     public function test_health_answers_what_the_bridge_needs_and_what_is_missing(): void
     {
         $con = $this->serveTables([
@@ -156,7 +197,7 @@ final class AmsReadEndpointsTest extends TestCase
             [true, 'ready', 'config.accounts_missing', 'Faltan cuentas.', 'ok', 1, true],
             [$body['ok'], $body['outcome'], $body['code'], $body['message'], $body['status'], $body['contract'], $body['database']],
         );
-        $this->assertSame(['booking_cycles', 'invoice_state', 'dry_run', 'electronic_reversal', 'ica_tax_posting', 'terceros', 'quality', 'outbox'], $body['capabilities']);
+        $this->assertSame(['booking_cycles', 'invoice_state', 'dry_run', 'electronic_reversal', 'open_years', 'payroll_approvals', 'ica_tax_posting', 'terceros', 'quality', 'outbox'], $body['capabilities']);
         $this->assertSame(['predial del código de ingreso predial 03', 'código de ingreso predial 04', 'concepto 22', 'concepto 28', 'concepto 35', 'cuenta puente (tesoparametros)', 'CUENTA_MILES'], $body['accounts']['missing']);
         $this->assertSame(['open_today' => true], $body['period']);
         $this->assertSame(['pending' => 0, 'failed' => 0, 'oldest_at' => null], $body['outbox']);

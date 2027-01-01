@@ -338,6 +338,17 @@ falta son una `ApiException`:
   `data.*` (`ApiException::isMissing()`). Cualquier otro 404 es una dirección
   equivocada o un AMS anterior.
 
+### Lo que AMS lee
+
+Además de las consultas anteriores, AMS pide:
+
+| `GET api/` | Responde |
+|---|---|
+| `open-years.php` | `years`: los años sin bloquear en `admbloqueoanio`, del más reciente al más antiguo |
+| `payroll-approvals.php?fiscal_year&month` | `approved` y `payrolls`: las nóminas del mes con una aprobación vigente |
+
+Una consulta que falla es un error, nunca una lista vacía.
+
 ### Estado del puente
 
 `GET api/health.php` responde `contract`, `capabilities`, `database`,

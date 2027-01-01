@@ -9,6 +9,11 @@ bloqueados (`admbloqueoanio`).
 - **Bloquear** y **Desbloquear** preguntan antes y admiten un motivo opcional (250 caracteres). Piden el permiso de actualizar.
 - **Nuevo** agrega un año de los que siguen al último. Entra bloqueado. Pide el permiso de crear.
 
+## Lo que AMS pregunta
+
+AMS solo deja cargar la planilla de nómina de un año abierto, y los pide con
+`GET api/open-years.php`, del más reciente al más antiguo.
+
 ## Qué se conservó
 
 - El último año que se puede agregar es 2029 (`BloqueoAnios::LAST_YEAR`). Para seguir hay que cambiarlo.

@@ -85,6 +85,9 @@ final class AmsEndpointTest extends TestCase
             [503, $this->failure('temporary.database_unavailable', 'La base de datos no está disponible.', true)],
             $this->call('cash-receipt?receipt=1'),
         );
+        // The ones that read through the query builder.
+        $this->assertAnswer(503, ['code' => 'temporary.database_unavailable'], $this->call('open-years'));
+        $this->assertAnswer(503, ['code' => 'temporary.database_unavailable'], $this->call('payroll-approvals?fiscal_year=2026&month=12'));
         $this->assertAnswer(200, [
             'ok' => true, 'status' => 'ok', 'database' => false, 'code' => null,
             'message' => 'La base de datos no está disponible.',
