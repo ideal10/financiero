@@ -117,7 +117,7 @@ final readonly class AvisoReciboCaja
     }
 
     /** A receipt number is never used again, so its first cycle is the only one. */
-    private static function key(int $receipt): string
+    public static function key(int $receipt): string
     {
         return "fin:receipt:{$receipt}:0";
     }

@@ -109,6 +109,12 @@ final readonly class DocumentoContable
         return new self(self::PAYROLL_SHEET, $id, $isVoided ? 1 : 0);
     }
 
+    /** The document of a row of the registry. */
+    public static function ofRegistry(string $type, string $id, int $cycle): self
+    {
+        return new self($type, $id, $cycle);
+    }
+
     /**
      * The booking cycle of a request body.
      *

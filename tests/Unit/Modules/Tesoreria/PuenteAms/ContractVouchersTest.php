@@ -15,7 +15,8 @@ use Tests\Unit\Modules\Tesoreria\PagoElectronico\ElectronicPaymentTables;
  * The example messages of the bridge contract that book a voucher, posted to
  * their scripts over the chart of Cubarral. What each account must end with
  * was worked out by hand from the example, in pesos: positive debited,
- * negative credited. Then each one with its amounts wrong.
+ * negative credited. Then what the daily comparison reads of it, and each one
+ * with its amounts wrong.
  */
 final class ContractVouchersTest extends TestCase
 {
@@ -28,7 +29,7 @@ final class ContractVouchersTest extends TestCase
     private const string BRIDGE = '290503';
 
     /**
-     * @return array<string, array{string, array<string, int>}>
+     * @return array<string, array{string, array<string, int>, array{string, string}}> the last: its amount, and what api/bridge-records.php says it debited and credited
      */
     public static function examples(): array
     {
@@ -38,30 +39,31 @@ final class ContractVouchersTest extends TestCase
                 self::BANK => 270_000, '419510001' => 11_000,
                 '130507003' => -100_000, '410507002' => -20_000, '240719001' => -31_500, '240719002' => -3_000,
                 '130507001' => -110_000, '410545001' => -4_500, '411090001' => -12_000,
-            ]],
+            ], ['270000', '270000']],
             // The payment, 129,000, enters the bridge account; the two years, 258,000 with the earlier payment, leave it.
             'last agreement payment' => ['agreement_payment_voucher', [
                 self::BANK => 129_000, self::BRIDGE => -129_000 + 258_000, '419510001' => 11_000,
                 '130507003' => -100_000, '410507002' => -20_000, '240719001' => -31_500, '240719002' => -3_000,
                 '130507001' => -110_000, '410545001' => -4_500,
-            ]],
+            ], ['129000', '129000']],
             // The amount, 138,000, has 23,000 of interest that no settlement books.
-            'forgiveness' => ['forgiveness_voucher', ['5101' => 100_000, '1101' => -100_000, '5103' => 15_000, '1103' => -15_000]],
-            'exemption' => ['exemption_voucher', ['5107' => 100_000, '1107' => -100_000, '5109' => 15_000, '1109' => -15_000]],
-            'ICA return' => ['ica_tax_posting', ['130508009' => 209_700, '410509' => -209_700, '130508001' => 300, '421005' => -300]],
+            'forgiveness' => ['forgiveness_voucher', ['5101' => 100_000, '1101' => -100_000, '5103' => 15_000, '1103' => -15_000], ['115000', '115000']],
+            'exemption' => ['exemption_voucher', ['5107' => 100_000, '1107' => -100_000, '5109' => 15_000, '1109' => -15_000], ['115000', '115000']],
+            'ICA return' => ['ica_tax_posting', ['130508009' => 209_700, '410509' => -209_700, '130508001' => 300, '421005' => -300], ['210000', '210000']],
             // 100,000 of tax, 300,000 withheld and 5,000 of voluntary payment: the taxpayer is owed 200,000.
             'ICA return with a balance in favour' => ['ica_tax_posting_favor', [
                 '130508009' => 100_000, '410509' => -100_000, '240501' => 300_000, '130508001' => -300_000 + 5_000, '410501' => -5_000,
-            ]],
-            'ICA slip' => ['ica_tax_posting_receipt', [self::BANK => 210_000, '130508009' => -210_000]],
+            ], ['5000', '405000']],
+            'ICA slip' => ['ica_tax_posting_receipt', [self::BANK => 210_000, '130508009' => -210_000], ['210000', '210000']],
         ];
     }
 
     /**
      * @param  array<string, int>  $expected
+     * @param  array{string, string}  $compared
      */
     #[DataProvider('examples')]
-    public function test_an_example_books_the_entries_worked_out_by_hand(string $message, array $expected): void
+    public function test_an_example_books_the_entries_worked_out_by_hand(string $message, array $expected, array $compared): void
     {
         $con = $this->serve();
         ksort($expected);
@@ -76,6 +78,9 @@ final class ContractVouchersTest extends TestCase
         $this->assertSame([200, 'booked'], [$status, $body['outcome']], (string) json_encode($body));
         $saved = $con->query('SELECT cuenta AS account, CAST(valdebito AS CHAR) AS debit, CAST(valcredito AS CHAR) AS credit FROM comprobante_det')->fetch_all(MYSQLI_ASSOC);
         $this->assertSame($expected, $this->balances($saved));
+
+        $booking = $this->call('bridge-records?kind=bookings')[1]['items'][0];
+        $this->assertSame([$compared[0], $compared[1], $compared[1], true], [$booking['amount'], $booking['debit'], $booking['credit'], $booking['active']]);
     }
 
     /**

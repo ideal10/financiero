@@ -221,6 +221,22 @@ final readonly class SalidasRepository
         return $row === null ? null : ['state' => (string) $row['estado'], 'message' => (string) $row['mensaje']];
     }
 
+    /**
+     * What these messages say, whatever came of them.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, array<string, mixed>> by key, without the ones that do not exist
+     */
+    public function bodies(array $keys): array
+    {
+        if ($keys === []) {
+            return [];
+        }
+        $rows = Query::select($this->connection, 'SELECT llave, cuerpo FROM '.self::TABLE.' WHERE llave IN ('.implode(', ', array_fill(0, count($keys), '?')).')', $keys);
+
+        return array_map(static fn (string $body): array => json_decode($body, true, flags: JSON_THROW_ON_ERROR), array_column($rows, 'cuerpo', 'llave'));
+    }
+
     /** Whether there is something of the document that AMS has not taken: what it answers of it may be old. */
     public function hasUndelivered(string $group): bool
     {

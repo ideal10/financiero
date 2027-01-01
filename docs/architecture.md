@@ -328,8 +328,23 @@ Besides the older reads, AMS asks for:
 |---|---|
 | `open-years.php` | `years`: the ones not locked in `admbloqueoanio`, newest first |
 | `payroll-approvals.php?fiscal_year&month` | `approved` and `payrolls`: the payrolls of the month with an approval that stands |
+| `bridge-records.php?kind&after&limit&since` | `items` and `next_after`: what this side holds of the bridge, by pages (`RegistrosPuente`) |
 
 A read that fails is an error, never an empty list.
+
+`bridge-records.php` is for AMS's daily comparison and corrects nothing. A page
+has up to `limit` records (500, the most) after the number in `after`, and the
+next one starts at `next_after`; `since` is the date of the document.
+
+- `invoices`: the copies, with their `revision` and `synced_at`.
+- `bookings`: every row of the registry. `debit` and `credit` are read from the
+  vouchers that stand: of a receipt, what came into its bank or cash account and
+  what the other accounts took for it; of any other, the totals of its voucher.
+  `active` is false when AMS reversed it or staff annulled all its vouchers here,
+  which leaves `reversed_at` empty.
+- `receipts`: the cash receipts, annulled ones too. `received` is the money and
+  `amount` what it paid of the document. One from before `origen_tipo` says what
+  its type and number say, or nothing when it was booked for AMS.
 
 ### Health
 

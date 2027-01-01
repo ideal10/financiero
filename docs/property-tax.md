@@ -264,6 +264,7 @@ check (`FechaPago`, `WriteGuard::amsElectronicPayment()`).
 | `agreement-payment-voucher-reversal.php` | same | Voids (header and lines) the type 34 voucher its booking took and its receipts; requires `user_document` | same |
 | `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 18 voucher / void (header and lines); requires `user_document` | vouchers, `ams_settlement_vouchers` |
 | `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 32/33 voucher / void (header and lines); requires `user_document` | same |
+| `bridge-records.php` | the daily comparison | Lists the copies, the registry and the cash receipts by pages, see `RegistrosPuente` in [architecture.md](architecture.md#what-ams-reads) | — |
 | `property-tax-liquidations.php` | the invoice copy message | **Mirror**: writes the invoice and its state into `tesoliquidapredial` / `_det` / `_desc`, or annuls the one AMS deleted; by `revision`, see `CopiaEnviada` above (deleted at the cutover) | gen-1 mirror, `tesoprediosavaluos.pago` |
 | `property-tax-liquidation-state.php` | an AMS that sends no `revision` | Sets the mirror's state (S open, P paid, N annulled) and `tesoprediosavaluos.pago` | gen-1 mirror |
 | `treasury-parameters.php` | none (retired) | Statute article texts, treasurer, clearance signer; AMS now keeps them in its document settings | — |
@@ -540,6 +541,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `modules/Tesoreria/PuenteAms/CopiaLiquidacion.php` | autoloaded | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoliquidapredial_desc`, `tesoprediosavaluos`, `tesoreciboscaja` | the same but `tesoreciboscaja` |
 | `modules/Tesoreria/PuenteAms/CopiaEnviada.php` | autoloaded | (`CopiaLiquidacion`), `ams_salidas` | (`CopiaLiquidacion`) |
 | `modules/Tesoreria/PuenteAms/SalidasRepository.php` | autoloaded | `ams_salidas` | the same |
+| `modules/Tesoreria/PuenteAms/RegistrosPuente.php` | autoloaded | `tesoliquidapredial`, `tesoreciboscaja`, `ams_registro_contable`, `comprobante_cab`, `comprobante_det`, `ams_salidas` | — |
 | `modules/Tesoreria/PuenteAms/RegistroContable.php`, `RegistroAnterior.php` | autoloaded | `ams_registro_contable`, `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers`, `ams_agreement_payment_vouchers`, `ams_settlement_vouchers`, `ams_ica_tax_postings` | the same |
 | `modules/Tesoreria/PagoElectronico/PagoElectronicoReversal.php` | autoloaded | `tesoindustria` | `tesoindustria`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `modules/Tesoreria/ParametrosContables.php` | autoloaded | `tesoparametros` | — |
@@ -552,6 +554,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `api/agreement-payment-voucher.php` | endpoint | (`RegistroContable`) | `comprobante_cab`, `comprobante_det` |
 | `api/ams-outbox-flush.php` | endpoint | (`SalidasRepository`) | (`SalidasRepository`) |
 | `api/barcode-configuration.php` | retired | — | — |
+| `api/bridge-records.php` | endpoint | (`RegistrosPuente`) | — |
 | `api/cash-receipt.php` | endpoint | — | — |
 | `api/electronic-payment-voucher.php` | endpoint | (`RegistroContable`) | (`ContabilizacionReciboCaja`) |
 | `api/electronic-payment-voucher-reversal.php` | endpoint | (`RegistroContable`), `tesoindustria` | `tesoindustria`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |

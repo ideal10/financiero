@@ -346,8 +346,24 @@ Además de las consultas anteriores, AMS pide:
 |---|---|
 | `open-years.php` | `years`: los años sin bloquear en `admbloqueoanio`, del más reciente al más antiguo |
 | `payroll-approvals.php?fiscal_year&month` | `approved` y `payrolls`: las nóminas del mes con una aprobación vigente |
+| `bridge-records.php?kind&after&limit&since` | `items` y `next_after`: lo que este lado tiene del puente, por páginas (`RegistrosPuente`) |
 
 Una consulta que falla es un error, nunca una lista vacía.
+
+`bridge-records.php` es para la comparación diaria de AMS y no corrige nada. Una
+página trae hasta `limit` registros (500, el máximo) después del número de
+`after`, y la siguiente empieza en `next_after`; `since` es la fecha del
+documento.
+
+- `invoices`: las copias, con su `revision` y `synced_at`.
+- `bookings`: todas las filas del registro. `debit` y `credit` salen de los
+  comprobantes vigentes: de un recibo, lo que entró a su cuenta de banco o caja y
+  lo que las demás cuentas tomaron por eso; de cualquier otro, los totales de su
+  comprobante. `active` es falso cuando AMS lo reversó o cuando aquí se anularon
+  todos sus comprobantes, caso en que `reversed_at` sigue vacío.
+- `receipts`: los recibos de caja, también los anulados. `received` es el dinero
+  y `amount` lo que pagó del documento. Uno anterior a `origen_tipo` dice lo que
+  indiquen su tipo y su número, o nada si se registró para AMS.
 
 ### Estado del puente
 

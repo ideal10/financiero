@@ -154,7 +154,7 @@ $store->reassignLines($key, $fromAccount, $toAccount, $guard);                  
 ```
 
 Las lecturas van por `ComprobanteReader` (`activeHeader`, `activeHeaderExists`,
-`lines`).
+`lines`, y `standing` y `totalsByAccount` para muchos a la vez).
 
 ### Pantallas legacy
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\Comprobante;
 
+use App\Money\Cents;
 use App\Query;
 use mysqli;
 
@@ -51,8 +52,51 @@ final class ComprobanteReader
      */
     public function stands(ComprobanteKey $key): bool
     {
-        return $this->activeHeaderExists($key)
-            && ($key->type === self::AGREEMENT_PAYMENT || ! $this->activeHeaderExists($key->reversal()));
+        return $this->standing([$key]) !== [];
+    }
+
+    /**
+     * The ones that stand, of many at once.
+     *
+     * @param  list<ComprobanteKey>  $keys
+     * @return list<ComprobanteKey>
+     */
+    public function standing(array $keys): array
+    {
+        if ($keys === []) {
+            return [];
+        }
+        $isReversible = static fn (ComprobanteKey $key): bool => $key->type !== self::AGREEMENT_PAYMENT;
+        [$where, $numbers] = self::anyOf([...$keys, ...array_map(static fn (ComprobanteKey $key): ComprobanteKey => $key->reversal(), array_filter($keys, $isReversible))]);
+        $active = [];
+        foreach (Query::select($this->connection, "SELECT DISTINCT tipo_comp, numerotipo FROM comprobante_cab WHERE estado = '1' AND ({$where})", $numbers) as $row) {
+            $active[(new ComprobanteKey((int) $row['tipo_comp'], (int) $row['numerotipo']))->lineVoucherId()] = true;
+        }
+
+        return array_values(array_filter($keys, static fn (ComprobanteKey $key): bool => isset($active[$key->lineVoucherId()])
+            && ! ($isReversible($key) && isset($active[$key->reversal()->lineVoucherId()]))));
+    }
+
+    /**
+     * What each voucher moves in each of its accounts, in cents.
+     *
+     * @param  list<ComprobanteKey>  $keys
+     * @return array<string, non-empty-list<array{account: string, debit: int, credit: int}>> by lineVoucherId(), without the vouchers that have no lines
+     */
+    public function totalsByAccount(array $keys): array
+    {
+        if ($keys === []) {
+            return [];
+        }
+        [$where, $numbers] = self::anyOf($keys);
+        $totals = [];
+        foreach (Query::select($this->connection, "SELECT tipo_comp, numerotipo, cuenta, SUM(valdebito) AS debito, SUM(valcredito) AS credito FROM comprobante_det WHERE {$where} GROUP BY tipo_comp, numerotipo, cuenta", $numbers) as $row) {
+            $totals[(new ComprobanteKey((int) $row['tipo_comp'], (int) $row['numerotipo']))->lineVoucherId()][] = [
+                'account' => (string) $row['cuenta'], 'debit' => Cents::nearest($row['debito']), 'credit' => Cents::nearest($row['credito']),
+            ];
+        }
+
+        return $totals;
     }
 
     /**
@@ -130,5 +174,24 @@ final class ComprobanteReader
         )[0] ?? null;
 
         return (int) ($row['last_number'] ?? 0);
+    }
+
+    /**
+     * @param  non-empty-list<ComprobanteKey>  $keys
+     * @return array{string, list<int>} a condition and its parameters
+     */
+    private static function anyOf(array $keys): array
+    {
+        $numbers = [];
+        foreach ($keys as $key) {
+            $numbers[$key->type][$key->number] = $key->number;
+        }
+        $conditions = $parameters = [];
+        foreach ($numbers as $type => $ofType) {
+            $conditions[] = '(tipo_comp = ? AND numerotipo IN ('.implode(', ', array_fill(0, count($ofType), '?')).'))';
+            array_push($parameters, $type, ...array_values($ofType));
+        }
+
+        return [implode(' OR ', $conditions), $parameters];
     }
 }
