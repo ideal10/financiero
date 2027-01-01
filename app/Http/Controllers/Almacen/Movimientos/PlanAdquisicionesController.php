@@ -66,7 +66,7 @@ class PlanAdquisicionesController extends Controller
         $this->requirePermission('r');
 
         $catalog = $this->catalog();
-        $current = (string) (getVigenciaUsuario((string) $_SESSION['cedulausu']) ?: $this->now()->format('Y'));
+        $current = $this->now()->format('Y');
         $years = array_values(array_unique([...$this->repository()->fiscalYears(), ...$catalog->fiscalYears(), $current]));
         rsort($years);
         $this->page('Buscar PAA', 'buscar.js', $this->toolbar()

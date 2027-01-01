@@ -234,11 +234,11 @@ abstract class PantallaSolicitudPaaController extends Controller
     }
 
     /**
-     * The search, whose filters start in the user's year.
+     * The search, whose filters start in the current year, not the user's.
      */
     protected function searchPage(string $title, Toolbar $toolbar): void
     {
-        $current = (string) (getVigenciaUsuario((string) $_SESSION['cedulausu']) ?: $this->now()->format('Y'));
+        $current = $this->now()->format('Y');
         $years = array_values(array_unique([...$this->repository()->fiscalYears(), ...$this->catalog()->fiscalYears(), $current]));
         rsort($years);
         $this->page($title, 'buscar.js', $toolbar, [

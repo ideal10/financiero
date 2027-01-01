@@ -57,8 +57,8 @@ Reemplaza a `plan-plancomprasbuscar.php`, `plan-planAnualCompras.php` y
   anulados se pueden consultar.
 - Al editar se perdía lo que seguía a un segundo guion del responsable.
 - El cargo es opcional, como en el cargue masivo.
-- La vigencia se elige al crear; antes era la del usuario, que sigue siendo la
-  inicial al buscar.
+- La vigencia se elige al crear; antes era la del usuario. Al buscar, la inicial
+  es el año actual.
 - `<`, `>` y el número recorren los PAA de la misma vigencia; antes, los de todas.
 - Permisos y reglas se validan en el servidor, y todo queda en la auditoría.
 

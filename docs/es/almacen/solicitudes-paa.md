@@ -7,6 +7,8 @@ Almacén › Movimientos › Plan anual de adquisiciones, en dos opciones:
 - **Aprobar solicitudes**: el almacenista ve las de todos y las aprueba o las
   devuelve. Al entrar muestra todos los estados.
 
+Las dos búsquedas empiezan en la vigencia del año actual, no en la del usuario.
+
 Los certificados ya no se expiden directamente: siempre salen de una solicitud
 aprobada. Reemplazan a la pantalla «crear» de `certificado-paa` y a
 `plan-solicitudCertificadoPAA.php`, `plan-buscaCertificadoPAA.php` y
