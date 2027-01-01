@@ -302,6 +302,19 @@ transaction of what it tells and sent after the commit by `SalidasSender`, with
   A `data.*` refusal is not repeated and waits for staff (`revisar`).
 - **What is undone before any attempt** is never sent (`resuelto`).
 
+### What AMS is asked
+
+Screens read AMS through `AMS\PropertyTax`, `AMS\Payroll` and `AMS\Content`, over
+`AMS\Client`. An answer is a 2xx with JSON. Nothing at all, an empty body, a
+redirect (never followed), a page, any other status or a missing setting is an
+`ApiException`:
+
+- **A screen never shows an empty list for it**: it shows
+  `ApiException::forStaff()`, which says "AMS no responde…", or AMS's own words
+  when it refused for something staff can look into.
+- **Only AMS can say there is nothing**: a 404 counts as that with a `data.*` code
+  (`ApiException::isMissing()`). Any other 404 is a wrong address or an older AMS.
+
 ### Health
 
 `GET api/health.php` answers `contract`, `capabilities`, `database`,

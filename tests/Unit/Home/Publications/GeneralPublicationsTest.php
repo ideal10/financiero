@@ -66,7 +66,7 @@ final class GeneralPublicationsTest extends TestCase
     {
         $general = $this->generalPublications([
             self::json(['data' => ['id' => 4, 'title' => 'Cierre', 'date' => '2026-12-15', 'importance' => 'normal', 'html' => '<p>x</p>', 'link' => 'https://ideal-10.com']]),
-            self::json(['message' => 'Not found.'], 404),
+            self::json(['code' => 'data.document_missing', 'message' => 'El registro no existe en AMS.'], 404),
             self::json(['message' => 'Server Error'], 500),
         ]);
 

@@ -25,6 +25,9 @@ var app = new Vue({
 			this.arrData = objData.predios;
             this.txtResultados = objData.resultados;
             this.isLoading = false;
+            if(objData.msg){
+                Swal.fire("Error",objData.msg,"error");
+            }
 		},
         save: async function(){
             const formData = new FormData();

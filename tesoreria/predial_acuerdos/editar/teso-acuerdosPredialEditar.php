@@ -43,7 +43,7 @@ App\Http\LoginRequired::check();
                     try {
                         $predio = $this->selectInfoPredio($cabecera['codcatastral'],$cabecera['tercero']);
                         if($predio === null){
-                            echo json_encode(array("status"=>false,"consecutivo"=>$this->selectConsecutivo()),JSON_UNESCAPED_UNICODE);
+                            echo json_encode(array("status"=>false,"msg"=>"El predio ".$cabecera['codcatastral']." del acuerdo no existe en AMS con ese propietario."),JSON_UNESCAPED_UNICODE);
                             die();
                         }
                         $detalle = $this->selectDetalle($cabecera['idacuerdo'],$predio['id']);
@@ -60,7 +60,8 @@ App\Http\LoginRequired::check();
                             )
                         );
                     } catch (\AMS\ApiException $e) {
-                        $arrData = array("status"=>false,"consecutivo"=>$this->selectConsecutivo());
+                        error_log('AMS bridge call failed (acuerdos editar): '.$e->getMessage());
+                        $arrData = array("status"=>false,"msg"=>$e->forStaff());
                     }
                 }else{
                     $arrData = array("status"=>false,"consecutivo"=>$this->selectConsecutivo());

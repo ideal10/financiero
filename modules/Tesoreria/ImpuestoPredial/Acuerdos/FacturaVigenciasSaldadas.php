@@ -113,7 +113,7 @@ final class FacturaVigenciasSaldadas
         try {
             $document = $this->ams->getDocument($consecutive);
         } catch (ApiException $e) {
-            if ($e->statusCode === 404) {
+            if ($e->isMissing()) {
                 throw new Exception("La liquidación $consecutive del abono no existe en AMS.");
             }
 

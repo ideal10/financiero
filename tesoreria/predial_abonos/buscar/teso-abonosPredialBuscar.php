@@ -23,6 +23,7 @@ App\Http\LoginRequired::check();
     class Plantilla{
         private $linkbd;
         private $arrData;
+        private string $strAvisoAms = "";
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
@@ -53,13 +54,14 @@ App\Http\LoginRequired::check();
                     $arrData[$i]['recibo'] = $arrData[$i]['recibo'] > 0 ? $arrData[$i]['recibo'] :"N/A";
                 }
             }
-            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
+            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total,"aviso"=>$this->strAvisoAms);
             return $arrResponse;
         }
         /**
          * Each property's main owner name, from AMS's property directory (the
          * properties are no longer in this database). Names are left out when
-         * AMS cannot be reached, so the list still opens.
+         * AMS cannot be reached, so the list still opens, with a notice that
+         * says so.
          *
          * @return array<string, string> name by cadastral code
          */
@@ -80,6 +82,7 @@ App\Http\LoginRequired::check();
                 }
             } catch (ApiException $e) {
                 error_log('AMS bridge call failed (abonos buscar): '.$e->getMessage());
+                $this->strAvisoAms = $e->forStaff()." La lista se muestra sin los propietarios.";
             }
             return $arrNombres;
         }

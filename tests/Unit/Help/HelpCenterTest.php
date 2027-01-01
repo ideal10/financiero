@@ -115,7 +115,7 @@ final class HelpCenterTest extends TestCase
 
     public function test_an_article_the_user_cannot_see_is_null(): void
     {
-        $help = $this->helpCenter([self::json(['message' => 'Not found.'], 404)]);
+        $help = $this->helpCenter([self::json(['code' => 'data.document_missing', 'message' => 'El registro no existe en AMS.'], 404)]);
 
         $this->assertNull($help->article('otro-modulo', [1]));
     }

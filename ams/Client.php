@@ -4,8 +4,14 @@ namespace AMS;
 
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\ResponseException;
+use RuntimeException;
 
+/**
+ * Reads AMS and asks it for things, outside the messages of the outbox
+ * (AMS\BridgeClient). An answer is a 2xx with JSON and anything else is an
+ * ApiException, so a screen never takes a redirect to a login page or an empty
+ * answer for an empty list.
+ */
 class Client
 {
     private readonly GuzzleClient $http;
@@ -17,37 +23,28 @@ class Client
 
     private function request(string $method, string $path, array $options = []): array
     {
-        $options['headers'] = array_merge($options['headers'] ?? [], array_filter([
-            'Authorization' => 'Bearer ' . ams_service_token(),
-            'Accept' => 'application/json',
-        ]));
+        try {
+            $url = ams_api($path);
+            $options['headers'] = ['Authorization' => 'Bearer ' . ams_service_token(), 'Accept' => 'application/json'];
+        } catch (RuntimeException $e) {
+            throw new ApiException($e->getMessage(), 0, null, $e);
+        }
 
         try {
-            $response = $this->http->request($method, ams_api($path), $options);
+            $response = $this->http->request($method, $url, [...$options, 'allow_redirects' => false, 'http_errors' => false]);
         } catch (GuzzleException $e) {
-            $response = $e instanceof ResponseException ? $e->getResponse() : null;
-
-            if ($response === null) {
-                throw new ApiException($e->getMessage(), 0);
-            }
-
-            throw new ApiException(
-                'AMS API request failed: ' . $method . ' ' . $path,
-                $response->getStatusCode(),
-                json_decode((string) $response->getBody(), true),
-            );
+            throw new ApiException($e->getMessage(), 0, null, $e);
         }
 
-        $body = (string) $response->getBody();
+        $status = $response->getStatusCode();
+        $decoded = json_decode((string) $response->getBody(), true);
 
-        if ($body === '') {
-            return [];
+        if ($status < 200 || $status >= 300) {
+            throw new ApiException('AMS API request failed: ' . $method . ' ' . $path, $status, is_array($decoded) ? $decoded : null);
         }
 
-        $decoded = json_decode($body, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new ApiException('AMS API returned invalid JSON: ' . $method . ' ' . $path, $response->getStatusCode());
+        if (! is_array($decoded)) {
+            throw new ApiException('AMS API returned no JSON: ' . $method . ' ' . $path, $status);
         }
 
         return $decoded;

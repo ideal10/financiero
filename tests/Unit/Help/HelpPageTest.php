@@ -112,7 +112,7 @@ final class HelpPageTest extends TestCase
 
     public function test_a_missing_article_says_so_with_every_module_closed(): void
     {
-        $page = $this->page([self::json(['message' => 'Not found.'], 404), self::modules()])->build([5], 'otro', null);
+        $page = $this->page([self::json(['code' => 'data.document_missing', 'message' => 'El registro no existe en AMS.'], 404), self::modules()])->build([5], 'otro', null);
 
         $this->assertNull($page['article']);
         $this->assertSame(HelpPage::NOT_FOUND, $page['notice']);

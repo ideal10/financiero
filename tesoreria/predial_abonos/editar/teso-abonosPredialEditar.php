@@ -23,6 +23,7 @@ if($_POST){
 class Plantilla{
     private $linkbd;
     private $arrData;
+    private string $strAvisoAms = "";
     public function __construct() {
         $this->linkbd = conectar_v7();
         $this->linkbd->set_charset("utf8");
@@ -50,6 +51,7 @@ class Plantilla{
                     "consecutivo"=>$cabecera['idabono'],
                     "consecutivos"=>$this->selectConsecutivos(),
                     "status"=>true,
+                    "aviso"=>$this->strAvisoAms,
                     "data"=>array(
                         "cabecera"=>$cabecera,
                         "detalle"=>$detalle
@@ -84,7 +86,7 @@ class Plantilla{
     /**
      * The property as AMS has it (the properties are no longer in this
      * database): its main owner and the given years' appraisals. Empty when AMS
-     * cannot be reached, so the abono still opens.
+     * cannot be reached, so the abono still opens, with a notice that says so.
      */
     public function selectPredioAms(string $codigo, array $arrVigencias): array
     {
@@ -97,6 +99,7 @@ class Plantilla{
             return $request['data'][0] ?? [];
         } catch (ApiException $e) {
             error_log('AMS bridge call failed (abonos editar): '.$e->getMessage());
+            $this->strAvisoAms = $e->forStaff()." El abono se muestra sin el propietario ni los avalúos.";
             return [];
         }
     }

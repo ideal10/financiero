@@ -142,7 +142,7 @@ final class FacturaVigenciasSaldadasTest extends TestCase
     public function test_it_will_not_annul_a_paid_invoice_whose_payment_ams_never_recorded(): void
     {
         // A v0.1 invoice: paid, but without an AMS payment receipt to reverse.
-        $invoice = $this->invoice([new Response(404, ['Content-Type' => 'application/json'], '{"message":"Not found"}')]);
+        $invoice = $this->invoice([new Response(404, ['Content-Type' => 'application/json'], '{"code":"data.document_missing","message":"No existe."}')]);
 
         $this->expectExceptionMessage('no tiene registrado el pago de la liquidación 512');
 
@@ -155,7 +155,7 @@ final class FacturaVigenciasSaldadasTest extends TestCase
 
     public function test_a_missing_document_is_reported_by_number(): void
     {
-        $invoice = $this->invoice([new Response(404, ['Content-Type' => 'application/json'], '{"message":"Not found"}')]);
+        $invoice = $this->invoice([new Response(404, ['Content-Type' => 'application/json'], '{"code":"data.document_missing","message":"No existe."}')]);
 
         $this->expectExceptionMessage('La liquidación 77 del abono no existe en AMS.');
 

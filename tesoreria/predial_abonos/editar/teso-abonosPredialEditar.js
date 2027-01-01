@@ -54,6 +54,9 @@ var app = new Vue({
                 this.arrVigencias = data.detalle;
                 this.arrConsecutivos = objData.consecutivos;
                 this.getTotales();
+                if(objData.aviso){
+                    Swal.fire("",objData.aviso,"warning");
+                }
             }else{
                 let id = objData.consecutivo;
                 window.location.href='teso-abonosPredialEditar.php?id='+id;

@@ -319,6 +319,20 @@ transacción de lo que cuenta y lo envía después del commit `SalidasSender`, c
   rechazo `data.*` no se repite y espera a un funcionario (`revisar`).
 - **Lo que se deshace antes del primer intento** nunca se envía (`resuelto`).
 
+### Lo que se le consulta a AMS
+
+Las pantallas leen AMS con `AMS\PropertyTax`, `AMS\Payroll` y `AMS\Content`, sobre
+`AMS\Client`. Una respuesta es un 2xx con JSON. El silencio, un cuerpo vacío, una
+redirección (nunca se sigue), una página, cualquier otro estado o un ajuste que
+falta son una `ApiException`:
+
+- **Una pantalla nunca muestra por eso una lista vacía**: muestra
+  `ApiException::forStaff()`, que dice «AMS no responde…», o lo que dijo AMS cuando
+  rechazó por algo que un funcionario puede revisar.
+- **Solo AMS puede decir que no hay nada**: un 404 significa eso si trae un código
+  `data.*` (`ApiException::isMissing()`). Cualquier otro 404 es una dirección
+  equivocada o un AMS anterior.
+
 ### Estado del puente
 
 `GET api/health.php` responde `contract`, `capabilities`, `database`,

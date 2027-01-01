@@ -64,8 +64,11 @@ App\Http\LoginRequired::check();
         }
         public function save(){
             if(!empty($_SESSION)){
-                $request = $this->selectData()['predios'];
-                if(!empty($request)){
+                $arrDatos = $this->selectData();
+                $request = $arrDatos['predios'];
+                if(isset($arrDatos['msg'])){
+                    $arrResponse = ["status"=>false,"msg"=>$arrDatos['msg']];
+                }else if(!empty($request)){
                     $grupos_det = 400;
                     $total = count(is_countable($request) ? $request : (array) $request);
                     $total_comp = ceil($total/$grupos_det);
@@ -156,7 +159,7 @@ App\Http\LoginRequired::check();
                 $data = new PropertyTax()->bulkAssessments((int) $this->strVigencia);
             } catch (\AMS\ApiException $e) {
                 error_log('AMS request failed in teso-reconocimientoPredial.php::selectData(): ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
-                return ["predios"=>$arrPredios,"resultados"=>0];
+                return ["predios"=>$arrPredios,"resultados"=>0,"msg"=>$e->forStaff()];
             }
 
             //Traigo predios registrados en detalle

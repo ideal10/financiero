@@ -37,10 +37,11 @@ final class ContentTest extends TestCase
 
     public function test_a_404_is_empty_only_when_allowed(): void
     {
-        $this->assertSame([], self::content(new Response(404, [], '{}'))->get('publications/9', allowNotFound: true));
+        $missing = '{"ok":false,"code":"data.document_missing","message":"No existe."}';
+        $this->assertSame([], self::content(new Response(404, [], $missing))->get('publications/9', allowNotFound: true));
 
         $this->expectException(ContentUnavailable::class);
-        self::content(new Response(404, [], '{}'))->get('publications');
+        self::content(new Response(404, [], $missing))->get('publications');
     }
 
     /** @return array<string, array{Response}> */
@@ -49,6 +50,7 @@ final class ContentTest extends TestCase
         return [
             'a token without content:read' => [new Response(403, [], '{"message":"Forbidden"}')],
             'an entity AMS does not know, sent to its home page' => [new Response(200, [], '<html></html>')],
+            'a 404 that is not of the content' => [new Response(404, [], '{}')],
         ];
     }
 

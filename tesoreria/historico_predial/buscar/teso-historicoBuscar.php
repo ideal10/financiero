@@ -42,8 +42,9 @@ App\Http\LoginRequired::check();
                     }else{
                         $arrResponse = ["status"=>false];
                     }
-                } catch (\AMS\ApiException) {
-                    $arrResponse = ["status"=>false,"error"=>true,"msg"=>"No se pudo consultar el predio en AMS, intente de nuevo."];
+                } catch (\AMS\ApiException $e) {
+                    error_log('AMS bridge call failed (histórico predial): '.$e->getMessage());
+                    $arrResponse = ["status"=>false,"error"=>true,"msg"=>$e->forStaff()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

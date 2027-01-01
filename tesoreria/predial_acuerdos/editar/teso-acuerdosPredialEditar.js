@@ -55,6 +55,8 @@ var app = new Vue({
                 this.arrVigencias = data.detalle;
                 this.arrConsecutivos = objData.consecutivos;
                 this.getTotales();
+            }else if(objData.msg){
+                Swal.fire("Error",objData.msg,"error");
             }else{
                 let id = objData.consecutivo;
                 window.location.href='teso-acuerdosPredialEditar.php?id='+id;

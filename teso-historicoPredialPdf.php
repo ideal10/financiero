@@ -37,7 +37,9 @@ use App\Identity\Identity;
                     $propietarios = $this->selectPropietarios($request['id'],$request['vigencia']);
                 } catch (\AMS\ApiException $e) {
                     error_log('AMS request failed in teso-historicoPredialPdf.php: ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
-                    return null;
+                    http_response_code(503);
+                    header('Content-Type: text/plain; charset=utf-8');
+                    exit($e->forStaff());
                 }
                 $detalle = $this->selectDetalle($request['codigo_catastro']);
                 $arrResponse = ["data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios];

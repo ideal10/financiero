@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\GestionHumana\Procesos\Nomina\Planillas;
 
+use AMS\ApiException;
 use AMS\Payroll;
 use App\Database;
 use App\Http\Controllers\GestionHumana\Procesos\Nomina\NominaController;
@@ -19,7 +20,6 @@ use Modules\GestionHumana\PlanillaAportes\PlanillaRecorder;
 use Modules\GestionHumana\PlanillaAportes\PlanillaSearch;
 use Modules\GestionHumana\PlanillaAportes\PlanillasSpreadsheet;
 use Modules\GestionHumana\PlanillaAportes\PropuestaPlanilla;
-use RuntimeException;
 
 /** La planilla de aportes y su comparación con el archivo del operador (docs/es/gestion-humana/planilla.md). */
 class PlanillasController extends NominaController
@@ -176,9 +176,9 @@ class PlanillasController extends NominaController
             }
             try {
                 $archivo = (new Payroll())->getRawPayrollSheet((int) $mes[1], (int) $mes[2]);
-            } catch (RuntimeException $e) {
+            } catch (ApiException $e) {
                 error_log('Planilla del operador: '.$e->getMessage());
-                throw new InvalidLiquidacion('No se pudo consultar el archivo del operador en AMS. Inténtelo de nuevo en unos minutos.');
+                throw new InvalidLiquidacion($e->forStaff());
             }
 
             return [

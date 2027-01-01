@@ -25,6 +25,9 @@ var app = new Vue({
             this.arrDataCopy = objData.data;
             this.txtResults = objData.total;
             this.isLoading=false;
+            if(objData.aviso){
+                Swal.fire("",objData.aviso,"warning");
+            }
         },
         search:function(){
             let search = this.txtSearch.toLowerCase();

@@ -317,6 +317,7 @@ date_default_timezone_set("America/Bogota");
 					} catch (\AMS\ApiException $e) {
 						error_log('AMS bulkAssessments failed in teso-causacionpredial.php: ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
 						$data = [];
+						echo "<tr class='saludo3'><td colspan='9'>" . htmlspecialchars($e->forStaff(), ENT_QUOTES, 'UTF-8') . '</td></tr>';
 					}
 
 					foreach ($data as $value) {

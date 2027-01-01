@@ -38,7 +38,7 @@ final readonly class Content
             return $this->client->get('/content/' . $path, $query);
         } catch (RuntimeException $e) {
             // Also a missing AMS_* setting, which ams_env() reports as a RuntimeException.
-            if ($allowNotFound && $e instanceof ApiException && $e->statusCode === 404) {
+            if ($allowNotFound && $e instanceof ApiException && $e->isMissing()) {
                 return [];
             }
 

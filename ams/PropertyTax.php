@@ -43,7 +43,7 @@ class PropertyTax
                 'identification_number' => $identificationNumber,
             ]);
         } catch (ApiException $e) {
-            if ($e->statusCode === 404) {
+            if ($e->isMissing()) {
                 return null;
             }
 
@@ -141,7 +141,7 @@ class PropertyTax
         try {
             $this->reverseInvoicePayment($invoiceConsecutive);
         } catch (ApiException $e) {
-            if ($e->statusCode === 404) {
+            if ($e->isMissing()) {
                 return false;
             }
 
@@ -230,7 +230,7 @@ class PropertyTax
         try {
             return $this->client->get('/property-tax/concepts/environmental', ['fiscal_year' => $fiscalYear]);
         } catch (ApiException $e) {
-            if ($e->statusCode === 404) {
+            if ($e->isMissing()) {
                 return null;
             }
 
