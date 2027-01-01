@@ -118,22 +118,62 @@ Ninguna pantalla la usa mientras los acuerdos se lleven en financiero (ver
 "Acuerdos y abonos"); `api/agreement-payment-voucher*.php` siguen numerando sus
 comprobantes con sus tipos 34 / 2034.
 
-### `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas`
+### `modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoPredialRecorder`
 
-El lado de AMS de un abono registrado contra un acuerdo de financiero
-(`tesoacuerdopredial`). AMS es dueño de la deuda predial, así que las vigencias
-que un abono deja totalmente pagas se vuelven una liquidación autorizada de AMS
-del estado de cuenta del que se hizo el acuerdo (`tesoacuerdopredial.recibo`
-guarda el consecutivo del estado de cuenta): `create()` toma las liquidaciones
-de esas vigencias y autoriza la factura, `recordPayment()` registra su pago con
-el número del recibo local. AMS marca entonces las vigencias pagas y refleja la
-factura en `tesoliquidapredial*`; su consecutivo es el `cierre` del abono y el
-`id_recaudo` del recibo. Reemplaza la fila de `factura_predials` y
-`predio_avaluos.pagado` de v0.1, escritas directamente en la base de AMS.
-`assertCanAnnul()` / `annul()` devuelven el pago y anulan la factura al reversar,
-solo si el documento es del mismo predio y vigencias; un abono liquidado antes
-de AMS 0.2 apunta a una factura v0.1 sin recibo en AMS y su reversión se rechaza.
-`discard()` deshace `create()` cuando falla el guardado local.
+Guarda y reversa los abonos de la caja a un acuerdo de financiero
+(`tesoacuerdopredial`), para `tesoreria/predial_abonos/crear`. La pantalla envía
+el acuerdo, el valor, dónde se recaudó, el concepto, la fecha y su llave; lo demás
+se lee aquí. `AcuerdoPredial` dice cuánto se debe y qué vigencias salda el abono:
+desde la más antigua, cada una completa, con lo que sobró de los abonos anteriores.
+
+AMS es dueño de la deuda predial, así que las vigencias que un abono deja
+totalmente pagas se vuelven una factura autorizada de AMS del estado de cuenta del
+que se hizo el acuerdo (`tesoacuerdopredial.recibo` guarda su consecutivo), que
+paga el recibo del abono (`FacturaVigenciasSaldadas`). Su consecutivo es el
+`cierre` del abono y el `id_recaudo` del recibo, y **sus valores son los que se
+contabilizan**. Al guardar:
+
+1. Se revisan el periodo cerrado, el acuerdo, las cuentas y el valor, y se buscan
+   las vigencias en el estado de cuenta. Todavía no se ha escrito nada.
+2. **Primero se deja en `ams_salidas` la anulación de la factura**, con la llave de
+   la pantalla (`fin:desk:{uuid}:annul`, grupo `desk:{uuid}`), para dentro de diez
+   minutos.
+3. Se le pide la factura a AMS con `fin:desk:{uuid}:invoice` y `purpose:
+   agreement_payment`. Con la misma llave, AMS devuelve la misma factura.
+4. Una sola transacción toma el número del abono (el bloqueo del tipo 34, ver
+   `NumeracionAbonos`), cierra la anulación, vuelve a leer el acuerdo con su
+   bloqueo y escribe el abono, el recibo, los dos comprobantes, las vigencias
+   saldadas, la copia, el aviso del recibo para AMS y la auditoría.
+
+Si el paso 4 no llega a ocurrir, por lo que sea, la anulación sale sola; si falla,
+sale enseguida. Si AMS nunca recibió la solicitud, guarda la anulación como marca y
+rechaza la solicitud cuando llegue. Una anulación que ya salió no se cierra: el
+abono se rechaza y la pantalla recibe otra llave. Si AMS no responde la llave se
+conserva, y guardar otra vez continúa el mismo intento. Guardar un abono que ya
+quedó guardado (`tesoabono.clave`) devuelve ese mismo.
+
+`reverse()` comprueba que el `cierre` sea el documento de AMS del mismo predio y
+vigencias, y deshace todo aquí en una transacción. Deja la reversión del recibo y,
+después, la anulación de la factura por su número, así que también sirve para los
+abonos anteriores a las llaves. Los comprobantes se conservan y reciben su
+contrario: 2034 con el número de la reversión y 2005 con el del recibo. También se
+conservan las líneas de presupuesto del recibo anulado, que los informes no cuentan.
+
+Qué cambió el 2026-12-31, cuando reemplazó el código de la pantalla:
+
+- el recibo de las vigencias se contabiliza como en `api/agreement-payment-voucher.php`
+  y en la caja (`ContabilizacionReciboCaja`): los intereses netos de su descuento y
+  con el alumbrado público. La pantalla llevaba los intereses completos y dejaba por
+  fuera el alumbrado;
+- el recibo se recauda de la cuenta puente, donde el abono dejó el dinero. La
+  pantalla debitaba la cuenta que cada concepto tenía para eso;
+- un concepto sin cuentas se rechaza. La pantalla omitía la línea;
+- un acuerdo antiguo puede tener unos pesos menos que AMS, de cuando se firmaba sin
+  los centavos: el recibo y `tesoabono_det` llevan lo que dice AMS, y nada impide el
+  abono;
+- un recibo que AMS nunca registró (v0.1) ya no impide la reversión. Su aviso termina
+  en «nada que reversar», y si AMS todavía tiene la factura pagada, la anulación queda
+  para revisar.
 
 ### `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment`
 
@@ -262,8 +302,7 @@ atrás.
 | `bulkAssessments` | `GET properties/bulk-assessments` | `teso-causacionpredial.php`, `teso-reconocimientoPredial.php` |
 | `getUnconvertedAccountStatements` | `GET account-statements?unconverted` | pantalla de creación de acuerdos (bloqueada) |
 | `softDeleteInvoice` | `DELETE invoices/{c}` | `teso-buscapredial.php` (bloqueada) |
-| `recordPaymentReceipt` (opcionalmente con el número de recibo local y la distribución por vigencia y concepto) | `POST payment-receipts` | `FacturaVigenciasSaldadas`; la caja usa la bandeja de salida |
-| `reverseInvoicePaymentIfRecorded` (envuelve `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `FacturaVigenciasSaldadas` |
+| `getAccountStatement` | `GET account-statements/{c}` | `FacturaVigenciasSaldadas`, pantalla de creación de acuerdos |
 | `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AbonoAcuerdoService` |
 | `generateExogenaReport` | `GET exogena-1476` | `teso-exogena1476.php`, `teso-exogena1476excel.php` |
 | `getEnvironmentalRate` | `GET concepts/environmental` | `teso-reconocimientoPredial.php` |
@@ -273,9 +312,12 @@ atrás.
 | `searchPropertyDirectory`, `lookupProperties`, `getPropertyHistory` | `GET property-directory`, `POST property-directory/lookup`, `GET property-directory/history` | nadie aún; selectores, listados de predios, citaciones, histórico |
 | `listSettlements` | `GET settlements` | nadie aún; reporte de prescripciones |
 
-`getAssessment`, `getAccountStatement`, `reversePaymentReceipt`,
-`createAgreement`, `getAgreement`, `annulAgreement` y `createAuthorizedInvoice`
-ya no tienen quién los llame en financiero.
+`getAssessment`, `createAgreement`, `getAgreement`, `annulAgreement`,
+`createAuthorizedInvoice`, `recordPaymentReceipt`, `reversePaymentReceipt`,
+`reverseInvoicePayment` y `reverseInvoicePaymentIfRecorded` ya no tienen quién los
+llame en financiero. Los recibos, sus reversiones y la anulación de una
+factura van por la bandeja de salida, y la factura autorizada se pide con
+`AMS\BridgeClient` (`FacturaVigenciasSaldadas`).
 
 Las páginas de Office de AMS se alojan en financiero como módulos, no página
 por página: el enlace "Predial" del menú abre `/ams-treasury`, que incrusta el
@@ -349,10 +391,9 @@ de AMS lleguen a producción. `tesoreria/predial_acuerdos/crear` crea un acuerdo
 a partir de un estado de cuenta de AMS del día: guarda el consecutivo del estado
 de cuenta en `tesoacuerdopredial.recibo` y el propietario principal más reciente
 del predio, ambos leídos de AMS. `tesoreria/predial_abonos/crear` registra y
-reversa los abonos localmente (`tesoabono*`, el recibo tipo 1, los comprobantes
-34 / 2034 y el comprobante tipo 5 del recibo, en una transacción) y salda las
-vigencias en AMS con `FacturaVigenciasSaldadas`, de último, así que si AMS se niega
-no se guarda nada. `tesoreria/predial_abonos/buscar` y `editar` listan y muestran
+reversa los abonos con `AbonoPredialRecorder` (arriba): `tesoabono*`, el recibo tipo
+1, los comprobantes 34 / 2034 y 5 / 2005, y una factura de AMS por las vigencias que
+saldan. `tesoreria/predial_abonos/buscar` y `editar` listan y muestran
 los abonos; los nombres de propietarios y los avalúos vienen del directorio de
 predios de AMS.
 
@@ -467,7 +508,8 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionReciboCaja.php` | autocargado | `conceptoscontables_det`, `tesoingresos_predial`, `tesoingresos_predial_det` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionLiquidacion.php` | autocargado | `conceptoscontables_det`, `configbasica` | `comprobante_cab`, `comprobante_det` |
 | `modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoAcuerdoService.php` | autocargado | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoparametros`, `tesoreciboscaja` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det`, `tesoreciboscaja`, `tesoreciboscaja_det`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto` |
-| `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php` | autocargado | — | — |
+| `modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoPredialRecorder.php` | autocargado | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesobancosctas`, `tesoparametros`, `tesoreciboscaja` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det`, `tesoprediosavaluos`, `tesoliquidapredial`, `tesoreciboscaja`, `tesoreciboscaja_det`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `ams_salidas` |
+| `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php` | autocargado | — | `ams_salidas` |
 | `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment.php` | autocargado | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
 | `modules/Tesoreria/ImpuestoPredial/RetiredScreen.php` | autocargado | — | — |
 | `modules/Tesoreria/PuenteAms/CopiaLiquidacion.php` | autocargado | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoliquidapredial_desc`, `tesoprediosavaluos`, `tesoreciboscaja` | las mismas menos `tesoreciboscaja` |
@@ -580,10 +622,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `teso-pdfrecaudostrans.php` | activo | `tesoacuerdopredial` | — |
 | `teso-pdfsinrecaja.php` | activo | `tesoacuerdopredial` | — |
 | `tesoreria/predial_abonos/buscar/teso-abonosPredialBuscar.php` | activo | `tesoabono`, `tesoacuerdopredial`, `tesoreciboscaja` | `tesoabono` |
-| `tesoreria/predial_abonos/crear/ContabilidadTrait.php` | activo | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoliquidapredial_desc` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja_det` |
-| `tesoreria/predial_abonos/crear/LiquidacionTrait.php` | activo | `tesoacuerdopredial_det` | — |
-| `tesoreria/predial_abonos/crear/ReciboTrait.php` | activo | `tesoreciboscaja` | `tesoabono`, `tesoprediosavaluos`, `tesoreciboscaja` |
-| `tesoreria/predial_abonos/crear/teso-abonosPredialCrear.php` | activo | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det` |
+| `tesoreria/predial_abonos/crear/teso-abonosPredialCrear.php` | activo | `tesoabono`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos`, `tesobancosctas` | — (`AbonoPredialRecorder`) |
 | `tesoreria/predial_abonos/editar/teso-abonosPredialEditar.php` | activo | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det` | — |
 | `tesoreria/predial_acuerdos/buscar/teso-acuerdosPredialBuscar.php` | bloqueado | `tesoabono`, `tesoacuerdopredial`, `tesoacuerdopredial_pagos` | `tesoacuerdopredial` |
 | `tesoreria/predial_acuerdos/crear/teso-acuerdosPredialCrear.php` | activo | `tesoacuerdopredial` | `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` |

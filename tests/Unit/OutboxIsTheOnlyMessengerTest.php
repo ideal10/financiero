@@ -26,8 +26,8 @@ final class OutboxIsTheOnlyMessengerTest extends TestCase
     /** What may, and why. */
     private const array ALLOWED = [
         'app/Http/Controllers/Administracion/Sistema/AmsBridgeController.php' => 'asks AMS whether it is there',
-        'modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoAcuerdoService.php' => 'the agreement payments of the old screen, until they have their own outbox messages',
-        'modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php' => 'the same',
+        'modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoAcuerdoService.php' => 'agreement payments kept in AMS, which no screen records yet',
+        'modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php' => 'asks for the invoice of the years a payment settles, with its annulment already in the outbox',
         'modules/Tesoreria/PuenteAms/SalidasSender.php' => 'delivers the outbox',
     ];
 

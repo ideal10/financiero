@@ -97,6 +97,12 @@ final readonly class BridgeAnswer
         return str_starts_with((string) $this->code, 'data.');
     }
 
+    /** What staff read of an answer that is not done. */
+    public function forStaff(): string
+    {
+        return $this->isConfig() || $this->isData() ? $this->message : ApiException::NO_ANSWER;
+    }
+
     private static function retryAfter(ResponseInterface $response): ?int
     {
         $value = trim($response->getHeaderLine('Retry-After'));

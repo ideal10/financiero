@@ -4,174 +4,171 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Acuerdos;
 
-use AMS\Client;
-use AMS\PropertyTax;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AcuerdoPredial;
 use Modules\Tesoreria\ImpuestoPredial\Acuerdos\FacturaVigenciasSaldadas;
-use Exception;
-use GuzzleHttp\Client as GuzzleClient;
-use GuzzleHttp\Handler\MockHandler;
-use GuzzleHttp\HandlerStack;
-use GuzzleHttp\Middleware;
-use GuzzleHttp\Psr7\Response;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\InvalidAbono;
+use Modules\Tesoreria\PuenteAms\DocumentoPredial;
+use mysqli;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Http\Message\RequestInterface;
+use ReflectionClass;
+use Tests\Unit\FakesAmsAnswers;
 
 /**
- * The AMS side of a local agreement payment (abono): the fiscal years it
- * settles become a paid authorized invoice of the agreement's account
- * statement, and reversing it takes the payment back and annuls the invoice.
+ * What AMS is asked for the fiscal years a payment settles. With the outbox
+ * and the payment itself, in AbonoPredialRecorderTest.
  */
 final class FacturaVigenciasSaldadasTest extends TestCase
 {
-    /** @var array<int, array{request: RequestInterface}> */
-    private $sent = [];
+    use FakesAmsAnswers;
 
-    protected function setUp(): void
+    private const string KEY = '7b0e4b9e-0000-4000-8000-000000000001';
+
+    private const array STATEMENT = ['consecutive' => 41, 'year_amounts' => [], 'assessments' => [
+        ['id' => '01AAA', 'fiscal_year' => 2022],
+        ['id' => '01BBB', 'fiscal_year' => 2023],
+        ['id' => '01CCC', 'fiscal_year' => 2024],
+    ]];
+
+    public function test_it_takes_the_settled_years_of_the_statement(): void
     {
-        foreach (['AMS_SCHEME' => 'http', 'AMS_HOST' => 'ams.test', 'AMS_PORT' => '80', 'AMS_TOKEN' => 'secret'] as $key => $value) {
-            $_ENV[$key] = $value;
-        }
+        $this->amsWillAnswer(200, self::STATEMENT);
 
-        $_SERVER['HTTP_HOST'] = 'demo.financiero.test';
-    }
+        $this->assertSame(['01AAA', '01CCC'], $this->invoices()->assessments('41', [2024, 2022]));
 
-    public function test_it_authorizes_an_invoice_for_the_settled_years_of_the_statement(): void
-    {
-        $invoice = $this->invoice([
-            $this->json(['consecutive' => 41, 'assessments' => [
-                ['id' => '01AAA', 'fiscal_year' => 2022],
-                ['id' => '01BBB', 'fiscal_year' => 2023],
-                ['id' => '01CCC', 'fiscal_year' => 2024],
-            ]]),
-            $this->json(['consecutive' => 512], 201),
-        ]);
-
-        $this->assertSame(512, $invoice->create('41', ['2024', 2022]));
-
-        $this->assertRequest(0, 'GET', '/office/api/financiero/property-tax/account-statements/41');
-        $this->assertRequest(1, 'POST', '/office/api/financiero/property-tax/authorized-invoices', [
-            'account_statement_consecutive' => 41,
-            'assessment_ids' => ['01AAA', '01CCC'],
-        ]);
+        $this->assertSame(['GET /account-statements/41'], $this->amsPaths());
     }
 
     public function test_it_refuses_a_statement_that_is_not_a_consecutive_before_calling_ams(): void
     {
-        $invoice = $this->invoice([]);
-
-        try {
-            $invoice->create('01JF3Q8Z5W6X7Y8Z9A0B1C2D3E', [2024]);
-            $this->fail('An AMS id instead of a consecutive must be refused.');
-        } catch (Exception $e) {
-            $this->assertStringContainsString('tesoacuerdopredial.recibo', $e->getMessage());
+        foreach (['01JF3Q8Z5W6X7Y8Z9A0B1C2D3E', '', '0'] as $statement) {
+            try {
+                $this->invoices()->assessments($statement, [2024]);
+                $this->fail('An AMS id instead of a consecutive must be refused.');
+            } catch (InvalidAbono $e) {
+                $this->assertStringContainsString('tesoacuerdopredial.recibo', $e->getMessage());
+            }
         }
 
-        $this->assertSame([], $this->sent);
+        $this->assertSame([], $this->amsPaths());
     }
 
-    public function test_it_refuses_years_the_statement_does_not_liquidate(): void
+    /**
+     * @param  callable(self): void  $answer
+     */
+    #[DataProvider('unusableStatements')]
+    public function test_it_says_why_a_statement_cannot_be_used(callable $answer, string $message): void
     {
-        $invoice = $this->invoice([
-            $this->json(['consecutive' => 41, 'assessments' => [['id' => '01AAA', 'fiscal_year' => 2022]]]),
-        ]);
+        $answer($this);
 
-        $this->expectExceptionMessage('no liquida las vigencias 2023');
+        $this->expectExceptionObject(new InvalidAbono($message));
+        $this->invoices()->assessments('41', [2022, 2025]);
+    }
+
+    /**
+     * @return array<string, array{callable, string}>
+     */
+    public static function unusableStatements(): array
+    {
+        return [
+            'without one of the years' => [static fn (self $test) => $test->amsWillAnswer(200, self::STATEMENT), 'El estado de cuenta 41 de AMS no liquida las vigencias 2025.'],
+            'that does not exist' => [static fn (self $test) => $test->amsWillRefuse('data.document_missing', 404), 'El estado de cuenta 41 no existe en AMS.'],
+            'of an AMS from before the contract' => [static fn (self $test) => $test->amsWillAnswer(200, array_diff_key(self::STATEMENT, ['year_amounts' => 1])), 'El AMS de esta entidad todavía no está actualizado para recibir abonos.'],
+            'nobody answers for' => [static fn (self $test) => $test->amsWillNotAnswer(), 'AMS no responde. Intente de nuevo en unos minutos.'],
+        ];
+    }
+
+    public function test_it_asks_for_the_invoice_as_the_contract_says(): void
+    {
+        $example = self::contractExample('authorized_invoice');
+        $this->amsWillAnswerAs('authorized_invoice', 'recorded');
+
+        $invoice = $this->create();
+
+        $this->assertSame(['POST /authorized-invoices'], $this->amsPaths());
+        $this->assertSame($example['request'], $this->amsBody(0));
+        $this->assertSame($example['headers']['Idempotency-Key'], $this->amsCalls[0]['request']->getHeaderLine('Idempotency-Key'));
+        $this->assertSame(
+            [DocumentoPredial::AUTHORIZED_INVOICE, 1203, 25800000, '010000010001000', '900000001', '2026-12-30', 'Años liquidados: 2025 2026'],
+            [$invoice->type, $invoice->consecutive, $invoice->total, $invoice->cadastralCode, $invoice->payer, $invoice->issuedAt, $invoice->concept],
+        );
+    }
+
+    /**
+     * @param  callable(self): void  $answer
+     */
+    #[DataProvider('refusals')]
+    public function test_it_says_why_there_is_no_invoice(callable $answer, string $message, bool $isKeySpent): void
+    {
+        $answer($this);
 
         try {
-            $invoice->create(41, [2022, 2023]);
-        } finally {
-            $this->assertCount(1, $this->sent);
+            $this->create();
+            $this->fail('There is no invoice.');
+        } catch (InvalidAbono $e) {
+            $this->assertSame([$message, $isKeySpent], [$e->getMessage(), $e->isKeySpent]);
         }
     }
 
-    public function test_it_records_the_payment_against_the_authorized_invoice(): void
+    /**
+     * @return array<string, array{callable, string, bool}>
+     */
+    public static function refusals(): array
     {
-        $invoice = $this->invoice([$this->json(['consecutive' => 9], 201)]);
+        $as = static fn (string $name): callable => static fn (self $test) => $test->amsWillAnswerAs('authorized_invoice', $name);
+        $silence = 'AMS no responde. Intente de nuevo en unos minutos.';
 
-        $invoice->recordPayment(512, 1500.5, 3301);
-
-        $this->assertRequest(0, 'POST', '/office/api/financiero/property-tax/payment-receipts', [
-            'authorized_invoice_consecutive' => 512,
-            'amount' => '1500.50',
-            'financiero_receipt_number' => 3301,
-        ]);
+        return [
+            'silence' => [static fn (self $test) => $test->amsWillNotAnswer(), $silence, false],
+            'an error' => [$as('internal'), $silence, false],
+            'a bad token' => [$as('token_invalid'), 'El token no es el de esta entidad.', false],
+            'years in another document' => [$as('years_not_open'), 'Una de las vigencias ya está pagada o en otro documento.', true],
+            'it was annulled before it arrived' => [$as('booking_reversed'), 'La reversión de este registro ya se recibió.', true],
+            'the same key for something else' => [$as('idempotency_conflict'), 'El abono cambió desde el intento anterior, que se anuló: guárdelo otra vez.', true],
+            'amounts that do not add up' => [
+                static fn (self $test) => $test->amsWillAnswer(201, ['amount' => '1'] + self::contractExample('authorized_invoice')['answers'][0]['body']),
+                'AMS creó la liquidación con datos que no se pueden recaudar: Los totales de las vigencias (258000) no suman el total de la factura 1.',
+                true,
+            ],
+        ];
     }
 
-    public function test_it_annuls_a_paid_invoice_of_the_same_property_and_years(): void
+    public function test_it_checks_the_document_before_a_reversal(): void
     {
-        $invoice = $this->invoice([
-            $this->json($this->document('paid')),
-            $this->json(['reversed_at' => '2026-12-15 10:00:00']),
-            $this->json(['deleted_at' => '2026-12-15 10:00:00']),
-        ]);
+        $this->amsWillAnswer(200, $this->document('paid'));
 
-        $document = $invoice->assertCanAnnul(512, '01-02-03', ['2023', '2022']);
-        $invoice->annul($document);
+        $this->assertSame(['type' => 'authorized_invoice', 'state' => 'paid'], $this->invoices()->check(512, '01-02-03', [2023, 2022]));
 
-        $this->assertRequest(0, 'GET', '/office/api/financiero/property-tax/documents/512');
-        $this->assertRequest(1, 'DELETE', '/office/api/financiero/property-tax/invoices/512/payment-receipt');
-        $this->assertRequest(2, 'DELETE', '/office/api/financiero/property-tax/invoices/512');
-    }
-
-    public function test_an_annulled_invoice_is_left_alone_and_an_open_one_is_only_deleted(): void
-    {
-        $invoice = $this->invoice([$this->json(['deleted_at' => '2026-12-15 10:00:00'])]);
-
-        $invoice->annul($this->document('annulled'));
-        $this->assertSame([], $this->sent);
-
-        $invoice->annul($this->document('open'));
-        $this->assertCount(1, $this->sent);
-        $this->assertRequest(0, 'DELETE', '/office/api/financiero/property-tax/invoices/512');
+        $this->assertSame(['GET /documents/512'], $this->amsPaths());
     }
 
     public function test_it_will_not_annul_a_document_of_another_property_or_other_years(): void
     {
         foreach ([['01-09-09', [2022, 2023]], ['01-02-03', [2023]]] as [$code, $years]) {
-            $invoice = $this->invoice([$this->json($this->document('paid'))]);
+            $this->amsWillAnswer(200, $this->document('paid'));
 
             try {
-                $invoice->assertCanAnnul(512, $code, $years);
+                $this->invoices()->check(512, $code, $years);
                 $this->fail('A document that does not match the payment must not be annulled.');
-            } catch (Exception $e) {
+            } catch (InvalidAbono $e) {
                 $this->assertStringContainsString('no corresponde', $e->getMessage());
             }
         }
     }
 
-    public function test_it_will_not_annul_a_paid_invoice_whose_payment_ams_never_recorded(): void
+    public function test_a_document_that_cannot_be_checked_is_not_annulled(): void
     {
-        // A v0.1 invoice: paid, but without an AMS payment receipt to reverse.
-        $invoice = $this->invoice([new Response(404, ['Content-Type' => 'application/json'], '{"code":"data.document_missing","message":"No existe."}')]);
+        $this->amsWillRefuse('data.document_missing', 404);
+        $this->amsWillNotAnswer();
 
-        $this->expectExceptionMessage('no tiene registrado el pago de la liquidación 512');
-
-        try {
-            $invoice->annul($this->document('paid'));
-        } finally {
-            $this->assertCount(1, $this->sent);
+        foreach ([77 => 'La liquidación 77 del abono no existe en AMS.', 78 => 'AMS no responde. Intente de nuevo en unos minutos.', 0 => 'El abono no tiene liquidación (cierre) que anular en AMS.'] as $number => $message) {
+            try {
+                $this->invoices()->check($number, '01-02-03', [2022]);
+                $this->fail("It went on with {$number}.");
+            } catch (InvalidAbono $e) {
+                $this->assertSame($message, $e->getMessage());
+            }
         }
-    }
-
-    public function test_a_missing_document_is_reported_by_number(): void
-    {
-        $invoice = $this->invoice([new Response(404, ['Content-Type' => 'application/json'], '{"code":"data.document_missing","message":"No existe."}')]);
-
-        $this->expectExceptionMessage('La liquidación 77 del abono no existe en AMS.');
-
-        $invoice->assertCanAnnul(77, '01-02-03', [2022]);
-    }
-
-    public function test_discard_reverses_the_payment_only_when_it_was_recorded(): void
-    {
-        $invoice = $this->invoice([$this->json(['deleted_at' => 'x']), $this->json([]), $this->json(['deleted_at' => 'x'])]);
-
-        $invoice->discard(512, false);
-        $invoice->discard(513, true);
-
-        $this->assertRequest(0, 'DELETE', '/office/api/financiero/property-tax/invoices/512');
-        $this->assertRequest(1, 'DELETE', '/office/api/financiero/property-tax/invoices/513/payment-receipt');
-        $this->assertRequest(2, 'DELETE', '/office/api/financiero/property-tax/invoices/513');
     }
 
     /**
@@ -180,47 +177,24 @@ final class FacturaVigenciasSaldadasTest extends TestCase
     private function document(string $state): array
     {
         return [
-            'document_type' => 'authorized_invoice',
-            'consecutive' => 512,
-            'state' => $state,
-            'cadastral_code' => '01-02-03',
-            'years' => [['fiscal_year' => 2022, 'total' => '700'], ['fiscal_year' => 2023, 'total' => '800']],
+            'ok' => true, 'outcome' => 'ready', 'document_type' => 'authorized_invoice', 'consecutive' => 512, 'state' => $state,
+            'cadastral_code' => '01-02-03', 'years' => [['fiscal_year' => 2022, 'total' => '700'], ['fiscal_year' => 2023, 'total' => '800']],
         ];
     }
 
-    /**
-     * @param array<string, mixed> $body
-     */
-    private function json(array $body, int $status = 200): Response
+    private function create(): DocumentoPredial
     {
-        return new Response($status, ['Content-Type' => 'application/json'], (string) json_encode($body));
-    }
-
-    /**
-     * @param Response[] $responses
-     */
-    private function invoice(array $responses): FacturaVigenciasSaldadas
-    {
-        $stack = HandlerStack::create(new MockHandler($responses));
-        $stack->push(Middleware::history($this->sent));
-
-        return new FacturaVigenciasSaldadas(new PropertyTax(new Client(new GuzzleClient(['handler' => $stack]))));
-    }
-
-    /**
-     * @param array<string, mixed>|null $body
-     */
-    private function assertRequest(int $index, string $method, string $path, ?array $body = null): void
-    {
-        $request = $this->sent[$index]['request'];
-
-        $this->assertSame($method, $request->getMethod());
-        $this->assertSame('demo.ams.test', $request->getUri()->getHost());
-        $this->assertSame($path, $request->getUri()->getPath());
-        $this->assertSame('Bearer secret', $request->getHeaderLine('Authorization'));
-
-        if ($body !== null) {
-            $this->assertSame($body, json_decode((string) $request->getBody(), true));
+        $agreement = (new ReflectionClass(AcuerdoPredial::class))->newInstanceWithoutConstructor();
+        foreach (['cadastralCode' => '010000010001000', 'payer' => '900000001', 'statement' => '300'] as $property => $value) {
+            (new ReflectionClass(AcuerdoPredial::class))->getProperty($property)->setValue($agreement, $value);
         }
+
+        return $this->invoices()->create(self::KEY, $agreement, self::contractExample('authorized_invoice')['request']['assessment_ids'], 'Años liquidados: 2025 2026', '2026-12-30');
+    }
+
+    /** None of this reaches the database. */
+    private function invoices(): FacturaVigenciasSaldadas
+    {
+        return new FacturaVigenciasSaldadas(new mysqli(), $this->ams(), $this->amsPropertyTax());
     }
 }

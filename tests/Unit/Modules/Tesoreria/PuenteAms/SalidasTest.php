@@ -275,6 +275,33 @@ final class SalidasTest extends TestCase
         $this->assertSame('', $this->sender($con)->notice('fin:receipt:503:0'));
     }
 
+    public function test_what_was_armed_leaves_only_if_nobody_closes_it(): void
+    {
+        $con = $this->outbox();
+        $messages = new SalidasRepository($con);
+        $rows = static fn (string $sql): array => $con->query($sql)->fetch_all();
+        $arm = static fn (string $key, int $seconds = 600): bool => $messages->arm(TipoSalida::InvoiceAnnulment, $key, "desk:{$key}", [], '1010', $seconds);
+        $this->assertTrue($arm('a'));
+        $this->assertTrue($arm('b'));
+        $this->assertSame(['sent' => 0, 'failed' => 0], $this->sender($con)->flush(), 'They are not due.');
+
+        $con->query('UPDATE ams_salidas SET proximo_intento = NOW() + INTERVAL 5 SECOND');
+        $this->assertTrue($arm('a'), 'Again: it has the whole time.');
+        $this->assertSame([['a', '1'], ['b', '0']], $rows('SELECT llave, proximo_intento > NOW() + INTERVAL 590 SECOND FROM ams_salidas ORDER BY id'));
+
+        $this->assertTrue($messages->disarm('a'));
+        $this->assertFalse($messages->disarm('a'), 'Only once.');
+        $this->assertFalse($arm('a'), 'It was closed.');
+
+        $con->query('UPDATE ams_salidas SET proximo_intento = NOW()');
+        $this->amsWillAnswerAs('invoice_annulment', 'recorded');
+        $this->assertSame(['sent' => 1, 'failed' => 0], $this->sender($con)->flush());
+        $this->assertSame([['a', 'resuelto'], ['b', 'enviado']], $rows('SELECT llave, estado FROM ams_salidas ORDER BY id'));
+        $this->assertFalse($messages->disarm('b'), 'It left.');
+        $this->assertFalse($arm('b'));
+        $this->assertSame([['b', 'enviado']], $rows("SELECT llave, estado FROM ams_salidas WHERE llave = 'b'"));
+    }
+
     public function test_a_broken_outbox_does_not_break_the_receipt(): void
     {
         $con = $this->throwawayDatabase();

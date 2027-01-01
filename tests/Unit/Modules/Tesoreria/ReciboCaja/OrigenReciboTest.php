@@ -24,8 +24,7 @@ final class OrigenReciboTest extends TestCase
     {
         $con = $this->cashReceiptDatabase();
         $con->query('ALTER TABLE tesoreciboscaja DROP COLUMN origen_tipo, DROP COLUMN origen_id');
-        $con->query('CREATE TABLE tesoabono (id_abono INT, tipomovimiento VARCHAR(3), recibo INT)');
-        $con->query("INSERT INTO tesoabono VALUES (70, '201', 9), (71, '401', 10)");
+        $con->query("INSERT INTO tesoabono (id_abono, tipomovimiento, recibo) VALUES (70, '201', 9), (71, '401', 10)");
         $con->query(RegistroContable::CREATE_TABLE);
         foreach ([
             ['electronic_payment', '01JGF0000000000000000000EP', '{"id_recibos":1}'],

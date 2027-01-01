@@ -300,16 +300,19 @@ contabilizaría un documento cuya reversión llegó primero.
 
 ### Lo que se le avisa a AMS
 
-Lo que este lado le cuenta a AMS (hoy, los recibos de caja de predial y sus
-anulaciones) pasa por la bandeja de salida, `ams_salidas`
+Lo que este lado le cuenta a AMS (los recibos de caja de predial, los de los
+abonos a acuerdos, sus anulaciones y la de una factura que pidió) pasa por la bandeja de salida, `ams_salidas`
 (`Modules\Tesoreria\PuenteAms\SalidasRepository`). El mensaje se escribe en la
 transacción de lo que cuenta y lo envía después del commit `SalidasSender`, con
 `AMS\BridgeClient`:
 
 - **Nunca se llama a AMS para avisarle algo dentro de una transacción ni desde el
   código de una pantalla**: la respuesta se puede perder.
-  `OutboxIsTheOnlyMessengerTest` lista las únicas excepciones, los abonos
-  antiguos.
+  `OutboxIsTheOnlyMessengerTest` lista las únicas excepciones, con su razón.
+- **Si algo hay que pedirlo antes** (la factura de las vigencias que salda un
+  abono), se deja primero lo que lo deshace (`SalidasRepository::arm()`) y se cierra
+  en la transacción que guarda lo demás (`disarm()`). Si eso no llega a ocurrir,
+  sale solo.
 - **Cada mensaje tiene una llave fija** (`fin:receipt:501:0`, y `:reversal`): si se
   envía otra vez, AMS no hace nada.
 - **Los mensajes de un documento conservan su orden**, y cada uno lo envía una

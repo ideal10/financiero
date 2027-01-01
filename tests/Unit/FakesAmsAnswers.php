@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use AMS\BridgeClient;
+use AMS\Client;
+use AMS\PropertyTax;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
@@ -42,11 +44,22 @@ trait FakesAmsAnswers
 
     private function ams(): BridgeClient
     {
+        return new BridgeClient($this->amsHttp());
+    }
+
+    /** The same AMS, for the code that reads it with AMS\PropertyTax. */
+    private function amsPropertyTax(): PropertyTax
+    {
+        return new PropertyTax(new Client($this->amsHttp()));
+    }
+
+    private function amsHttp(): GuzzleClient
+    {
         $this->amsAnswers ??= new MockHandler();
         $stack = HandlerStack::create($this->amsAnswers);
         $stack->push(Middleware::history($this->amsCalls));
 
-        return new BridgeClient(new GuzzleClient(['handler' => $stack]));
+        return new GuzzleClient(['handler' => $stack]);
     }
 
     /**

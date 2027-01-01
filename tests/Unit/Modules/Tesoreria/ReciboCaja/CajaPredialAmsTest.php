@@ -362,7 +362,6 @@ final class CajaPredialAmsTest extends TestCase
     {
         $con = $this->chart();
         $con->query("ALTER TABLE tesoreciboscaja AUTO_INCREMENT = {$nextReceipt}");
-        $con->query('CREATE TABLE tesoabono (recibo INT, tipomovimiento VARCHAR(3), tercero VARCHAR(30), idacuerdo INT)');
         $this->insert($con, 'tesoparametros', ['cuentacaja' => '110505', 'cobro_ambiental' => 'N']);
         $this->insert($con, 'teso_cajas', ['id' => 1, 'nombre' => 'Caja principal', 'cuenta' => '110505', 'principal' => 1, 'estado' => 'S']);
         $this->insert($con, 'centrocostos_seccionpresupuestal', ['id_sp' => '16']);

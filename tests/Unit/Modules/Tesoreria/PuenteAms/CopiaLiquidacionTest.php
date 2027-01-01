@@ -108,6 +108,11 @@ final class CopiaLiquidacionTest extends TestCase
         $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 2, 'id_recaudo' => 1201, 'tipo' => '3', 'estado' => 'S']);
         $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 3, 'id_recaudo' => 1201, 'tipo' => '1', 'estado' => 'S', 'origen_tipo' => OrigenRecibo::AGREEMENT_PAYMENT, 'origen_id' => '1201']);
         $this->assertFalse($copy->isCollected(1201));
+        $this->insert($con, 'tesoabono', ['id_abono' => 40, 'tipomovimiento' => '201', 'recibo' => 3, 'cierre' => 1201]);
+        $this->assertTrue($copy->isCollected(1201), 'An agreement payment of the desk collects its invoice.');
+        $con->query('UPDATE tesoabono SET cierre = 1202');
+        $this->assertFalse($copy->isCollected(1201), 'It collected another one.');
+        $con->query('DELETE FROM tesoabono');
 
         foreach ([OrigenRecibo::INVOICE, OrigenRecibo::ELECTRONIC_PAYMENT] as $number => $origin) {
             $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 10 + $number, 'id_recaudo' => 1201, 'tipo' => '1', 'estado' => 'S', 'origen_tipo' => $origin]);

@@ -104,7 +104,7 @@ final class AmsWriteEndpointsTest extends TestCase
         $this->assertAnswer(200, ['outcome' => 'booked', 'numerotipo' => 41], $this->call('agreement-payment-voucher', $this->agreementPayment()));
         $this->assertAnswer(200, ['outcome' => 'booked', 'numerotipo' => 14], $this->call('agreement-payment-voucher', $this->agreementPayment(['payment_consecutive' => 14])));
         $this->assertAnswer(200, ['outcome' => 'booked', 'numerotipo' => 42], $this->call('agreement-payment-voucher', $this->agreementPayment(['payment_consecutive' => 41])));
-        $this->assertSame(42, (new NumeracionAbonos($con))->last(), 'The next desk payment takes 43.');
+        $this->assertSame(43, (new NumeracionAbonos($con))->next(), 'The one the next desk payment takes.');
         $this->assertSame([['Abono AMS n.° 41: Abono acuerdo 3']], $this->rows($con, 'SELECT DISTINCT detalle FROM comprobante_det WHERE tipo_comp = 34 AND numerotipo = 42'));
     }
 

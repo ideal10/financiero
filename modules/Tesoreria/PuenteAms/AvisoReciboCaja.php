@@ -79,9 +79,9 @@ final readonly class AvisoReciboCaja
      *
      * @return string how the receipt's notice is, for staff
      */
-    public function tellCollected(int $receipt, DocumentoPredial $document): string
+    public function tellCollected(int $receipt, string $documentType, int $consecutive): string
     {
-        $this->sender->deliver(self::group((string) $document->type, $document->consecutive));
+        $this->sender->deliver(self::group($documentType, $consecutive));
 
         return $this->sender->notice(self::key($receipt));
     }
@@ -127,7 +127,7 @@ final readonly class AvisoReciboCaja
         return self::key($receipt).':reversal';
     }
 
-    private static function group(string $documentType, int $consecutive): string
+    public static function group(string $documentType, int $consecutive): string
     {
         return "{$documentType}:{$consecutive}";
     }

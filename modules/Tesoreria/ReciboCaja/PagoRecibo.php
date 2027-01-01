@@ -48,6 +48,16 @@ final readonly class PagoRecibo
     }
 
     /**
+     * El pago exacto de un documento, en una sola cuenta.
+     *
+     * @param  int  $total  en centavos
+     */
+    public static function exact(int $total): self
+    {
+        return new self('', $total, 0, '', '', []);
+    }
+
+    /**
      * @param  callable(string): string  $accountOf  la cuenta contable de un número de cuenta bancaria, '' si no existe
      *
      * @throws InvalidReciboCaja si los valores no cuadran o falta un parámetro

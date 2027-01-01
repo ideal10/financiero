@@ -284,15 +284,19 @@ would book a document whose reversal arrived first.
 
 ### What AMS is told
 
-What this side tells AMS (today, the property tax cash receipts and their
-annulments) goes through the outbox, `ams_salidas`
+What this side tells AMS (the property tax cash receipts, those of the agreement
+payments, their annulments and that of an invoice it asked for) goes through the outbox, `ams_salidas`
 (`Modules\Tesoreria\PuenteAms\SalidasRepository`). The message is written in the
 transaction of what it tells and sent after the commit by `SalidasSender`, with
 `AMS\BridgeClient`:
 
 - **Never call AMS to tell it something inside a transaction or a screen's own
   code**: its answer can be lost. `OutboxIsTheOnlyMessengerTest` lists the only
-  exceptions, the old agreement payments.
+  exceptions, with their reason.
+- **When something has to be asked for first** (the invoice of the years an
+  agreement payment settles), queue what undoes it before asking
+  (`SalidasRepository::arm()`), and close it in the transaction that saves the
+  rest (`disarm()`). If that never happens, it leaves by itself.
 - **Each message has a fixed key** (`fin:receipt:501:0`, plus `:reversal`), so
   sending it again does nothing in AMS.
 - **The messages of one document keep their order**, and one request at a time

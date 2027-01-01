@@ -10,6 +10,7 @@ var app = new Vue({
             isModalCuotas:false,
             isModalAbono:false,
             isCheckAll:false,
+            txtClave:"",
             arrAcuerdos:[],
             arrAcuerdosCopy:[],
             arrAbonos:[],
@@ -55,6 +56,7 @@ var app = new Vue({
             this.arrCuentasCopy = objData.cuentas;
             this.arrAbonos = objData.abonos;
             this.arrAbonosCopy = objData.abonos;
+            this.txtClave = objData.clave;
             this.txtResultados = this.arrAcuerdosCopy.length;
             this.txtResultadosCuentas = this.arrCuentasCopy.length;
             this.txtResultadosAbono = this.arrAbonosCopy.length;
@@ -81,9 +83,11 @@ var app = new Vue({
                     return false;
                 }
                 obj ={
-                    cuenta:this.objCuenta,
-                    acuerdo:this.objAcuerdo,
-                    abono:this.txtPagoTotal,
+                    clave:this.txtClave,
+                    cuenta:this.objCuenta.cuenta,
+                    acuerdo:this.objAcuerdo.id,
+                    concepto:this.objAcuerdo.concepto,
+                    abono:Number(this.txtPagoTotal).toFixed(2),
                     recaudado:this.selectRecaudado
                 }
             }else{
@@ -114,9 +118,22 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData =  await response.json();
                     vueContext.isLoading = true;
+                    let objData;
+                    try{
+                        const response = await fetch(URL,{method:"POST",body:formData});
+                        objData = await response.json();
+                    }catch(error){
+                        vueContext.isLoading = false;
+                        const isAbono = vueContext.selectMovimiento==201;
+                        Swal.fire("Error","No se recibió la respuesta. "+(isAbono
+                            ? "Guarde de nuevo sin recargar la pantalla: si el abono ya quedó guardado, no se repite."
+                            : "Recargue la pantalla y revise si el abono ya quedó reversado."),"error");
+                        return;
+                    }
+                    if(objData.clave){
+                        vueContext.txtClave = objData.clave;
+                    }
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         vueContext.isLoading = false;

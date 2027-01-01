@@ -17,6 +17,11 @@ use mysqli;
  *
  * The accounting reports join headers and lines by type and number, so a
  * number that has a voucher, even an annulled one, is never given again.
+ *
+ * Every number is taken with the type locked until the transaction ends, so
+ * the desk and AMS, or two desks, never take the same. Take it before the
+ * transaction reads anything else: what it reads later is then what the one
+ * before it left.
  */
 final readonly class NumeracionAbonos
 {
@@ -24,25 +29,28 @@ final readonly class NumeracionAbonos
     {
     }
 
-    /**
-     * The voucher number of an AMS payment: its own, or the next free one. The
-     * type stays locked until the transaction ends, so two payments never take
-     * the same.
-     */
+    /** The next number of a payment of the desk, or of its reversal. */
+    public function next(): int
+    {
+        return $this->last() + 1;
+    }
+
+    /** The voucher number of an AMS payment: its own, or the next free one. */
     public function numberFor(int $payment): int
     {
-        $last = $this->last(lock: true);
+        $last = $this->last();
         $isTaken = (new ComprobanteReader($this->connection))->headerDates(new ComprobanteKey(AbonoAcuerdoService::VOUCHER_TYPE, $payment)) !== []
             || Query::select($this->connection, 'SELECT 1 FROM tesoabono WHERE id_abono = ? LIMIT 1', [$payment]) !== [];
 
         return $isTaken ? $last + 1 : $payment;
     }
 
-    /** The last number of either series. */
-    public function last(bool $lock = false): int
+    /** The last number of either series. The vouchers go first: both sides wait there. */
+    private function last(): int
     {
-        $desk = Query::select($this->connection, 'SELECT MAX(id_abono) AS last_number FROM tesoabono')[0]['last_number'] ?? 0;
+        $voucher = (new ComprobanteReader($this->connection))->lastNumber(AbonoAcuerdoService::VOUCHER_TYPE, lock: true);
+        $desk = Query::select($this->connection, 'SELECT MAX(id_abono) AS last_number FROM tesoabono FOR UPDATE')[0]['last_number'] ?? 0;
 
-        return max((int) $desk, (new ComprobanteReader($this->connection))->lastNumber(AbonoAcuerdoService::VOUCHER_TYPE, $lock));
+        return max($voucher, (int) $desk);
     }
 }

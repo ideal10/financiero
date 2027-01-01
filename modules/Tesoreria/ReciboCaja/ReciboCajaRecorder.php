@@ -134,7 +134,7 @@ final class ReciboCajaRecorder
             throw $e;
         }
 
-        return new ReciboGuardado($number, $document === null ? '' : $this->notices->tellCollected($number, $document));
+        return new ReciboGuardado($number, $document === null ? '' : $this->notices->tellCollected($number, (string) $document->type, $document->consecutive));
     }
 
     /**

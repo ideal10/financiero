@@ -32,4 +32,23 @@ final class NumeracionAbonosTest extends TestCase
         $this->assertSame(15, (new NumeracionAbonos($con))->numberFor(13), 'It waits for the other one.');
         $con->rollback();
     }
+
+    /** What the transaction reads after it is what the other one left. */
+    public function test_a_desk_payment_waits_for_the_one_being_saved(): void
+    {
+        $con = $this->throwawayDatabase();
+        $this->createVoucherTables($con);
+        $con->query('CREATE TABLE tesoabono (id_abono INT NOT NULL)');
+        $con->query('INSERT INTO tesoabono VALUES (20)');
+
+        $other = $this->secondConnection();
+        $other->begin_transaction();
+        $this->assertSame(21, (new NumeracionAbonos($other))->next());
+        $other->query('INSERT INTO tesoabono VALUES (21)');
+        $this->commitShortly($other);
+
+        $con->begin_transaction();
+        $this->assertSame(22, (new NumeracionAbonos($con))->next());
+        $con->rollback();
+    }
 }

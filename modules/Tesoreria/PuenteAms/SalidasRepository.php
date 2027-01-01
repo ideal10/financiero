@@ -20,6 +20,10 @@ use mysqli;
  * which has until `proximo_intento` to say what came of it; `enviado` was
  * accepted; `revisar` was refused for what it says and waits for staff;
  * `resuelto` needs nothing more, because it was undone.
+ *
+ * What has to be undone in AMS if this side never gets to save its part is
+ * queued before asking for it (arm()) and closed with what is saved (disarm()):
+ * it leaves by itself when nobody closes it, however the request ended.
  */
 final readonly class SalidasRepository
 {
@@ -59,6 +63,9 @@ final readonly class SalidasRepository
     /** Bytes of a TEXT column. */
     private const int LONGEST_ANSWER = 65535;
 
+    /** A condition: AMS never heard of the message. */
+    private const string UNTOLD = "estado = 'pendiente' AND intentos = 0";
+
     /** The bodies are ASCII, so the table's charset does not matter. */
     private const int JSON = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES;
 
@@ -80,12 +87,32 @@ final readonly class SalidasRepository
      */
     public function queue(TipoSalida $type, string $key, string $group, array $body, string $user): void
     {
-        Query::execute(
-            $this->connection,
-            'INSERT INTO '.self::TABLE." (tipo, llave, grupo, cuerpo, huella, correlacion, estado, proximo_intento, creado_por, creado_en)
-             VALUES (?, ?, ?, ?, ?, ?, 'pendiente', NOW(), ?, NOW())",
-            [$type->value, $key, $group, json_encode($body, self::JSON), AmsContract::hash($body), BridgeClient::correlationId(), $user],
-        );
+        $this->insert($type, $key, $group, $body, $user);
+    }
+
+    /**
+     * Queues a message that leaves in $seconds unless disarm() closes it first.
+     * Call it outside a transaction: it must be there whatever happens next.
+     * Arming it again, while it has not left, gives it the whole time again.
+     *
+     * @param  array<string, mixed>  $body
+     * @return bool false when it already left or was closed
+     */
+    public function arm(TipoSalida $type, string $key, string $group, array $body, string $user, int $seconds): bool
+    {
+        $this->insert($type, $key, $group, $body, $user, $seconds, ' ON DUPLICATE KEY UPDATE proximo_intento = IF('.self::UNTOLD.', VALUES(proximo_intento), proximo_intento)');
+
+        return Query::select($this->connection, 'SELECT 1 FROM '.self::TABLE.' WHERE llave = ? AND '.self::UNTOLD, [$key]) !== [];
+    }
+
+    /**
+     * Closes an armed message in the transaction of what made it unnecessary.
+     *
+     * @return bool false when it already left: what it undoes does not stand
+     */
+    public function disarm(string $key): bool
+    {
+        return Query::execute($this->connection, 'UPDATE '.self::TABLE." SET estado = 'resuelto' WHERE llave = ? AND ".self::UNTOLD, [$key]) === 1;
     }
 
     /**
@@ -98,7 +125,7 @@ final readonly class SalidasRepository
     public function queueReversal(TipoSalida $type, string $key, string $undoneKey, string $group, array $body, string $user): void
     {
         // Locked, so a request that is about to send it waits, and then finds it closed.
-        $isUntold = Query::select($this->connection, 'SELECT id FROM '.self::TABLE." WHERE llave = ? AND estado = 'pendiente' AND intentos = 0 FOR UPDATE", [$undoneKey]) !== [];
+        $isUntold = Query::select($this->connection, 'SELECT id FROM '.self::TABLE.' WHERE llave = ? AND '.self::UNTOLD.' FOR UPDATE', [$undoneKey]) !== [];
         $this->queue($type, $key, $group, $body, $user);
         if ($isUntold) {
             Query::execute($this->connection, 'UPDATE '.self::TABLE." SET estado = 'resuelto' WHERE llave IN (?, ?)", [$undoneKey, $key]);
@@ -216,5 +243,19 @@ final readonly class SalidasRepository
             'failed' => (int) $row['failed'],
             'oldest_at' => $row['oldest_at'] === null ? null : date('c', (int) $row['oldest_at']),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     * @param  int  $seconds  until it is due
+     */
+    private function insert(TipoSalida $type, string $key, string $group, array $body, string $user, int $seconds = 0, string $onDuplicate = ''): void
+    {
+        Query::execute(
+            $this->connection,
+            'INSERT INTO '.self::TABLE." (tipo, llave, grupo, cuerpo, huella, correlacion, estado, proximo_intento, creado_por, creado_en)
+             VALUES (?, ?, ?, ?, ?, ?, 'pendiente', NOW() + INTERVAL ? SECOND, ?, NOW()){$onDuplicate}",
+            [$type->value, $key, $group, json_encode($body, self::JSON), AmsContract::hash($body), BridgeClient::correlationId(), $seconds, $user],
+        );
     }
 }

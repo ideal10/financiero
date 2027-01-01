@@ -67,13 +67,16 @@ final readonly class CopiaLiquidacion
 
     /**
      * Whether an active cash receipt collected the document. A receipt of an
-     * agreement payment has the number of the payment, which may be the same.
+     * agreement payment booked for AMS has the number of the payment, which may
+     * be the same; that of one of the desk has the document's, which is its
+     * `cierre`.
      */
     public function isCollected(int $consecutive): bool
     {
         return Query::select(
             $this->connection,
-            "SELECT 1 FROM tesoreciboscaja WHERE id_recaudo = ? AND tipo = ? AND estado = 'S' AND (origen_tipo IS NULL OR origen_tipo <> ?) LIMIT 1",
+            "SELECT 1 FROM tesoreciboscaja WHERE id_recaudo = ? AND tipo = ? AND estado = 'S' AND (origen_tipo IS NULL OR origen_tipo <> ?
+                OR EXISTS (SELECT 1 FROM tesoabono WHERE recibo = id_recibos AND cierre = id_recaudo)) LIMIT 1",
             [(string) $consecutive, TipoRecibo::PropertyTax->value, OrigenRecibo::AGREEMENT_PAYMENT],
         ) !== [];
     }

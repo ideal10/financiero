@@ -752,7 +752,8 @@ final class ContabilizacionReciboCaja
      * value, so the inserts do not depend on the server running without strict
      * SQL mode. The type 5 voucher, numbered as the receipt and with its date,
      * is written through ComprobanteStore, and the receipt keeps its id
-     * (`id_comp`).
+     * (`id_comp`). `$collectedIn` is 'banco' or 'caja', and `$user` who
+     * registers it: AMS, unless a screen of this side does.
      *
      * @param array{
      *     lines: array<int, array{account: string, description: string, debit: int, credit: int}>,
@@ -769,7 +770,9 @@ final class ContabilizacionReciboCaja
         string $bankAccount,
         int $sourceConsecutive,
         string $date,
-        WriteGuard $guard
+        WriteGuard $guard,
+        string $collectedIn = 'banco',
+        string $user = 'AMS'
     ): int {
         $year = self::fiscalYear($date);
         $movementType = self::MOVEMENT_TYPE;
@@ -778,9 +781,9 @@ final class ContabilizacionReciboCaja
         $stmt = $con->prepare(
             "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor,
                 estado, tipo, descripcion, usuario, tipo_mov)
-             VALUES (0, ?, ?, ?, 'banco', '', ?, ?, 'S', 1, ?, 'AMS', ?)"
+             VALUES (0, ?, ?, ?, ?, '', ?, ?, 'S', 1, ?, ?, ?)"
         );
-        $stmt->bind_param('siissss', $date, $year, $sourceConsecutive, $bankAccount, $value, $description, $movementType);
+        $stmt->bind_param('siissssss', $date, $year, $sourceConsecutive, $collectedIn, $bankAccount, $value, $description, $user, $movementType);
         $stmt->execute();
         $receiptId = (int) $con->insert_id;
 

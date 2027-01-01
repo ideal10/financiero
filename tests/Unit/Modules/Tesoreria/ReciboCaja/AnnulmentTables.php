@@ -24,7 +24,6 @@ trait AnnulmentTables
     {
         $con = $this->cashReceiptDatabase();
         $con->query('CREATE TABLE tesopredios (cedulacatastral varchar(30) NOT NULL, ord varchar(4) NOT NULL, tot varchar(4) NOT NULL, e varchar(1) NOT NULL, d varchar(1) NOT NULL, documento varchar(30) NOT NULL, nombrepropietario varchar(150) NOT NULL, direccion varchar(150) NOT NULL, ha varchar(7) NOT NULL, met2 varchar(15) NOT NULL, areacon varchar(15) NOT NULL, avaluo double NOT NULL, vigencia varchar(4) NOT NULL, estado varchar(1) NOT NULL, tipopredio varchar(6) NOT NULL, clasifica varchar(6) NOT NULL, estratos varchar(6) NOT NULL) DEFAULT CHARSET=latin1');
-        $con->query("CREATE TABLE tesoabono (id_abono int(11) NOT NULL, idacuerdo int(11) NOT NULL, fecha date NOT NULL, tercero varchar(30) NOT NULL, valortotal double NOT NULL, concepto varchar(300) NOT NULL, estado enum('S','N','R') NOT NULL, tipomovimiento varchar(3) NOT NULL, cierre int(11) NOT NULL, recaudado varchar(8) NOT NULL, cuentacaja varchar(30) NOT NULL, cuentabanco varchar(30) NOT NULL, usuario varchar(20) DEFAULT NULL, recibo int(11) NOT NULL DEFAULT 0) DEFAULT CHARSET=latin1");
 
         $this->insert($con, 'terceros', ['cedulanit' => '900', 'razonsocial' => 'ANA PEREZ']);
         $this->insert($con, 'terceros', ['cedulanit' => '800', 'razonsocial' => 'BANCO UNO']);

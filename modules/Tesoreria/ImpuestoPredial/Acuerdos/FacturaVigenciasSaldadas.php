@@ -1,184 +1,232 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Tesoreria\ImpuestoPredial\Acuerdos;
 
 use AMS\ApiException;
+use AMS\BridgeClient;
 use AMS\PropertyTax;
-use Exception;
+use App\Http\AmsAnswer;
+use App\Http\AmsFailure;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmountMismatch;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use Modules\Tesoreria\PuenteAms\AvisoReciboCaja;
+use Modules\Tesoreria\PuenteAms\DocumentoPredial;
+use Modules\Tesoreria\PuenteAms\SalidasRepository;
+use Modules\Tesoreria\PuenteAms\SalidasSender;
+use Modules\Tesoreria\PuenteAms\TipoSalida;
+use mysqli;
 
 /**
- * The AMS document that records the fiscal years a local agreement payment
- * (abono) settled.
+ * The AMS document that records the fiscal years an agreement payment of the
+ * desk (abono) settled.
  *
- * Payment agreements live in financiero (`tesoacuerdopredial*`, their payments
- * in `tesoabono*`), but AMS owns the property tax debt: a fiscal year stops
- * being owed there only when a paid invoice covers it. So, as v0.1 did with its
- * `factura_predials` row, a payment that brings fiscal years to fully paid turns
- * them into an AMS authorized invoice, taken from the account statement the
- * agreement was made from (`tesoacuerdopredial.recibo`, the statement's
- * consecutive), and records its payment. AMS then marks those years paid and
- * mirrors the invoice into `tesoliquidapredial*` under the invoice's
- * consecutive, which is also the payment's `tesoabono.cierre` and its cash
- * receipt's `id_recaudo`.
+ * These agreements live here (`tesoacuerdopredial*`, their payments in
+ * `tesoabono*`), but AMS owns the property tax debt: a fiscal year stops being
+ * owed there only when a paid invoice covers it. So a payment that brings
+ * fiscal years to fully paid turns them into an AMS authorized invoice, taken
+ * from the account statement the agreement was made from
+ * (`tesoacuerdopredial.recibo`), and its cash receipt pays it. The invoice's
+ * consecutive is the payment's `tesoabono.cierre` and the receipt's
+ * `id_recaudo`.
+ *
+ * The invoice has to exist before anything is saved here, because the receipt
+ * needs its number. Its annulment is therefore queued first, by the key the
+ * screen carries, and closed in the transaction that saves the payment: if
+ * that never happens, whether the save failed, the answer was lost or the
+ * process died, the annulment leaves by itself. If AMS never got the request,
+ * it keeps the annulment as a mark and refuses the request when it arrives.
  */
-final class FacturaVigenciasSaldadas
+final readonly class FacturaVigenciasSaldadas
 {
-    /** @var PropertyTax */
-    private $ams;
+    /** How long the save has before the annulment leaves. */
+    private const int ARMED_SECONDS = 600;
 
-    public function __construct(?PropertyTax $ams = null)
+    /** The most a person waits for the invoice, and for what AMS has of it. */
+    private const float SECONDS = 20;
+
+    private SalidasRepository $messages;
+
+    private SalidasSender $sender;
+
+    public function __construct(mysqli $connection, private BridgeClient $ams = new BridgeClient(), private PropertyTax $statements = new PropertyTax())
     {
-        $this->ams = $ams ?? new PropertyTax();
+        $this->messages = new SalidasRepository($connection);
+        $this->sender = new SalidasSender($connection, $ams);
     }
 
     /**
-     * Authorizes an invoice in AMS for the given fiscal years of the account
-     * statement an agreement was made from.
+     * Queues the annulment of the invoice that is about to be asked for with
+     * the key. Outside a transaction.
      *
-     * @param string|int $accountStatement the statement's consecutive, as `tesoacuerdopredial.recibo` holds it
-     * @param int[] $fiscalYears
-     *
-     * @return int the authorized invoice's consecutive
+     * @return bool false when it was already annulled, or the payment already saved
      */
-    public function create($accountStatement, array $fiscalYears): int
+    public function arm(string $key, string $user): bool
     {
-        $accountStatement = trim((string) $accountStatement);
+        return $this->messages->arm(TipoSalida::InvoiceAnnulment, self::annulmentKey($key), self::group($key), self::annulment($key), $user, self::ARMED_SECONDS);
+    }
 
-        if (! ctype_digit($accountStatement) || (int) $accountStatement <= 0) {
-            throw new Exception(
-                "El acuerdo no guarda el número del estado de cuenta de AMS del que se creó (guarda \"$accountStatement\"). "
-                . 'Corrija tesoacuerdopredial.recibo con el consecutivo del estado de cuenta antes de registrar el abono.'
+    /** Keeps the invoice, in the transaction that saves the payment. */
+    public function keep(string $key): bool
+    {
+        return $this->messages->disarm(self::annulmentKey($key));
+    }
+
+    /** Annuls the invoice now, when the payment was not saved. */
+    public function discard(string $key): void
+    {
+        $this->sender->deliver(self::group($key));
+    }
+
+    /**
+     * The assessments of the fiscal years in the account statement an
+     * agreement was made from.
+     *
+     * @param  string  $statement  its consecutive, as `tesoacuerdopredial.recibo` holds it
+     * @param  list<int>  $fiscalYears
+     * @return non-empty-list<string> their AMS IDs
+     *
+     * @throws InvalidAbono
+     */
+    public function assessments(string $statement, array $fiscalYears): array
+    {
+        if (! ctype_digit($statement) || (int) $statement <= 0) {
+            throw new InvalidAbono(
+                "El acuerdo no guarda el número del estado de cuenta de AMS del que se creó (guarda \"{$statement}\"). "
+                .'Corrija tesoacuerdopredial.recibo con el consecutivo del estado de cuenta antes de registrar el abono.'
             );
         }
-
-        $fiscalYears = $this->normalizeYears($fiscalYears);
-
-        if ($fiscalYears === []) {
-            throw new Exception('No hay vigencias que liquidar.');
+        try {
+            $answer = $this->statements->getAccountStatement((int) $statement);
+        } catch (ApiException $e) {
+            throw new InvalidAbono($e->isMissing() ? "El estado de cuenta {$statement} no existe en AMS." : $e->forStaff(), previous: $e);
+        }
+        // An AMS from before would make the invoice and could not annul it by its key.
+        if (! isset($answer['year_amounts'])) {
+            throw new InvalidAbono('El AMS de esta entidad todavía no está actualizado para recibir abonos.');
         }
 
-        $statement = $this->ams->getAccountStatement((int) $accountStatement);
-        $assessmentIds = [];
-
-        foreach ($statement['assessments'] ?? [] as $assessment) {
-            $fiscalYear = (int) ($assessment['fiscal_year'] ?? 0);
-
-            if (in_array($fiscalYear, $fiscalYears, true)) {
-                $assessmentIds[$fiscalYear] = (string) $assessment['id'];
+        $ids = [];
+        foreach ($answer['assessments'] ?? [] as $assessment) {
+            if (in_array((int) $assessment['fiscal_year'], $fiscalYears, true)) {
+                $ids[(int) $assessment['fiscal_year']] = (string) $assessment['id'];
             }
         }
-
-        $missing = array_values(array_diff($fiscalYears, array_keys($assessmentIds)));
-
-        if ($missing !== []) {
-            throw new Exception(
-                "El estado de cuenta $accountStatement de AMS no liquida las vigencias " . implode(', ', $missing) . '.'
-            );
+        $missing = array_diff($fiscalYears, array_keys($ids));
+        if ($missing !== [] || $ids === []) {
+            throw new InvalidAbono("El estado de cuenta {$statement} de AMS no liquida las vigencias ".implode(', ', $missing).'.');
         }
 
-        $invoice = $this->ams->createAuthorizedInvoice((int) $accountStatement, array_values($assessmentIds));
-
-        if (empty($invoice['consecutive'])) {
-            throw new Exception('AMS no devolvió el consecutivo de la liquidación autorizada.');
-        }
-
-        return (int) $invoice['consecutive'];
+        return array_values($ids);
     }
 
     /**
-     * Records in AMS that the invoice was paid by the local cash receipt.
+     * Asks AMS for the invoice. The same key gets the same invoice back. Arm
+     * its annulment first.
+     *
+     * @param  non-empty-list<string>  $assessments
+     * @param  string  $date  today, Y-m-d
+     *
+     * @throws InvalidAbono with its key spent, unless AMS said nothing or cannot be used: then the same one may be tried again
      */
-    public function recordPayment(int $consecutive, float $amount, int $receiptNumber): void
+    public function create(string $key, AcuerdoPredial $agreement, array $assessments, string $concept, string $date): DocumentoPredial
     {
-        $this->ams->recordPaymentReceipt(number_format($amount, 2, '.', ''), null, $consecutive, $receiptNumber);
+        $answer = $this->ams->post('/property-tax/authorized-invoices', [
+            'account_statement_consecutive' => (int) $agreement->statement,
+            'assessment_ids' => $assessments,
+            'purpose' => 'agreement_payment',
+        ], self::invoiceKey($key), BridgeClient::correlationId(), ['recorded'], self::SECONDS);
+
+        if (! $answer->isDone()) {
+            throw new InvalidAbono($answer->code === AmsAnswer::IDEMPOTENCY_CONFLICT
+                ? 'El abono cambió desde el intento anterior, que se anuló: guárdelo otra vez.'
+                : $answer->forStaff(), $answer->isData());
+        }
+        try {
+            return DocumentoPredial::fromRequestedInvoice($answer->body ?? [], $agreement->cadastralCode, $agreement->payer, $date, $concept);
+        } catch (AmsFailure|InvalidPayloadException|AmountMismatch $e) {
+            throw new InvalidAbono("AMS creó la liquidación con datos que no se pueden recaudar: {$e->getMessage()}", true, $e);
+        }
     }
 
     /**
      * Checks, before a payment is reversed, that its `cierre` is the AMS
-     * invoice of the same property and fiscal years, and that AMS can take
-     * its payment back. A payment settled before AMS 0.2 points to a v0.1
-     * invoice whose payment AMS never recorded, so AMS has nothing to reverse
-     * and would keep the years paid.
+     * invoice of the same property and fiscal years.
      *
-     * @param int[] $fiscalYears
+     * @param  list<int>  $fiscalYears
+     * @return array{type: string, state: string} the AMS document
      *
-     * @return array<string, mixed> the AMS document
+     * @throws InvalidAbono
      */
-    public function assertCanAnnul(int $consecutive, string $cadastralCode, array $fiscalYears): array
+    public function check(int $consecutive, string $cadastralCode, array $fiscalYears): array
     {
         if ($consecutive <= 0) {
-            throw new Exception('El abono no tiene liquidación (cierre) que anular en AMS.');
+            throw new InvalidAbono('El abono no tiene liquidación (cierre) que anular en AMS.');
+        }
+        $answer = $this->ams->get("/property-tax/documents/{$consecutive}", ['ready'], self::SECONDS);
+        if (! $answer->isDone()) {
+            throw new InvalidAbono($answer->code === AmsAnswer::DOCUMENT_MISSING ? "La liquidación {$consecutive} del abono no existe en AMS." : $answer->forStaff());
         }
 
-        try {
-            $document = $this->ams->getDocument($consecutive);
-        } catch (ApiException $e) {
-            if ($e->isMissing()) {
-                throw new Exception("La liquidación $consecutive del abono no existe en AMS.");
-            }
-
-            throw $e;
-        }
-
-        $documentYears = $this->normalizeYears(array_column($document['years'] ?? [], 'fiscal_year'));
-
-        if ((string) ($document['cadastral_code'] ?? '') !== $cadastralCode || $documentYears !== $this->normalizeYears($fiscalYears)) {
-            throw new Exception(
-                "La liquidación $consecutive de AMS no corresponde al predio $cadastralCode ni a las vigencias del abono; no se anula."
-            );
-        }
-
-        return $document;
-    }
-
-    /**
-     * Takes back the AMS payment of the invoice and annuls it, so AMS owes its
-     * fiscal years again and annuls its mirror. Safe to repeat.
-     *
-     * @param array<string, mixed> $document the document assertCanAnnul() returned
-     */
-    public function annul(array $document): void
-    {
-        $consecutive = (int) $document['consecutive'];
-        $state = (string) ($document['state'] ?? '');
-
-        if ($state === 'annulled') {
-            return;
-        }
-
-        if ($state === 'paid' && ! $this->ams->reverseInvoicePaymentIfRecorded($consecutive)) {
-            throw new Exception(
-                "AMS no tiene registrado el pago de la liquidación $consecutive (anterior a AMS 0.2), así que no puede "
-                . 'volver a cobrar sus vigencias. Reverse el pago de esas vigencias en AMS antes de reversar el abono.'
-            );
-        }
-
-        $this->ams->softDeleteInvoice($consecutive);
-    }
-
-    /**
-     * Undoes create() (and recordPayment(), when `$paid`) after the local
-     * payment could not be saved.
-     */
-    public function discard(int $consecutive, bool $paid): void
-    {
-        if ($paid) {
-            $this->ams->reverseInvoicePaymentIfRecorded($consecutive);
-        }
-
-        $this->ams->softDeleteInvoice($consecutive);
-    }
-
-    /**
-     * @param array<int, int|string> $fiscalYears
-     *
-     * @return int[] unique, ascending
-     */
-    private function normalizeYears(array $fiscalYears): array
-    {
-        $fiscalYears = array_values(array_unique(array_map('intval', $fiscalYears)));
+        $years = array_map(intval(...), array_column($answer->body['years'] ?? [], 'fiscal_year'));
+        sort($years);
         sort($fiscalYears);
+        if (($answer->body['cadastral_code'] ?? null) !== $cadastralCode || $years !== $fiscalYears) {
+            throw new InvalidAbono("La liquidación {$consecutive} de AMS no corresponde al predio {$cadastralCode} ni a las vigencias del abono; no se anula.");
+        }
 
-        return $fiscalYears;
+        return ['type' => (string) ($answer->body['document_type'] ?? ''), 'state' => (string) ($answer->body['state'] ?? '')];
+    }
+
+    /**
+     * Queues the annulment of the invoice of a payment that is being reversed,
+     * in its transaction and after the reversal of its receipt: AMS does not
+     * annul a paid one. It goes by its number, which every payment has, also
+     * those from before the keys.
+     *
+     * @return string the key of the message
+     */
+    public function annul(string $documentType, int $consecutive, string $user): string
+    {
+        $key = AbonoPredial::newKey();
+        $this->messages->queue(
+            TipoSalida::InvoiceAnnulment,
+            self::annulmentKey($key),
+            AvisoReciboCaja::group($documentType, $consecutive),
+            [...self::annulment($key), 'document_type' => $documentType, 'consecutive' => $consecutive],
+            $user,
+        );
+
+        return self::annulmentKey($key);
+    }
+
+    /** How a message is, for staff. */
+    public function notice(string $messageKey): string
+    {
+        return $this->sender->notice($messageKey);
+    }
+
+    /**
+     * @return array{invoice_key: string, document_type: string, consecutive: int|null}
+     */
+    private static function annulment(string $key): array
+    {
+        return ['invoice_key' => self::invoiceKey($key), 'document_type' => DocumentoPredial::AUTHORIZED_INVOICE, 'consecutive' => null];
+    }
+
+    private static function invoiceKey(string $key): string
+    {
+        return "fin:desk:{$key}:invoice";
+    }
+
+    private static function annulmentKey(string $key): string
+    {
+        return "fin:desk:{$key}:annul";
+    }
+
+    private static function group(string $key): string
+    {
+        return "desk:{$key}";
     }
 }

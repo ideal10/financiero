@@ -149,6 +149,26 @@ final readonly class DocumentoPredial
     }
 
     /**
+     * The authorized invoice AMS just made because this side asked for it
+     * (`POST property-tax/authorized-invoices`). Its answer leaves out what
+     * whoever asked already knows.
+     *
+     * @param  array<string, mixed>  $body
+     * @param  string  $issuedAt  Y-m-d
+     *
+     * @throws AmsFailure|InvalidPayloadException|AmountMismatch
+     */
+    public static function fromRequestedInvoice(array $body, string $cadastralCode, string $payer, string $issuedAt, string $concept): self
+    {
+        $document = self::fromAnswer([
+            ...$body, 'state' => self::OPEN, 'cadastral_code' => $cadastralCode, 'issued_at' => $issuedAt,
+            'concept' => $concept, 'payer' => ['identification_number' => $payer],
+        ]);
+
+        return $document->type === self::AUTHORIZED_INVOICE ? $document : throw new InvalidPayloadException('document_type no es el de una factura autorizada.');
+    }
+
+    /**
      * What each year pays of each concept, net of discounts and without the
      * ones that pay nothing.
      *
