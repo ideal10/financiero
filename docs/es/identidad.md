@@ -267,7 +267,10 @@ existe.
 1. `identity/login` (`OidcSignIn::begin()`): lee el documento de descubrimiento
    del emisor, guarda `state`, `nonce` y el verificador PKCE en
    `$_SESSION['identity_oidc']` (diez minutos, cinco a la vez) y redirige al
-   endpoint de autorización con los alcances `openid profile email entity`.
+   endpoint de autorización con los alcances `openid profile email entity`. Antes
+   ejecuta las migraciones pendientes y actualiza el menú
+   (`LoginController::updateDatabase()`), como la página de ingreso: quien llega
+   desde "Abrir Financiero" nunca pasa por ella.
 2. `identity/callback` (`OidcSignIn::complete()`): revisa `state` (un solo
    uso), `iss` (RFC 9207) y `error`, cambia el código en el endpoint de tokens
    (`client_secret_basic` y el verificador) y valida el ID token

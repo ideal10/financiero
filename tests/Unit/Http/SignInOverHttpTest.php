@@ -38,10 +38,13 @@ final class SignInOverHttpTest extends TestCase
     /** @var list<string> */
     private array $sessions = [];
 
+    /** The file the migrations of a sign-in leave. */
+    private string $migrationsLock = '';
+
     #[After]
     protected function removeSessions(): void
     {
-        foreach (array_filter($this->sessions, is_file(...)) as $file) {
+        foreach (array_filter([...$this->sessions, $this->migrationsLock], is_file(...)) as $file) {
             unlink($file);
         }
         $this->central = null;
@@ -81,6 +84,20 @@ final class SignInOverHttpTest extends TestCase
             $this->assertSame($user !== null, str_contains($session, 'login|b:1'));
             $this->assertStringContainsString('tenant_id|s:26:"'.self::TENANT_ID.'"', $session);
         }
+    }
+
+    public function test_whoever_comes_straight_from_ams_brings_the_database_up_to_date(): void
+    {
+        $this->serve(IdentityMode::Idp);
+        $this->con?->query('CREATE TABLE teso_funciones (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) NOT NULL)');
+        $migrations = fn (): int => (int) $this->con?->query("SELECT COUNT(*) FROM migrations WHERE migration LIKE '%example_migration_table.php'")->fetch_column();
+        $this->assertSame(0, $migrations());
+
+        [$location] = $this->signIn(['financiero_user' => TestIssuer::financieroUser(2, '200')]);
+
+        $this->assertSame(self::APP.'/principal/inicio', $location);
+        $this->assertGreaterThan(0, $migrations(), 'the pending migrations');
+        $this->assertSame('Otros Recaudos', $this->con?->query('SELECT nombre FROM teso_funciones')->fetch_column());
     }
 
     public function test_an_answer_nobody_asked_for_does_not_end_the_open_session(): void
@@ -190,6 +207,20 @@ final class SignInOverHttpTest extends TestCase
         $this->assertSame([302, self::APP.'/principal/inicio'], $this->visit('identity/callback?code=c&state=s', $session), 'not found');
     }
 
+    public function test_before_the_central_migration_everyone_follows_the_environment(): void
+    {
+        $this->serve(IdentityMode::Idp, ['IDENTITY_MODE' => 'legacy']);
+        $this->central?->exec('ALTER TABLE tenants DROP COLUMN identity_mode');
+
+        $this->assertSame([302, self::APP.'/auth/login'], $this->visit('identity/login', $this->openSession('')));
+        $this->assertSame(200, $this->call('identity-users', token: 'secret', headers: ['Host: '.self::HOST])[0]);
+
+        $this->stopServer();
+        $this->serveScripts(['TENANCY_ENABLED' => 'true', 'IDENTITY_MODE' => 'idp', 'IDENTITY_ISSUER' => $this->issuerUrl, 'STORAGE_PATH' => '/dev/null']);
+
+        $this->assertStringStartsWith("{$this->issuerUrl}/oauth/authorize?", $this->visit('identity/login', $this->openSession(''))[1]);
+    }
+
     /**
      * Goes to the issuer and comes back with a token of these claims.
      *
@@ -293,6 +324,7 @@ final class SignInOverHttpTest extends TestCase
     private function serve(IdentityMode $mode, array $environment = []): void
     {
         $con = $this->createAdministracion();
+        $this->migrationsLock = dirname(__DIR__, 3)."/logs/migrator_{$this->database}.lock";
         $con->query("CREATE TABLE configbasica (estado VARCHAR(1), depto VARCHAR(5), mnpio VARCHAR(5), sena_doc VARCHAR(20), cajac_doc VARCHAR(20), icbf_doc VARCHAR(20), istec_doc VARCHAR(20), esap_cod VARCHAR(20), arl_doc VARCHAR(20))");
         $con->query("INSERT INTO configbasica VALUES ('S', '', '', '', '', '', '', '', '')");
         $con->query('CREATE TABLE danemnpio (nom_mnpio VARCHAR(50), danemnpio VARCHAR(5), danedpto VARCHAR(5))');

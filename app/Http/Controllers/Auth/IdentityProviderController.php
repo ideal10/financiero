@@ -54,13 +54,23 @@ final class IdentityProviderController
         }
 
         try {
-            return new RedirectResponse(OidcSignIn::forRequest()->begin($_SESSION, askForAccount: $request->query('prompt') === 'login'));
+            $issuerUrl = OidcSignIn::forRequest()->begin($_SESSION, askForAccount: $request->query('prompt') === 'login');
         } catch (SignInFailed $e) {
             // The login page would send a session that is open to the home page.
             OpenSession::forgetUser();
 
             return self::backToLogin($e->getMessage(), $e);
         }
+
+        session_write_close();
+        try {
+            LoginController::updateDatabase();
+        } catch (Throwable $e) {
+            // The next sign-in tries again; this one goes on.
+            error_log('Could not bring the database up to date: '.$e->getMessage());
+        }
+
+        return new RedirectResponse($issuerUrl);
     }
 
     public function callback(Request $request): RedirectResponse

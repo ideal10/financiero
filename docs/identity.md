@@ -255,7 +255,10 @@ Financiero" in AMS works in both modes, and `identity/callback` is not found.
 1. `identity/login` (`OidcSignIn::begin()`): reads the issuer's discovery
    document, keeps a random `state`, `nonce` and PKCE verifier in
    `$_SESSION['identity_oidc']` (ten minutes, five at a time) and redirects to
-   the authorization endpoint with scopes `openid profile email entity`.
+   the authorization endpoint with scopes `openid profile email entity`. Before
+   that it runs the pending migrations and updates the menu
+   (`LoginController::updateDatabase()`), as the login page does: whoever comes
+   from "Abrir Financiero" never goes through that page.
 2. `identity/callback` (`OidcSignIn::complete()`): checks `state` (one use),
    `iss` (RFC 9207) and `error`, trades the code at the token endpoint
    (`client_secret_basic` plus the verifier), and verifies the ID token

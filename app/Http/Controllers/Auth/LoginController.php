@@ -51,13 +51,12 @@ class LoginController extends Controller
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_write_close();
         }
-        runMigrations("migrate", true);
-        $this->updateInfo();
 
         $signInUrl = self::directSignInUrl($_GET);
         if ($signInUrl !== null) {
             return new RedirectResponse($signInUrl);
         }
+        self::updateDatabase();
 
         $configBasica = configBasica();
         $razonsocial = strtoupper(replaceChar(($configBasica['razonsocial'])));
@@ -123,11 +122,19 @@ class LoginController extends Controller
         die();
     }
 
-    private function updateInfo()
+    /**
+     * Runs the pending migrations and brings the menu up to date, which a new
+     * version gets from whoever signs in first. In idp mode that may be
+     * somebody who never sees the login page: IdentityProviderController
+     * calls it too. Close the session before, as it can take long.
+     */
+    public static function updateDatabase(): void
     {
+        runMigrations("migrate", true);
+        require_once BASE_URL.'/Modelos/Auth/LoginModel.php';
         require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
         insertFuncionesAuditoria("teso_funciones", ["Otros Recaudos"]);
-        $this->model->insertFirmasCabecera([
+        (new \LoginModel())->insertFirmasCabecera([
             [
                 "id" => 1,
                 "nombre" => "Certificado de proyecto",
