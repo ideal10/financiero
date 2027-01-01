@@ -30,8 +30,10 @@ final readonly class LegacyCredentials
     public function verify(string $username, #[SensitiveParameter] string $password): ?User
     {
         $username = LoginText::clean($username);
-        // The connection is utf8mb3: a query with an emoji is an error, not "nobody".
-        if (preg_match('/[\x{10000}-\x{10FFFF}]/u', $username) === 1) {
+        $password = LoginText::clean($password);
+        // Nothing is not a password, also where the hash of nothing was stored. And the
+        // table is latin1: asking it for another alphabet is an error, not "nobody".
+        if ($password === '' || mb_convert_encoding(mb_convert_encoding($username, 'Windows-1252', 'UTF-8'), 'UTF-8', 'Windows-1252') !== $username) {
             return null;
         }
 
@@ -40,7 +42,7 @@ final readonly class LegacyCredentials
             ->where('u.usu_usu', $username)
             ->first(['u.id_usu', 'u.nom_usu', 'u.cc_usu', 'u.usu_usu', 'u.id_rol', 'u.est_usu', 'u.foto_usu', 'u.correo', 'r.nom_rol', 'u.pass_usu']);
 
-        if ($row === null || ! self::matches((string) $row->pass_usu, LoginText::clean($password))) {
+        if ($row === null || ! self::matches((string) $row->pass_usu, $password)) {
             return null;
         }
 

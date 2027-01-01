@@ -98,10 +98,12 @@ final class IdentityEndpointsTest extends TestCase
         yield 'the stored hash typed as the password' => ['aperez', hash('sha256', 'Clave 123')];
         yield 'nobody' => ['nadie', 'Clave 123'];
         yield 'a name the table cannot hold' => ['😀', 'Clave 123'];
+        yield 'a name in an alphabet the table cannot hold' => ['漢字', 'Clave 123'];
         yield 'inactive' => ['caja', 'Clave 123'];
         yield 'deleted role' => ['sinrol', 'Clave 123'];
         yield 'the support account' => ['ideal', 'Clave 123'];
         yield 'a password that is cleaned to nothing' => ['vacia', "'"];
+        yield 'a password that is cleaned to nothing, against the hash of nothing' => ['vaciada', "'"];
         yield 'an injection' => ["aperez' OR '1'='1", "' OR '1'='1"];
     }
 
@@ -109,7 +111,7 @@ final class IdentityEndpointsTest extends TestCase
     public function test_everything_else_gets_the_same_answer(string $username, string $password): void
     {
         $this->serve();
-        $this->con?->query("INSERT INTO usuarios VALUES (20, 'Vacía', '5', 'vacia', '', 3, '1', '', '')");
+        $this->con?->query("INSERT INTO usuarios VALUES (20, 'Vacía', '5', 'vacia', '', 3, '1', '', ''), (21, 'Vaciada', '6', 'vaciada', SHA2('', 256), 3, '1', '', '')");
 
         $this->assertSame([200, self::NOT_VERIFIED], $this->request('identity-verify', ['username' => $username, 'password' => $password]));
     }
