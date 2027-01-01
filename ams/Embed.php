@@ -271,7 +271,7 @@ EOF;
     <head>
         <meta charset="utf-8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-        <meta name="viewport" content="user-scalable=no">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <base href="{$base}">
         <title>{$titulo}</title>
         <link href="favicon.ico" rel="shortcut icon"/>

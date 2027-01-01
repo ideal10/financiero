@@ -60,6 +60,8 @@ final class EmbedTest extends TestCase
         $this->assertNotFalse($content);
         $this->assertTrue($sidebar < $header && $header < $content);
         $this->assertStringContainsString('css/style.css', $html);
+        // A phone draws the page, and the AMS screen in it, at its own width.
+        $this->assertStringContainsString('<meta name="viewport" content="width=device-width, initial-scale=1">', $html);
         $this->assertStringContainsString('<script id="page-script"></script>', $html);
         $this->assertStringNotContainsString('barra_imagenes', $html);
         $this->assertStringNotContainsString('menu_desplegable', $html);

@@ -348,8 +348,14 @@ table.table.table-base{
 .modal-dialog{
     margin: 1.75rem auto;
     width: 500px;
+    max-width: calc(100% - 1rem);
+    min-width: 0;
     background-color: var(--color-white);
     border-radius: 5px;
+}
+/* The old pages add the padding to the width, and the contents left the box. */
+.modal-dialog, .modal-dialog *{
+    box-sizing: border-box;
 }
 .modal-header{
     padding: 1rem;
@@ -752,6 +758,15 @@ li.is-selected > .menu-search-star svg,
     background-color: var(--color-white);
     overflow: hidden;
     container: home-module / size;
+}
+/* On a phone seven to a row are slivers: as many as fit, and the page scrolls. */
+@media (max-width: 800px){
+    .home-modules{
+        flex: none;
+        grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+        grid-auto-rows: 9rem;
+        gap: 1rem;
+    }
 }
 .home-module > img{
     width: 100%;
@@ -2912,6 +2927,16 @@ tr.fila-error > td{
     box-sizing: border-box;
     position: relative;
 }
+/* On a phone the form takes the whole width, without the picture. */
+@media (max-width: 800px){
+    .login-body > .bg-primary{
+        display: none;
+    }
+    .login-body > .w-60, .login-form .w-60{
+        width: 100% !important;
+        padding: 0 !important;
+    }
+}
 .login-container{
     position: absolute;
     top: 0;
@@ -3007,6 +3032,16 @@ tr.fila-error > td{
     width: 100%;
     position: relative;
     margin: 0;
+}
+/* On a phone a row of fields takes the lines it needs: squeezed, they cannot be read. */
+@media (max-width: 800px){
+    .d-flex:not(.flex-column):has(> div.form-control){
+        flex-wrap: wrap;
+    }
+    .d-flex:not(.flex-column) > div.form-control{
+        flex: 1 1 9rem;
+        width: auto;
+    }
 }
 .select-wrapper{
     display: flex;
@@ -3321,6 +3356,13 @@ tr.fila-error > td{
 }
 .group-btn button{
     margin-right: 0.3rem;
+}
+/* On a phone the buttons and the search take the lines they need. */
+@media (max-width: 800px){
+    .group-btn, .group-btn > .d-flex, .barra-estado{
+        flex-wrap: wrap;
+        row-gap: 0.3rem;
+    }
 }
 .group-btn .btn{
     --bs-btn-color: var(--color-black-light) !important;
