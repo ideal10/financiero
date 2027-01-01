@@ -2052,7 +2052,7 @@
 						"nombre"=>"Terceros",
 						"comando"=>"",
 						"orden"=>4,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"inve-buscaterceros",
 					],
 				]
@@ -2227,6 +2227,7 @@
 						"estado"=>0,
 						"ruta"=>"almacen/movimientos/certificado-paa/buscar",
 					],
+
 				],
 
 				"secciones"=>[
@@ -4605,7 +4606,7 @@
 						"nombre"=>"Tipo de Movimiento",
 						"comando"=>"PAB",
 						"orden"=>2,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"inve-buscatipomov",
 					],
 					[
