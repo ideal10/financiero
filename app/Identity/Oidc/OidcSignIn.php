@@ -78,19 +78,7 @@ final readonly class OidcSignIn
         $pending[$state] = ['nonce' => $nonce, 'verifier' => $verifier, 'created' => $now];
         $session[self::SESSION_KEY] = array_slice($pending, -self::MAX_PENDING, null, true);
 
-        $endpoint = (string) $this->issuer->endpoint('authorization_endpoint');
-
-        return $endpoint.(str_contains($endpoint, '?') ? '&' : '?').http_build_query([
-            'response_type' => 'code',
-            'client_id' => $this->config->clientId,
-            'redirect_uri' => $this->config->redirectUri,
-            'scope' => self::SCOPES,
-            'state' => $state,
-            'nonce' => $nonce,
-            'code_challenge' => Base64Url::encode(hash('sha256', $verifier, true)),
-            'code_challenge_method' => 'S256',
-            ...($askForAccount ? ['prompt' => 'login'] : []),
-        ], '', '&', PHP_QUERY_RFC3986);
+        return $this->issuer->authorizationUrl(self::SCOPES, $state, $nonce, $verifier, $askForAccount ? 'login' : null);
     }
 
     /**

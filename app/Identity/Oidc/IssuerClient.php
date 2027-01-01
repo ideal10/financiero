@@ -6,6 +6,7 @@ namespace App\Identity\Oidc;
 
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\GuzzleException;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * The HTTP side of signing in through AMS: discovery, the JWKS and the
@@ -25,7 +26,12 @@ final class IssuerClient
 
     public static function forConfig(OidcClientConfig $config): self
     {
-        return new self(new GuzzleClient(['connect_timeout' => 3, 'timeout' => 10]), $config);
+        return new self(self::httpClient(), $config);
+    }
+
+    public static function httpClient(): GuzzleClient
+    {
+        return new GuzzleClient(['connect_timeout' => 3, 'timeout' => 10]);
     }
 
     /**
@@ -81,6 +87,31 @@ final class IssuerClient
     }
 
     /**
+     * Where to send the browser for an authorization code: the authorization
+     * code flow with PKCE, for this client.
+     *
+     * @param  string|null  $prompt  `login` to ask who signs in, `none` to ask nothing
+     *
+     * @throws SignInFailed
+     */
+    public function authorizationUrl(string $scopes, string $state, string $nonce, string $codeVerifier, ?string $prompt = null): string
+    {
+        $endpoint = (string) $this->endpoint('authorization_endpoint');
+
+        return $endpoint.(str_contains($endpoint, '?') ? '&' : '?').http_build_query([
+            'response_type' => 'code',
+            'client_id' => $this->config->clientId,
+            'redirect_uri' => $this->config->redirectUri,
+            'scope' => $scopes,
+            'state' => $state,
+            'nonce' => $nonce,
+            'code_challenge' => Base64Url::encode(hash('sha256', $codeVerifier, true)),
+            'code_challenge_method' => 'S256',
+            ...($prompt === null ? [] : ['prompt' => $prompt]),
+        ], '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /**
      * Trades the authorization code for tokens.
      *
      * @return array{id_token: string, access_token: string}
@@ -89,8 +120,25 @@ final class IssuerClient
      */
     public function exchangeCode(string $code, string $codeVerifier): array
     {
+        $response = $this->requestToken($code, $codeVerifier);
+        $body = json_decode((string) $response->getBody(), true);
+
+        if ($response->getStatusCode() !== 200 || ! is_array($body) || ! is_string($body['id_token'] ?? null) || ! is_string($body['access_token'] ?? null)) {
+            throw self::unavailable('the token request was refused: '.self::errorOf($response));
+        }
+
+        return ['id_token' => $body['id_token'], 'access_token' => $body['access_token']];
+    }
+
+    /**
+     * The issuer's answer to the token request, whatever it is.
+     *
+     * @throws SignInFailed when there is none
+     */
+    public function requestToken(string $code, string $codeVerifier): ResponseInterface
+    {
         try {
-            $response = $this->http->request('POST', (string) $this->endpoint('token_endpoint'), [
+            return $this->http->request('POST', (string) $this->endpoint('token_endpoint'), [
                 'auth' => [rawurlencode($this->config->clientId), rawurlencode($this->config->clientSecret)],
                 'form_params' => [
                     'grant_type' => 'authorization_code',
@@ -104,16 +152,16 @@ final class IssuerClient
         } catch (GuzzleException $e) {
             throw self::unavailable('the token request failed: '.$e->getMessage(), $e);
         }
+    }
 
+    /**
+     * The OAuth error of an answer, or its HTTP status when it names none.
+     */
+    public static function errorOf(ResponseInterface $response): string
+    {
         $body = json_decode((string) $response->getBody(), true);
 
-        if ($response->getStatusCode() !== 200 || ! is_array($body) || ! is_string($body['id_token'] ?? null) || ! is_string($body['access_token'] ?? null)) {
-            $error = is_array($body) && is_string($body['error'] ?? null) ? $body['error'] : 'HTTP '.$response->getStatusCode();
-
-            throw self::unavailable('the token request was refused: '.$error);
-        }
-
-        return ['id_token' => $body['id_token'], 'access_token' => $body['access_token']];
+        return is_array($body) && is_string($body['error'] ?? null) ? $body['error'] : 'HTTP '.$response->getStatusCode();
     }
 
     /**

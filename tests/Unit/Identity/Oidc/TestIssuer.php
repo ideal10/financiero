@@ -57,6 +57,7 @@ final class TestIssuer
             'token_endpoint' => self::ISSUER.'/oauth/token',
             'jwks_uri' => self::ISSUER.'/oauth/jwks',
             'end_session_endpoint' => self::ISSUER.'/oauth/logout',
+            'claims_supported' => ['sub', 'email', 'entity', 'financiero_user', 'support'],
         ];
     }
 

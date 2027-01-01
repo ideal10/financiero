@@ -3,48 +3,204 @@
 
 /**
  * Saves this deployment's SSO client against the AMS issuer, from the values
- * AMS prints when the entity's Financiero is registered:
+ * AMS prints when the entity's Financiero is registered
+ * (`php artisan identity:client {entity}`), and says how its staff sign in.
  *
- *   php artisan identity:client {entity}
- *
- * Usage:
- *   php identity-configure --client-id=<id> --client-secret=<secret> \
- *       --redirect-uri=<url> --entity-id=<ulid>
- *
- * With tenancy off the four values are written to .env (IDENTITY_CLIENT_ID,
- * IDENTITY_CLIENT_SECRET, IDENTITY_REDIRECT_URI, IDENTITY_ENTITY_ID). Unlike
- * ams-configure, which rewrites the whole file, only those four lines are
- * replaced (or appended), so the AMS_*, DB_* and other settings stay.
- *
- * With TENANCY_ENABLED=true the client belongs to one tenant: --tenant=<domain>
- * is required, and the values are written to that tenant's row in the central
- * `tenants` registry (identity_client_id, identity_client_secret,
- * identity_redirect_uri, identity_entity_id) instead of .env, which is not
- * touched. IDENTITY_ISSUER and IDENTITY_MODE stay in .env, shared by every
- * tenant.
+ * With TENANCY_ENABLED=true both belong to one tenant, in its row of the
+ * central `tenants` registry, and .env is not touched:
  *
  *   php identity-configure --tenant=<domain> --client-id=<id> \
  *       --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>
+ *   php identity-configure --tenant=<domain> --mode=idp|legacy|default
+ *   php identity-configure --tenant=<domain> --check
+ *   php identity-configure --all --mode=idp|legacy|default     (or --all --check)
  *
- * The secret is never printed.
+ * <domain> is the first label of the host. `idp` is the sign-in through
+ * IDEAL.10, `legacy` the usernames and passwords, and `default` whatever
+ * IDENTITY_MODE says. The change takes effect on the next request, without a
+ * restart. IDENTITY_ISSUER stays in .env, shared by every tenant.
+ *
+ * With tenancy off the same options work without --tenant and the values are
+ * written to .env, each on its own line (IDENTITY_CLIENT_ID,
+ * IDENTITY_CLIENT_SECRET, IDENTITY_REDIRECT_URI, IDENTITY_ENTITY_ID,
+ * IDENTITY_MODE); the other lines stay. Where .env cannot be written, or the
+ * container already sets the mode, it says what to set instead.
+ *
+ * Turning `idp` on runs the check first (App\Identity\Oidc\SignInCheck) and
+ * changes nothing when it fails; --check runs it alone. `legacy` never
+ * contacts AMS, so it also works with AMS down. With --all every active
+ * tenant gets its line, the ones that fail do not stop the others, and the
+ * exit code is 1 if any did.
+ *
+ * --client-secret=- reads the secret from standard input, which keeps it out
+ * of the shell history. It is never printed.
  */
 
 use App\CentralDatabase;
+use App\Identity\IdentityConfig;
+use App\Identity\IdentityMode;
+use App\Identity\Oidc\OidcClientConfig;
+use App\Identity\Oidc\SignInCheck;
 use App\Tenancy;
 use App\TenantIdentityClient;
 
+// Read before the autoload, which adds the values of .env to the environment.
+$container = getenv();
+
 require __DIR__ . '/vendor/autoload.php';
 
-$options = getopt('', ['tenant:', 'client-id:', 'client-secret:', 'redirect-uri:', 'entity-id:']);
-$client = ['client-id', 'client-secret', 'redirect-uri', 'entity-id'];
+const CLIENT_OPTIONS = ['client-id', 'client-secret', 'redirect-uri', 'entity-id'];
 
-if (Tenancy::isEnabled()) {
-    $missing = array_filter(['tenant', ...$client], fn ($key) => empty($options[$key]));
+$options = getopt('', ['tenant:', 'all', 'mode:', 'check', 'client-id:', 'client-secret:', 'redirect-uri:', 'entity-id:']);
+
+function fail(string ...$lines): never
+{
+    fwrite(STDERR, implode("\n", $lines) . "\n");
+    exit(1);
+}
+
+/**
+ * Whether people can sign in through AMS with this client, one line per problem.
+ *
+ * @param  Closure(): OidcClientConfig  $config
+ *
+ * @throws RuntimeException when they cannot
+ */
+function check_sign_in(Closure $config, ?string $domain): void
+{
+    $name = $domain === null ? '' : "{$domain}: ";
+    foreach (SignInCheck::forConfig($config(), $domain)->run() as $warning) {
+        echo "{$name}warning: {$warning}\n";
+    }
+}
+
+/**
+ * Replaces (or appends) only these lines of .env.
+ *
+ * @param  array<string, string>  $values
+ */
+function write_env(array $values): void
+{
+    $path = __DIR__ . '/.env';
+    $existing = is_file($path) ? file_get_contents($path) : '';
+    $lines = in_array($existing, ['', false], true) ? [] : explode("\n", rtrim($existing, "\n"));
+    foreach ($values as $key => $value) {
+        $found = false;
+        foreach ($lines as $i => $line) {
+            if (str_starts_with($line, $key . '=')) {
+                $lines[$i] = "{$key}={$value}";
+                $found = true;
+            }
+        }
+        if (! $found) {
+            $lines[] = "{$key}={$value}";
+        }
+    }
+
+    if ($existing === false || @file_put_contents($path, implode("\n", $lines) . "\n") === false) {
+        if (isset($values['IDENTITY_CLIENT_SECRET'])) {
+            $values['IDENTITY_CLIENT_SECRET'] = '<the secret>';
+        }
+        fail(
+            "Could not write {$path}; nothing was saved. Set these where the container is configured (Coolify) and restart it:",
+            ...array_map(static fn (string $key, string $value): string => "{$key}={$value}", array_keys($values), $values),
+        );
+    }
+    // Keeps the file host-editable when this runs as root (e.g. `docker exec`
+    // against a `php:apache` container, which defaults to root) writing onto a
+    // bind-mounted checkout owned by the host user, as ams-configure does.
+    @chmod($path, 0666);
+
+    echo 'Wrote ' . implode(', ', array_keys($values)) . " to {$path}\n";
+}
+
+$isTenancyOn = Tenancy::isEnabled();
+$mode = null;
+
+if (isset($options['mode']) || isset($options['check'])) {
+    if (isset($options['mode'], $options['check']) || array_intersect_key($options, array_flip(CLIENT_OPTIONS)) !== []) {
+        fail('--mode, --check and the client options go in separate runs: save the client first.');
+    }
+    if (isset($options['mode']) && ! in_array($options['mode'], ['idp', 'legacy', 'default'], true)) {
+        fail('--mode must be idp, legacy or default.');
+    }
+    $mode = IdentityMode::tryFrom($options['mode'] ?? '');
+
+    try {
+        $needsCheck = isset($options['check']) || $mode === IdentityMode::Idp
+            || ($options['mode'] === 'default' && $isTenancyOn && IdentityConfig::parseMode(env('IDENTITY_MODE')) === IdentityMode::Idp);
+    } catch (RuntimeException $e) {
+        fail($e->getMessage());
+    }
+
+    if (! $isTenancyOn) {
+        if (isset($options['mode']) && isset($container['IDENTITY_MODE'])) {
+            fail(
+                "The container sets IDENTITY_MODE={$container['IDENTITY_MODE']}, which wins over .env; nothing was changed.",
+                'Change it where the container is configured (Coolify) and restart it: IDENTITY_MODE=' . ($mode?->value ?? ''),
+            );
+        }
+        try {
+            if ($needsCheck) {
+                check_sign_in(OidcClientConfig::fromEnv(...), null);
+                echo "The sign-in through IDEAL.10 works.\n";
+            }
+        } catch (RuntimeException $e) {
+            fail($e->getMessage(), ...(isset($options['mode']) ? ['Nothing was changed.'] : []));
+        }
+        if (isset($options['mode'])) {
+            write_env(['IDENTITY_MODE' => $mode?->value ?? '']);
+        }
+        exit(0);
+    }
+
+    if (isset($options['all']) === ! empty($options['tenant'])) {
+        fail('TENANCY_ENABLED=true: name one tenant with --tenant=<domain>, or every active one with --all.');
+    }
+
+    $failures = 0;
+    try {
+        $settings = new TenantIdentityClient(CentralDatabase::connection());
+        $domains = isset($options['all']) ? $settings->activeDomains() : [$options['tenant']];
+    } catch (Throwable $e) {
+        fail($e->getMessage());
+    }
+    $nameOf = static fn (?IdentityMode $mode): string => $mode?->value ?? 'default';
+
+    foreach ($domains as $domain) {
+        try {
+            $tenantId = $settings->idForDomain($domain) ?? throw new RuntimeException("No tenant with domain {$domain}.");
+            $previous = $settings->mode($tenantId);
+            if ($needsCheck) {
+                check_sign_in(static fn (): OidcClientConfig => OidcClientConfig::forTenant($settings->find($tenantId)), $domain);
+            }
+            if (isset($options['check'])) {
+                echo "{$domain}: the sign-in through IDEAL.10 works (mode: {$nameOf($previous)})\n";
+
+                continue;
+            }
+            $settings->saveMode($tenantId, $mode);
+            echo "{$domain}: {$nameOf($previous)} -> {$nameOf($mode)}\n";
+        } catch (Throwable $e) {
+            $failures++;
+            fwrite(STDERR, "{$domain}: " . (isset($options['mode']) ? 'not changed: ' : '') . $e->getMessage() . "\n");
+        }
+    }
+    exit($failures === 0 ? 0 : 1);
+}
+
+if (($options['client-secret'] ?? null) === '-') {
+    $options['client-secret'] = trim((string) stream_get_contents(STDIN));
+}
+
+if ($isTenancyOn) {
+    $missing = array_filter(['tenant', ...CLIENT_OPTIONS], fn ($key) => empty($options[$key]));
     if ($missing) {
-        fwrite(STDERR, "Usage: php identity-configure --tenant=<domain> --client-id=<id> --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>\n");
-        fwrite(STDERR, "Missing: --" . implode(', --', $missing) . "\n");
-        fwrite(STDERR, "TENANCY_ENABLED=true: the SSO client is saved to the tenant's row in the central registry.\n");
-        exit(1);
+        fail(
+            'Usage: php identity-configure --tenant=<domain> --client-id=<id> --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>',
+            'Missing: --' . implode(', --', $missing),
+            "TENANCY_ENABLED=true: the SSO client is saved to the tenant's row in the central registry.",
+        );
     }
 
     try {
@@ -58,8 +214,7 @@ if (Tenancy::isEnabled()) {
             'identity_entity_id' => $options['entity-id'],
         ]);
     } catch (Throwable $e) {
-        fwrite(STDERR, $e->getMessage() . "\n");
-        exit(1);
+        fail($e->getMessage());
     }
 
     echo "Saved identity_client_id, identity_client_secret, identity_redirect_uri and identity_entity_id of tenant {$options['tenant']} ({$tenantId}) in the central registry; .env was not changed.\n";
@@ -69,49 +224,27 @@ if (Tenancy::isEnabled()) {
     exit(0);
 }
 
-$missing = array_filter($client, fn ($key) => empty($options[$key]));
+$missing = array_filter(CLIENT_OPTIONS, fn ($key) => empty($options[$key]));
 
 if ($missing) {
-    fwrite(STDERR, "Usage: php identity-configure --client-id=<id> --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>\n");
-    fwrite(STDERR, "Missing: --" . implode(', --', $missing) . "\n");
-    fwrite(STDERR, "Get these values by running `php artisan identity:client <entity>` in AMS.\n");
-    exit(1);
+    fail(
+        'Usage: php identity-configure --client-id=<id> --client-secret=<secret> --redirect-uri=<url> --entity-id=<ulid>',
+        'Missing: --' . implode(', --', $missing),
+        'Get these values by running `php artisan identity:client <entity>` in AMS.',
+    );
 }
 
-$path = __DIR__ . '/.env';
 $values = [
     'IDENTITY_CLIENT_ID' => $options['client-id'],
     'IDENTITY_CLIENT_SECRET' => $options['client-secret'],
     'IDENTITY_REDIRECT_URI' => $options['redirect-uri'],
     'IDENTITY_ENTITY_ID' => $options['entity-id'],
 ];
-
-$existing = is_file($path) ? file_get_contents($path) : '';
-if ($existing === false) {
-    fwrite(STDERR, "Could not read {$path}\n");
-    exit(1);
+write_env($values);
+$overridden = array_keys(array_intersect_key($container, $values));
+if ($overridden !== []) {
+    fail('The container sets ' . implode(', ', $overridden) . ', which wins over .env: change it where the container is configured (Coolify) too.');
 }
-$lines = $existing === '' ? [] : explode("\n", rtrim($existing, "\n"));
-foreach ($values as $key => $value) {
-    $found = false;
-    foreach ($lines as $i => $line) {
-        if (str_starts_with($line, $key . '=')) {
-            $lines[$i] = "{$key}={$value}";
-            $found = true;
-        }
-    }
-    if (! $found) {
-        $lines[] = "{$key}={$value}";
-    }
-}
-
-file_put_contents($path, implode("\n", $lines) . "\n");
-// Keeps the file host-editable when this runs as root (e.g. `docker exec`
-// against a `php:apache` container, which defaults to root) writing onto a
-// bind-mounted checkout owned by the host user, as ams-configure does.
-chmod($path, 0666);
-
-echo "Wrote IDENTITY_CLIENT_ID, IDENTITY_CLIENT_SECRET, IDENTITY_REDIRECT_URI and IDENTITY_ENTITY_ID to {$path}\n";
 echo "IDENTITY_CLIENT_ID={$options['client-id']}\n";
 echo "IDENTITY_REDIRECT_URI={$options['redirect-uri']}\n";
 echo "IDENTITY_ENTITY_ID={$options['entity-id']}\n";

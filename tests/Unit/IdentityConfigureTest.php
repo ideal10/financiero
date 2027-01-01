@@ -5,22 +5,31 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\CentralMigrator;
+use App\Identity\IdentityMode;
 use App\TenantIdentityClient;
 use PDO;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Identity\Oidc\ServesIssuer;
 
 /**
  * The `identity-configure` CLI, run as a process. With TENANCY_ENABLED=true
- * it writes the SSO client into the tenant's central registry row (a
+ * it writes the SSO client and the mode into the tenant's central registry row (a
  * throwaway database). With tenancy off it writes `.env` next to the script,
  * so those cases run a copy of the script in a temporary directory (with
  * `vendor` linked) instead of touching the checkout's `.env`.
  */
 final class IdentityConfigureTest extends TestCase
 {
+    use ServesIssuer;
     use ThrowawayDatabase;
 
     private const string TENANT_ID = '01JBCD2V8Q4R7S9T1W3X5Y7Z9A';
+
+    private const string OTHER_ID = '01JBCD2V8Q4R7S9T1W3X5Y7Z9B';
+
+    /** Nobody listens there. */
+    private const string UNREACHABLE = 'http://127.0.0.1:1';
 
     private const array CLIENT = [
         '--client-id=client-7',
@@ -100,7 +109,7 @@ final class IdentityConfigureTest extends TestCase
             ."IDENTITY_CLIENT_SECRET=s3cret-value\nIDENTITY_REDIRECT_URI=https://demo.example.com/identity/callback\nIDENTITY_ENTITY_ID=01JENTITY00000000000000000\n",
             $env,
         );
-        $this->assertStringContainsString('Wrote IDENTITY_CLIENT_ID, IDENTITY_CLIENT_SECRET, IDENTITY_REDIRECT_URI and IDENTITY_ENTITY_ID to', $output);
+        $this->assertStringContainsString('Wrote IDENTITY_CLIENT_ID, IDENTITY_CLIENT_SECRET, IDENTITY_REDIRECT_URI, IDENTITY_ENTITY_ID to', $output);
         $this->assertStringContainsString('IDENTITY_CLIENT_ID=client-7', $output);
         $this->assertStringNotContainsString('s3cret-value', $output.$errors);
     }
@@ -129,6 +138,192 @@ final class IdentityConfigureTest extends TestCase
         $this->assertSame('', $output);
         $this->assertStringContainsString('Missing: --client-id, --redirect-uri, --entity-id', $errors);
         $this->assertStringNotContainsString('--tenant', $errors);
+    }
+
+    public function test_the_secret_can_come_from_standard_input_and_is_not_printed(): void
+    {
+        $central = $this->centralDatabase();
+        $arguments = str_replace('s3cret-value', '-', ['--tenant=demo', ...self::CLIENT]);
+
+        [$code, $output, $errors] = self::runIdentityConfigure(self::script(), $arguments, $this->tenancyEnvironment(), "typed-secret\n");
+
+        $this->assertSame(0, $code, $errors);
+        $this->assertSame('typed-secret', (new TenantIdentityClient($central))->find(self::TENANT_ID)['identity_client_secret']);
+        $this->assertStringNotContainsString('typed-secret', $output.$errors);
+    }
+
+    public function test_a_tenant_moves_to_ideal_10_after_the_check(): void
+    {
+        $settings = $this->tenantWithClient();
+        $this->serveIssuer();
+
+        [$code, $output, $errors] = $this->onTenancy(['--tenant=demo', '--check'], $this->issuerUrl);
+        $this->assertSame([0, "demo: the sign-in through IDEAL.10 works (mode: default)\n"], [$code, $output], $errors);
+        $this->assertNull($settings->mode(self::TENANT_ID));
+
+        [$code, $output, $errors] = $this->onTenancy(['--tenant=demo', '--mode=idp'], $this->issuerUrl);
+        $this->assertSame([0, "demo: default -> idp\n"], [$code, $output], $errors);
+        $this->assertSame(IdentityMode::Idp, $settings->mode(self::TENANT_ID));
+    }
+
+    public function test_a_refused_switch_changes_nothing(): void
+    {
+        $settings = $this->tenantWithClient();
+
+        [$code, $output, $errors] = $this->onTenancy(['--tenant=demo', '--mode=idp'], self::UNREACHABLE);
+
+        $this->assertSame([1, ''], [$code, $output]);
+        $this->assertStringStartsWith('demo: not changed: AMS issuer: GET http://127.0.0.1:1/.well-known/openid-configuration failed', $errors);
+        $this->assertNull($settings->mode(self::TENANT_ID));
+    }
+
+    public function test_going_back_to_passwords_needs_neither_ams_nor_a_client(): void
+    {
+        $settings = new TenantIdentityClient($this->centralDatabase());
+        $settings->saveMode(self::TENANT_ID, IdentityMode::Idp);
+
+        foreach ([['--tenant=demo'], ['--all']] as $who) {
+            $settings->saveMode(self::TENANT_ID, IdentityMode::Idp);
+
+            [$code, $output, $errors] = $this->onTenancy([...$who, '--mode=legacy'], self::UNREACHABLE);
+
+            $this->assertSame([0, "demo: idp -> legacy\n"], [$code, $output], $errors);
+            $this->assertSame(IdentityMode::Legacy, $settings->mode(self::TENANT_ID));
+        }
+    }
+
+    public function test_one_tenant_that_fails_does_not_stop_the_others(): void
+    {
+        $settings = $this->tenantWithClient();
+        // "a-first" goes before, with the client of demo.
+        $this->registerTenant(self::OTHER_ID, 'a-first');
+        $settings->save(self::OTHER_ID, $settings->find(self::TENANT_ID));
+        $this->serveIssuer();
+
+        [$code, $output, $errors] = $this->onTenancy(['--all', '--mode=idp'], $this->issuerUrl);
+
+        $this->assertSame([1, "demo: default -> idp\n"], [$code, $output]);
+        $this->assertStringContainsString('a-first: not changed: The redirect URI https://demo.example.com/identity/callback is not of a-first', $errors);
+        $this->assertSame([null, IdentityMode::Idp], [$settings->mode(self::OTHER_ID), $settings->mode(self::TENANT_ID)]);
+    }
+
+    public function test_default_is_checked_when_the_environment_says_idp(): void
+    {
+        $settings = $this->tenantWithClient();
+        $settings->saveMode(self::TENANT_ID, IdentityMode::Legacy);
+
+        [$code] = $this->onTenancy(['--tenant=demo', '--mode=default'], self::UNREACHABLE, ['IDENTITY_MODE' => 'idp']);
+        $this->assertSame([1, IdentityMode::Legacy], [$code, $settings->mode(self::TENANT_ID)]);
+
+        [$code] = $this->onTenancy(['--tenant=demo', '--mode=default'], self::UNREACHABLE, ['IDENTITY_MODE' => 'legacy']);
+        $this->assertSame([0, null], [$code, $settings->mode(self::TENANT_ID)]);
+    }
+
+    /**
+     * @return iterable<string, array{list<string>, string}>
+     */
+    public static function wrongUses(): iterable
+    {
+        yield 'another mode' => [['--tenant=demo', '--mode=oauth'], '--mode must be idp, legacy or default.'];
+        yield 'nobody' => [['--mode=legacy'], 'name one tenant with --tenant'];
+        yield 'one and all' => [['--mode=legacy', '--tenant=demo', '--all'], 'name one tenant with --tenant'];
+        yield 'an unknown tenant' => [['--mode=legacy', '--tenant=other'], 'No tenant with domain other.'];
+        yield 'a mode and a client' => [['--tenant=demo', '--mode=legacy', ...self::CLIENT], 'separate runs'];
+        yield 'a mode and the check' => [['--tenant=demo', '--mode=legacy', '--check'], 'separate runs'];
+    }
+
+    /**
+     * @param  list<string>  $arguments
+     */
+    #[DataProvider('wrongUses')]
+    public function test_wrong_uses_change_nothing(array $arguments, string $message): void
+    {
+        $settings = new TenantIdentityClient($this->centralDatabase());
+
+        [$code, $output, $errors] = $this->onTenancy($arguments, self::UNREACHABLE);
+
+        $this->assertSame([1, ''], [$code, $output]);
+        $this->assertStringContainsString($message, $errors);
+        $this->assertNull($settings->mode(self::TENANT_ID));
+    }
+
+    public function test_tenancy_off_writes_the_mode_to_env_after_the_check(): void
+    {
+        $this->serveIssuer();
+        $client = "IDENTITY_CLIENT_ID=client-7\nIDENTITY_CLIENT_SECRET=s3cret-value\nIDENTITY_REDIRECT_URI=https://demo.example.com/identity/callback\nIDENTITY_ENTITY_ID=01JENTITY00000000000000000\n";
+        $variables = static fn (string $issuer): array => ['TENANCY_ENABLED' => 'false', 'IDENTITY_ISSUER' => $issuer, ...parse_ini_string($client, scanner_mode: INI_SCANNER_RAW)];
+
+        foreach ([
+            // mode, issuer, exit code, .env afterwards
+            ['idp', self::UNREACHABLE, 1, "A=1\n"],
+            ['idp', $this->issuerUrl, 0, "A=1\nIDENTITY_MODE=idp\n"],
+            ['legacy', self::UNREACHABLE, 0, "A=1\nIDENTITY_MODE=legacy\n"],
+            ['default', self::UNREACHABLE, 0, "A=1\nIDENTITY_MODE=\n"],
+        ] as [$mode, $issuer, $expected, $env]) {
+            $directory = self::scriptCopy();
+            file_put_contents("{$directory}/.env", "A=1\n");
+            try {
+                [$code, , $errors] = self::runIdentityConfigure("{$directory}/identity-configure", ["--mode={$mode}"], $variables($issuer));
+                $this->assertSame([$expected, $env], [$code, file_get_contents("{$directory}/.env")], $errors);
+            } finally {
+                self::removeScriptCopy($directory);
+            }
+        }
+    }
+
+    public function test_tenancy_off_says_where_to_change_a_mode_the_container_sets(): void
+    {
+        [$code, $output, $errors] = self::runIdentityConfigure(self::script(), ['--mode=legacy'], ['TENANCY_ENABLED' => 'false', 'IDENTITY_MODE' => 'idp']);
+
+        $this->assertSame([1, ''], [$code, $output]);
+        $this->assertStringContainsString('The container sets IDENTITY_MODE=idp', $errors);
+        $this->assertStringContainsString('restart it: IDENTITY_MODE=legacy', $errors);
+    }
+
+    public function test_tenancy_off_says_what_to_set_when_env_cannot_be_written(): void
+    {
+        foreach ([[['--mode=legacy'], 'IDENTITY_MODE=legacy'], [self::CLIENT, 'IDENTITY_CLIENT_ID=client-7']] as [$arguments, $line]) {
+            $directory = self::scriptCopy();
+            // The tests may run as root, who can write any file but not a folder.
+            mkdir("{$directory}/.env");
+            try {
+                [$code, $output, $errors] = self::runIdentityConfigure("{$directory}/identity-configure", $arguments, ['TENANCY_ENABLED' => 'false']);
+            } finally {
+                rmdir("{$directory}/.env");
+                self::removeScriptCopy($directory);
+            }
+
+            $this->assertSame([1, ''], [$code, $output]);
+            $this->assertStringContainsString('nothing was saved', $errors);
+            $this->assertStringContainsString($line, $errors);
+            $this->assertStringNotContainsString('s3cret-value', $errors);
+        }
+    }
+
+    /**
+     * Tenant "demo" with a client of its own.
+     */
+    private function tenantWithClient(): TenantIdentityClient
+    {
+        $settings = new TenantIdentityClient($this->centralDatabase());
+        $settings->save(self::TENANT_ID, [
+            'identity_client_id' => 'client-7',
+            'identity_client_secret' => 's3cret-value',
+            'identity_redirect_uri' => 'https://demo.example.com/identity/callback',
+            'identity_entity_id' => '01JENTITY00000000000000000',
+        ]);
+
+        return $settings;
+    }
+
+    /**
+     * @param  list<string>  $arguments
+     * @param  array<string, string>  $environment
+     * @return array{0: int, 1: string, 2: string}
+     */
+    private function onTenancy(array $arguments, string $issuer, array $environment = []): array
+    {
+        return self::runIdentityConfigure(self::script(), $arguments, [...$this->tenancyEnvironment(), 'IDENTITY_ISSUER' => $issuer, ...$environment]);
     }
 
     private static function script(): string
@@ -177,10 +372,14 @@ final class IdentityConfigureTest extends TestCase
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC],
         );
         (new CentralMigrator($central, dirname(__DIR__, 2).'/Database/Central'))->migrate();
-        $central->prepare("INSERT INTO tenants (id, name, domain, db_host, db_database, db_username, db_password) VALUES (?, 'Demo', 'demo', 'localhost', 'db_demo', 'user', 'secret')")
-            ->execute([self::TENANT_ID]);
+        $this->registerTenant(self::TENANT_ID, 'demo');
 
         return $central;
+    }
+
+    private function registerTenant(string $id, string $domain): void
+    {
+        $this->con?->query("INSERT INTO tenants (id, name, domain, db_host, db_database, db_username, db_password) VALUES ('{$id}', '{$domain}', '{$domain}', 'localhost', 'db_{$domain}', 'user', 'secret')");
     }
 
     /**
@@ -205,15 +404,17 @@ final class IdentityConfigureTest extends TestCase
      * @param  array<string, string>  $environment
      * @return array{0: int, 1: string, 2: string} exit code, stdout, stderr
      */
-    private static function runIdentityConfigure(string $script, array $arguments, array $environment): array
+    private static function runIdentityConfigure(string $script, array $arguments, array $environment, string $input = ''): array
     {
         $process = proc_open(
             [PHP_BINARY, $script, ...$arguments],
-            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
             null,
             ['PATH' => (string) getenv('PATH'), ...$environment],
         );
+        fwrite($pipes[0], $input);
+        fclose($pipes[0]);
         $output = (string) stream_get_contents($pipes[1]);
         $errors = (string) stream_get_contents($pipes[2]);
         fclose($pipes[1]);

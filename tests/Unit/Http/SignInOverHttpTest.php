@@ -10,6 +10,7 @@ use App\TenantIdentityClient;
 use PDO;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\Identity\Oidc\ServesIssuer;
 use Tests\Unit\Identity\Oidc\TestIssuer;
 use Tests\Unit\Modules\Administracion\AdministracionDatabase;
 
@@ -22,6 +23,7 @@ final class SignInOverHttpTest extends TestCase
 {
     use AdministracionDatabase;
     use ServesApiScripts;
+    use ServesIssuer;
 
     private const string TENANT_ID = '01JBCD2V8Q4R7S9T1W3X5Y7Z9A';
 
@@ -31,33 +33,16 @@ final class SignInOverHttpTest extends TestCase
 
     private ?PDO $central = null;
 
-    /** @var resource|null */
-    private $issuer = null;
-
-    private string $issuerAddress = '';
-
-    private string $issuerFolder = '';
-
     /** @var list<string> */
     private array $sessions = [];
 
     #[After]
-    protected function stopIssuer(): void
+    protected function removeSessions(): void
     {
-        if ($this->issuer !== null) {
-            proc_terminate($this->issuer);
-            proc_close($this->issuer);
-            $this->issuer = null;
+        foreach (array_filter($this->sessions, is_file(...)) as $file) {
+            unlink($file);
         }
         $this->central = null;
-        foreach ([...(glob("{$this->issuerFolder}/*") ?: []), ...$this->sessions] as $file) {
-            if ($this->issuerFolder !== '' && is_file($file)) {
-                unlink($file);
-            }
-        }
-        if ($this->issuerFolder !== '') {
-            rmdir($this->issuerFolder);
-        }
     }
 
     public function test_the_token_opens_the_session_of_its_user(): void
@@ -103,10 +88,8 @@ final class SignInOverHttpTest extends TestCase
         $id = $this->openSession($session);
         [, $location] = $this->visit('identity/login', $id);
         parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
-        $this->assertStringStartsWith("http://{$this->issuerAddress}/oauth/authorize?", $location);
-
-        $token = TestIssuer::sign(TestIssuer::claims((string) $query['nonce'], time(), ['iss' => "http://{$this->issuerAddress}", ...$claims]));
-        file_put_contents("{$this->issuerFolder}/token.json", json_encode(['access_token' => 'at', 'id_token' => $token]));
+        $this->assertStringStartsWith("{$this->issuerUrl}/oauth/authorize?", $location);
+        $this->issuerGives((string) $query['nonce'], $claims);
 
         [, $location] = $this->visit("identity/callback?code=c&state={$query['state']}", $id);
 
@@ -170,7 +153,7 @@ final class SignInOverHttpTest extends TestCase
             'TENANCY_ENABLED' => 'true',
             // The tenant's own mode wins.
             'IDENTITY_MODE' => $mode === IdentityMode::Idp ? 'legacy' : 'idp',
-            'IDENTITY_ISSUER' => "http://{$this->issuerAddress}",
+            'IDENTITY_ISSUER' => $this->issuerUrl,
             // The access log of the sign-in is not written anywhere.
             'STORAGE_PATH' => '/dev/null',
         ]);
@@ -197,31 +180,5 @@ final class SignInOverHttpTest extends TestCase
             'identity_redirect_uri' => self::APP.'/identity/callback',
             'identity_entity_id' => TestIssuer::ENTITY_ID,
         ]);
-    }
-
-    /**
-     * An issuer that answers each of its addresses with a file.
-     */
-    private function serveIssuer(): void
-    {
-        $socket = stream_socket_server('tcp://127.0.0.1:0');
-        $this->assertNotFalse($socket);
-        $this->issuerAddress = (string) stream_socket_get_name($socket, false);
-        fclose($socket);
-
-        $this->issuerFolder = sys_get_temp_dir().'/sign-in-issuer-'.bin2hex(random_bytes(6));
-        mkdir($this->issuerFolder);
-        $metadata = (string) json_encode(TestIssuer::metadata(), JSON_UNESCAPED_SLASHES);
-        file_put_contents("{$this->issuerFolder}/openid-configuration.json", str_replace(TestIssuer::ISSUER, "http://{$this->issuerAddress}", $metadata));
-        file_put_contents("{$this->issuerFolder}/jwks.json", json_encode(['keys' => TestIssuer::jwks()]));
-        file_put_contents("{$this->issuerFolder}/router.php", "<?php readfile(__DIR__.'/'.basename(parse_url(\$_SERVER['REQUEST_URI'], PHP_URL_PATH)).'.json');");
-
-        $discard = ['file', '/dev/null', 'w'];
-        $issuer = proc_open([PHP_BINARY, '-S', $this->issuerAddress, "{$this->issuerFolder}/router.php"], [['file', '/dev/null', 'r'], $discard, $discard], $pipes);
-        $this->assertNotFalse($issuer);
-        $this->issuer = $issuer;
-        for ($attempt = 0; $attempt < 100 && @file_get_contents("http://{$this->issuerAddress}/jwks") === false; $attempt++) {
-            usleep(50_000);
-        }
     }
 }

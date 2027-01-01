@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Oidc;
 
 use App\Tenancy;
+use Closure;
 use RuntimeException;
 
 /**
@@ -52,13 +53,33 @@ final readonly class OidcClientConfig
      */
     public static function fromEnv(): self
     {
+        return self::build(Tenancy::setting(...));
+    }
+
+    /**
+     * The registration of a tenant that is not the request's, for the command
+     * line: its own columns, each falling back to `.env` as fromEnv() does.
+     *
+     * @param  array<string, string|null>  $row  as TenantIdentityClient::find() gives it
+     *
+     * @throws RuntimeException naming the missing variables
+     */
+    public static function forTenant(array $row): self
+    {
+        return self::build(static fn (string $column): ?string => $row[$column] ?? null);
+    }
+
+    /**
+     * @param  Closure(string): ?string  $tenantValue  the tenant's value of a column, null when it has none
+     */
+    private static function build(Closure $tenantValue): self
+    {
         $values = [];
         $missing = [];
 
         foreach (['IDENTITY_ISSUER', 'IDENTITY_CLIENT_ID', 'IDENTITY_CLIENT_SECRET', 'IDENTITY_REDIRECT_URI', 'IDENTITY_ENTITY_ID'] as $name) {
             $column = self::TENANT_COLUMNS[$name] ?? null;
-            $tenantValue = $column === null ? null : Tenancy::setting($column);
-            $value = trim($tenantValue ?? (string) env($name));
+            $value = trim(($column === null ? null : $tenantValue($column)) ?? (string) env($name));
             if ($value === '') {
                 $missing[] = $name;
             }
