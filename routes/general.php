@@ -21,7 +21,7 @@ Route::any('plan-agendabusca', [AgendaController::class, 'redirigir']);
 
 Route::any('auth/login', [LoginController::class, 'login']);
 Route::any('auth/logout', LogoutController::class);
-// Sign-in through the central AMS issuer; not found unless IDENTITY_MODE=idp.
+// Sign-in through the central AMS issuer. In legacy mode the first one leads to the password form.
 Route::get('identity/login', [IdentityProviderController::class, 'redirect']);
 Route::get('identity/callback', [IdentityProviderController::class, 'callback']);
 

@@ -22,6 +22,8 @@ final class TestIssuer
 
     public const string KID = 'test-key';
 
+    public const string SUBJECT = '01JACCOUNT0000000000000000';
+
     private static ?OpenSSLAsymmetricKey $key = null;
 
     public static function config(): OidcClientConfig
@@ -59,8 +61,9 @@ final class TestIssuer
     }
 
     /**
-     * Claims AMS issues for this deployment's entity, with $overrides merged in
-     * (a null override removes the claim).
+     * Claims AMS issues for this deployment's entity and a person linked to user
+     * 7 (InMemoryUserDirectory::user()), with $overrides merged in (a null
+     * override removes the claim).
      *
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
@@ -71,7 +74,7 @@ final class TestIssuer
             'iss' => self::ISSUER,
             'aud' => self::CLIENT_ID,
             'azp' => self::CLIENT_ID,
-            'sub' => '01JACCOUNT0000000000000000',
+            'sub' => self::SUBJECT,
             'iat' => $now,
             'exp' => $now + 3600,
             'nonce' => $nonce,
@@ -79,9 +82,21 @@ final class TestIssuer
             'email_verified' => true,
             'name' => 'Ana Pérez',
             'entity' => ['id' => self::ENTITY_ID, 'slug' => 'acme', 'subdomain' => 'acme', 'name' => 'Acme'],
+            'financiero_user' => self::financieroUser(7, '1007'),
         ], $overrides);
 
         return array_filter($claims, static fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * The `financiero_user` claim, with the hash as the contract with AMS
+     * writes it.
+     *
+     * @return array{id: int, document_hash: string}
+     */
+    public static function financieroUser(int $id, string $document): array
+    {
+        return ['id' => $id, 'document_hash' => hash('sha256', self::SUBJECT.':'.$document)];
     }
 
     /**

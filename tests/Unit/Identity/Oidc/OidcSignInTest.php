@@ -9,24 +9,26 @@ use App\Identity\Oidc\IdTokenVerifier;
 use App\Identity\Oidc\IssuerClient;
 use App\Identity\Oidc\OidcSignIn;
 use App\Identity\Oidc\SignInFailed;
-use App\Identity\SubjectLinkedUserDirectory;
+use App\Identity\User;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
-use Tests\Unit\Identity\InMemorySubjectLinks;
 use Tests\Unit\Identity\InMemoryUserDirectory;
 
 final class OidcSignInTest extends TestCase
 {
     private const int NOW = 1_800_000_000;
 
-    private InMemoryUserDirectory $directory;
+    private const string NOT_VERIFIED = 'Su cuenta de IDEAL.10 no está verificada para esta entidad. Ábrala en «Sus entidades» y verifíquela.';
 
-    private InMemorySubjectLinks $links;
+    private const string INACTIVE = 'El usuario no está activo en Financiero. Comuníquese con el administrador de la entidad.';
+
+    private InMemoryUserDirectory $directory;
 
     /** @var list<array{request: RequestInterface}> */
     private array $history = [];
@@ -38,9 +40,10 @@ final class OidcSignInTest extends TestCase
     {
         $this->directory = new InMemoryUserDirectory(
             InMemoryUserDirectory::user(7, 'ana@acme.test'),
-            InMemoryUserDirectory::user(8, 'inactive@acme.test', active: false),
+            InMemoryUserDirectory::user(8, active: false),
+            InMemoryUserDirectory::user(9, roleName: null),
+            InMemoryUserDirectory::user(1),
         );
-        $this->links = new InMemorySubjectLinks();
     }
 
     public function test_begin_sends_the_browser_to_the_issuer_with_pkce_and_remembers_the_request(): void
@@ -70,7 +73,7 @@ final class OidcSignInTest extends TestCase
         $this->assertSame('login', $asking['prompt']);
     }
 
-    public function test_the_first_sign_in_links_the_subject_to_the_user_with_the_email(): void
+    public function test_the_token_names_the_user(): void
     {
         [$state, $nonce, $verifier] = $this->begin();
         $idToken = TestIssuer::sign(TestIssuer::claims($nonce, self::NOW));
@@ -79,7 +82,6 @@ final class OidcSignInTest extends TestCase
 
         $this->assertSame(7, $signedIn->user->localId);
         $this->assertSame($idToken, $signedIn->idToken);
-        $this->assertSame(['01JACCOUNT0000000000000000' => 7], $this->links->links);
         $this->assertArrayNotHasKey($state, $this->session[OidcSignIn::SESSION_KEY]);
 
         $tokenRequest = $this->history[1]['request'];
@@ -89,37 +91,66 @@ final class OidcSignInTest extends TestCase
         $this->assertSame(['grant_type' => 'authorization_code', 'code' => 'the-code', 'redirect_uri' => 'https://acme.financiero.test/identity/callback', 'code_verifier' => $verifier], $form);
     }
 
-    public function test_later_sign_ins_use_the_link_even_when_the_email_changed(): void
+    public function test_a_user_renamed_since_they_were_linked_enters(): void
     {
-        $this->links->link('01JACCOUNT0000000000000000', 7);
-        [$state, $nonce] = $this->begin();
-        $idToken = TestIssuer::sign(TestIssuer::claims($nonce, self::NOW, ['email' => 'new-address@acme.test']));
+        $this->directory = new InMemoryUserDirectory(InMemoryUserDirectory::user(7, 'another@acme.test', username: 'RENAMED', document: ' 1007 '));
 
-        $signedIn = $this->signIn($this->callbackResponses($idToken))->complete(['code' => 'c', 'state' => $state], $this->session);
-
-        $this->assertSame(7, $signedIn->user->localId);
-        $this->assertSame('01JACCOUNT0000000000000000', $signedIn->user->sub);
+        $this->assertSame('RENAMED', $this->signInWith([])->username);
     }
 
-    public function test_an_unknown_email_is_refused(): void
+    public function test_support_enters_as_the_support_account(): void
     {
-        [$state, $nonce] = $this->begin();
-        $idToken = TestIssuer::sign(TestIssuer::claims($nonce, self::NOW, ['email' => 'nobody@acme.test']));
-
-        $this->expectExceptionObject(new SignInFailed('No hay un único usuario activo de Financiero con el correo nobody@acme.test. Comuníquese con el administrador.'));
-
-        $this->signIn($this->callbackResponses($idToken))->complete(['code' => 'c', 'state' => $state], $this->session);
+        $this->assertSame(1, $this->signInWith(['support' => true, 'financiero_user' => null])->localId);
     }
 
-    public function test_an_inactive_linked_user_is_refused(): void
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function refusedClaims(): iterable
     {
-        $this->links->link('01JACCOUNT0000000000000000', 8);
-        [$state, $nonce] = $this->begin();
-        $idToken = TestIssuer::sign(TestIssuer::claims($nonce, self::NOW));
+        yield 'no user, though the email is that of one' => [['financiero_user' => null], self::NOT_VERIFIED];
+        yield 'the document changed' => [['financiero_user' => TestIssuer::financieroUser(7, '52123456')], self::NOT_VERIFIED];
+        yield 'the user was deleted' => [['financiero_user' => TestIssuer::financieroUser(70, '1070')], self::NOT_VERIFIED];
+        yield 'the support account without support' => [['financiero_user' => TestIssuer::financieroUser(1, '1001')], self::NOT_VERIFIED];
+        yield 'an id as text' => [['financiero_user' => [...TestIssuer::financieroUser(7, '1007'), 'id' => '7']], self::NOT_VERIFIED];
+        yield 'no hash' => [['financiero_user' => ['id' => 7]], self::NOT_VERIFIED];
+        yield 'not an object' => [['financiero_user' => 7], self::NOT_VERIFIED];
+        yield 'support and a user' => [['support' => true], self::NOT_VERIFIED];
+        yield 'support as text' => [['support' => 'true', 'financiero_user' => null], self::NOT_VERIFIED];
+        yield 'support as text and a user' => [['support' => 'true'], self::NOT_VERIFIED];
+        yield 'an inactive user' => [['financiero_user' => TestIssuer::financieroUser(8, '1008')], self::INACTIVE];
+        yield 'a user whose role was deleted' => [['financiero_user' => TestIssuer::financieroUser(9, '1009')], self::INACTIVE];
+    }
 
-        $this->expectExceptionObject(new SignInFailed('El usuario no está activo.'));
+    /**
+     * @param  array<string, mixed>  $claims
+     */
+    #[DataProvider('refusedClaims')]
+    public function test_any_other_token_is_refused(array $claims, string $message): void
+    {
+        $this->expectExceptionObject(new SignInFailed($message));
 
-        $this->signIn($this->callbackResponses($idToken))->complete(['code' => 'c', 'state' => $state], $this->session);
+        $this->signInWith($claims);
+    }
+
+    public function test_an_inactive_support_account_is_refused(): void
+    {
+        $this->directory = new InMemoryUserDirectory(InMemoryUserDirectory::user(1, active: false));
+
+        $this->expectExceptionObject(new SignInFailed(self::INACTIVE));
+
+        $this->signInWith(['support' => true, 'financiero_user' => null]);
+    }
+
+    /**
+     * The example of the contract with AMS.
+     */
+    public function test_the_hash_keeps_the_document_as_it_is_written(): void
+    {
+        $this->assertSame(
+            hash('sha256', '01JGH8Z3M5Q7R9T1V3X5Z7B9D1:52.123.456'),
+            OidcSignIn::documentHash('01JGH8Z3M5Q7R9T1V3X5Z7B9D1', ' 52.123.456 '),
+        );
     }
 
     public function test_an_unknown_or_reused_state_is_refused(): void
@@ -200,6 +231,19 @@ final class OidcSignInTest extends TestCase
     }
 
     /**
+     * A whole sign-in whose ID token carries these claims.
+     *
+     * @param  array<string, mixed>  $claims
+     */
+    private function signInWith(array $claims): User
+    {
+        [$state, $nonce] = $this->begin();
+        $idToken = TestIssuer::sign(TestIssuer::claims($nonce, self::NOW, $claims));
+
+        return $this->signIn($this->callbackResponses($idToken))->complete(['code' => 'c', 'state' => $state], $this->session)->user;
+    }
+
+    /**
      * @return list<Response> discovery, token, JWKS
      */
     private function callbackResponses(string $idToken): array
@@ -224,8 +268,7 @@ final class OidcSignInTest extends TestCase
             $config,
             new IssuerClient(new Client(['handler' => $stack]), $config),
             new IdTokenVerifier($config),
-            new SubjectLinkedUserDirectory($this->directory, $this->links),
-            $this->links,
+            $this->directory,
             static fn (): int => $now,
         );
     }

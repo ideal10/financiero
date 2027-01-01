@@ -20,9 +20,17 @@ final class LogoutController
             session_start();
         }
         $idToken = $_SESSION[IdentityProviderController::ID_TOKEN_KEY] ?? null;
-        session_unset();
-        session_destroy();
+        self::endSession();
 
         return new RedirectResponse(IdentityProviderController::afterLogoutUrl(is_string($idToken) ? $idToken : null));
+    }
+
+    /**
+     * Ends the started session.
+     */
+    public static function endSession(): void
+    {
+        session_unset();
+        session_destroy();
     }
 }

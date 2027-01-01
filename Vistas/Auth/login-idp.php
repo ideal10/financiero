@@ -5,8 +5,8 @@
  * (LoginController::directSignInUrl()). It says what happened and offers
  * another try or another account; it has no form, no entity and its own
  * styles. From $data (LoginController::login()): sign_in_url,
- * other_account_url, forgot_password_url (null without IDENTITY_ISSUER) and
- * identity_error.
+ * other_account_url, account_url and forgot_password_url (both null without
+ * IDENTITY_ISSUER) and identity_error.
  */
 $e = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $message = ($data['identity_error'] ?? '') ?: 'No se pudo ingresar con IDEAL.10. Intente de nuevo.';
@@ -41,6 +41,9 @@ $message = ($data['identity_error'] ?? '') ?: 'No se pudo ingresar con IDEAL.10.
     <p class="idp-error" role="alert"><?= $e($message) ?></p>
     <a class="idp-button" href="<?= $e($data['sign_in_url'] ?? '') ?>">Intentar de nuevo</a>
     <div class="idp-links">
+        <?php if (!empty($data['account_url'])): ?>
+            <a class="idp-link" href="<?= $e($data['account_url']) ?>">Ir a Sus entidades</a>
+        <?php endif; ?>
         <a class="idp-link" href="<?= $e($data['other_account_url'] ?? '') ?>">Usar otra cuenta</a>
         <?php if (!empty($data['forgot_password_url'])): ?>
             <a class="idp-link" href="<?= $e($data['forgot_password_url']) ?>">¿Olvidó su contraseña?</a>

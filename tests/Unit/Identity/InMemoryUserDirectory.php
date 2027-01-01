@@ -22,18 +22,18 @@ final class InMemoryUserDirectory implements UserDirectory
         }
     }
 
-    public static function user(int $localId, string $email = '', bool $active = true, string $username = ''): User
+    public static function user(int $localId, string $email = '', bool $active = true, string $username = '', ?string $document = null, ?string $roleName = 'Administrador'): User
     {
         return new User(
             localId: $localId,
             sub: null,
-            document: (string) (1000 + $localId),
+            document: $document ?? (string) (1000 + $localId),
             username: $username !== '' ? $username : 'user'.$localId,
             displayName: 'User '.$localId,
             email: $email === '' ? null : $email,
             photo: null,
             roleId: 1,
-            roleName: 'Administrador',
+            roleName: $roleName,
             active: $active,
         );
     }

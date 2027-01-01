@@ -41,9 +41,20 @@ final class IdentityConfig
      */
     public static function forgotPasswordUrl(): ?string
     {
+        $issuer = self::accountUrl();
+
+        return $issuer === null ? null : $issuer.'/password/forgot';
+    }
+
+    /**
+     * The issuer's own page, "Sus entidades", where people verify which user
+     * of each entity is theirs; null without IDENTITY_ISSUER.
+     */
+    public static function accountUrl(): ?string
+    {
         $issuer = rtrim(trim((string) env('IDENTITY_ISSUER')), '/');
 
-        return $issuer === '' ? null : $issuer.'/password/forgot';
+        return $issuer === '' ? null : $issuer;
     }
 
     /**

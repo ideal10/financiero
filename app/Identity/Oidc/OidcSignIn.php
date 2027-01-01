@@ -4,22 +4,19 @@ declare(strict_types=1);
 
 namespace App\Identity\Oidc;
 
-use App\Database;
-use App\Identity\DatabaseSubjectLinks;
 use App\Identity\Identity;
-use App\Identity\SubjectLinks;
 use App\Identity\User;
 use App\Identity\UserDirectory;
 use Closure;
 
 /**
  * Signing in through the central AMS issuer (IDENTITY_MODE=idp): the
- * authorization code flow with PKCE, then the local user the AMS subject is.
+ * authorization code flow with PKCE, then the local user the ID token names.
  *
- * The first time a subject signs in it is matched to the one active user
- * with the ID token's email and the link is stored (SubjectLinks); later
- * sign-ins use the link only, so changing the email in either system does
- * not move the account. See docs/identity.md.
+ * Which user a person is, they prove once in AMS, which keeps the link.
+ * Financiero stores nothing of it: on every sign-in the token carries the id
+ * of the user and a hash of their document, and both must still be true here.
+ * The email plays no part. See docs/identity.md.
  */
 final readonly class OidcSignIn
 {
@@ -42,7 +39,6 @@ final readonly class OidcSignIn
         private IssuerClient $issuer,
         private IdTokenVerifier $verifier,
         private UserDirectory $users,
-        private SubjectLinks $links,
         private ?Closure $clock = null,
     ) {
     }
@@ -56,7 +52,6 @@ final readonly class OidcSignIn
             IssuerClient::forConfig($config),
             new IdTokenVerifier($config),
             Identity::users(),
-            new DatabaseSubjectLinks(Database::mysqli()),
         );
     }
 
@@ -159,36 +154,58 @@ final readonly class OidcSignIn
     }
 
     /**
+     * The user the token names with `financiero_user`, or the Ideal 10 support
+     * account with `support`, which is exactly `true` or absent.
+     *
      * @param  array<string, mixed>  $claims  verified ID token claims
      *
      * @throws SignInFailed
      */
     private function localUser(array $claims): User
     {
-        $sub = (string) $claims['sub'];
-        $user = $this->users->bySub($sub);
+        $link = $claims['financiero_user'] ?? null;
 
-        if ($user === null) {
-            $email = is_string($claims['email'] ?? null) ? trim($claims['email']) : '';
-
-            if ($email === '') {
-                throw new SignInFailed('Su cuenta de IDEAL.10 no tiene correo, así que no se puede asociar a un usuario de Financiero. Comuníquese con el administrador.');
-            }
-
-            $user = $this->users->byEmail($email);
-
-            if ($user === null) {
-                throw new SignInFailed("No hay un único usuario activo de Financiero con el correo {$email}. Comuníquese con el administrador.");
-            }
-
-            $this->links->link($sub, $user->localId);
+        if (array_key_exists('support', $claims)) {
+            $user = $claims['support'] === true && $link === null ? $this->users->byLocalId(User::SUPPORT_ID) : null;
+        } else {
+            $user = is_array($link) ? $this->linkedUser((string) $claims['sub'], $link) : null;
         }
 
-        if (! $user->active) {
-            throw new SignInFailed('El usuario no está activo.');
+        if ($user === null) {
+            throw new SignInFailed('Su cuenta de IDEAL.10 no está verificada para esta entidad. Ábrala en «Sus entidades» y verifíquela.');
+        }
+
+        if (! $user->canSignIn()) {
+            throw new SignInFailed('El usuario no está activo en Financiero. Comuníquese con el administrador de la entidad.');
         }
 
         return $user;
+    }
+
+    /**
+     * @param  array<mixed>  $link  the `financiero_user` claim
+     */
+    private function linkedUser(string $sub, array $link): ?User
+    {
+        $id = $link['id'] ?? null;
+        $hash = $link['document_hash'] ?? null;
+
+        if (! is_int($id) || $id <= User::SUPPORT_ID || ! is_string($hash)) {
+            return null;
+        }
+
+        $user = $this->users->byLocalId($id);
+
+        return $user !== null && hash_equals(self::documentHash($sub, $user->document), $hash) ? $user : null;
+    }
+
+    /**
+     * How AMS says which document the user had when they were linked, without
+     * writing it in the token. AMS computes the same.
+     */
+    public static function documentHash(string $sub, string $document): string
+    {
+        return hash('sha256', $sub.':'.trim($document));
     }
 
     private function now(): int

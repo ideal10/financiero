@@ -74,6 +74,7 @@ final class LoginControllerTest extends TestCase
             'razon_social' => 'MUNICIPIO DE ACME',
             'sign_in_url' => 'https://acme.test/identity/login',
             'other_account_url' => 'https://acme.test/identity/login?prompt=login',
+            'account_url' => 'https://accounts.test',
             'forgot_password_url' => 'https://accounts.test/password/forgot',
             'identity_error' => null,
         ]);
@@ -82,6 +83,7 @@ final class LoginControllerTest extends TestCase
         $this->assertStringContainsString('No se pudo ingresar con IDEAL.10. Intente de nuevo.', $html);
         $this->assertStringContainsString('href="https://acme.test/identity/login"', $html);
         $this->assertStringContainsString('href="https://acme.test/identity/login?prompt=login"', $html);
+        $this->assertStringContainsString('<a class="idp-link" href="https://accounts.test">Ir a Sus entidades</a>', $html);
         $this->assertStringContainsString('href="https://accounts.test/password/forgot"', $html);
         $this->assertStringContainsString('¿Olvidó su contraseña?', $html);
         $this->assertStringNotContainsString('type="password"', $html);
@@ -95,6 +97,7 @@ final class LoginControllerTest extends TestCase
             'identity_provider' => true,
             'sign_in_url' => 'https://acme.test/identity/login',
             'other_account_url' => 'https://acme.test/identity/login?prompt=login',
+            'account_url' => null,
             'forgot_password_url' => null,
             'identity_error' => '<script>alert(1)</script> no tiene acceso & no se pudo ingresar.',
         ]);
@@ -103,6 +106,7 @@ final class LoginControllerTest extends TestCase
         $this->assertStringContainsString('&lt;script&gt;', $html);
         $this->assertStringContainsString('no tiene acceso &amp; no se pudo ingresar.', $html);
         $this->assertStringNotContainsString('¿Olvidó su contraseña?', $html);
+        $this->assertStringNotContainsString('Sus entidades', $html);
         $this->assertStringNotContainsString('<img', $html);
     }
 

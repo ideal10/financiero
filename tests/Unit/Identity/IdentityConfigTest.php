@@ -66,15 +66,17 @@ final class IdentityConfigTest extends TestCase
         $this->assertFalse(IdentityConfig::acceptsPasswordLogin());
     }
 
-    public function test_the_forgot_password_page_is_on_the_issuer(): void
+    public function test_the_pages_of_the_account_are_on_the_issuer(): void
     {
         $this->assertNull(IdentityConfig::forgotPasswordUrl());
+        $this->assertNull(IdentityConfig::accountUrl());
 
         putenv('IDENTITY_ISSUER=https://accounts.ideal-10.com/');
         $this->assertSame('https://accounts.ideal-10.com/password/forgot', IdentityConfig::forgotPasswordUrl());
 
         putenv('IDENTITY_ISSUER=https://ideal-10.com/cuentas');
         $this->assertSame('https://ideal-10.com/cuentas/password/forgot', IdentityConfig::forgotPasswordUrl());
+        $this->assertSame('https://ideal-10.com/cuentas', IdentityConfig::accountUrl());
     }
 
     /**

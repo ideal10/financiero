@@ -69,6 +69,7 @@ class LoginController extends Controller
         if ($data['identity_provider']) {
             $data['sign_in_url'] = URL.'/identity/login';
             $data['other_account_url'] = URL.'/identity/login?prompt=login';
+            $data['account_url'] = IdentityConfig::accountUrl();
             $data['forgot_password_url'] = IdentityConfig::forgotPasswordUrl();
         }
         $data['js'] = "login.js";

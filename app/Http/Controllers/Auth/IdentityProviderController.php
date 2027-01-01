@@ -18,7 +18,8 @@ use Throwable;
 /**
  * Sign-in through the central AMS issuer (IDENTITY_MODE=idp): `identity/login`
  * sends the browser to AMS, `identity/callback` comes back with the code and
- * opens the same session the password login opens. Not found in legacy mode.
+ * opens the same session the password login opens. In legacy mode the first
+ * leads to the password form and the second is not found.
  * A failure returns to the login page with its message (`identity_error`) and
  * `?sso=failed`, which keeps that page from starting another sign-in.
  */
@@ -36,11 +37,20 @@ final class IdentityProviderController
     /**
      * `?prompt=login` asks for the account again even with an issuer session,
      * for someone whose current account may not enter.
+     *
+     * AMS's "Abrir Financiero" opens this address without knowing the mode. In
+     * legacy mode it ends the open session, which may be another person's on a
+     * shared computer, and shows the password form.
      */
     public function redirect(Request $request): RedirectResponse
     {
-        $this->ensureIdpMode();
         self::startSession();
+
+        if (IdentityConfig::acceptsPasswordLogin()) {
+            LogoutController::endSession();
+
+            return new RedirectResponse(URL.'/auth/login');
+        }
 
         try {
             return new RedirectResponse(OidcSignIn::forRequest()->begin($_SESSION, askForAccount: $request->query('prompt') === 'login'));
@@ -51,7 +61,9 @@ final class IdentityProviderController
 
     public function callback(Request $request): RedirectResponse
     {
-        $this->ensureIdpMode();
+        if (IdentityConfig::acceptsPasswordLogin()) {
+            throw new NotFoundHttpException();
+        }
         self::startSession();
 
         try {
@@ -100,20 +112,13 @@ final class IdentityProviderController
         return URL.'/auth/login?'.self::FAILED_PARAMETER.'='.self::FAILED_VALUE;
     }
 
-    private function ensureIdpMode(): void
-    {
-        if (IdentityConfig::mode() !== IdentityMode::Idp) {
-            throw new NotFoundHttpException();
-        }
-    }
-
     /**
      * As the password login: a suspended entity (`configbasica.estado` not
-     * `S`) only lets the Ideal 10 support account (id 1) in.
+     * `S`) only lets the Ideal 10 support account in.
      */
     private static function entityAllows(User $user): bool
     {
-        return (configBasica()['estado'] ?? '') === 'S' || $user->localId === 1;
+        return (configBasica()['estado'] ?? '') === 'S' || $user->localId === User::SUPPORT_ID;
     }
 
     /**
