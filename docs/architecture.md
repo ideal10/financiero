@@ -352,8 +352,9 @@ next one starts at `next_after`; `since` is the date of the document.
 
 `GET api/health.php` answers `contract`, `capabilities`, `database`,
 `accounts.missing`, `period.open_today` (open for at least one user) and
-`outbox`. Missing accounts only warn there, and an unreachable database is
-still a 200 with `database: false`.
+`outbox`. Missing accounts, those of the write-offs (concepts 01 to 09)
+included, only warn there, and an unreachable database is still a 200 with
+`database: false`.
 
 ## Tenancy and connections
 

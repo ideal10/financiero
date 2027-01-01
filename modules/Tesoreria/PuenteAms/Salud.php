@@ -8,6 +8,7 @@ use App\Http\AmsAnswer;
 use App\Http\AmsContract;
 use Modules\Contabilidad\Comprobante\MissingAccounts;
 use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionLiquidacion;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\ParametrosContables;
 use mysqli;
@@ -93,6 +94,10 @@ final class Salud
             if (! in_array(self::CHARGE_CONCEPT, $found, true)) {
                 $codesWithoutCharge[] = $code;
             }
+        }
+
+        foreach (ContabilizacionLiquidacion::CONCEPTS as $writeOffs) {
+            $concepts += array_flip($writeOffs);
         }
 
         ksort($concepts);

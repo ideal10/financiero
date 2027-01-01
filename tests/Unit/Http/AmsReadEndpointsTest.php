@@ -198,7 +198,7 @@ final class AmsReadEndpointsTest extends TestCase
             [$body['ok'], $body['outcome'], $body['code'], $body['message'], $body['status'], $body['contract'], $body['database']],
         );
         $this->assertSame(['booking_cycles', 'invoice_state', 'dry_run', 'electronic_reversal', 'bridge_records', 'open_years', 'payroll_approvals', 'ica_tax_posting', 'terceros', 'quality', 'outbox'], $body['capabilities']);
-        $this->assertSame(['predial del código de ingreso predial 03', 'código de ingreso predial 04', 'concepto 22', 'concepto 28', 'concepto 35', 'cuenta puente (tesoparametros)', 'CUENTA_MILES'], $body['accounts']['missing']);
+        $this->assertSame(['predial del código de ingreso predial 03', 'código de ingreso predial 04', ...array_map(static fn (int $concept): string => "concepto 0{$concept}", range(1, 9)), 'concepto 22', 'concepto 28', 'concepto 35', 'cuenta puente (tesoparametros)', 'CUENTA_MILES'], $body['accounts']['missing']);
         $this->assertSame(['open_today' => true], $body['period']);
         $this->assertSame(['pending' => 0, 'failed' => 0, 'oldest_at' => null], $body['outbox']);
 
@@ -213,6 +213,8 @@ final class AmsReadEndpointsTest extends TestCase
             "INSERT INTO tesoingresos_predial VALUES ('04')",
             "INSERT INTO tesoingresos_predial_det VALUES ('03', 2026, '20', '', ''), ('04', 2026, '22', '', ''), ('02', 2026, '35', '', ''), ('03', 2026, '35', '', ''), ('04', 2026, '35', '', '')",
             "INSERT INTO conceptoscontables_det VALUES ('22', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01'), ('28', 'PR', '4', '1305', 'S', 'N', 'S', '2000-01-01')",
+            // What the write-offs are booked on: a forgiveness, an exoneration and an exemption.
+            ...array_map(static fn (int $concept): string => "INSERT INTO conceptoscontables_det VALUES ('0{$concept}', 'PR', '4', '5101', 'S', 'N', 'S', '2000-01-01')", range(1, 9)),
             "UPDATE tesoparametros SET cuentapuente = '290503'",
             "INSERT INTO dominios VALUES ('', '', '470001', '', 'CUENTA_MILES')",
             "UPDATE usuarios SET est_usu = '0'",

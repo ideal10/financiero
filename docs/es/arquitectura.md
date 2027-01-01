@@ -371,8 +371,9 @@ documento.
 
 `GET api/health.php` responde `contract`, `capabilities`, `database`,
 `accounts.missing`, `period.open_today` (abierto para al menos un usuario) y
-`outbox`. Ahí las cuentas faltantes solo avisan, y una base caída sigue siendo
-un 200 con `database: false`.
+`outbox`. Ahí las cuentas faltantes, incluidas las de prescripciones,
+exoneraciones y exenciones (conceptos 01 a 09), solo avisan, y una base caída
+sigue siendo un 200 con `database: false`.
 
 ## Tenencia y conexiones
 
