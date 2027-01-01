@@ -72,7 +72,8 @@ whether the entity id is the right one, nor whether anyone has verified their
 user in AMS: sign in once with a real account after turning it on.
 
 **With AMS down**, `--mode=legacy` brings the passwords back: it never contacts
-AMS. People use the password they had before.
+AMS. People use the password they had before. It also replaces a saved mode that
+nobody knows, which stops everyone of that tenant.
 
 ## Reading users
 

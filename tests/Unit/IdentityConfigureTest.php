@@ -192,6 +192,17 @@ final class IdentityConfigureTest extends TestCase
         }
     }
 
+    public function test_a_mode_nobody_knows_can_be_replaced(): void
+    {
+        $settings = new TenantIdentityClient($this->centralDatabase());
+        $this->con?->query("UPDATE tenants SET identity_mode = 'ipd'");
+
+        [$code, $output, $errors] = $this->onTenancy(['--tenant=demo', '--mode=legacy'], self::UNREACHABLE);
+
+        $this->assertSame([0, "demo: ipd -> legacy\n"], [$code, $output], $errors);
+        $this->assertSame(IdentityMode::Legacy, $settings->mode(self::TENANT_ID));
+    }
+
     public function test_one_tenant_that_fails_does_not_stop_the_others(): void
     {
         $settings = $this->tenantWithClient();

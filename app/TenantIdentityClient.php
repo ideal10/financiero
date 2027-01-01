@@ -95,9 +95,21 @@ final class TenantIdentityClient
     /**
      * The tenant's own mode, null when it follows IDENTITY_MODE.
      *
-     * @throws RuntimeException when no tenant has $tenantId or the column is missing
+     * @throws RuntimeException when no tenant has $tenantId, the column is missing or the mode is not a known one
      */
     public function mode(string $tenantId): ?IdentityMode
+    {
+        $mode = $this->savedMode($tenantId);
+
+        return $mode === null ? null : IdentityConfig::parseMode($mode);
+    }
+
+    /**
+     * The same as it is saved, also when nobody knows it, for who replaces it.
+     *
+     * @throws RuntimeException when no tenant has $tenantId or the column is missing
+     */
+    public function savedMode(string $tenantId): ?string
     {
         $statement = $this->onMode('SELECT identity_mode FROM tenants WHERE id = ? LIMIT 1', [$tenantId]);
         $mode = $statement->fetchColumn();
@@ -106,7 +118,7 @@ final class TenantIdentityClient
             throw new RuntimeException("Unknown tenant: {$tenantId}");
         }
 
-        return $mode === null || $mode === '' ? null : IdentityConfig::parseMode((string) $mode);
+        return self::nullIfEmpty($mode);
     }
 
     /**

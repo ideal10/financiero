@@ -165,22 +165,23 @@ if (isset($options['mode']) || isset($options['check'])) {
     } catch (Throwable $e) {
         fail($e->getMessage());
     }
-    $nameOf = static fn (?IdentityMode $mode): string => $mode?->value ?? 'default';
 
     foreach ($domains as $domain) {
         try {
             $tenantId = $settings->idForDomain($domain) ?? throw new RuntimeException("No tenant with domain {$domain}.");
-            $previous = $settings->mode($tenantId);
+            // A check fails on a mode nobody knows; a change replaces it.
+            $previous = isset($options['check']) ? $settings->mode($tenantId)?->value : $settings->savedMode($tenantId);
+            $previous ??= 'default';
             if ($needsCheck) {
                 check_sign_in(static fn (): OidcClientConfig => OidcClientConfig::forTenant($settings->find($tenantId)), $domain);
             }
             if (isset($options['check'])) {
-                echo "{$domain}: the sign-in through IDEAL.10 works (mode: {$nameOf($previous)})\n";
+                echo "{$domain}: the sign-in through IDEAL.10 works (mode: {$previous})\n";
 
                 continue;
             }
             $settings->saveMode($tenantId, $mode);
-            echo "{$domain}: {$nameOf($previous)} -> {$nameOf($mode)}\n";
+            echo "{$domain}: {$previous} -> {$options['mode']}\n";
         } catch (Throwable $e) {
             $failures++;
             fwrite(STDERR, "{$domain}: " . (isset($options['mode']) ? 'not changed: ' : '') . $e->getMessage() . "\n");

@@ -75,7 +75,8 @@ ID de la entidad es el correcto ni si alguien ya verificó su usuario en AMS:
 después de activarlo, entre una vez con una cuenta real.
 
 **Con AMS caído**, `--mode=legacy` devuelve las contraseñas: nunca se comunica
-con AMS. Cada persona usa la contraseña que tenía antes.
+con AMS. Cada persona usa la contraseña que tenía antes. También reemplaza un
+modo guardado que nadie conoce, que deja por fuera a todo el inquilino.
 
 ## Leer usuarios
 
