@@ -5,6 +5,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use App\Http\AmsAnswer;
 use App\Http\AmsEndpoint;
 use App\Http\AmsRequest;
+use Modules\Tesoreria\PuenteAms\CopiaEnviada;
 use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
 use Modules\Tesoreria\PuenteAms\DocumentoPredial;
 
@@ -19,10 +20,17 @@ use Modules\Tesoreria\PuenteAms\DocumentoPredial;
  * FinancieroPropertyTaxLiquidation) once those readers fetch the invoice from
  * AMS instead. See docs/gaps.md, "Retire the tesoliquidapredial mirror".
  *
- * Idempotent: AMS retries, so a replay of a still-open ('S') liquidation
- * rewrites its rows, and one that is already paid or annulled is left alone.
+ * AMS sends each change of the invoice, its state included, with its
+ * `revision` (CopiaEnviada). An AMS older than that sends none, and tells the
+ * state apart (property-tax-liquidation-state.php): a replay of a still-open
+ * ('S') liquidation rewrites its rows, and one that is already paid or annulled
+ * is left alone.
  */
 AmsEndpoint::post('property-tax-liquidations', static function (AmsRequest $request): AmsAnswer {
+    if (CopiaEnviada::isIn($request)) {
+        return CopiaEnviada::fromRequest($request)->save();
+    }
+
     $document = DocumentoPredial::fromSync($request);
 
     $con = $request->mysqli();

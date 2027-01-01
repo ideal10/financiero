@@ -26,12 +26,17 @@ use mysqli;
  */
 final readonly class CopiaLiquidacion
 {
-    /** The migration adds them too. `ams_synced_at` is the age of the copy. */
+    /**
+     * The migrations add them too. `ams_revision` and `ams_huella`, the hash of
+     * its content, are of the last message AMS sent (CopiaEnviada);
+     * `ams_synced_at` is the age of the copy.
+     */
     public const array COLUMNS = [
         'ams_revision' => 'INT NULL',
         'ams_document_type' => 'VARCHAR(20) NULL',
         'ams_document_id' => 'CHAR(26) NULL',
         'ams_synced_at' => 'DATETIME NULL',
+        'ams_huella' => 'CHAR(64) NULL',
     ];
 
     public function __construct(private mysqli $connection)
@@ -55,6 +60,29 @@ final readonly class CopiaLiquidacion
         $row = Query::select($this->connection, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = ? FOR UPDATE', [(string) $consecutive])[0] ?? null;
 
         return $row === null ? null : (string) $row['estado'];
+    }
+
+    /**
+     * The same as lock(), with what the last message of AMS left.
+     *
+     * @return array{state: string, revision: int|null, hash: string|null, document_id: string|null}|null null when there is no copy
+     */
+    public function lockVersion(int $consecutive): ?array
+    {
+        $row = Query::select($this->connection, 'SELECT estado, ams_revision, ams_huella, ams_document_id FROM tesoliquidapredial WHERE idpredial = ? FOR UPDATE', [(string) $consecutive])[0] ?? null;
+
+        return $row === null ? null : [
+            'state' => (string) $row['estado'],
+            'revision' => $row['ams_revision'] === null ? null : (int) $row['ams_revision'],
+            'hash' => $row['ams_huella'],
+            'document_id' => $row['ams_document_id'],
+        ];
+    }
+
+    /** Keeps which message of AMS the copy is of. */
+    public function saveVersion(int $consecutive, int $revision, string $hash): void
+    {
+        Query::execute($this->connection, 'UPDATE tesoliquidapredial SET ams_revision = ?, ams_huella = ?, ams_synced_at = NOW() WHERE idpredial = ?', [$revision, $hash, (string) $consecutive]);
     }
 
     /** The type AMS gave the document, or null when the copy does not say. */

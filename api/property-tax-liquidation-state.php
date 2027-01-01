@@ -15,6 +15,9 @@ use Modules\Tesoreria\PuenteAms\CopiaLiquidacion;
  * (annulled), as the retired v0.1 OldLiquidacion::set_paid() and
  * updateStatusCancel() did.
  *
+ * Only for an AMS that sends the copy without its `revision`; the others send
+ * the state with it.
+ *
  * What each state reaches is in CopiaLiquidacion::mark(). Idempotent, so AMS
  * can retry.
  */

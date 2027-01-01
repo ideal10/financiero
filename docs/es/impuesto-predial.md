@@ -211,6 +211,15 @@ devuelve una cuota de un acuerdo gen-1. A AMS le avisa `AvisoReciboCaja`, abajo.
   `tesoprediosavaluos.pago`), para los endpoints de AMS y para la caja. La
   migración 187 le agrega el tipo, el id y la revisión del documento en AMS, y
   `ams_synced_at`, la antigüedad que muestra la caja.
+- `CopiaEnviada` es el mensaje de la copia con su `revision` (contenido y estado
+  juntos): gana la revisión más nueva. Una anterior, o la misma con otro
+  contenido, responde `superseded` con la que se tiene, y AMS sigue desde ahí (es
+  lo que pasa cuando AMS restaura un respaldo; migración 189, `ams_huella`). El
+  mismo mensaje otra vez no cambia nada. Otro `document_id` para el número es
+  `data.document_number_taken`. Una copia en `P` sigue así mientras la bandeja de
+  salida tenga algo del documento: AMS todavía no tiene su recibo. Una factura
+  pagada o anulada de antes de los pesos enteros puede traer una diferencia en el
+  total de su última vigencia.
 - `AvisoReciboCaja` deja en la bandeja de salida el recibo y su anulación
   ([arquitectura.md](arquitectura.md#lo-que-se-le-avisa-a-ams)).
 - `Modules\Tesoreria\ReciboCaja\DeudaPredial` le pregunta a AMS cuánto se debe
@@ -250,8 +259,8 @@ del puente (sin la cabecera `X-Bridge-Contract`) envía pagos electrónicos sin
 | `agreement-payment-voucher-reversal.php` | el mismo | Anula el tipo 34 que tomó y sus recibos | las mismas |
 | `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Comprobante tipo 18 / anulación | comprobantes, `ams_settlement_vouchers` |
 | `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Comprobante tipo 32/33 / anulación | los mismos |
-| `property-tax-liquidations.php` | `SyncPropertyTaxLiquidation` | **Espejo**: escribe la factura en `tesoliquidapredial` / `_det` / `_desc` (se elimina en el corte) | espejo gen-1 |
-| `property-tax-liquidation-state.php` | `SyncPropertyTaxLiquidation` | Fija el estado del espejo (S abierta, P pagada, N anulada) y `tesoprediosavaluos.pago` | espejo gen-1 |
+| `property-tax-liquidations.php` | el mensaje de la copia de la factura | **Espejo**: escribe la factura y su estado en `tesoliquidapredial` / `_det` / `_desc`, o anula la que AMS eliminó; por `revision`, ver `CopiaEnviada` arriba (se elimina en el corte) | espejo gen-1, `tesoprediosavaluos.pago` |
+| `property-tax-liquidation-state.php` | un AMS que no envía `revision` | Fija el estado del espejo (S abierta, P pagada, N anulada) y `tesoprediosavaluos.pago` | espejo gen-1 |
 | `treasury-parameters.php` | nadie (retirado) | Textos de artículos del estatuto, tesorero, firmante del paz y salvo; AMS ahora los guarda en sus parámetros de documentos | — |
 | `barcode-configuration.php` | nadie (retirado) | Prefijo y código de barras (`codigosbarras` tipo 01); AMS ahora los guarda en sus parámetros de documentos | — |
 | `cash-receipt.php` | `ClearanceCertificateController` | Lee un recibo de caja | — |
@@ -535,6 +544,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment.php` | autocargado | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
 | `modules/Tesoreria/ImpuestoPredial/RetiredScreen.php` | autocargado | — | — |
 | `modules/Tesoreria/PuenteAms/CopiaLiquidacion.php` | autocargado | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoliquidapredial_desc`, `tesoprediosavaluos`, `tesoreciboscaja` | las mismas menos `tesoreciboscaja` |
+| `modules/Tesoreria/PuenteAms/CopiaEnviada.php` | autocargado | (`CopiaLiquidacion`), `ams_salidas` | (`CopiaLiquidacion`) |
 | `modules/Tesoreria/PuenteAms/SalidasRepository.php` | autocargado | `ams_salidas` | la misma |
 | `modules/Tesoreria/PuenteAms/RegistroContable.php`, `RegistroAnterior.php` | autocargado | `ams_registro_contable`, `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers`, `ams_agreement_payment_vouchers`, `ams_settlement_vouchers`, `ams_ica_tax_postings` | las mismas |
 | `modules/Tesoreria/PagoElectronico/PagoElectronicoReversal.php` | autocargado | `tesoindustria` | `tesoindustria`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
@@ -557,7 +567,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `api/forgiveness-vouchers.php` | endpoint | — | — |
 | `api/health.php` | endpoint | — | — |
 | `api/property-tax-liquidation-state.php` | endpoint | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det`, `tesoprediosavaluos` |
-| `api/property-tax-liquidations.php` | endpoint | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` |
+| `api/property-tax-liquidations.php` | endpoint | (`CopiaEnviada`, `CopiaLiquidacion`) | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det`, `tesoprediosavaluos` |
 | `api/treasury-bank-accounts.php` | endpoint | — | — |
 | `api/treasury-parameters.php` | retirado | — | — |
 

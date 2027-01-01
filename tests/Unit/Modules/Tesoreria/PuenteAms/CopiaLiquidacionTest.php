@@ -128,12 +128,12 @@ final class CopiaLiquidacionTest extends TestCase
         $con = $this->database();
         $columns = fn (): array => array_column($this->rows($con, 'SHOW COLUMNS FROM tesoliquidapredial'), 1, 0);
         $before = $columns();
-        $con->query('ALTER TABLE tesoliquidapredial DROP COLUMN ams_revision, DROP COLUMN ams_document_type, DROP COLUMN ams_document_id, DROP COLUMN ams_synced_at');
+        $con->query('ALTER TABLE tesoliquidapredial DROP COLUMN ams_revision, DROP COLUMN ams_document_type, DROP COLUMN ams_document_id, DROP COLUMN ams_synced_at, DROP COLUMN ams_huella');
         $dropped = $columns();
 
         $this->migrate($con, '2026_12_31_000187_add_ams_to_tesoliquidapredial');
         $this->assertSame($before, $columns());
-        $con->query('ALTER TABLE tesoliquidapredial DROP COLUMN ams_revision, DROP COLUMN ams_document_type, DROP COLUMN ams_document_id, DROP COLUMN ams_synced_at');
+        $con->query('ALTER TABLE tesoliquidapredial DROP COLUMN ams_revision, DROP COLUMN ams_document_type, DROP COLUMN ams_document_id, DROP COLUMN ams_synced_at, DROP COLUMN ams_huella');
         $this->assertSame($dropped, $columns());
         (new CopiaLiquidacion($con))->ensureColumns();
         $this->assertSame($before, $columns());

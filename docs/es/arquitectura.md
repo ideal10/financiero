@@ -231,6 +231,7 @@ El prefijo de `code` dice qué hace AMS con él:
 | `data.period_closed` | 422 | `ClosedPeriod`, lanzada por `WriteGuard` |
 | `data.document_missing` | 404 | lo que AMS nombra no está |
 | `data.booking_reversed` | 409 | la reversión de ese registro ya se recibió, o un funcionario anuló su comprobante |
+| `data.document_number_taken` | 409 | la copia de ese número es de otro documento de AMS |
 | `data.idempotency_conflict` | 409 | la misma `Idempotency-Key` ya llegó con otro contenido |
 | `data.installment_not_open` | 409 | la cuota de ICA no es la que toca |
 | `data.conflict` | 409 | el tercero o el proceso no está como AMS lo leyó |

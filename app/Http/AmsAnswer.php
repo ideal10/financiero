@@ -44,6 +44,9 @@ final class AmsAnswer
     /** The message's key already booked another content. */
     public const string IDEMPOTENCY_CONFLICT = 'data.idempotency_conflict';
 
+    /** The copy of an invoice is of another document: AMS gave its number twice. */
+    public const string DOCUMENT_NUMBER_TAKEN = 'data.document_number_taken';
+
     public const string BOOKING_REVERSED = 'data.booking_reversed';
 
     public const string INSTALLMENT_NOT_OPEN = 'data.installment_not_open';
@@ -67,6 +70,7 @@ final class AmsAnswer
         self::DOCUMENT_MISSING => [404, 'El documento no existe en Financiero.'],
         self::CONFLICT => [409, 'Los datos cambiaron en Financiero.'],
         self::IDEMPOTENCY_CONFLICT => [409, 'Este mensaje ya se recibió con otro contenido.'],
+        self::DOCUMENT_NUMBER_TAKEN => [409, 'Ese número ya pertenece a otro documento de AMS.'],
         self::BOOKING_REVERSED => [409, 'La reversión de este registro ya se recibió.'],
         self::INSTALLMENT_NOT_OPEN => [409, 'La cuota no está abierta en Financiero.'],
         self::INTERNAL => [500, 'Error inesperado.'],

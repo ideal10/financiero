@@ -220,6 +220,7 @@ The prefix of `code` says what AMS does with it:
 | `data.period_closed` | 422 | `ClosedPeriod`, thrown by `WriteGuard` |
 | `data.document_missing` | 404 | what AMS names is not there |
 | `data.booking_reversed` | 409 | the reversal of that booking was already received, or staff annulled its voucher |
+| `data.document_number_taken` | 409 | the copy of that number is of another AMS document |
 | `data.idempotency_conflict` | 409 | the same `Idempotency-Key` came before with another content |
 | `data.installment_not_open` | 409 | the ICA installment is not the one due |
 | `data.conflict` | 409 | the third party or process is not as AMS read it |
