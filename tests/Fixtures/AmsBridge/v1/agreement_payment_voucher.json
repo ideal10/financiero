@@ -98,6 +98,8 @@
                 "message": "Contabilizado.",
                 "already_processed": false,
                 "replayed": false,
+                "tipo_comp": 34,
+                "numerotipo": 31,
                 "id_recibos": [
                     503,
                     504
@@ -115,6 +117,8 @@
                 "message": "Contabilizado.",
                 "already_processed": true,
                 "replayed": true,
+                "tipo_comp": 34,
+                "numerotipo": 31,
                 "id_recibos": [
                     503,
                     504

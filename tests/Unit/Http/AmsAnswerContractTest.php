@@ -65,11 +65,13 @@ final class AmsAnswerContractTest extends TestCase
         $voucher = self::examples()['agreement_payment_voucher.json'];
         $reversal = self::examples()['agreement_payment_voucher_reversal.json'];
 
-        $this->assertAnswers($voucher, 'booked', AmsAnswer::booked(['already_processed' => false, 'id_recibos' => [503, 504]]));
-        $this->assertAnswers($voucher, 'replayed', AmsAnswer::booked(['already_processed' => true, 'id_recibos' => [503, 504]]));
+        $reference = ['tipo_comp' => 34, 'numerotipo' => 31, 'id_recibos' => [503, 504]];
+
+        $this->assertAnswers($voucher, 'booked', AmsAnswer::booked(['already_processed' => false, ...$reference]));
+        $this->assertAnswers($voucher, 'replayed', AmsAnswer::booked(['already_processed' => true, ...$reference]));
         $this->assertAnswers($voucher, 'booking_reversed', AmsAnswer::failure(AmsAnswer::BOOKING_REVERSED));
-        $this->assertAnswers($reversal, 'reversed', AmsAnswer::reversed(['already_reversed' => false, 'id_recibos' => [503, 504]]));
-        $this->assertAnswers($reversal, 'replayed', AmsAnswer::reversed(['already_reversed' => true, 'id_recibos' => [503, 504]]));
+        $this->assertAnswers($reversal, 'reversed', AmsAnswer::reversed(['already_reversed' => false, ...$reference]));
+        $this->assertAnswers($reversal, 'replayed', AmsAnswer::reversed(['already_reversed' => true, ...$reference]));
         $this->assertAnswers($reversal, 'nothing_to_reverse', AmsAnswer::reversed(['nothing_to_reverse' => true]));
         $this->assertSame(true, AmsAnswer::reversed(['nothing_to_reverse' => true, 'replayed' => true])->body['replayed'], 'The mark was already there.');
     }

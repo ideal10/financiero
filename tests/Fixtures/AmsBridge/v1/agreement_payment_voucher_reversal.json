@@ -27,6 +27,8 @@
                 "message": "Reversado.",
                 "reversed": true,
                 "replayed": false,
+                "tipo_comp": 34,
+                "numerotipo": 31,
                 "id_recibos": [
                     503,
                     504
@@ -44,6 +46,8 @@
                 "message": "Reversado.",
                 "already_reversed": true,
                 "replayed": true,
+                "tipo_comp": 34,
+                "numerotipo": 31,
                 "id_recibos": [
                     503,
                     504

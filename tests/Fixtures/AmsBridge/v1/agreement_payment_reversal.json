@@ -58,6 +58,17 @@
             }
         },
         {
+            "name": "not_latest_payment",
+            "status": 409,
+            "body": {
+                "ok": false,
+                "outcome": null,
+                "code": "data.not_latest_payment",
+                "retryable": false,
+                "message": "Solo se puede reversar el último abono vigente del acuerdo; reverse primero los abonos posteriores."
+            }
+        },
+        {
             "name": "token_missing",
             "status": 401,
             "body": {
