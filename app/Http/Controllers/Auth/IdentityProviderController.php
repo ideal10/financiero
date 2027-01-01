@@ -8,6 +8,7 @@ use App\Identity\IdentityConfig;
 use App\Identity\IdentityMode;
 use App\Identity\Oidc\OidcSignIn;
 use App\Identity\Oidc\SignInFailed;
+use App\Identity\OpenSession;
 use App\Identity\User;
 use App\Navigation\UserMenu;
 use Illuminate\Http\RedirectResponse;
@@ -55,6 +56,9 @@ final class IdentityProviderController
         try {
             return new RedirectResponse(OidcSignIn::forRequest()->begin($_SESSION, askForAccount: $request->query('prompt') === 'login'));
         } catch (SignInFailed $e) {
+            // The login page would send a session that is open to the home page.
+            OpenSession::forgetUser();
+
             return self::backToLogin($e->getMessage(), $e);
         }
     }
@@ -67,7 +71,9 @@ final class IdentityProviderController
         self::startSession();
         $state = $request->query('state');
         if (is_string($state) && isset($_SESSION[OidcSignIn::SESSION_KEY][$state])) {
-            self::forgetPreviousUser();
+            // On a shared computer the session may still be another person's: whoever
+            // comes back from AMS, signed in or refused, must not go on with it.
+            OpenSession::forgetUser();
         }
 
         try {
@@ -123,16 +129,6 @@ final class IdentityProviderController
     private static function entityAllows(User $user): bool
     {
         return (configBasica()['estado'] ?? '') === 'S' || $user->localId === User::SUPPORT_ID;
-    }
-
-    /**
-     * On a shared computer the session may still be another person's: whoever
-     * comes back from AMS, signed in or refused, must not go on with it. Only
-     * the tenant and the sign-ins other tabs started stay.
-     */
-    private static function forgetPreviousUser(): void
-    {
-        $_SESSION = array_intersect_key($_SESSION, array_flip(['tenant_id', 'codigo_dominio', OidcSignIn::SESSION_KEY]));
     }
 
     /**

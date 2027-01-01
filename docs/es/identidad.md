@@ -292,7 +292,12 @@ existe.
    (`configbasica.estado`), `LoginModel::sessionLogin()`, `login` y la marca
    del menú. El ID token queda en `$_SESSION['identity_id_token']`. Antes se borra
    lo que hubiera dejado en este navegador la sesión de otra persona, también
-   cuando el ingreso se rechaza.
+   cuando el ingreso se rechaza o AMS no responde.
+
+   Mientras está abierta, cada solicitud comprueba que el usuario todavía podría
+   ingresar (`App\Identity\OpenSession::endIfRevoked()`): al desactivarlo o
+   eliminarlo en Usuarios queda fuera en su siguiente clic. En modo legacy una
+   sesión abierta sigue abierta, como siempre.
 5. `auth/logout` cierra la sesión local y, con ese token, envía el navegador al
    `end_session_endpoint` del emisor, que regresa a `auth/login`. Sin el token
    (una sesión anterior al modo idp) envía solo el id del cliente: si la sesión

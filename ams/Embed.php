@@ -2,6 +2,8 @@
 
 namespace AMS;
 
+use App\Identity\OpenSession;
+
 class Embed
 {
     private static function queryParams(array $data): string
@@ -125,6 +127,7 @@ class Embed
         // notice on a fresh session, which would make the redirect fail with "headers
         // already sent", and the AMS config lookups below throw when it is incomplete.
         session_start();
+        OpenSession::endIfRevoked();
         static::requireSession();
 
         try {

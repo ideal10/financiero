@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Http\Middleware\MenuOption;
+use App\Identity\OpenSession;
 use App\Request;
 use App\Storage\FileServer;
 use App\Tenancy;
@@ -29,6 +30,7 @@ final class LoginRequired
             session_start();
         }
         Tenancy::guardSession();
+        OpenSession::endIfRevoked();
         if (FileServer::isLoggedIn($_SESSION ?? [])) {
             return;
         }

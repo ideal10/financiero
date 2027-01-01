@@ -279,7 +279,12 @@ Financiero" in AMS works in both modes, and `identity/callback` is not found.
    (`configbasica.estado`), `LoginModel::sessionLogin()`, `login` and the menu
    timestamp. The ID token is kept in `$_SESSION['identity_id_token']`. Whatever
    another person's session had in this browser is dropped first, also when the
-   sign-in is refused.
+   sign-in is refused or AMS does not answer.
+
+   While it is open, every request checks that the user could still enter
+   (`App\Identity\OpenSession::endIfRevoked()`): deactivating or deleting them in
+   Usuarios signs them out on their next click. In legacy mode an open session
+   stays, as always.
 5. `auth/logout` ends the local session and, with that token, sends the
    browser to the issuer's `end_session_endpoint`, which returns to
    `auth/login`. Without the token (a session from before idp mode) it sends

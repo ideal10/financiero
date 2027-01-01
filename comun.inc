@@ -8,6 +8,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 App\Tenancy::guardSession();
+App\Identity\OpenSession::endIfRevoked();
 
 // PHP 8.1 made mysqli throw mysqli_sql_exception by default; the legacy
 // pages check for false instead (if (!$res), or die(...)). Restore the

@@ -10,6 +10,7 @@ use App\Identity\IdentityMode;
 use App\TenantIdentityClient;
 use PDO;
 use PHPUnit\Framework\Attributes\After;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Identity\Oidc\ServesIssuer;
 use Tests\Unit\Identity\Oidc\TestIssuer;
@@ -92,6 +93,81 @@ final class SignInOverHttpTest extends TestCase
         $this->assertStringContainsString('login|b:1', (string) file_get_contents($this->sessions[0]));
     }
 
+    public function test_when_ams_does_not_answer_nobody_goes_on_with_the_open_session(): void
+    {
+        $this->serve(IdentityMode::Idp);
+        $this->stopIssuer();
+        $session = $this->openSession('login|b:1;id|s:1:"3";cedulausu|s:3:"300";');
+
+        [, $location] = $this->visit('identity/login', $session);
+
+        $this->assertSame(self::APP.'/auth/login?sso=failed', $location);
+        $this->assertStringContainsString('No fue posible comunicarse con IDEAL.10', $this->sessionOf($session));
+        $this->assertStringNotContainsString('login|', $this->sessionOf($session));
+        $this->assertStringNotContainsString('300', $this->sessionOf($session));
+    }
+
+    public function test_a_tenant_without_a_client_does_not_use_the_one_of_the_environment(): void
+    {
+        $this->serve(IdentityMode::Idp, [
+            'IDENTITY_CLIENT_ID' => TestIssuer::CLIENT_ID,
+            'IDENTITY_CLIENT_SECRET' => 'of-another-entity',
+            'IDENTITY_REDIRECT_URI' => 'https://other.example.com/identity/callback',
+            'IDENTITY_ENTITY_ID' => TestIssuer::ENTITY_ID,
+        ]);
+        $this->assertSame(200, $this->call('identity-users', token: 'secret', headers: ['Host: '.self::HOST])[0]);
+        (new TenantIdentityClient($this->central ?? self::fail('No central database.')))->save(self::TENANT_ID, array_fill_keys(TenantIdentityClient::COLUMNS, null));
+
+        $this->assertAnswer(403, ['code' => 'config.token_invalid'], $this->call('identity-users', token: 'of-another-entity', headers: ['Host: '.self::HOST]));
+
+        $session = $this->openSession('');
+        $this->assertSame([302, self::APP.'/auth/login?sso=failed'], $this->visit('identity/login', $session));
+        $this->assertStringContainsString('no está configurado', $this->sessionOf($session));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function revocations(): iterable
+    {
+        yield 'deactivated' => ["UPDATE usuarios SET est_usu = '2' WHERE id_usu = 2"];
+        yield 'deleted' => ['DELETE FROM usuarios WHERE id_usu = 2'];
+        yield 'without a role' => ['UPDATE usuarios SET id_rol = 99 WHERE id_usu = 2'];
+    }
+
+    #[DataProvider('revocations')]
+    public function test_a_user_who_may_no_longer_enter_loses_the_open_session(string $revocation): void
+    {
+        $this->serve(IdentityMode::Idp);
+        $open = 'login|b:1;id|s:1:"2";idusuario|i:2;cedulausu|s:3:"200";';
+        $session = $this->openSession($open);
+        $this->visit('identity/callback?code=c&state=unknown', $session);
+        $this->assertStringContainsString('login|b:1', $this->sessionOf($session));
+
+        $this->con?->query($revocation);
+        $this->visit('identity/callback?code=c&state=unknown', $session);
+
+        $this->assertStringNotContainsString('login|', $this->sessionOf($session));
+        $this->assertStringNotContainsString('200', $this->sessionOf($session));
+        // The pages that do not go through the front controller.
+        foreach (['principal.php', 'ams-treasury.php'] as $page) {
+            $context = stream_context_create(['http' => ['header' => 'Host: '.self::HOST."\r\nCookie: PHPSESSID=".$this->openSession($open), 'ignore_errors' => true, 'follow_location' => 0]]);
+            file_get_contents("http://{$this->address}/{$page}", false, $context);
+            $this->assertStringContainsString(' 302 ', (http_get_last_response_headers() ?? [])[0] ?? '', $page);
+        }
+    }
+
+    public function test_with_passwords_an_open_session_is_left_as_it_is(): void
+    {
+        $this->serve(IdentityMode::Legacy);
+        $session = $this->openSession('login|b:1;id|s:1:"2";idusuario|i:2;');
+        $this->con?->query("UPDATE usuarios SET est_usu = '2' WHERE id_usu = 2");
+
+        $this->visit('identity/callback?code=c&state=unknown', $session);
+
+        $this->assertStringContainsString('login|b:1', $this->sessionOf($session));
+    }
+
     public function test_passwords_work_again_after_going_back(): void
     {
         $this->serve(IdentityMode::Idp);
@@ -164,6 +240,11 @@ final class SignInOverHttpTest extends TestCase
         return $id;
     }
 
+    private function sessionOf(string $id): string
+    {
+        return (string) file_get_contents($this->sessionFile($id));
+    }
+
     private function sessionFile(string $id): string
     {
         return sys_get_temp_dir()."/sess_{$id}";
@@ -206,7 +287,10 @@ final class SignInOverHttpTest extends TestCase
         }
     }
 
-    private function serve(IdentityMode $mode): void
+    /**
+     * @param  array<string, string>  $environment
+     */
+    private function serve(IdentityMode $mode, array $environment = []): void
     {
         $con = $this->createAdministracion();
         $con->query("CREATE TABLE configbasica (estado VARCHAR(1), depto VARCHAR(5), mnpio VARCHAR(5), sena_doc VARCHAR(20), cajac_doc VARCHAR(20), icbf_doc VARCHAR(20), istec_doc VARCHAR(20), esap_cod VARCHAR(20), arl_doc VARCHAR(20))");
@@ -221,6 +305,7 @@ final class SignInOverHttpTest extends TestCase
             'IDENTITY_ISSUER' => $this->issuerUrl,
             // The access log of the sign-in is not written anywhere.
             'STORAGE_PATH' => '/dev/null',
+            ...$environment,
         ]);
     }
 

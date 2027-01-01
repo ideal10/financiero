@@ -9,6 +9,7 @@
  * whether a file exists.
  */
 
+use App\Identity\OpenSession;
 use App\Storage\FileServer;
 use App\Storage\StorageException;
 use App\Tenancy;
@@ -21,6 +22,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 try {
     Tenancy::guardSession();
+    OpenSession::endIfRevoked();
     $isLoggedIn = FileServer::isLoggedIn($_SESSION);
     session_write_close();
 
