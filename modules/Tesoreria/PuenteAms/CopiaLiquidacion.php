@@ -168,9 +168,10 @@ final readonly class CopiaLiquidacion
                 'UPDATE tesoliquidapredial SET '.implode(' = ?, ', array_keys($columns)).' = ?, ams_synced_at = NOW() WHERE idpredial = ?',
                 [...array_values($columns), $key],
             );
-            Query::execute($this->connection, 'DELETE FROM tesoliquidapredial_det WHERE idpredial = ?', [$key]);
-            Query::execute($this->connection, 'DELETE FROM tesoliquidapredial_desc WHERE id_predial = ?', [$key]);
         }
+        // Also of a copy that was lost: years left behind by it would stop the new ones.
+        Query::execute($this->connection, 'DELETE FROM tesoliquidapredial_det WHERE idpredial = ?', [$key]);
+        Query::execute($this->connection, 'DELETE FROM tesoliquidapredial_desc WHERE id_predial = ?', [$key]);
         foreach ($document->years as $year) {
             $this->writeYear($document, $year, (string) $user);
         }

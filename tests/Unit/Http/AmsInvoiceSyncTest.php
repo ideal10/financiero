@@ -61,6 +61,17 @@ final class AmsInvoiceSyncTest extends TestCase
         }
     }
 
+    /** The years a lost copy left behind must not stop the new one, which AMS would send forever. */
+    public function test_a_lost_copy_is_written_over_what_was_left_of_it(): void
+    {
+        $con = $this->serve();
+        $this->send($this->invoice());
+        $con->query('DELETE FROM tesoliquidapredial');
+
+        $this->assertAnswer(200, ['outcome' => 'synced', 'state' => 'S', 'revision' => 2], $this->send($this->invoice(['revision' => 2])));
+        $this->assertSame([['270000', 'S', '2', 'S', 'N,N,N']], $this->rows($con, self::STORED));
+    }
+
     public function test_the_same_message_again_changes_nothing(): void
     {
         $con = $this->serve();
